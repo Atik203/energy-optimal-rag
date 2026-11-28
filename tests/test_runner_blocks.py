@@ -16,7 +16,12 @@ import pandas as pd
 
 from rag_energy.energy.nvml_sampler import PowerSample
 from rag_energy.readers.base import ReaderResult
-from rag_energy.runner import RAW_FIELDS, _window_energy, run_block_calibration
+from rag_energy.runner import (
+    RAW_FIELDS,
+    _calibration_gate,
+    _window_energy,
+    run_block_calibration,
+)
 
 
 class FakeReader:
@@ -299,3 +304,18 @@ def test_run_block_calibration_records_out_of_range_spike_without_applying(
         for row in csv.DictReader(raw.open(encoding="utf-8", newline=""))
     ]
     assert raw_values == pytest.approx([0.5] * len(raw_values))
+
+
+def test_calibration_gate_excludes_k0_when_asked() -> None:
+    blocks = [
+        {"k": 0, "passed": False},
+        {"k": 4, "passed": True},
+        {"k": 32, "passed": True},
+    ]
+    assert _calibration_gate(blocks, [0, 4, 32]) is False
+    assert _calibration_gate(blocks, [4, 32]) is True
+
+
+def test_calibration_gate_requires_every_gated_depth() -> None:
+    blocks = [{"k": 4, "passed": True}]
+    assert _calibration_gate(blocks, [4, 32]) is False

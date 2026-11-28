@@ -590,6 +590,16 @@ def _window_energy(
     return max(0.0, net) if clip else net
 
 
+def _calibration_gate(blocks: Sequence[dict[str, Any]], gate_depths: Sequence[int]) -> bool:
+    """True only if every gated depth was measured and its factor passed.
+
+    Depths outside ``gate_depths`` are still measured and recorded, but they do
+    not participate in the all-or-nothing decision.
+    """
+    by_depth = {block["k"]: block for block in blocks}
+    return all(depth in by_depth and by_depth[depth]["passed"] for depth in gate_depths)
+
+
 def run_block_calibration(
     config_path: Path,
     *,
@@ -600,8 +610,16 @@ def run_block_calibration(
     sampler_factory: Callable[[int], Any] | None = None,
     idle_power_w: float | None = None,
     cooldown_s: float = 0.0,
+    gate_depths: Sequence[int] | None = None,
 ) -> Path:
-    """Run back-to-back block calibration and write ``blocks.json``."""
+    """Run back-to-back block calibration and write ``blocks.json``.
+
+    ``gate_depths`` selects which depths participate in the all-or-nothing gate.
+    The default keeps the historical behaviour (every measured depth). Phase 11
+    passes ``[1, 2, 4, 8, 16, 32]`` so that ``k=0`` is still measured and its
+    factor recorded, but cannot fail a run on a depth where accuracy is ~0 and
+    ``E(0)`` is not reported (D-041 / prereg-p11-v1).
+    """
     root = (root or REPO_ROOT).resolve()
     spec = load_run_spec(config_path, root=root)
     config = spec.config
@@ -743,7 +761,8 @@ def run_block_calibration(
             }
         )
 
-    all_passed = len(blocks) == len(k_grid) and all(block["passed"] for block in blocks)
+    gate_set = sorted(set(k_grid) if gate_depths is None else set(gate_depths))
+    all_passed = _calibration_gate(blocks, gate_set)
     # All-or-nothing calibration: mixing calibrated and uncalibrated depths would
     # make the ratio estimand depend on which depths happened to pass.
     if all_passed:
@@ -755,6 +774,8 @@ def run_block_calibration(
         "idle_power_w": round(float(idle_power_w), 6),
         "idle": idle_record,
         "depths": blocks,
+        "gate_depths": gate_set,
+        "k0_diagnostic_only": 0 not in gate_set,
         "all_passed": bool(all_passed),
         "applied": bool(all_passed),
         "calibration_note": (

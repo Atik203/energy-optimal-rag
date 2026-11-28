@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-11-15T13:41:02Z",
+  "generated_utc": "2026-11-29T00:00:00Z",
   "project": "energy-optimal-rag",
   "policy": "No raw question or context text is stored in this repository. Only dataset identifiers, versions, licenses, checksums, and derived statistics are tracked. Upstream SQuAD and HotpotQA licenses (CC BY-SA 4.0) remain in force.",
   "datasets": [
@@ -13,7 +13,7 @@
       "upstream_license": "CC BY-SA 4.0",
       "citation": "Rajpurkar et al., SQuAD: 100,000+ Questions for Machine Comprehension of Text, EMNLP 2016.",
       "n_questions_total": 10570,
-      "n_questions_used": 1000,
+      "n_questions_used": 4700,
       "corpus": {
         "construction": "unique contexts truncated to 256 words, chunked into 70-word passages, no overlap",
         "n_contexts": 20958,
@@ -30,12 +30,16 @@
         "corpus_sources": {
           "dev-v1.1.json": "95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9",
           "train-v1.1.json": "3527663986b8295af4f7fcdff1ba1ff3f72d07d61a20f487cb238a6ef92fd955"
-        }
+        },
+        "p11_fresh_sha256": "ad05998a3312ebe7709361386b744de146bb0624f7847b57ad62b40f6c5d8746",
+        "p12_train_sha256": "415f5409fe91e4c9532dd68934fd9718881d21b8db7e9ab196498c989c5558b5",
+        "used_ids_sha256": "2dae24f651e2139425cbc99ea76896ac640b5da5b348e48e203c792ad46fc8ca",
+        "qc_frames_sha256": "1688ee7240e8cdcedc96d768714d9c66a555c5280bab6b08e89a430ec59445a0"
       },
       "prepared_utc": "2026-11-14T18:26:45Z",
       "preparation_seed": 20261115,
       "status": "verified",
-      "notes": "P0 golden, P1 primary, replication, boundary/context, and tax IDs are tracked in data/splits/squad_splits.json. P0 is disjoint from P1."
+      "notes": "P0 golden, P1 primary, replication, boundary/context, and tax IDs are tracked in data/splits/squad_splits.json (1,200 unique; the last four nest inside P1). Phase-8 frames are in data/splits/qc_frames.json (3,500 unique, disjoint), so the consumed union is 4,700 and the never-used tail is 5,870. P11 takes the whole tail (data/splits/p11_fresh.json); P12 takes 10,500 train questions (data/splits/p12_train.json)."
     },
     {
       "id": "hotpot",
