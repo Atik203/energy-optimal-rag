@@ -22,9 +22,7 @@ old_rows = (
     "VS Code asks for a password twice & choose \\emph{Linux} as the remote platform, then reconnect \\\\\n"
     "\\cmd{No space left on device} & check \\cmd{df -h}, delete old checkpoints, download results and remove them \\\\\n"
 )
-new_rows = (
-    "\\cmd{No space left on device} & check \\cmd{df -h}, delete old checkpoints, download results and remove them \\\\\n"
-)
+new_rows = "\\cmd{No space left on device} & check \\cmd{df -h}, delete old checkpoints, download results and remove them \\\\\n"
 if old_rows not in t:
     print("MISS: troubleshooting rows")
 t = t.replace(old_rows, new_rows)

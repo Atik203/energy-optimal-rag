@@ -76,10 +76,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--replicates", type=int, default=None)
-    parser.add_argument("--questions", type=int, default=None,
-                        help="Override questions per block (scale testing).")
-    parser.add_argument("--cooldown-s", type=float, default=None,
-                        help="Override cooldown seconds (scale testing).")
+    parser.add_argument(
+        "--questions", type=int, default=None, help="Override questions per block (scale testing)."
+    )
+    parser.add_argument(
+        "--cooldown-s", type=float, default=None, help="Override cooldown seconds (scale testing)."
+    )
     parser.add_argument("--interval-ms", type=int, default=100)
     parser.add_argument(
         "--settle-s",
@@ -91,8 +93,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--root", default=str(ROOT))
     parser.add_argument("--fresh", action="store_true")
-    parser.add_argument("--smoke", action="store_true",
-                        help="One block, 3 questions, no cooldown, in a _smoke run directory.")
+    parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="One block, 3 questions, no cooldown, in a _smoke run directory.",
+    )
     args = parser.parse_args(argv)
 
     root = Path(args.root)
@@ -107,10 +112,20 @@ def main(argv: list[str] | None = None) -> int:
     interval_ms = int(args.interval_ms)
 
     blocks_cfg = config.get("blocks", {})
-    replicates = int(blocks_cfg.get("replicates", 5)) if args.replicates is None else int(args.replicates)
-    q_per_block = int(blocks_cfg.get("questions_per_block", 200)) if args.questions is None else int(args.questions)
+    replicates = (
+        int(blocks_cfg.get("replicates", 5)) if args.replicates is None else int(args.replicates)
+    )
+    q_per_block = (
+        int(blocks_cfg.get("questions_per_block", 200))
+        if args.questions is None
+        else int(args.questions)
+    )
     discard = int(blocks_cfg.get("discard_first", 2))
-    cooldown = float(blocks_cfg.get("cooldown_s", 120.0)) if args.cooldown_s is None else float(args.cooldown_s)
+    cooldown = (
+        float(blocks_cfg.get("cooldown_s", 120.0))
+        if args.cooldown_s is None
+        else float(args.cooldown_s)
+    )
 
     if args.smoke:
         run_id = f"{run_id}_smoke"
@@ -130,9 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     needed = replicates * q_per_block
     if len(all_qids) < needed:
         raise SystemExit(f"need {needed} questions, have {len(all_qids)}")
-    shards = {
-        r: all_qids[r * q_per_block : (r + 1) * q_per_block] for r in range(replicates)
-    }
+    shards = {r: all_qids[r * q_per_block : (r + 1) * q_per_block] for r in range(replicates)}
     questions = {str(row.qid): str(row.question) for row in split.questions.itertuples(index=False)}
     golds = split.questions.set_index("qid")["gold"].to_dict()
 
@@ -170,8 +183,10 @@ def main(argv: list[str] | None = None) -> int:
     q_embs = encoder.encode(
         q_texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False
     )
-    q_vecs = {qid: q_embs[i] for i, qid in enumerate(
-        [qid for r in range(replicates) for qid in shards[r]])}
+    q_vecs = {
+        qid: q_embs[i]
+        for i, qid in enumerate([qid for r in range(replicates) for qid in shards[r]])
+    }
 
     def retrieve(qid: str, k: int) -> tuple[list[str], float]:
         start = time.perf_counter()
@@ -209,9 +224,14 @@ def main(argv: list[str] | None = None) -> int:
         if (k, r) in done:
             obs = done[(k, r)]
             observations.append(
-                BlockObservation(k=k, replicate=r, energy_j=float(obs["energy_j"]),
-                                 correct=int(obs["correct"]), n=int(obs["n"]),
-                                 duration_s=float(obs["duration_s"]))
+                BlockObservation(
+                    k=k,
+                    replicate=r,
+                    energy_j=float(obs["energy_j"]),
+                    correct=int(obs["correct"]),
+                    n=int(obs["n"]),
+                    duration_s=float(obs["duration_s"]),
+                )
             )
             continue
         settle = max(0.0, cooldown - IDLE_SECONDS)
@@ -238,15 +258,26 @@ def main(argv: list[str] | None = None) -> int:
                 result = index_reader.generate(questions[qid], ctx, make_nonce(nonce_chars))
                 hit = correctness(result.text, str(golds[qid]), "normalized_em")
                 correct += hit
-                block_rows.append({
-                    "run_id": run_id, "block_order": position, "replicate": r, "k": k,
-                    "question_id": qid, "nonce": make_nonce(nonce_chars),
-                    "correct_em": hit, "prediction": result.text,
-                    "j_window_raw": "", "latency_s": round(result.latency_s, 6),
-                    "prompt_tokens": result.prompt_tokens,
-                    "retrieval_backend": "dense", "retrieval_wall_s": round(wall, 6),
-                    "gpu_temp_c": "", "sm_clock_mhz": "", "valid": 1,
-                })
+                block_rows.append(
+                    {
+                        "run_id": run_id,
+                        "block_order": position,
+                        "replicate": r,
+                        "k": k,
+                        "question_id": qid,
+                        "nonce": make_nonce(nonce_chars),
+                        "correct_em": hit,
+                        "prediction": result.text,
+                        "j_window_raw": "",
+                        "latency_s": round(result.latency_s, 6),
+                        "prompt_tokens": result.prompt_tokens,
+                        "retrieval_backend": "dense",
+                        "retrieval_wall_s": round(wall, 6),
+                        "gpu_temp_c": "",
+                        "sm_clock_mhz": "",
+                        "valid": 1,
+                    }
+                )
         finally:
             samples = sampler.stop()
         total, _avg, duration = _integrate(samples, idle.mean_w)
@@ -255,17 +286,33 @@ def main(argv: list[str] | None = None) -> int:
             row["gpu_temp_c"] = samples[-1].temperature_c if samples else ""
             row["sm_clock_mhz"] = samples[-1].sm_clock_mhz if samples else ""
         rows.extend(block_rows)
-        obs = BlockObservation(k=k, replicate=r, energy_j=energy, correct=correct,
-                               n=len(block_qids), duration_s=duration)
+        obs = BlockObservation(
+            k=k,
+            replicate=r,
+            energy_j=energy,
+            correct=correct,
+            n=len(block_qids),
+            duration_s=duration,
+        )
         observations.append(obs)
         with partial.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps({
-                "k": k, "replicate": r, "protocol": PROTOCOL,
-                "energy_j": energy, "correct": correct, "n": len(block_qids),
-                "duration_s": duration, "idle_mean_w": idle.mean_w,
-                "retrieval_wall_s": retrieval_wall,
-                "retrieval_proxy_j": retrieval_wall * RETRIEVAL_PROXY_W,
-            }) + "\n")
+            handle.write(
+                json.dumps(
+                    {
+                        "k": k,
+                        "replicate": r,
+                        "protocol": PROTOCOL,
+                        "energy_j": energy,
+                        "correct": correct,
+                        "n": len(block_qids),
+                        "duration_s": duration,
+                        "idle_mean_w": idle.mean_w,
+                        "retrieval_wall_s": retrieval_wall,
+                        "retrieval_proxy_j": retrieval_wall * RETRIEVAL_PROXY_W,
+                    }
+                )
+                + "\n"
+            )
 
     raw_path = run_dir / "raw.csv"
     with raw_path.open("w", encoding="utf-8", newline="") as handle:
@@ -280,17 +327,32 @@ def main(argv: list[str] | None = None) -> int:
         t["c"] += o.correct
         t["n"] += o.n
     payload = {
-        "run_id": run_id, "created_utc": _utc_now(), "started_utc": started,
+        "run_id": run_id,
+        "created_utc": _utc_now(),
+        "started_utc": started,
         "estimand": "E(k) = sum_b J_block(k,b) / sum_b C(k,b)",
-        "n_blocks": len(observations), "replicates": replicates,
-        "questions_per_block": q_per_block, "disjoint_question_sets": True,
-        "discard_first": discard, "cooldown_s": cooldown,
-        "protocol": PROTOCOL, "retrieval_backend": "dense",
+        "n_blocks": len(observations),
+        "replicates": replicates,
+        "questions_per_block": q_per_block,
+        "disjoint_question_sets": True,
+        "discard_first": discard,
+        "cooldown_s": cooldown,
+        "protocol": PROTOCOL,
+        "retrieval_backend": "dense",
         "encoder_revision": manifest.get("revision_hash"),
-        "depths": {str(k): {"energy_j": v["j"], "correct": int(v["c"]), "n": int(v["n"])} for k, v in sorted(totals.items())},
+        "depths": {
+            str(k): {"energy_j": v["j"], "correct": int(v["c"]), "n": int(v["n"])}
+            for k, v in sorted(totals.items())
+        },
         "blocks": [
-            {"k": o.k, "replicate": o.replicate, "energy_j": o.energy_j,
-             "correct": o.correct, "n": o.n, "duration_s": o.duration_s}
+            {
+                "k": o.k,
+                "replicate": o.replicate,
+                "energy_j": o.energy_j,
+                "correct": o.correct,
+                "n": o.n,
+                "duration_s": o.duration_s,
+            }
             for o in observations
         ],
     }

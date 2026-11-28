@@ -46,8 +46,12 @@ def main() -> int:
             continue
         hi = "32" if "32" in v["recall"] else str(v["depths"][-1])
         labels.append(
-            {"squad_qwen4b_p1": "Qwen4B", "squad_qwen15b_p2": "Qwen1.5B",
-             "squad_llama3b_p2": "Llama3B", "hotpot_qwen4b_p2": "HotpotQA"}.get(arm, arm)
+            {
+                "squad_qwen4b_p1": "Qwen4B",
+                "squad_qwen15b_p2": "Qwen1.5B",
+                "squad_llama3b_p2": "Llama3B",
+                "hotpot_qwen4b_p2": "HotpotQA",
+            }.get(arm, arm)
         )
         dr.append(100 * (v["recall"][hi] - v["recall"]["4"]))
         dq.append(100 * (v["precision"][hi] - v["precision"]["4"]))
@@ -70,7 +74,10 @@ def main() -> int:
     fig.tight_layout(pad=0.4)
     fig.savefig(OUT / "fig_rq.png", dpi=300)
     plt.close(fig)
-    print("  fig_rq.png  pairs:", list(zip(labels, [round(v, 1) for v in dr], [round(v, 1) for v in dq])))
+    print(
+        "  fig_rq.png  pairs:",
+        list(zip(labels, [round(v, 1) for v in dr], [round(v, 1) for v in dq], strict=False)),
+    )
     return 0
 
 

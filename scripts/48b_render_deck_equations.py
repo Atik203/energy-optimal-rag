@@ -30,7 +30,10 @@ INK = "#14241B"
 EQUATIONS = {
     "eq_estimand": (r"$E(k) \;=\; \dfrac{\sum_{q} J_{qk}}{\sum_{q} C_{qk}}$", (7.2, 2.2)),
     "eq_savings": (r"$\mathrm{Sav}(k) \;=\; 1 - \dfrac{E(k)}{E(32)}$", (7.2, 1.9)),
-    "eq_token": (r"$J \;=\; 13.88 \;+\; 0.02549\,T_{\mathrm{pre}} \;+\; 1.135\,T_{\mathrm{dec}}$", (8.6, 1.9)),
+    "eq_token": (
+        r"$J \;=\; 13.88 \;+\; 0.02549\,T_{\mathrm{pre}} \;+\; 1.135\,T_{\mathrm{dec}}$",
+        (8.6, 1.9),
+    ),
     "eq_rq": (r"$A(k) \;=\; R(k)\cdot Q(k)$", (5.4, 1.8)),
     "eq_identity": (r"$\Delta(k) \;=\; \varepsilon_{J}(k) \;-\; \varepsilon_{A}(k)$", (6.6, 1.9)),
 }

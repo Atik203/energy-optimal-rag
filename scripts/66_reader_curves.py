@@ -63,8 +63,16 @@ def main() -> int:
     fig, ax = plt.subplots(figsize=(7.6, 4.3))
     for label, rel, colour, marker, style in ARMS:
         ks, acc = load(ROOT / rel)
-        ax.plot(ks, acc, marker=marker, markersize=7, linewidth=2.3, color=colour,
-                linestyle=style, label=label)
+        ax.plot(
+            ks,
+            acc,
+            marker=marker,
+            markersize=7,
+            linewidth=2.3,
+            color=colour,
+            linestyle=style,
+            label=label,
+        )
 
     ax.set_xlabel("retrieval depth k (passages in the prompt)")
     ax.set_ylabel("accuracy, exact match (%)")
@@ -73,15 +81,38 @@ def main() -> int:
     ax.grid(axis="y", color=GRIDC, linewidth=0.8)
     ax.legend(frameon=False, fontsize=10, loc="upper left")
 
-    ax.annotate("keeps rising", xy=(32, 49.3), xytext=(16.5, 51.4), fontsize=9.5, color=FOREST,
-                arrowprops=dict(arrowstyle="->", color=FOREST, linewidth=1.1))
-    ax.annotate("peaks at 4, then falls", xy=(16, 43.8), xytext=(17.4, 40.0), fontsize=9.5, color=AMBER,
-                arrowprops=dict(arrowstyle="->", color=AMBER, linewidth=1.1))
-    ax.annotate("flat", xy=(32, 34.0), xytext=(22.0, 31.0), fontsize=9.5, color=TEAL,
-                arrowprops=dict(arrowstyle="->", color=TEAL, linewidth=1.1))
+    ax.annotate(
+        "keeps rising",
+        xy=(32, 49.3),
+        xytext=(16.5, 51.4),
+        fontsize=9.5,
+        color=FOREST,
+        arrowprops=dict(arrowstyle="->", color=FOREST, linewidth=1.1),
+    )
+    ax.annotate(
+        "peaks at 4, then falls",
+        xy=(16, 43.8),
+        xytext=(17.4, 40.0),
+        fontsize=9.5,
+        color=AMBER,
+        arrowprops=dict(arrowstyle="->", color=AMBER, linewidth=1.1),
+    )
+    ax.annotate(
+        "flat",
+        xy=(32, 34.0),
+        xytext=(22.0, 31.0),
+        fontsize=9.5,
+        color=TEAL,
+        arrowprops=dict(arrowstyle="->", color=TEAL, linewidth=1.1),
+    )
 
-    ax.set_title("Same questions, same retriever, three readers", fontsize=10.5, color=MUTED,
-                 loc="left", pad=9)
+    ax.set_title(
+        "Same questions, same retriever, three readers",
+        fontsize=10.5,
+        color=MUTED,
+        loc="left",
+        pad=9,
+    )
     fig.savefig(OUT / "fig_readers.png", dpi=300, bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
     print(f"  fig_readers.png  {(OUT / 'fig_readers.png').stat().st_size // 1024} KB")

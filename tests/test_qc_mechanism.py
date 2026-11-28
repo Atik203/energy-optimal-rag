@@ -253,9 +253,9 @@ class TestTokenAttribution:
         xs = [float(i) for i in range(10)]
         ys = [13.0 + 0.025 * x for x in xs]
         out = token_module._ols(xs, None, ys)
-        assert out['coefs'][0] == pytest.approx(13.0)
-        assert out['coefs'][1] == pytest.approx(0.025)
-        assert out['r_squared'] == pytest.approx(1.0)
+        assert out["coefs"][0] == pytest.approx(13.0)
+        assert out["coefs"][1] == pytest.approx(0.025)
+        assert out["r_squared"] == pytest.approx(1.0)
 
     def test_two_regressor_model_beats_one(self, token_module):
         xs1 = [float(i) for i in range(10)]
@@ -263,6 +263,5 @@ class TestTokenAttribution:
         ys = [1.0 + 2.0 * a + 5.0 * b for a, b in zip(xs1, xs2, strict=True)]
         one = token_module._ols(xs1, None, ys)
         two = token_module._ols(xs1, xs2, ys)
-        assert two['r_squared'] >= one['r_squared']
-        assert two['r_squared'] == pytest.approx(1.0)
-
+        assert two["r_squared"] >= one["r_squared"]
+        assert two["r_squared"] == pytest.approx(1.0)

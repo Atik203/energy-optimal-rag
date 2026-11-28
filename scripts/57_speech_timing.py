@@ -32,4 +32,6 @@ for i in range(1, len(sections), 2):
 
 print("-" * 36)
 print(f"{'total':8s} {total:6d} {total / WPM * 60:8.0f} {total / WPM:8.2f}")
-print(f"\nplus slide changes and pauses: about {(8.0 - total / WPM) * 60:.0f} s of the 8 minute budget")
+print(
+    f"\nplus slide changes and pauses: about {(8.0 - total / WPM) * 60:.0f} s of the 8 minute budget"
+)

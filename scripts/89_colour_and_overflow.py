@@ -8,8 +8,10 @@ p = Path("Slides/GPU_Server_Guide.tex")
 t = p.read_text(encoding="utf-8")
 
 # ---- colour: lime accent, teal number chips, stronger tints --------------
-t = t.replace("\\definecolor{teal}{HTML}{0F766E}",
-              "\\definecolor{teal}{HTML}{0F766E}\n\\definecolor{lime}{HTML}{C8F04F}")
+t = t.replace(
+    "\\definecolor{teal}{HTML}{0F766E}",
+    "\\definecolor{teal}{HTML}{0F766E}\n\\definecolor{lime}{HTML}{C8F04F}",
+)
 
 t = t.replace(
     "\\newtcolorbox{titleband}{colback=forest, colframe=forest, boxrule=0pt, arc=4pt,\n"

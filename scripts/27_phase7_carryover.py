@@ -44,7 +44,9 @@ def _with_predecessor(rows: list[dict[str, str]]) -> list[dict[str, float | str]
         items.sort(key=lambda r: float(r["order_in_question"]))
 
     ordered: list[dict[str, str]] = []
-    for question_order in sorted(by_question, key=lambda q: float(by_question[q][0]["question_order"])):
+    for question_order in sorted(
+        by_question, key=lambda q: float(by_question[q][0]["question_order"])
+    ):
         ordered.extend(by_question[question_order])
 
     out: list[dict[str, float | str]] = []
@@ -73,9 +75,7 @@ def _with_predecessor(rows: list[dict[str, str]]) -> list[dict[str, float | str]
     return out
 
 
-def _fit(
-    data: list[dict[str, float | str]], use_controls: bool
-) -> dict[str, Any]:
+def _fit(data: list[dict[str, float | str]], use_controls: bool) -> dict[str, Any]:
     """OLS with question-clustered sandwich standard errors."""
     y = np.array([float(row["j"]) for row in data])
     columns = [
@@ -140,8 +140,7 @@ def _erf(x: np.ndarray) -> np.ndarray:
     ax = np.abs(x)
     t = 1.0 / (1.0 + 0.3275911 * ax)
     poly = t * (
-        0.254829592
-        + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))
+        0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))
     )
     return sign * (1 - poly * np.exp(-ax * ax))
 

@@ -59,7 +59,9 @@ def main() -> int:
     for _ in range(2):
         run = subprocess.run(
             ["pdflatex", "-interaction=nonstopmode", private_tex.name],
-            cwd=SLIDES, capture_output=True, text=True,
+            cwd=SLIDES,
+            capture_output=True,
+            text=True,
         )
         if run.returncode != 0 and "Output written" not in run.stdout:
             print(run.stdout[-1500:])

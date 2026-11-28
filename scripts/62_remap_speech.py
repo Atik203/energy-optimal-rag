@@ -65,16 +65,24 @@ for old, new in ((old_m4, new_m4), (old_m5, new_m5)):
     t = t.replace(old, new)
 
 # speaker table rows
-t = t.replace("Member 4 & 8--10 & The decision rule, fixed rules, the cause & 1.5 min \\\\",
-              "Member 4 & 8--9 & The decision rule, fixed rules & 1.5 min \\\\")
-t = t.replace("Member 5 & 11--13 & Text length, findings and limits, close & 1.5 min \\\\",
-              "Member 5 & 10--12 & The cause, text length, close & 1.5 min \\\\")
+t = t.replace(
+    "Member 4 & 8--10 & The decision rule, fixed rules, the cause & 1.5 min \\\\",
+    "Member 4 & 8--9 & The decision rule, fixed rules & 1.5 min \\\\",
+)
+t = t.replace(
+    "Member 5 & 11--13 & Text length, findings and limits, close & 1.5 min \\\\",
+    "Member 5 & 10--12 & The cause, text length, close & 1.5 min \\\\",
+)
 
 # cue cards
-t = t.replace(r"\subsection*{Member 4 \textnormal{\small (slides 8--10)}}",
-              r"\subsection*{Member 4 \textnormal{\small (slides 8--9)}}")
-t = t.replace(r"\subsection*{Member 5 \textnormal{\small (slides 11--13)}}",
-              r"\subsection*{Member 5 \textnormal{\small (slides 10--12)}}")
+t = t.replace(
+    r"\subsection*{Member 4 \textnormal{\small (slides 8--10)}}",
+    r"\subsection*{Member 4 \textnormal{\small (slides 8--9)}}",
+)
+t = t.replace(
+    r"\subsection*{Member 5 \textnormal{\small (slides 11--13)}}",
+    r"\subsection*{Member 5 \textnormal{\small (slides 10--12)}}",
+)
 
 p.write_text(t, encoding="utf-8")
 print("script re-mapped")
