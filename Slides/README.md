@@ -44,7 +44,7 @@ pdflatex -interaction=nonstopmode GPU_Server_Guide.tex
 
 | # | Slide | Main slide of | Figure on the slide |
 |---|---|---|---|
-| 1 | Energy cost of retrieval depth (title, team with IDs) | — intro, not counted | — |
+| 1 | Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation (title, team with IDs) | — intro, not counted | — |
 | 2 | How we measure energy per correct answer | Member 1 | `eq_estimand.png` |
 | 3 | The models, dataset and hardware we used | Member 1 | `fig_pipeline.png`, `fig_readers.png` |
 | 4 | Why every question is tested at all seven depths | Member 2 | `fig_sweep.png` |
