@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or its documentation, please cite it using the metadata below."
 type: software
-title: "Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation"
+title: "Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation with a Pre-Specified Test of Accuracy Loss"
 abstract: >-
   A research harness and decision-theoretic study of retrieval depth in
   retrieval-augmented generation. The project measures joules per correct answer

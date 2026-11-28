@@ -1,5 +1,5 @@
 {
-  "title": "Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation",
+  "title": "Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation with a Pre-Specified Test of Accuracy Loss",
   "description": "Research harness and decision-theoretic study of retrieval depth in retrieval-augmented generation. The release contains the P0-P4 experiment configurations, preregistration, registered run metadata, analysis outputs, paper sources, and reproducibility scripts. Raw SQuAD/HotpotQA text and raw run directories are not redistributed; the release publishes IDs, checksums, configs, prompts, predictions, and aggregate results.",
   "creators": [
     {
