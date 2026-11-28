@@ -237,7 +237,8 @@ gh release create v0.1.0 --title "v0.1.0 - Project scaffold" --notes "Initial sc
 
 Stop and report if: more than 2% of rows are invalid, the repeat CV exceeds 20%, the GPU clock
 stays below 50% of its starting value, a nonce-bearing request shows a prefix-cache hit, or the
-wall meter disagrees with the integration by more than 2×.
+two NVML paths disagree by more than 5% on the same block (the wall meter is waived under D-031,
+so this parity check is the only cross-check available).
 
 ## Clean-room reproduction check
 

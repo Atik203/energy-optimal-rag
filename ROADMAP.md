@@ -321,7 +321,27 @@ outputs, acceptance.
 
 ---
 
-## 5. Gates (G6–G10 exit gates; old K/G frozen as history)
+### Phases 11–16 — publishing push (planned 2026-11-29, DRAFT)
+
+Full plan and all pre-freeze covers: [`docs/archive/plans/2026-11-29-phase11-15.md`](docs/archive/plans/2026-11-29-phase11-15.md).
+One month, laptop primary, cloud only for accuracy arms.
+
+| Phase | Work | Hardware | Gate |
+|---|---|---|---|
+| P11 | 5,870 never-used SQuAD dev IDs, 5pp, block primary (the entire fresh tail) | laptop | G11 bound > −5pp, saving ≥20% |
+| P12 | 10,500 train IDs + seed ×2 + P2 block refix | laptop | G12 same sign, pooled sensitivity (no gate) |
+| P13 | Dense E5/BGE, 2 depths, descriptive | cloud 3060 12 GB | G13 descriptive DiD |
+| P14 | Same-family energy sensitivity, 500 paired Q | cloud 3060 12 GB | G14 CI lower bound > 0 (owner approval required) |
+| P15 | Paper, artifact, DOI, release | CPU | G15 repro + DOI |
+| P16 | NQ-open, 1,000 Q, scoped 1M-passage corpus | H200 accuracy-only | G16 shape, accuracy-only |
+
+Owner decisions D-A…D-F and 12 implementation prerequisites are listed in the plan;
+none is signed yet. Until they are, the plan is DRAFT, not frozen.
+
+## 5. Gates (G6-G10 exit gates; old K/G frozen as history)
+
+G11–G16 apply only to Phases 11–16 and are defined in the plan. G11/G11b/G11c are the only
+confirmatory objects; G13/G14/G16 are descriptive acceptance checks.
 
 | Gate | Phase | Criterion | Pass action |
 |---|---|---|---|
@@ -388,7 +408,10 @@ estimator. Do not train on P3 test IDs. Do not download weights, use paid APIs, 
 
 - Universal `k*`; frontier/API readers; dense-retriever *training*; multi-GPU/datacenter energy;
   carbon-optimal beyond a banded, explicitly illustrative conversion; production/SLO study.
-- 5 pp re-certification at ~7–16k pairs as the sole Q1 bet (exceeds budget, still null-prone).
+- 5 pp re-certification at ~7-16k pairs as the sole Q1 bet (exceeds budget, still null-prone).
+  **Amended 2026-11-29 (pending D-C):** the owner has asked for exactly this as the Phase 11–16
+  deliverable, with the fresh pool capped at 5,870 IDs. If D-C is signed, this line is superseded
+  by the plan linked in §4; if not, it stands and P11–P12 do not run.
 - **Probe-based** routing as a claim (a `k=0` probe costs ~34.8 J/correct vs ~7.3 J/correct of
   headroom). Pre-generation routing on free features is in scope and is Phase 8's primary test.
 - H200 energy via MIG (`power.draw = N/A`); 32k CPU-offload; raw-text redistribution.

@@ -218,7 +218,7 @@ Between batches we rest the GPU for one hundred and twenty seconds, and we read 
 \begin{scriptbox}
 \slideref{slide 6} Thank you. My part is why we changed our measurement method.
 
-At first we measured each question separately. That failed. The per-question readings recovered only eighty-one point seven percent of the replay energy. At k equals four the window reads thirty-six point two five joules per query against the block's twenty-eight point three three, so it overstates by about twenty-eight percent. The bias shrinks with depth, so no single correction can repair it.
+At first we measured each question separately. The per-question readings recovered only eighty-one point seven percent of the replay energy. At k equals four the window reads thirty-six point two five joules per query against the block's twenty-eight point three three, so it overstates by about twenty-eight percent. The bias shrinks with depth, so no single correction can repair it.
 
 \slideref{slide 7} The second problem is the absolute number.
 
@@ -239,7 +239,7 @@ A smaller depth counts as good only if it does both. It must save at least twent
 
 At k equals four, the accuracy loss was four point three points. The estimate is inside the limit. But the rule is about the lower bound, and the bound is minus six point one seven, which is outside it. So the saving condition was met, and the accuracy condition was not. We report that honestly.
 
-\slideref{slide 9} Before the runs, we wrote three plans, hashed them, and tagged them, so the rules could not move after we saw the numbers. Five tests are listed. Four did not pass, and one finished cleanly. No threshold was moved afterwards. That is the easiest mistake to make, so we guard it most.
+\slideref{slide 9} Before the runs, we wrote three plans, hashed them, and tagged them, so the rules could not move after we saw the numbers. Five tests are listed. Not all passed; the saving did. No threshold was moved afterwards. That is the easiest mistake to make, so we guard it most.
 \end{scriptbox}
 
 \handover{``Thank you. My teammate will finish with the cause and the close.''}

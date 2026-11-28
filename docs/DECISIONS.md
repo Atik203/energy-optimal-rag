@@ -800,7 +800,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
   CITATION/README still point at the published v0.2.1 record, which is correct until
   v0.3.0 mints.
 
-## D-039 - Router re-opened and resolved as a null (prereg-qc-router-v1)
+## D-040 - Router re-opened and resolved as a null (prereg-qc-router-v1)
 
 - **Date:** 2026-11-27
 - **Status:** accepted

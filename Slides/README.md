@@ -49,7 +49,7 @@ pdflatex -interaction=nonstopmode GPU_Server_Guide.tex
 | 3 | The models, dataset and hardware we used | Member 1 | `fig_pipeline.png`, `fig_readers.png` |
 | 4 | Why every question is tested at all seven depths | Member 2 | `fig_sweep.png` |
 | 5 | How we measure GPU energy in batches | Member 2 | `fig_block_timeline.png` |
-| 6 | Why single-question power readings were replaced | Member 3 | `fig_window_vs_block.png` |
+| 6 | Why every depth is calibrated against a block | Member 3 | `fig_window_vs_block.png` |
 | 7 | Why we report a ratio instead of absolute joules | Member 3 | `fig_drift.png` |
 | 8 | How we decide whether a smaller depth is good enough | Member 4 | `eq_savings.png`, `fig_margin.png` |
 | 9 | How the rules were fixed before results were seen | Member 4 | table |

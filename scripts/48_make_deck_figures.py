@@ -197,7 +197,7 @@ def fig_sweep() -> None:
         ax.spines[s].set_visible(False)
     ax.tick_params(length=0)
     ax.set_title(
-        "Each row is one question. The number is the run order (1 = first).",
+        "Each row is one question. Number = run order (1 = first, darker = later).",
         fontsize=11.5,
         color=MUTED,
         pad=10,

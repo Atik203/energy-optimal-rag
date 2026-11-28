@@ -1,5 +1,9 @@
 # Phase plans
 
+> **Superseded 2026-11-29:** the current plan of record is
+> [`2026-11-29-phase11-15.md`](archive/plans/2026-11-29-phase11-15.md) (Phases 11–16).
+> The Phase 7/8 sections below are kept as history only.
+
 ## Contents
 
 - [Phase 7 plan - Metrology identification (block estimator and falsified windows)](#phase-7-plan---metrology-identification-(block-estimator-and-falsified-windows))
