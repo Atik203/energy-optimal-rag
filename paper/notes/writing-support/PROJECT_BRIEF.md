@@ -4,18 +4,18 @@ Evidence base for drafting the energy-optimal-rag paper. Every material fact car
 pointer. Status labels: `logs` (measured), `code only`, `author`, `missing`.
 
 - **Last scanned:** 2026-11-18 (updated after the P2 analysis was registered and the paper was updated)
-- **Files read:** `README.md`, `ROADMAP.md`, `AGENTS.md`, `CITATION.cff`, `docs/P0_HARNESS_REPORT.md`,
-  `docs/P1_RESULTS.md`, `docs/MEASUREMENT.md`, `docs/PROTOCOL.md`, `docs/IMPLEMENTATION_PLAN.md`,
+- **Files read:** `README.md`, `ROADMAP.md`, `AGENTS.md`, `CITATION.cff`, `docs/archive/results/P0_HARNESS_REPORT.md`,
+  `docs/archive/results/P1_RESULTS.md`, `docs/MEASUREMENT.md`, `docs/PROTOCOL.md`, `docs/IMPLEMENTATION_PLAN.md`,
   `docs/DECISIONS.md`, `prereg/PREREGISTRATION.md`, `prereg/analysis_plan.md`,
   `prereg/FREEZE.md`, `prereg/amendments.md`, `analysis/README.md`,
-  `analysis/squad_qwen4b_p1/` (all outputs), `docs/paper/README.md` (previous and current),
+  `analysis/squad_qwen4b_p1/` (all outputs), `paper/notes/README.md` (previous and current),
   `data/README.md`, `configs/base.toml`, `configs/analysis/prereg.toml`,
   `configs/runs/squad_qwen4b.toml`, `runs/registry.csv`, `runs/squad_qwen4b_p1/` (manifest,
   blocks, repeat), `artifacts/ledger.csv`, `artifacts/claims_evidence.csv`,
   `scripts/*.py` argument parsers, `G:\HaluRISC\Journal_Paper\halurisc.tex` (format reference).
 - **Skimmed or skipped:** `src/rag_energy/` beyond the row-validity and analysis-writer paths;
-  `tests/`; `web/`; `docs/proposal.md`, `docs/RISKS.md`, `docs/DATA_CARD.md`,
-  `docs/RUNBOOK.md`; `data/manifest.json`; `artifacts/` contents beyond the three tracked CSVs.
+  `tests/`; `web/`; `docs/archive/proposal.md`, `docs/RISKS.md`, `docs/DATA_CARD.md`,
+  `docs/OPERATIONS.md`; `data/manifest.json`; `artifacts/` contents beyond the three tracked CSVs.
   Skipped because they do not bear on the supplement or the brief's open questions; the
   manifest and proposal should be read before drafting the main paper's data and related-work
   sections.
@@ -34,7 +34,7 @@ pointer. Status labels: `logs` (measured), `code only`, `author`, `missing`.
   P1 then failed to confirm the 5 pp policy: the one-sided lower bound is −6.17 pp, outside the
   −5 pp margin, so the static policy claim is a documented negative while the energy savings
   (58.17%) and the descriptive energy model replicate.
-  [docs/P1_RESULTS.md §2, §8; analysis/squad_qwen4b_p1/noninferiority.json]
+  [docs/archive/results/P1_RESULTS.md §2, §8; analysis/squad_qwen4b_p1/noninferiority.json]
 - **Objective.** Test a margin-indexed policy claim — 5 pp normalized-EM non-inferiority at
   `k = 4` versus `k = 32` with at least 20% energy savings — and report the identity
   diagnostic, the certification cost `N*`, and (later) the adaptive policy. The study does not
@@ -42,11 +42,11 @@ pointer. Status labels: `logs` (measured), `code only`, `author`, `missing`.
   [prereg/PREREGISTRATION.md §2; ROADMAP.md §1.3]
   The paper's contribution is therefore the measurement and decision framework plus a negative
   static-policy result; the adaptive direction is the remaining route to a positive policy
-  finding, and it is untested. [docs/P1_RESULTS.md §9–10; D-007]
+  finding, and it is untested. [docs/archive/results/P1_RESULTS.md §9–10; D-007]
 - **Article type.** Measurement plus decision theory, with a causal tax manipulation and an
   adaptive-policy arm. Target venue is not stated in the repository; the format follows the
   reference manuscript `G:\HaluRISC\Journal_Paper\halurisc.tex` (Elsevier CAS).
-  [docs/paper/FORMAT.md §1; docs/paper/README.md §File map]
+  [paper/notes/FORMAT.md §1; paper/notes/README.md §File map]
 
 ## 2. Data
 
@@ -55,10 +55,10 @@ pointer. Status labels: `logs` (measured), `code only`, `author`, `missing`.
   [prereg/PREREGISTRATION.md §3; configs/runs/squad_qwen4b.toml]
 - **Corpus.** 20,958 unique contexts and 45,651 70-word passages, built from the SQuAD train and
   dev files (dev alone has 10,570 questions and about 2,067 paragraphs); contexts truncated to
-  256 words before chunking. [data/README.md §Datasets; docs/P0_HARNESS_REPORT.md §1]
+  256 words before chunking. [data/README.md §Datasets; docs/archive/results/P0_HARNESS_REPORT.md §1]
 - **Splits.** 200 P0 / 1,000 P1 / 500 replication / 200 boundary / 200 context / 150 tax.
   P0 is disjoint from P1; the nested arms are disjoint; IDs and per-split SHA-256 are tracked,
-  never text. [docs/P0_HARNESS_REPORT.md §1; D-015]
+  never text. [docs/archive/results/P0_HARNESS_REPORT.md §1; D-015]
 - **Secondary.** HotpotQA distractor dev, `n = 500`, `k ∈ {0,1,2,4,8,10}`, 10 paragraphs per
   question (2 gold, 8 distractors). [prereg/PREREGISTRATION.md §3; data/README.md §Datasets]
 - **Licence and release.** SQuAD and HotpotQA are CC BY-SA 4.0 and are not redistributed; only
@@ -102,24 +102,24 @@ pointer. Status labels: `logs` (measured), `code only`, `author`, `missing`.
 5. Repeat block at `k = 8`; write `repeat.json`. `scripts/04b_repeat_cv.py`.
 6. Analyze the raw CSV; write `analysis/<run_id>/`. `scripts/05_analyze.py --run-id …`.
 7. Generate paper tables and figures from the analysis output; map each number in
-   `artifacts/claims_evidence.csv`. `tools/paper/scripts/make_tables.py` and
-   `tools/paper/scripts/make_figures.py` emit `\input` fragments and PNGs from the registered run and
-   analysis outputs. [analysis/README.md §Rules; docs/paper/README.md §Tables and figures]
+   `artifacts/claims_evidence.csv`. `paper/tools/scripts/make_tables.py` and
+   `paper/tools/scripts/make_figures.py` emit `\input` fragments and PNGs from the registered run and
+   analysis outputs. [analysis/README.md §Rules; paper/notes/README.md §Tables and figures]
 
 ## 5. Experiments
 
 | Arm | n | Depths | Reader | Status | Source |
 |---|---:|---|---|---|---|
-| P0 golden harness | 200 | 0–32 | qwen3.5:4b | **FAIL** (block calibration) | docs/P0_HARNESS_REPORT.md |
-| P1 primary | 1,000 | 0–32 | qwen3.5:4b | **COMPLETE, NOT SUPPORTED** | runs/registry.csv; docs/P1_RESULTS.md |
-| Replication (H7) | 500 | 0–32 | Qwen2.5-1.5B-Instruct | **COMPLETE, H7 NOT SUPPORTED** | docs/P2_RESULTS.md |
-| Exploratory reader | 500 | 0–32 | Llama 3.2 3B Instruct, Q4, 4k | **COMPLETE, exploratory** | docs/P2_RESULTS_LLAMA.md |
-| HotpotQA distractor | 500 | 0–10 | qwen3.5:4b | **COMPLETE, H7 SUPPORTED** | docs/P2_RESULTS_HOTPOT.md |
+| P0 golden harness | 200 | 0–32 | qwen3.5:4b | **FAIL** (block calibration) | docs/archive/results/P0_HARNESS_REPORT.md |
+| P1 primary | 1,000 | 0–32 | qwen3.5:4b | **COMPLETE, NOT SUPPORTED** | runs/registry.csv; docs/archive/results/P1_RESULTS.md |
+| Replication (H7) | 500 | 0–32 | Qwen2.5-1.5B-Instruct | **COMPLETE, H7 NOT SUPPORTED** | docs/archive/results/P2_RESULTS.md |
+| Exploratory reader | 500 | 0–32 | Llama 3.2 3B Instruct, Q4, 4k | **COMPLETE, exploratory** | docs/archive/results/P2_RESULTS_LLAMA.md |
+| HotpotQA distractor | 500 | 0–10 | qwen3.5:4b | **COMPLETE, H7 SUPPORTED** | docs/archive/results/P2_RESULTS_HOTPOT.md |
 | Boundary probe | 200 | 32,48,64 | qwen3.5:4b, 8k | **COMPLETE, no cliff** | analysis/boundary_qwen4b_p2 |
 | Context-budget probe | 200 | 32,48,64 | qwen3.5:4b, 16k, plus 4k control | **COMPLETE, no accuracy gain** | analysis/squad_qwen4b_ctx16k_p2 |
-| Energy taxes | 150 each | 0–32 | qwen3.5:4b | **COMPLETE, inconclusive** | docs/P2_RESULTS_TAXES.md |
-| P3 policy | 608/206/186 | 0-32 | qwen3.5:4b (P1 rows) | **COMPLETE, G4 NOT SUPPORTED** | docs/P3_RESULTS.md |
-| P4 theory validation | 4 arms | all | mixed | **COMPLETE, coverage model rejected** | docs/P4_RESULTS.md |
+| Energy taxes | 150 each | 0–32 | qwen3.5:4b | **COMPLETE, inconclusive** | docs/archive/results/P2_RESULTS_TAXES.md |
+| P3 policy | 608/206/186 | 0-32 | qwen3.5:4b (P1 rows) | **COMPLETE, G4 NOT SUPPORTED** | docs/archive/results/P3_RESULTS.md |
+| P4 theory validation | 4 arms | all | mixed | **COMPLETE, coverage model rejected** | docs/archive/results/P4_RESULTS.md |
 | Formal theory | --- | --- | --- | **COMPLETE, appendix A** | paper/theory_appendix.tex |
 | Inference layer | 1,000 | 4 vs 32 | --- | **COMPLETE, exploratory** | analysis/inference/p1.json |
 | Simulations S1-S3 | synthetic | --- | --- | **COMPLETE** | analysis/simulations/ |
@@ -135,8 +135,8 @@ gap; `N*`. No multiplicity correction for the single primary test. [prereg/analy
 
 | Result | Value | Source | Status |
 |---|---|---|---|
-| `E(1)` pilot | 45.5 J/correct | docs/PILOT_EVIDENCE.md; artifacts/claims_evidence.csv C-002 | pilot |
-| `E(32)` pilot | 157.1 J/correct | docs/PILOT_EVIDENCE.md; C-003 | pilot |
+| `E(1)` pilot | 45.5 J/correct | docs/archive/results/PILOT_EVIDENCE.md; artifacts/claims_evidence.csv C-002 | pilot |
+| `E(32)` pilot | 157.1 J/correct | docs/archive/results/PILOT_EVIDENCE.md; C-003 | pilot |
 | `E(32)/E(1)` pilot | 3.45× | README.md §Status; C-004 | pilot |
 | Affine fit pilot | `J(k) = 15.74 + 2.283k`, `R² = 0.9990` | ROADMAP.md §1.1; C-005 | pilot |
 | Accuracy pilot | `A_EM` 0.395 (`k=1`) → 0.570 (`k=32`); flat 0.520–0.535 at `k=4–16` | ROADMAP.md §1.1 | pilot |
@@ -147,12 +147,12 @@ gap; `N*`. No multiplicity correction for the single primary test. [prereg/analy
 | Static 2 pp pilot | `k* = 32` boundary, `P = 0.61` | ROADMAP.md §1.1; D-003 | pilot, dead |
 | 5 pp pilot | `k = 4`, 69.3% savings, `N* = 876`; `P = .537` | ROADMAP.md §1.1; D-010 | pilot signal, not certified |
 | Oracle gain pilot | 78.8%, upper bound | ROADMAP.md §1.1; D-007 | pilot, bound |
-| P0 clean sweep | 1,400/1,400 rows, 0 invalid, idle CV 1.12% | docs/P0_HARNESS_REPORT.md §6 | logs, uncalibrated |
-| P0 block factor | `k=0` `factor_csv = 0.7944` | docs/P0_HARNESS_REPORT.md §6 | logs, FAIL |
-| P0 uncalibrated anchors | `J(1)=15.18`, `J(4)=19.80`, `J(32)=76.15`; `a=11.1023`, `b=2.0225`, `R²=0.9941` | docs/P0_HARNESS_REPORT.md §2 | logs, not adjudicable |
-| P1 rows and invalidity | 7,000/7,000 rows, 0 invalid; 1,000 questions at all 7 depths | analysis/squad_qwen4b_p1/metadata.json; docs/P1_RESULTS.md §1 | logs |
+| P0 clean sweep | 1,400/1,400 rows, 0 invalid, idle CV 1.12% | docs/archive/results/P0_HARNESS_REPORT.md §6 | logs, uncalibrated |
+| P0 block factor | `k=0` `factor_csv = 0.7944` | docs/archive/results/P0_HARNESS_REPORT.md §6 | logs, FAIL |
+| P0 uncalibrated anchors | `J(1)=15.18`, `J(4)=19.80`, `J(32)=76.15`; `a=11.1023`, `b=2.0225`, `R²=0.9941` | docs/archive/results/P0_HARNESS_REPORT.md §2 | logs, not adjudicable |
+| P1 rows and invalidity | 7,000/7,000 rows, 0 invalid; 1,000 questions at all 7 depths | analysis/squad_qwen4b_p1/metadata.json; docs/archive/results/P1_RESULTS.md §1 | logs |
 | P1 calibration | All 7 factors pass: 0.8089, 1.2506, 1.2403, 1.3111, 1.2902, 1.2143, 1.0587 | runs/squad_qwen4b_p1/blocks.json | logs |
-| P1 idle and repeat | 15.794 W, CV 1.23%; repeat median 2.81%, max 18.44%, MDE 5.62% | blocks.json; repeat.json; docs/P1_RESULTS.md §1 | logs |
+| P1 idle and repeat | 15.794 W, CV 1.23%; repeat median 2.81%, max 18.44%, MDE 5.62% | blocks.json; repeat.json; docs/archive/results/P1_RESULTS.md §1 | logs |
 | P1 primary 5 pp | `A(4)=0.450`, `A(32)=0.493`, diff −4.30 pp, lower −6.17 pp, `p=0.2691`, b/c 44/87 | noninferiority.json; C-025 | **not supported** |
 | P1 savings | 58.17%, 95% CI [56.02, 60.14] | noninferiority.json; C-026 | supported (descriptive) |
 | P1 affine fit | `J(k)=24.0759+2.2772k`, `R²=0.9714`, lack-of-fit `p=0.2813` | fit.json; C-027 | H1 supported |
@@ -160,10 +160,10 @@ gap; `N*`. No multiplicity correction for the single primary test. [prereg/analy
 | P1 identity gap | `Δ(4)=+0.2004` [0.1677, 0.2320]; `Δ(32)=0.703` | identity.csv; C-029 | H3 not supported |
 | P1 certification | `N*=6,189` [5,697, 6,748]; `C_cert=311,992` J | certification.json | descriptive |
 | P1 selection and gates | `k*=4`, `P(k* optimal)=0.7244`; K1 K2 K4 K7 pass, K3 K5 fail; G1 G2 fail, G3 pass | gates.json; bootstrap.json | adjudicated |
-| P2 Qwen rows | 3,500/3,500 rows, 0 invalid | runs/registry.csv; docs/P2_RESULTS.md | logs |
+| P2 Qwen rows | 3,500/3,500 rows, 0 invalid | runs/registry.csv; docs/archive/results/P2_RESULTS.md | logs |
 | P2 Qwen H7 | `A(4)=0.360`, `A(32)=0.340`, diff +2.00 pp, upper +4.90 pp | analysis/squad_qwen15b_p2/direction.json; C-030 | **not supported** |
 | P2 Qwen calibration | 4/7 factors pass; repeat CV max 80.15% | runs/squad_qwen15b_p2/blocks.json; repeat.json | energy uncalibrated |
-| P2 Hotpot rows | 3,000/3,000 rows, 0 invalid | runs/registry.csv; docs/P2_RESULTS_HOTPOT.md | logs |
+| P2 Hotpot rows | 3,000/3,000 rows, 0 invalid | runs/registry.csv; docs/archive/results/P2_RESULTS_HOTPOT.md | logs |
 | P2 Hotpot H7 | `A(4)=0.410`, `A(10)=0.518`, diff −10.80 pp, upper −8.00 pp | analysis/hotpot_qwen4b_p2/direction.json; C-033 | **supported** |
 | P2 Hotpot calibration | 6/7 factors pass (k=0 miss); repeat CV max 6.77% | runs/hotpot_qwen4b_p2/blocks.json; repeat.json | energy uncalibrated |
 | P2 Hotpot recall | 0.732 at k=4, 0.902 at k=8, 1.000 at k=10 | analysis/hotpot_qwen4b_p2_retrieval_recall.json | descriptive |
@@ -185,19 +185,19 @@ gap; `N*`. No multiplicity correction for the single primary test. [prereg/analy
 
 | Claim | Status | Evidence | Promotion condition |
 |---|---|---|---|
-| The energy–depth tradeoff is steep under the pilot conditions. | Supported (pilot) | docs/PILOT_EVIDENCE.md; C-002–C-004 | None; pilot only |
+| The energy–depth tradeoff is steep under the pilot conditions. | Supported (pilot) | docs/archive/results/PILOT_EVIDENCE.md; C-002–C-004 | None; pilot only |
 | Energy is affine in depth with `R² ≥ 0.95`. | **Supported (P1): H1** | analysis/squad_qwen4b_p1/fit.json; C-027 | None; confirmed |
-| At a 5 pp margin, `k = 4` is non-inferior to `k = 32` and saves ≥20%. | **Not supported (P1)** | analysis/squad_qwen4b_p1/noninferiority.json; C-025; docs/P1_RESULTS.md §2 | None; reported as a negative |
+| At a 5 pp margin, `k = 4` is non-inferior to `k = 32` and saves ≥20%. | **Not supported (P1)** | analysis/squad_qwen4b_p1/noninferiority.json; C-025; docs/archive/results/P1_RESULTS.md §2 | None; reported as a negative |
 | At `k = 4` the calibrated saving is 58.17% [56.02, 60.14]. | Supported (descriptive) | C-026; estimates.csv | Not a certified saving |
 | The optimal-depth identity holds at an interior depth and flags over-retrieval at `k = 32`. | **Not supported at `k=4`** (gap +0.2004, CI excludes 0); flags `k=32` (gap 0.703) | identity.csv; C-029 | Diagnostic only; no promotion |
-| The coverage model describes `A(k)` generally. | **Rejected** on 3/4 arms (R² 0.097–0.879) | analysis/p4/p4.json; docs/P4_RESULTS.md | No model-based claim |
+| The coverage model describes `A(k)` generally. | **Rejected** on 3/4 arms (R² 0.097–0.879) | analysis/p4/p4.json; docs/archive/results/P4_RESULTS.md | No model-based claim |
 | Greedy search is safe because `A(k)` is monotone. | **Rejected** on Qwen and Llama (non-monotone) | analysis/p4/p4.json | Global search or monotonicity check required |
 | Absolute `J`, `E`, `N*`, `S(k)` for P1. | **Claimable**: all seven block factors passed | runs/squad_qwen4b_p1/blocks.json; prereg §4.1 | Calibrated, with the `k=0` 0.8089 caveat |
-| A query-conditional policy captures ≥50% of a ≥20% oracle gap. | **Not supported (P3)**: matched oracle 28.64%, policy capture -2.46% | docs/P3_RESULTS.md; analysis/policy/policy.json; C-039–C-040 | No adaptive claim |
-| H7 direction replicates on Qwen2.5-1.5B or HotpotQA. | **Mixed**: Qwen not supported (+2.00 pp), HotpotQA supported (−10.80 pp) | docs/P2_RESULTS.md; docs/P2_RESULTS_HOTPOT.md; C-030, C-033 | G5 satisfied via HotpotQA; Qwen arm does not replicate |
+| A query-conditional policy captures ≥50% of a ≥20% oracle gap. | **Not supported (P3)**: matched oracle 28.64%, policy capture -2.46% | docs/archive/results/P3_RESULTS.md; analysis/policy/policy.json; C-039–C-040 | No adaptive claim |
+| H7 direction replicates on Qwen2.5-1.5B or HotpotQA. | **Mixed**: Qwen not supported (+2.00 pp), HotpotQA supported (−10.80 pp) | docs/archive/results/P2_RESULTS.md; docs/archive/results/P2_RESULTS_HOTPOT.md; C-030, C-033 | G5 satisfied via HotpotQA; Qwen arm does not replicate |
 | Llama 3B / 16k context probe change H7 or G5. | No | prereg §2; D-012–D-013 | Prohibited post-outcome |
 | H200 energy result. | No energy claim possible | prereg §2; MEASUREMENT §12 | Prohibited |
-| P0 reproduces the pilot energy curve. | No: P0 FAIL | docs/P0_HARNESS_REPORT.md §4 | Not a paper claim |
+| P0 reproduces the pilot energy curve. | No: P0 FAIL | docs/archive/results/P0_HARNESS_REPORT.md §4 | Not a paper claim |
 
 ## 8. Terminology lock
 
@@ -225,14 +225,14 @@ gap; `N*`. No multiplicity correction for the single primary test. [prereg/analy
 | P1 registry notes retain an early `idle CV 0.2352 exceeds 0.20` warning, while the final run records 15.794 W at CV 1.23% and completed 7,000 rows | runs/registry.csv (P1 row) vs runs/squad_qwen4b_p1/blocks.json and analysis metadata | blocks.json and the analysis metadata for the final measurement | No: the note is stale; quote the final idle only, not the early warning |
 | `P = .537` for the 5 pp selection | README.md §Claim boundary; ROADMAP.md §1.1; D-010 | Neither until resolved | Yes: selection probability or p-value? P1 supersedes its use, but the pilot wording still needs an answer |
 | "P1 deferred" vs "P1 started" | D-021 vs D-022/D-023 | D-022/D-023 | No: supersession is logged; use D-022 wording |
-| "The run is still invalid on the calibration failure and the 46.4% idle CV" | docs/P0_HARNESS_REPORT.md §2 | Read as the first run; `_r3` had 1.12% CV | No, but quote carefully: `_r3` is invalid for calibration, not for idle |
-| "LaTeX and BibTeX arrive in P5" | old docs/paper/README.md | Superseded | No: supplement exists; update is done |
+| "The run is still invalid on the calibration failure and the 46.4% idle CV" | docs/archive/results/P0_HARNESS_REPORT.md §2 | Read as the first run; `_r3` had 1.12% CV | No, but quote carefully: `_r3` is invalid for calibration, not for idle |
+| "LaTeX and BibTeX arrive in P5" | old paper/notes/README.md | Superseded | No: supplement exists; update is done |
 | Paper author list: one author in CITATION.cff, four authors in the reference manuscript | CITATION.cff vs G:\HaluRISC\Journal_Paper\halurisc.tex | CITATION.cff is this project's record | Yes: confirm the author list, affiliations, corresponding author |
 
 ## 10. Venue and supervisor constraints
 
 - **Template.** Elsevier CAS (`cas-sc`), copied from the reference manuscript. No venue is named
-  in the repository. [docs/paper/FORMAT.md]
+  in the repository. [paper/notes/FORMAT.md]
 - **Length, citation style, word limit.** Not stated. Numeric citations follow the reference
   (`elsarticle-num`). `[missing — author to confirm]`
 - **AI-use policy and supervisor writing guide.** Not present in the repository. The authorship

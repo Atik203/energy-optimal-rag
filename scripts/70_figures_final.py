@@ -103,7 +103,9 @@ def estimates(rel: str, drop_zero: bool = True) -> list[dict]:
             k = int(r["k"])
             if drop_zero and k == 0:
                 continue
-            rows.append({"k": k, "acc": float(r["accuracy"]), "epc": float(r.get("e_per_correct", 0) or 0)})
+            rows.append(
+                {"k": k, "acc": float(r["accuracy"]), "epc": float(r.get("e_per_correct", 0) or 0)}
+            )
     return rows
 
 
@@ -114,26 +116,112 @@ def fig_pipeline() -> None:
     ax.set_ylim(0, 34)
     ax.axis("off")
 
-    stages = [("Question", "SQuAD"), ("Retrieve", "BM25"), ("Prompt", "k = 0-32"), ("Reader", "4-bit"), ("Score", "exact")]
+    stages = [
+        ("Question", "SQuAD"),
+        ("Retrieve", "BM25"),
+        ("Prompt", "k = 0-32"),
+        ("Reader", "4-bit"),
+        ("Score", "exact"),
+    ]
     xs = [1.0, 21.0, 41.0, 61.0, 81.0]
     w, h, y0 = 18.0, 14.0, 14.5
-    for x, (head, sub) in zip(xs, stages):
-        ax.add_patch(Rectangle((x, y0), w, h, facecolor="white", edgecolor=FOREST, linewidth=1.8, zorder=3))
-        ax.text(x + w / 2, y0 + h * 0.66, head, ha="center", va="center", fontsize=BASE, fontweight="bold", color=INK, zorder=4)
-        ax.text(x + w / 2, y0 + h * 0.28, sub, ha="center", va="center", fontsize=BASE - 1, color=MUTED, zorder=4)
+    for x, (head, sub) in zip(xs, stages, strict=False):
+        ax.add_patch(
+            Rectangle((x, y0), w, h, facecolor="white", edgecolor=FOREST, linewidth=1.8, zorder=3)
+        )
+        ax.text(
+            x + w / 2,
+            y0 + h * 0.66,
+            head,
+            ha="center",
+            va="center",
+            fontsize=BASE,
+            fontweight="bold",
+            color=INK,
+            zorder=4,
+        )
+        ax.text(
+            x + w / 2,
+            y0 + h * 0.28,
+            sub,
+            ha="center",
+            va="center",
+            fontsize=BASE - 1,
+            color=MUTED,
+            zorder=4,
+        )
     for i in range(4):
-        ax.add_patch(FancyArrowPatch((xs[i] + w, y0 + h / 2), (xs[i + 1], y0 + h / 2), arrowstyle="-|>",
-                                     mutation_scale=12, color=TEAL, linewidth=1.6, zorder=5))
+        ax.add_patch(
+            FancyArrowPatch(
+                (xs[i] + w, y0 + h / 2),
+                (xs[i + 1], y0 + h / 2),
+                arrowstyle="-|>",
+                mutation_scale=12,
+                color=TEAL,
+                linewidth=1.6,
+                zorder=5,
+            )
+        )
 
-    ax.add_patch(Rectangle((61.0, 9.6), 38.0, 3.2, facecolor="#DFF0E8", edgecolor=TEAL, linewidth=1.0, zorder=2))
-    ax.text(80.0, 11.2, "GPU power measured", ha="center", va="center", fontsize=BASE - 1, color=FOREST,
-            fontweight="bold", zorder=6)
-    ax.text(30.0, 11.2, "CPU only", ha="center", va="center", fontsize=BASE - 1, color=AMBER, style="italic")
+    ax.add_patch(
+        Rectangle(
+            (61.0, 9.6), 38.0, 3.2, facecolor="#DFF0E8", edgecolor=TEAL, linewidth=1.0, zorder=2
+        )
+    )
+    ax.text(
+        80.0,
+        11.2,
+        "GPU power measured",
+        ha="center",
+        va="center",
+        fontsize=BASE - 1,
+        color=FOREST,
+        fontweight="bold",
+        zorder=6,
+    )
+    ax.text(
+        30.0,
+        11.2,
+        "CPU only",
+        ha="center",
+        va="center",
+        fontsize=BASE - 1,
+        color=AMBER,
+        style="italic",
+    )
 
-    ax.add_patch(Rectangle((66.0, 1.6), 28.0, 6.4, facecolor="#EEF5F1", edgecolor=TEAL, linewidth=1.2, zorder=3))
-    ax.text(80.0, 5.9, "NVML sensor", ha="center", va="center", fontsize=BASE - 1, fontweight="bold", color=FOREST, zorder=4)
-    ax.text(80.0, 3.1, "every 100 ms", ha="center", va="center", fontsize=BASE - 2, color=MUTED, zorder=4)
-    ax.annotate("", xy=(80.0, 9.3), xytext=(80.0, 8.2), arrowprops=dict(arrowstyle="-|>", color=TEAL, linewidth=1.2))
+    ax.add_patch(
+        Rectangle(
+            (66.0, 1.6), 28.0, 6.4, facecolor="#EEF5F1", edgecolor=TEAL, linewidth=1.2, zorder=3
+        )
+    )
+    ax.text(
+        80.0,
+        5.9,
+        "NVML sensor",
+        ha="center",
+        va="center",
+        fontsize=BASE - 1,
+        fontweight="bold",
+        color=FOREST,
+        zorder=4,
+    )
+    ax.text(
+        80.0,
+        3.1,
+        "every 100 ms",
+        ha="center",
+        va="center",
+        fontsize=BASE - 2,
+        color=MUTED,
+        zorder=4,
+    )
+    ax.annotate(
+        "",
+        xy=(80.0, 9.3),
+        xytext=(80.0, 8.2),
+        arrowprops=dict(arrowstyle="-|>", color=TEAL, linewidth=1.2),
+    )
 
     _save(fig, "fig_pipeline")
 
@@ -147,8 +235,16 @@ def fig_readers() -> None:
     ]
     for label, rel, colour, marker, style in arms:
         rows = estimates(rel)
-        ax.plot([r["k"] for r in rows], [100 * r["acc"] for r in rows], marker=marker, markersize=5,
-                linewidth=2.0, color=colour, linestyle=style, label=label)
+        ax.plot(
+            [r["k"] for r in rows],
+            [100 * r["acc"] for r in rows],
+            marker=marker,
+            markersize=5,
+            linewidth=2.0,
+            color=colour,
+            linestyle=style,
+            label=label,
+        )
     ax.set_xlabel("depth k", fontsize=BASE)
     ax.set_ylabel("accuracy (%)", fontsize=BASE)
     ax.set_xticks([1, 2, 4, 8, 16, 32])
@@ -169,9 +265,21 @@ def fig_sweep() -> None:
         for c, _k in enumerate(ks):
             order = (c + rng[r]) % len(ks)
             alpha = 0.18 + 0.42 * (order / (len(ks) - 1))
-            ax.add_patch(Rectangle((c + 0.05, r + 0.05), 0.90, 0.90, facecolor=TEAL, alpha=alpha, edgecolor="none"))
-            ax.text(c + 0.5, r + 0.5, str(order + 1), ha="center", va="center", fontsize=BASE - 1,
-                    color=INK, fontweight="bold")
+            ax.add_patch(
+                Rectangle(
+                    (c + 0.05, r + 0.05), 0.90, 0.90, facecolor=TEAL, alpha=alpha, edgecolor="none"
+                )
+            )
+            ax.text(
+                c + 0.5,
+                r + 0.5,
+                str(order + 1),
+                ha="center",
+                va="center",
+                fontsize=BASE - 1,
+                color=INK,
+                fontweight="bold",
+            )
     ax.set_xlim(0, len(ks))
     ax.set_ylim(0, nrows)
     ax.set_xticks([i + 0.5 for i in range(len(ks))])
@@ -193,22 +301,75 @@ def fig_block_timeline() -> None:
     blocks = [(2, 16), (20, 16), (38, 16), (56, 16), (74, 16)]
     for i, (x, w) in enumerate(blocks):
         ax.add_patch(Rectangle((x, 7), w, 9, facecolor="#D8E9E2", edgecolor=TEAL, linewidth=1.2))
-        ax.text(x + w / 2, 12.4, f"batch {i + 1}", ha="center", va="center", fontsize=BASE, fontweight="bold", color=FOREST)
-        ax.text(x + w / 2, 9.4, "200 questions", ha="center", va="center", fontsize=BASE - 2, color=MUTED)
+        ax.text(
+            x + w / 2,
+            12.4,
+            f"batch {i + 1}",
+            ha="center",
+            va="center",
+            fontsize=BASE,
+            fontweight="bold",
+            color=FOREST,
+        )
+        ax.text(
+            x + w / 2,
+            9.4,
+            "200 questions",
+            ha="center",
+            va="center",
+            fontsize=BASE - 2,
+            color=MUTED,
+        )
         if i < 4:
-            ax.add_patch(Rectangle((x + w, 7), 2, 9, facecolor="white", edgecolor=GRIDC, linewidth=0.8, hatch="//"))
-            ax.text(x + w + 1, 11.5, "rest\n120 s", ha="center", va="center", fontsize=BASE - 2, color=MUTED)
-    ax.annotate("", xy=(2, 18.4), xytext=(18, 18.4), arrowprops=dict(arrowstyle="<|-|>", color=AMBER, linewidth=1.4))
-    ax.text(10, 20.4, "one energy window", ha="center", fontsize=BASE - 1, color=AMBER, fontweight="bold")
-    ax.text(50, 2.6, "idle power read from the end of each rest, so the GPU is cool and steady",
-            ha="center", fontsize=BASE - 2, color=MUTED)
+            ax.add_patch(
+                Rectangle(
+                    (x + w, 7), 2, 9, facecolor="white", edgecolor=GRIDC, linewidth=0.8, hatch="//"
+                )
+            )
+            ax.text(
+                x + w + 1,
+                11.5,
+                "rest\n120 s",
+                ha="center",
+                va="center",
+                fontsize=BASE - 2,
+                color=MUTED,
+            )
+    ax.annotate(
+        "",
+        xy=(2, 18.4),
+        xytext=(18, 18.4),
+        arrowprops=dict(arrowstyle="<|-|>", color=AMBER, linewidth=1.4),
+    )
+    ax.text(
+        10,
+        20.4,
+        "one energy window",
+        ha="center",
+        fontsize=BASE - 1,
+        color=AMBER,
+        fontweight="bold",
+    )
+    ax.text(
+        50,
+        2.6,
+        "idle power read from the end of each rest, so the GPU is cool and steady",
+        ha="center",
+        fontsize=BASE - 2,
+        color=MUTED,
+    )
     _save(fig, "fig_block_timeline")
 
 
 def fig_window_vs_block() -> None:
     fig, axes, _, _ = _setup("fig_window_vs_block")
-    fig, axes = plt.subplots(2, 1, figsize=(SIZES["fig_window_vs_block"][0] / 72, SIZES["fig_window_vs_block"][1] / 72),
-                             sharex=True, sharey=True)
+    fig, axes = plt.subplots(
+        2,
+        1,
+        figsize=(SIZES["fig_window_vs_block"][0] / 72, SIZES["fig_window_vs_block"][1] / 72),
+        sharex=True,
+        sharey=True,
+    )
     xs = [i / 200 * 10 for i in range(201)]
     ys = [3.0 + 4.2 * (1 - math.exp(-((x - 0.55) ** 2) / 0.9)) for x in xs]
     segs = [(0.6, 1.5), (1.7, 2.6), (2.8, 3.7)]
@@ -216,16 +377,56 @@ def fig_window_vs_block() -> None:
     ax = axes[0]
     ax.plot(xs, ys, color=FOREST, linewidth=2.0, zorder=3)
     for a, b in segs:
-        ax.add_patch(Rectangle((a, 0), b - a, 7.2, facecolor=AMBER, alpha=0.25, edgecolor=AMBER, linewidth=1.0, zorder=2))
+        ax.add_patch(
+            Rectangle(
+                (a, 0),
+                b - a,
+                7.2,
+                facecolor=AMBER,
+                alpha=0.25,
+                edgecolor=AMBER,
+                linewidth=1.0,
+                zorder=2,
+            )
+        )
     for a, b in [(1.5, 1.7), (2.6, 2.8)]:
-        ax.add_patch(Rectangle((a, 0), b - a, 7.2, facecolor="white", edgecolor=AMBER, linewidth=1.0, hatch="///", zorder=4))
-    ax.set_title("one window per question: gaps are lost", fontsize=BASE, color=AMBER, loc="left", pad=4, fontweight="bold")
+        ax.add_patch(
+            Rectangle(
+                (a, 0),
+                b - a,
+                7.2,
+                facecolor="white",
+                edgecolor=AMBER,
+                linewidth=1.0,
+                hatch="///",
+                zorder=4,
+            )
+        )
+    ax.set_title(
+        "one window per question: gaps are lost",
+        fontsize=BASE,
+        color=AMBER,
+        loc="left",
+        pad=4,
+        fontweight="bold",
+    )
     ax.set_ylabel("power", fontsize=BASE - 1)
 
     ax = axes[1]
     ax.plot(xs, ys, color=FOREST, linewidth=2.0, zorder=3)
-    ax.add_patch(Rectangle((0.6, 0), 3.1, 7.2, facecolor=TEAL, alpha=0.22, edgecolor=TEAL, linewidth=1.4, zorder=2))
-    ax.set_title("one window per batch: every gap counted", fontsize=BASE, color=TEAL, loc="left", pad=4, fontweight="bold")
+    ax.add_patch(
+        Rectangle(
+            (0.6, 0), 3.1, 7.2, facecolor=TEAL, alpha=0.22, edgecolor=TEAL, linewidth=1.4, zorder=2
+        )
+    )
+    ax.set_title(
+        "one window per batch: every gap counted",
+        fontsize=BASE,
+        color=TEAL,
+        loc="left",
+        pad=4,
+        fontweight="bold",
+    )
     ax.set_ylabel("power", fontsize=BASE - 1)
     ax.set_xlabel("time within one batch", fontsize=BASE - 1)
     ax.set_xlim(0, 10)
@@ -308,15 +509,29 @@ def fig_rq() -> None:
 
 def fig_dose() -> None:
     fig, ax, _, _ = _setup("fig_dose")
-    d = json.loads((ROOT / "analysis" / "qc_distractor" / "dose_curve.json").read_text(encoding="utf-8"))
+    d = json.loads(
+        (ROOT / "analysis" / "qc_distractor" / "dose_curve.json").read_text(encoding="utf-8")
+    )
     per = d["per_dose"]
     doses = sorted(per, key=int)
     acc = [100 * per[k]["accuracy"] for k in doses]
     lo = [100 * per[k]["wilson_ci95"][0] for k in doses]
     hi = [100 * per[k]["wilson_ci95"][1] for k in doses]
     xs = list(range(len(doses)))
-    ax.errorbar(xs, acc, yerr=[[a - l for a, l in zip(acc, lo)], [h - a for a, h in zip(acc, hi)]],
-                fmt="o-", color=TEAL, linewidth=2.0, markersize=6, capsize=3, ecolor=MUTED)
+    ax.errorbar(
+        xs,
+        acc,
+        yerr=[
+            [a - lw for a, lw in zip(acc, lo, strict=False)],
+            [h - a for a, h in zip(acc, hi, strict=False)],
+        ],
+        fmt="o-",
+        color=TEAL,
+        linewidth=2.0,
+        markersize=6,
+        capsize=3,
+        ecolor=MUTED,
+    )
     ax.set_xticks(xs)
     ax.set_xticklabels([str(k) for k in doses], fontsize=BASE - 1)
     ax.set_xlabel("distractors added", fontsize=BASE)
@@ -348,14 +563,21 @@ def fig_token() -> None:
 
 def fig_savings_forest() -> None:
     fig, ax, _, _ = _setup("fig_savings_forest")
-    blk = json.loads((ROOT / "analysis" / "measurement_hardening" / "squad_qwen4b_p7_blocks_full"
-                      / "estimates.json").read_text(encoding="utf-8"))["savings"]
+    blk = json.loads(
+        (
+            ROOT
+            / "analysis"
+            / "measurement_hardening"
+            / "squad_qwen4b_p7_blocks_full"
+            / "estimates.json"
+        ).read_text(encoding="utf-8")
+    )["savings"]
     vals = [
         ("windows", 58.17, 56.02, 60.14, AMBER),
         ("batch", 100 * blk["point"], 100 * blk["ci95"][0], 100 * blk["ci95"][1], TEAL),
         ("replay", 78.90, 73.85, 80.11, MUTED),
     ]
-    for i, (lab, v, a, b, c) in enumerate(vals):
+    for i, (_lab, v, a, b, c) in enumerate(vals):
         y = len(vals) - i
         ax.plot([a, b], [y, y], color=c, linewidth=3.0, solid_capstyle="round")
         ax.plot(v, y, "o", color=c, markersize=7)
@@ -386,7 +608,15 @@ def fig_ek() -> None:
     ax.set_ylim(0, 210)
     ax.grid(axis="y", color=GRIDC, linewidth=0.6)
     ax2 = ax.twinx()
-    ax2.plot(ks, [100 * r["acc"] for r in rows], marker="s", markersize=5, color=AMBER, linewidth=1.8, linestyle="--")
+    ax2.plot(
+        ks,
+        [100 * r["acc"] for r in rows],
+        marker="s",
+        markersize=5,
+        color=AMBER,
+        linewidth=1.8,
+        linestyle="--",
+    )
     ax2.set_ylabel("accuracy (%)", fontsize=BASE, color=AMBER)
     ax2.tick_params(labelsize=BASE - 2, colors=AMBER)
     ax2.set_ylim(0, 60)
@@ -398,8 +628,18 @@ def fig_ek() -> None:
 
 def main() -> int:
     for fn in (
-        fig_pipeline, fig_readers, fig_sweep, fig_block_timeline, fig_window_vs_block,
-        fig_drift, fig_margin, fig_rq, fig_dose, fig_token, fig_savings_forest, fig_ek,
+        fig_pipeline,
+        fig_readers,
+        fig_sweep,
+        fig_block_timeline,
+        fig_window_vs_block,
+        fig_drift,
+        fig_margin,
+        fig_rq,
+        fig_dose,
+        fig_token,
+        fig_savings_forest,
+        fig_ek,
     ):
         fn()
     return 0

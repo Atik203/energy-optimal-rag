@@ -53,6 +53,8 @@ CONDITIONS = ("k4", "k4_padded", "k32")
 
 def _utc_now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 N_QUESTIONS = 200
 PAD_TOKEN = "the"
 K_REF = 32
@@ -82,8 +84,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--settle-s", type=float, default=0.0)
     parser.add_argument("--root", default=str(ROOT))
     parser.add_argument("--fresh", action="store_true")
-    parser.add_argument("--smoke", action="store_true",
-                        help="One condition x 4 questions, no cooldown, in a _smoke run directory.")
+    parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="One condition x 4 questions, no cooldown, in a _smoke run directory.",
+    )
     args = parser.parse_args(argv)
 
     root = Path(args.root)
@@ -108,8 +113,12 @@ def main(argv: list[str] | None = None) -> int:
     # Fresh slice: questions after the dense frame's first 1000? No — reuse the dense
     # frame's questions would confound with Step 3b exposure. Use the distractor frame
     # tail instead: it is disjoint from qc_dense and large enough.
-    distractor_ids = [str(q) for q in
-                      load_prepared_split(root / "data" / "processed", "squad", "qc_distractor").questions["qid"]]
+    distractor_ids = [
+        str(q)
+        for q in load_prepared_split(
+            root / "data" / "processed", "squad", "qc_distractor"
+        ).questions["qid"]
+    ]
     all_qids = [str(q) for q in split.questions["qid"]]
     fresh_pool = [q for q in distractor_ids if q not in set(all_qids)]
     if len(fresh_pool) < n_questions:
@@ -163,10 +172,19 @@ def main(argv: list[str] | None = None) -> int:
     for position, cond in enumerate(conditions):
         if cond in done:
             obs = done[cond]
-            observations.append((cond, BlockObservation(
-                k={"k4": 4, "k4_padded": 4, "k32": 32}[cond], replicate=position,
-                energy_j=float(obs["energy_j"]), correct=int(obs["correct"]),
-                n=int(obs["n"]), duration_s=float(obs["duration_s"]))))
+            observations.append(
+                (
+                    cond,
+                    BlockObservation(
+                        k={"k4": 4, "k4_padded": 4, "k32": 32}[cond],
+                        replicate=position,
+                        energy_j=float(obs["energy_j"]),
+                        correct=int(obs["correct"]),
+                        n=int(obs["n"]),
+                        duration_s=float(obs["duration_s"]),
+                    ),
+                )
+            )
             continue
         settle = max(0.0, cooldown - IDLE_SECONDS)
         if settle > 0:
@@ -191,30 +209,54 @@ def main(argv: list[str] | None = None) -> int:
                 result = reader.generate(questions[qid], ctx, make_nonce(nonce_chars))
                 hit = correctness(result.text, str(golds[qid]), "normalized_em")
                 correct += hit
-                block_rows.append({
-                    "run_id": run_id, "condition": cond, "k_equiv": 4 if cond != "k32" else 32,
-                    "question_id": qid, "nonce": make_nonce(nonce_chars),
-                    "correct_em": hit, "prediction": result.text,
-                    "latency_s": round(result.latency_s, 6),
-                    "prompt_tokens": result.prompt_tokens, "valid": 1,
-                })
+                block_rows.append(
+                    {
+                        "run_id": run_id,
+                        "condition": cond,
+                        "k_equiv": 4 if cond != "k32" else 32,
+                        "question_id": qid,
+                        "nonce": make_nonce(nonce_chars),
+                        "correct_em": hit,
+                        "prediction": result.text,
+                        "latency_s": round(result.latency_s, 6),
+                        "prompt_tokens": result.prompt_tokens,
+                        "valid": 1,
+                    }
+                )
         finally:
             samples = sampler.stop()
         total, _avg, duration = _integrate(samples, idle.mean_w)
         energy = max(total, 0.0)
         rows.extend(block_rows)
-        obs = BlockObservation(k={"k4": 4, "k4_padded": 4, "k32": 32}[cond],
-                               replicate=position, energy_j=energy, correct=correct,
-                               n=len(qids), duration_s=duration)
+        obs = BlockObservation(
+            k={"k4": 4, "k4_padded": 4, "k32": 32}[cond],
+            replicate=position,
+            energy_j=energy,
+            correct=correct,
+            n=len(qids),
+            duration_s=duration,
+        )
         observations.append((cond, obs))
         with partial.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps({
-                "condition": cond, "protocol": PROTOCOL, "energy_j": energy,
-                "correct": correct, "n": len(qids), "duration_s": duration,
-                "idle_mean_w": idle.mean_w, "ref_len_words": ref_len,
-            }) + "\n")
-        print(f"  {cond:<10} {energy:9.1f} J  {duration:6.1f} s  {correct}/{len(qids)}  "
-              f"{energy / len(qids):6.2f} J/q")
+            handle.write(
+                json.dumps(
+                    {
+                        "condition": cond,
+                        "protocol": PROTOCOL,
+                        "energy_j": energy,
+                        "correct": correct,
+                        "n": len(qids),
+                        "duration_s": duration,
+                        "idle_mean_w": idle.mean_w,
+                        "ref_len_words": ref_len,
+                    }
+                )
+                + "\n"
+            )
+        print(
+            f"  {cond:<10} {energy:9.1f} J  {duration:6.1f} s  {correct}/{len(qids)}  "
+            f"{energy / len(qids):6.2f} J/q"
+        )
 
     raw_path = run_dir / "raw.csv"
     with raw_path.open("w", encoding="utf-8", newline="") as handle:
@@ -222,13 +264,20 @@ def main(argv: list[str] | None = None) -> int:
         writer.writeheader()
         writer.writerows(rows)
     payload = {
-        "run_id": run_id, "created_utc": _utc_now(), "started_utc": started,
+        "run_id": run_id,
+        "created_utc": _utc_now(),
+        "started_utc": started,
         "estimand": "prompt-length vs passage-count energy at fixed k",
-        "protocol": PROTOCOL, "ref_len_words": ref_len, "pad_token": PAD_TOKEN,
+        "protocol": PROTOCOL,
+        "ref_len_words": ref_len,
+        "pad_token": PAD_TOKEN,
         "conditions": [
-            {"condition": c, "energy_j": next(o.energy_j for cc, o in observations if cc == c),
-             "correct": next(o.correct for cc, o in observations if cc == c),
-             "n": n_questions}
+            {
+                "condition": c,
+                "energy_j": next(o.energy_j for cc, o in observations if cc == c),
+                "correct": next(o.correct for cc, o in observations if cc == c),
+                "n": n_questions,
+            }
             for c in conditions
         ],
     }

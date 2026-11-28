@@ -5,7 +5,7 @@ import { ObservatoryMark } from "@/components/observatory-mark";
 const EVIDENCE_LINKS = [
   { href: `${project.repo}#readme`, label: "README" },
   { href: `${project.repo}/blob/main/ROADMAP.md`, label: "Roadmap" },
-  { href: `${project.repo}/blob/main/docs/PILOT_EVIDENCE.md`, label: "Pilot evidence" },
+  { href: `${project.repo}/blob/main/docs/archive/results/PILOT_EVIDENCE.md`, label: "Pilot evidence" },
   { href: `${project.repo}/blob/main/prereg/PREREGISTRATION.md`, label: "Preregistration" },
   { href: `${project.repo}/blob/main/artifacts/claims_evidence.csv`, label: "Claims evidence" },
 ];

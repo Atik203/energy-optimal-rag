@@ -29,7 +29,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import importlib.util as _ilu  # noqa: E402
 
-_spec = _ilu.spec_from_file_location("qc_router_policy", ROOT / "scripts" / "40_qc_router_policy.py")
+_spec = _ilu.spec_from_file_location(
+    "qc_router_policy", ROOT / "scripts" / "40_qc_router_policy.py"
+)
 assert _spec is not None and _spec.loader is not None
 _pol = _ilu.module_from_spec(_spec)
 sys.modules["qc_router_policy"] = _pol
@@ -75,7 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = root / "analysis" / "qc_router"
     if not out_dir.is_dir():
         raise SystemExit(f"missing {out_dir}; run --phase select-only first")
-    frozen_thr = float(json.loads((out_dir / "select.json").read_text(encoding="utf-8"))["threshold"])
+    frozen_thr = float(
+        json.loads((out_dir / "select.json").read_text(encoding="utf-8"))["threshold"]
+    )
 
     eval_blocks = root / "runs" / "squad_qwen4b_qc_router" / "blocks_design.json"
     eval_raw = root / "runs" / "squad_qwen4b_qc_router" / "raw.csv"
@@ -177,7 +181,10 @@ def main(argv: list[str] | None = None) -> int:
         "threshold": frozen_thr,
         "n_eval": n,
         "gap_pp": {"point": gap_pt, "ci95": [_quantile(gaps, 0.025), _quantile(gaps, 0.975)]},
-        "capture_pct": {"point": cap_pt, "ci95": [_quantile(caps, 0.025), _quantile(caps, 0.975)] if caps else None},
+        "capture_pct": {
+            "point": cap_pt,
+            "ci95": [_quantile(caps, 0.025), _quantile(caps, 0.975)] if caps else None,
+        },
         "acc_diff_pp": {"point": acc_pt, "ci95": [_quantile(accs, 0.025), _quantile(accs, 0.975)]},
         "policy_saving_pct": point[3],
         "gap_energy_pct": point[5],
@@ -193,7 +200,9 @@ def main(argv: list[str] | None = None) -> int:
     }
     (out_dir / "eval_ci.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    print(f"gap      {gap_pt:6.2f} pp  [{payload['gap_pp']['ci95'][0]:.2f}, {payload['gap_pp']['ci95'][1]:.2f}]")
+    print(
+        f"gap      {gap_pt:6.2f} pp  [{payload['gap_pp']['ci95'][0]:.2f}, {payload['gap_pp']['ci95'][1]:.2f}]"
+    )
     print(f"capture  {cap_pt:6.2f} %")
     print(f"acc diff {acc_pt:+6.2f} pp")
     print(f"mean depth {payload['mean_depth']:.3f}  hist {payload['depth_histogram']}")

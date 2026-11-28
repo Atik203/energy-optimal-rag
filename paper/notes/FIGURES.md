@@ -13,8 +13,8 @@ states that explicitly. No positive 5 pp claim is made anywhere.
 
 The scripts are the source of truth:
 
-- `tools/paper/scripts/make_figures.py` → `paper/figures/*.png`
-- `tools/paper/scripts/make_tables.py` → `tools/paper/tables/*.tex`
+- `paper/tools/scripts/make_figures.py` → `paper/figures/*.png`
+- `paper/tools/scripts/make_tables.py` → `paper/tools/tables/*.tex`
 
 The supplement is now embedded in `paper/main.tex`; the old standalone
 `supplement.tex` no longer exists. The figure package is limited to the seven files
@@ -72,7 +72,7 @@ The project contract is stricter than the smallest reference:
 
 ## 2. Exact rcParams
 
-`apply_style()` in `tools/paper/scripts/make_figures.py` is the source of truth. Current block:
+`apply_style()` in `paper/tools/scripts/make_figures.py` is the source of truth. Current block:
 
 ```python
 {
@@ -137,7 +137,7 @@ Per-figure overrides:
 | File | `figsize` (in) | Pixels at 650 dpi | Status | Source |
 |---|---|---|---:|---|
 | `figures/design.png` | 7.2 × 8.8 | 4680 × 5720 | **Schematic** (no data) | `configs/grid/primary_k7.toml`, `configs/base.toml`, README/ROADMAP |
-| `figures/p0_harness.png` | 7.5 × 5.0 | 4875 × 3250 | **P0 data-backed**, uncalibrated | `runs/golden_squad_qwen4b_p0_r3/raw.csv`; `docs/P0_HARNESS_REPORT.md` |
+| `figures/p0_harness.png` | 7.5 × 5.0 | 4875 × 3250 | **P0 data-backed**, uncalibrated | `runs/golden_squad_qwen4b_p0_r3/raw.csv`; `docs/archive/results/P0_HARNESS_REPORT.md` |
 | `figures/p1_curve.png` | 7.5 × 5.4 | 4875 × 3510 | **P1 data-backed**, calibrated | `analysis/squad_qwen4b_p1/estimates.csv`, `bootstrap.json`, `noninferiority.json` |
 | `figures/p1_calibration.png` | 7.0 × 4.6 | 4550 × 2990 | **P1 data-backed**, all pass | `runs/squad_qwen4b_p1/blocks.json`, `repeat.json` |
 
@@ -227,10 +227,10 @@ P0 constants in the scripts, each with a source comment:
 
 | Constant | Value | Source |
 |---|---:|---|
-| `k=0` `factor_csv` | 0.7944 | `docs/P0_HARNESS_REPORT.md` §6 |
-| `k=0` `factor_block` | 0.9989 | `docs/P0_HARNESS_REPORT.md` §6 |
-| `k=0` `consistency` | 1.2573 | `docs/P0_HARNESS_REPORT.md` §6 |
-| Acceptance band | `[0.8, 1.4]` | `docs/P0_HARNESS_REPORT.md` §3.1 |
+| `k=0` `factor_csv` | 0.7944 | `docs/archive/results/P0_HARNESS_REPORT.md` §6 |
+| `k=0` `factor_block` | 0.9989 | `docs/archive/results/P0_HARNESS_REPORT.md` §6 |
+| `k=0` `consistency` | 1.2573 | `docs/archive/results/P0_HARNESS_REPORT.md` §6 |
+| Acceptance band | `[0.8, 1.4]` | `docs/archive/results/P0_HARNESS_REPORT.md` §3.1 |
 | Idle mean / CV / n | 15.573 W / 1.12% / 551 | `runs/golden_squad_qwen4b_p0_r3/manifest.json` |
 
 P0 is a harness check, not a paper result. The run is registered `invalid`; the J values
@@ -247,16 +247,16 @@ From `E:\PROJECT\energy-optimal-rag`:
 conda activate energy-optimal-rag
 
 # Placeholder path: design + P0 + P1 placeholders
-python tools/paper/scripts/make_figures.py
+python paper/tools/scripts/make_figures.py
 
 # Data-backed P1 result figures (current files)
-python tools/paper/scripts/make_figures.py --p1
+python paper/tools/scripts/make_figures.py --p1
 
 # Verify only
-python tools/paper/scripts/make_figures.py --check
+python paper/tools/scripts/make_figures.py --check
 
 # Tables are separate from this figure task
-python tools/paper/scripts/make_tables.py
+python paper/tools/scripts/make_tables.py
 ```
 
 `--p1` requires these registered sources and fails with a clear error if any is missing:
@@ -290,8 +290,8 @@ python -c "from PIL import Image; import glob, os; [print(os.path.basename(f), I
 Style/lint check:
 
 ```powershell
-python -m ruff format tools/paper/scripts/make_figures.py tools/paper/scripts/make_tables.py
-python -m ruff check tools/paper/scripts/make_figures.py tools/paper/scripts/make_tables.py
+python -m ruff format paper/tools/scripts/make_figures.py paper/tools/scripts/make_tables.py
+python -m ruff check paper/tools/scripts/make_figures.py paper/tools/scripts/make_tables.py
 ```
 
 ---
@@ -309,7 +309,7 @@ python -m ruff check tools/paper/scripts/make_figures.py tools/paper/scripts/mak
 | `analysis/squad_qwen4b_p1/noninferiority.json` | present | primary NI verdict and bounds |
 | `runs/squad_qwen4b_p1/blocks.json` | present | seven block factors |
 | `runs/squad_qwen4b_p1/repeat.json` | present | repeat CV |
-| `tools/paper/tables/p1_estimates.tex` | template/TBD in this figure task | run `make_tables.py` separately to fill it |
+| `paper/tools/tables/p1_estimates.tex` | template/TBD in this figure task | run `make_tables.py` separately to fill it |
 | `paper/main.tex`, `paper/supplement.tex` | present, **not modified** | their P1 text still needs reconciliation |
 
 `paper/main.tex` currently describes P1 as pending in its P1 subsection; that text is

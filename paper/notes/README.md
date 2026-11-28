@@ -37,13 +37,13 @@ Every table and figure comes from a registered run or an analysis output. The
 generators now live outside the upload package:
 
 ```powershell
-python tools/paper/scripts/make_tables.py
-python tools/paper/scripts/make_figures.py --p1
-python tools/paper/scripts/make_frontier_figure.py
-python tools/paper/scripts/make_measurement_figure.py
+python paper/tools/scripts/make_tables.py
+python paper/tools/scripts/make_figures.py --p1
+python paper/tools/scripts/make_frontier_figure.py
+python paper/tools/scripts/make_measurement_figure.py
 ```
 
-Generated table fragments are written to `tools/paper/tables/`; figures are
+Generated table fragments are written to `paper/tools/tables/`; figures are
 written to `paper/figures/`. The paper archive is at DOI
 `10.5281/zenodo.24352803`. Raw question/context text is not redistributed;
 sanitized per-query tables are in `artifacts/release/`.

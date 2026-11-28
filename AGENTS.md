@@ -9,9 +9,10 @@ Before changing code or analysis, read:
 
 1. `README.md` — claim boundary and current status.
 2. `ROADMAP.md` — phases, gates, budget, out-of-scope items.
-3. `docs/IMPLEMENTATION_PLAN.md` — the full design.
-4. `docs/MEASUREMENT.md` — how energy is measured.
-5. `prereg/PREREGISTRATION.md` — the analysis intent (frozen 2026-11-15 at
+3. `docs/RESULTS.md` — what each phase found and what may not be claimed.
+4. `docs/IMPLEMENTATION_PLAN.md` — the full design.
+5. `docs/MEASUREMENT.md` — how energy is measured.
+6. `prereg/PREREGISTRATION.md` — the analysis intent (frozen 2026-11-15 at
 `prereg-freeze-v1`).
 
 If a request conflicts with the claim boundary, say so before implementing it. Do not

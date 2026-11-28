@@ -9,7 +9,9 @@ t = p.read_text(encoding="utf-8")
 
 # 1) stale cross-references after the nvidia-smi section was removed
 t = t.replace("(section 4) to work with files", "(section 5) to work with files")
-t = t.replace("(section 6) so the shared GPU stays free", "(section 7) so the shared GPU stays free")
+t = t.replace(
+    "(section 6) so the shared GPU stays free", "(section 7) so the shared GPU stays free"
+)
 
 # 2) replace the numbered final section with an unnumbered closing block, no Linux cheat sheet
 start = t.find("\\section{Final notes}")

@@ -17,7 +17,10 @@ for old, new in pairs:
     t = t.replace(old, new, 1)
 
 if "\\usepackage{needspace}" not in t:
-    t = t.replace("\\usepackage[hidelinks]{hyperref}", "\\usepackage{needspace}\n\\usepackage[hidelinks]{hyperref}")
+    t = t.replace(
+        "\\usepackage[hidelinks]{hyperref}",
+        "\\usepackage{needspace}\n\\usepackage[hidelinks]{hyperref}",
+    )
 
 p.write_text(t, encoding="utf-8")
 print("pinned")

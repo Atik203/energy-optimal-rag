@@ -13,7 +13,10 @@ pairs = [
         'ax.text(21, 0.62, "20% floor", fontsize=10, color=FOREST)',
         'ax.text(20.8, len(labels) + 0.45, "20% floor", fontsize=10, color=FOREST, va="center")',
     ),
-    ('    ax.set_xlim(10, 92)', '    ax.set_xlim(10, 92)\n    ax.set_ylim(0.4, len(labels) + 0.85)'),
+    (
+        "    ax.set_xlim(10, 92)",
+        "    ax.set_xlim(10, 92)\n    ax.set_ylim(0.4, len(labels) + 0.85)",
+    ),
     # drift: drop the in-figure title and move the reference label off the line
     (
         'ax.text(1.1, 1.008, "same energy as the batch design", fontsize=9.5, color=MUTED)',

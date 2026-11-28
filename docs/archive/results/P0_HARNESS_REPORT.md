@@ -109,7 +109,7 @@ k=1 block factor 1.676 outside [0.8, 1.4]
 The factor is therefore **bimodal**: 0.732 when the first short block starts cold, 1.400–1.676
 when it runs warm. This is a thermal/window-state mismatch, not a threshold accident. The
 pre-specified [0.8, 1.4] range is unchanged. The diagnostic commands and outputs are archived
-in [`analysis/p0_calibration_diagnostic/README.md`](../analysis/p0_calibration_diagnostic/README.md)
+in [`analysis/p0_calibration_diagnostic/README.md`](../../../analysis/p0_calibration_diagnostic/README.md)
 and indexed in `artifacts/ledger.csv`.
 
 ### 3.2 Idle baseline and thermal state

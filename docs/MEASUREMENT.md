@@ -1,10 +1,19 @@
-# Measurement Protocol
+# Measurement protocol and validity
+
+## Contents
+
+- Measurement Protocol
+- Measurement validity: per-query window bias
+
+---
+
+## Measurement Protocol
 
 **Status:** frozen for P1 (`prereg-freeze-v1`, 2026-11-15) · v0.1.1 · 2026-11-15 (P0 D-019 protocol)
 **Scope:** GPU energy is the primary measurement; CPU retrieval is a proxy; the wall meter is
 a cross-check. Absolute joule claims are conditional on the calibration described here.
 
-## 1. What is measured
+### 1. What is measured
 
 For a query `q` at depth `k`:
 
@@ -21,7 +30,7 @@ The GPU sensor captures prefill and decode directly, plus part of the fixed over
 runs on the CPU and is not captured by NVML; it is estimated by a time-to-joules proxy and
 reported as an upper bound.
 
-## 2. Primary sensor: NVML
+### 2. Primary sensor: NVML
 
 - Library: `pynvml` (`nvidia-ml-py`).
 - Field: `power.draw`, in watts.
@@ -48,7 +57,7 @@ energy by about 4% almost uniformly and changes E ratios by under 1%.
 J_gpu_raw(q) = max(0, trapz(power, time) - idle_power_w * duration_s)
 ```
 
-## 3. Block calibration
+### 3. Block calibration
 
 Per-query windows miss the approximately 100 ms power ramp, most at short depths. After the
 sweep, run 20 back-to-back queries per depth and integrate the block as one window. The
@@ -86,7 +95,7 @@ The largest correction was at `k = 2`, where the per-query window is shortest re
 ramp. Both raw and calibrated values are stored. The minimum moves between `k = 1` and `k = 2`
 by less than 1.1%, and the separation from `k ≥ 8` is unchanged.
 
-## 4. CPU retrieval proxy
+### 4. CPU retrieval proxy
 
 `pyRAPL` is unavailable on the Windows/AMD host. BM25 time is measured per query and
 converted at 20 W single-thread active-above-idle:
@@ -99,7 +108,7 @@ Pilot mean BM25 time was 0.149 s/query, giving 3.11 J/query. At 10–15 W the te
 1.6–2.3 J, lowering E by under 1.5%. This is an upper bound, and the retrieval-only share is
 reported as a proxy share, not a measured share.
 
-## 5. Prefix-cache control
+### 5. Prefix-cache control
 
 Ollama reuses KV prefixes. In the pilot, a `k = 32` request following `k = 16` reused the
 first 16 passages and cut prefill from 710 ms to 247 ms. Every request therefore carries a
@@ -109,7 +118,7 @@ unique 10-hex nonce at the start of the user message. The nonce is generated per
 Verification: prefill time at a fixed depth should not drop when the previous request had a
 shorter prefix. A drop is a protocol failure, not a speedup.
 
-## 6. Thermal and clock control
+### 6. Thermal and clock control
 
 The pilot observed temperature rising from 71.9 °C to 88.4 °C, SM clock falling from 1657 to
 1003 MHz, and mean power falling from 82.5 W to 54.2 W. Energy (power × time) was stable.
@@ -122,7 +131,7 @@ Controls:
 - Cool between halves of a long run.
 - Report the throttle fraction and a sensitivity analysis excluding the first 50 queries.
 
-## 7. Repeatability
+### 7. Repeatability
 
 Three repetitions of 20 identical queries at `k = 8`, separated by short cooldowns. Apply the
 cooldown at the **start of every block**, including the first, so all three blocks are measured
@@ -131,7 +140,7 @@ The pilot's median was **3.80%** and maximum **9.24%**. The minimum detectable e
 approximated as `2 × CV`. If the observed effect is smaller, report "not measurable" and fire
 K7.
 
-## 8. Wall-meter cross-check
+### 8. Wall-meter cross-check
 
 **Status: waived for P0/P1 (D-016).** No meter is available; every P0/P1 energy table reports
 "wall meter: not measured (waiver)". The text below applies only if a meter is borrowed later,
@@ -145,7 +154,7 @@ from 1 means the integration omits a real system cost and must be reported, not 
 The wall meter is a cross-check, not the primary sensor: it cannot separate retrieval from
 generation and it is too coarse for per-query attribution.
 
-## 9. Derived quantities
+### 9. Derived quantities
 
 - `A(k) = mean(C_k)` with `C_k ∈ {0,1}`.
 - `J(k) = mean(J_k)` in joules per query.
@@ -159,7 +168,7 @@ generation and it is too coarse for per-query attribution.
 The context-side share is estimated from the per-passage GPU slope `b = 2.283 J`; the
 retrieval-only share uses the CPU proxy. Do not conflate them.
 
-## 10. Uncertainty
+### 10. Uncertainty
 
 - 10,000 paired bootstrap resamples over questions.
 - Percentile 95% intervals for `E(k)`, `A(k)`, `S(k)`, `k*`, and the identity gap.
@@ -167,13 +176,13 @@ retrieval-only share uses the CPU proxy. Do not conflate them.
 - Paired non-inferiority test for the primary 5 pp decision.
 - Report raw and calibrated energy; report the pre- and post-run idle variants.
 
-## 11. Reporting checklist
+### 11. Reporting checklist
 
 Every energy table states: sensor, cadence, idle baseline and its CV, block factors, repeat
 CV, CPU proxy watts, wall-meter factor, GPU model, driver, power mode, and the reader/model
 digest. A table missing these is not reproducible.
 
-## 12. Context-budget and shared-hardware caveats
+### 12. Context-budget and shared-hardware caveats
 
 - The 16k context-budget probe sets `num_ctx=16384`; at 70 words/passage and `k ≤ 64`, the
   actual prompt is roughly 6k tokens. It is not a 16k-token prompt and cannot support a
@@ -187,3 +196,84 @@ digest. A table missing these is not reproducible.
   (`power.draw = N/A`); no H200 joules or `E(k)` may enter the ledger or any energy table.
 - Shared-server results are a separate hardware condition and are never pooled with RTX 3060
   measurements.
+
+## Measurement validity: per-query window bias
+
+**Date:** 2026-11-19. Diagnostic only; no registered gate is changed.
+
+### Probe
+
+`scripts/14_power_probe.py` ran 20 queries per depth on Qwen2.5-1.5B with a
+continuous NVML sampler and a 3 s quiet window after each query. The pre-run
+idle was 15.48 W (CV 0.14%). The power signal did **not** return to idle within
+3 s:
+
+| k | pre-query net W | 0.0–0.2 s | 0.6–1.0 s | 2.0–3.0 s |
+|---:|---:|---:|---:|---:|
+| 0 | 5.3 | 6.4 | 8.8 | 5.0 |
+| 1 | 6.3 | 7.9 | 10.5 | 5.6 |
+| 2 | 7.2 | 9.2 | 13.0 | 6.0 |
+| 4 | 9.7 | 13.7 | 18.9 | 8.2 |
+| 8 | 15.9 | 20.7 | 27.5 | 10.3 |
+| 16 | 31.5 | 37.0 | 36.6 | 10.7 |
+| 32 | 63.8 | 61.1 | 40.1 | 14.6 |
+
+The pre-query floor is 5–64 W above the pre-run idle and depends on the previous
+depth. A 0.3 s tail therefore measures the neighbour's power level, not the
+current query alone. A second probe on the P1 Ollama reader shows the same
+pattern: pre-query 4.5–55.6 W and residual 6.9–16.0 W after 3 s.
+
+### Replay discriminator
+
+`scripts/15_replay.py` replayed the sweep's exact 20-question depth permutation
+as one continuous block:
+
+- replay total: **7,336.9 J** over 140 queries (142.1 s)
+- sum of the seven constant-depth blocks: **7,195.7 J**
+- ratio: **1.020**
+
+The continuous replay is within 2% of the constant-depth blocks. The sweep's
+per-query sum is much larger (e.g. Qwen1.5B k=0 19.7 J/query vs block 5.1
+J/query). The gap is a **window-estimator bias**, not extra work.
+
+### Neighbour dependence
+
+`analysis/calibration_bias.json` shows that `k=0` energy depends on the
+preceding row's depth:
+
+| Arm | previous depth 1 | previous depth 32 | swing |
+|---|---:|---:|---:|
+| P1 Qwen4B | 15.75 J | 19.59 J | +24% |
+| Qwen1.5B | 14.66 J | 21.73 J | +48% |
+| HotpotQA | 17.64 J | 21.51 J | +22% |
+| Llama 3B | 12.84 J | 23.33 J | +82% |
+
+A query's measured energy must not depend on which query preceded it. This is
+the internal falsification of the per-query estimator at short depths.
+
+### Bounded savings
+
+Savings computed from sweep means and from block means (same accuracy):
+
+| Arm | Contrast | Sweep | Block |
+|---|---|---:|---:|
+| P1 Qwen4B | 4 vs 32 | 68.5% | 64.3% |
+| Qwen1.5B | 4 vs 32 | 92.1% | 90.9% |
+| HotpotQA | 4 vs 10 | 23.0% | 31.4% |
+| Llama 3B | 4 vs 32 | 68.9% | 77.3% |
+
+The qualitative saving is robust: every arm is above the 20% floor under both
+estimators. The point value is not: P1's 58.17% calibrated figure is
+conservative relative to both, while HotpotQA's 23.03% becomes 23.0–31.4%.
+
+### Consequences
+
+- The block gate is doing its job: it rejects an estimator that is not
+  invariant to the query sequence.
+- P2 energy remains uncalibrated. The correct statement is a range, not a
+  point.
+- P1's all-seven pass is marginal: `k=0` is 0.8089, 1.1% above the floor, and
+  the same bias is present. P1's absolute `J` is **provisional**; the accuracy
+  contrast and the qualitative savings are unaffected.
+- A correct future estimator must either replay the sweep sequence or bracket
+  each query with a locally measured floor. A fixed 0.3 s tail is not enough.

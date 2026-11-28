@@ -396,7 +396,7 @@ export default function HomePage() {
           <ClaimLedger />
         </div>
         <SourceNote>
-          Source: README.md, ROADMAP.md §1.1, docs/proposal.md Appendix A, prereg/PREREGISTRATION.md §1.
+          Source: README.md, ROADMAP.md §1.1, docs/archive/proposal.md Appendix A, prereg/PREREGISTRATION.md §1.
           Pilot numbers are transcribed from the repository record; the pilot raw CSVs are not in
           this repository.
         </SourceNote>

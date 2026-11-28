@@ -14,7 +14,9 @@ cur = []
 depth = 0
 for line in b.splitlines():
     stripped = line.strip()
-    if re.match(r"\\(begin|end)\{(table|figure|tabular|abstract|keywords|equation|align)", stripped):
+    if re.match(
+        r"\\(begin|end)\{(table|figure|tabular|abstract|keywords|equation|align)", stripped
+    ):
         if stripped.startswith(r"\begin"):
             depth += 1
         else:

@@ -98,8 +98,10 @@ def main() -> int:
     sd_slope = statistics.stdev(seg_slopes) if len(seg_slopes) > 1 else 0.0
     # t_{0.975,3} = 3.182.
     t_crit = 3.182 if n_seg == 4 else 2.0
-    slope_ci = [mean_slope - t_crit * sd_slope / math.sqrt(n_seg),
-                mean_slope + t_crit * sd_slope / math.sqrt(n_seg)]
+    slope_ci = [
+        mean_slope - t_crit * sd_slope / math.sqrt(n_seg),
+        mean_slope + t_crit * sd_slope / math.sqrt(n_seg),
+    ]
     point_slope = _ols_slope(xs, [per_dose[str(d)]["accuracy"] for d in doses])
 
     # Segment-paired contrasts of each dose against dose 0.
@@ -112,8 +114,10 @@ def main() -> int:
         sd_d = statistics.stdev(diffs) if len(diffs) > 1 else 0.0
         contrasts[str(int(b["dose"]))] = {
             "paired_diff_pp": 100 * mean_d,
-            "t_ci95_pp": [100 * (mean_d - t_crit * sd_d / math.sqrt(n_seg)),
-                          100 * (mean_d + t_crit * sd_d / math.sqrt(n_seg))],
+            "t_ci95_pp": [
+                100 * (mean_d - t_crit * sd_d / math.sqrt(n_seg)),
+                100 * (mean_d + t_crit * sd_d / math.sqrt(n_seg)),
+            ],
         }
 
     acc0 = per_dose[str(doses[0])]["accuracy"]

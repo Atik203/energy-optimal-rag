@@ -3,7 +3,7 @@
 
 Encodes the 45,651 corpus passages with ``sentence-transformers/all-MiniLM-L6-v2``
 taken from the local Hugging Face cache and writes frozen dense rankings for the
-Phase 8 dense-vs-BM25 comparison (Step 3 of ``docs/PHASE8_PLAN.md``).
+Phase 8 dense-vs-BM25 comparison (Step 3 of ``docs/PLANS.md``).
 
 Rules:
 

@@ -203,3 +203,6 @@ Slides/*.private.*
 
 # PowerPoint lock files
 ~\$*
+
+# Agent working directory
+.superpowers/

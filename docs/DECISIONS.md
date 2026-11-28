@@ -151,7 +151,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
 - **Date:** 2026-11-11
 - **Status:** accepted
 - **Context:** `README.md` described the 5 pp pilot result as "Pilot PASS — needs powered
-  rerun", `ROADMAP.md` said `k = 4` was non-inferior in the pilot, and `docs/proposal.md`
+  rerun", `ROADMAP.md` said `k = 4` was non-inferior in the pilot, and `docs/archive/proposal.md`
   reported `P = .537` and called it a signal, not certified. If `P = .537` is the selection
   probability, it is below the G2 threshold of 0.8; no pilot non-inferiority test is reported
   either way. "PASS" overstated the evidence.
@@ -169,12 +169,12 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
 - **Date:** 2026-11-11
 - **Status:** accepted
 - **Context:** The pilot raw CSVs are not in this repository. The pilot numbers appear in
-  `README.md`, `ROADMAP.md`, `docs/proposal.md`, the implementation plan, and the prereg, but
+  `README.md`, `ROADMAP.md`, `docs/archive/proposal.md`, the implementation plan, and the prereg, but
   none of them trace to a tracked raw file. A reader cannot recompute them here, and a paper
   claim without traceable evidence violates the project's evidence policy.
-- **Decision:** Record every pilot claim in `docs/PILOT_EVIDENCE.md` with its value, source
+- **Decision:** Record every pilot claim in `docs/archive/results/PILOT_EVIDENCE.md` with its value, source
   document, and status, and index the claims in `artifacts/claims_evidence.csv` with
-  `run_id=pilot` and `artifact_path=docs/PILOT_EVIDENCE.md`. Add a ledger row for the evidence
+  `run_id=pilot` and `artifact_path=docs/archive/results/PILOT_EVIDENCE.md`. Add a ledger row for the evidence
   file with a computed SHA-256 and byte count.
 - **Consequences:** The pilot rows are explicitly transcribed prior evidence, not a substitute
   for registered runs. The confirmatory run must produce `runs/<run_id>/raw.csv` before any
@@ -472,7 +472,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
   release candidate needs a second copy outside the repository.
 - **Decision:** Create `G:\energy-optimal-rag-backup\2026-11-18\` with a tracked
   code archive and a raw/processed/analysis archive. Checksums are recorded in
-  `docs/BACKUP.md`.
+  `docs/OPERATIONS.md`.
 - **Consequences:** D-020's single-copy risk is reduced for this release. A
   second-site copy is still pending before the final `v0.2.0` archive.
 
@@ -486,7 +486,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
   window measures the previous query's power level at short depths. The
   continuous replay total is within 2% of the constant-depth block sum, so the
   sweep/block gap is an estimator bias, not extra work. See
-  `docs/MEASUREMENT_VALIDITY.md`.
+  `docs/MEASUREMENT.md`.
 - **Decision:** Keep every calibration gate unchanged. Report P2 energy as an
   uncalibrated range from the sweep and block estimators. Treat P1's absolute
   `J` as provisional because its `k=0` factor is 1.1% above the floor and the
@@ -504,7 +504,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
   calculation's discordance assumption was never reconciled with the observed rate; the
   selected depth was reported without an out-of-sample check; and the P3 capture divided the
   policy saving by the abstention-inclusive gap while labelling it non-abstention.
-  Generator: `scripts/21_phase6_inference.py`. Results: `docs/PHASE6_RESULTS.md`.
+  Generator: `scripts/21_phase6_inference.py`. Results: `docs/archive/results/PHASE6_RESULTS.md`.
 - **Decision:**
   1. Report the accuracy contrast with a **context-clustered** standard error. The design
      effect is 0.98 on 806 clusters, so the conclusion is unchanged, but the clustered
@@ -537,7 +537,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
   2.523 [2.329, 2.717], monotone energy with depth. The savings ratio failed G7 (75.70% vs
   58.17%, 17.5 pp) because the accuracy denominator was 20 questions (SE about 11 pp) with a
   non-monotone `A(k)` (`A(4)=A(8)=0.65`, `A(16)=0.53`) against 0.450/0.467/0.481 on the full
-  sample. See `docs/PHASE7_RESULTS.md`.
+  sample. See `docs/archive/results/PHASE7_RESULTS.md`.
 - **Decision:** Run a second block design with 5 blocks x 200 **disjoint** questions per depth
   (1,000 distinct questions per depth; 7,000 measured generations). Block order, cooldown,
   discard rule, estimator, bootstrap, and all gates are unchanged. Logged as
@@ -569,7 +569,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
 - **Status:** accepted
 - **Context:** The representative block run (`squad_qwen4b_p7_blocks_full`, 35 blocks x 200
   disjoint questions, 1,000 per depth) completed. It was the design added by A-003 after run 1
-  failed G7 on a 20-question accuracy denominator. Results are in `docs/PHASE7_RESULTS.md`.
+  failed G7 on a 20-question accuracy denominator. Results are in `docs/archive/results/PHASE7_RESULTS.md`.
 - **Findings:**
   - The saving at `k=4` vs `k=32` is **65.25% [61.27, 69.11]**, down from run 1's inflated
     75.70% and above the P1 sweep's conservative 58.17%.
@@ -749,7 +749,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
 - **Harness note:** two `.answer`-vs-`gold` column bugs (scripts 36, 37), both caught
   by smoke runs before any full measurement; swept scripts 30-37 clean afterwards.
 - **Decision:** Phase 8 measurements complete. G8 is adjudicated in
-  `docs/PHASE8_RESULTS.md`.
+  `docs/archive/results/PHASE8_RESULTS.md`.
 
 ## D-038 - Phase 9 token attribution: J is affine in tokens, not just depth
 
@@ -792,7 +792,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
 - **Decision:**
   1. Version metadata bumped to 0.3.0 with date 2026-11-26 (`.zenodo.json`,
      `CITATION.cff`); DOI fields untouched — no DOI is invented.
-  2. No `v0.3.0` tag until the DOI is recorded, per `docs/ZENODO_DEPOSIT.md`.
+  2. No `v0.3.0` tag until the DOI is recorded, per `docs/OPERATIONS.md`.
   3. When the token works, one command publishes
      (`scripts` temp `zenodo_publish.py` pattern: newversion on DOI 10.5281/zenodo.24352803
      -> metadata -> upload -> publish), then record the DOI, commit, and tag.

@@ -123,7 +123,7 @@ outputs, acceptance.
 
 - **Goal:** remove the three places a methods reviewer finds an *error* rather than a limitation.
   No energy-language edits in this phase (those wait for Phase 7; see Phase 10).
-- **Result (✅):** `docs/PHASE6_RESULTS.md`, `analysis/phase6/`, D-029, claims C-052–C-057.
+- **Result (✅):** `docs/archive/results/PHASE6_RESULTS.md`, `analysis/phase6/`, D-029, claims C-052–C-057.
   Cluster design effect 0.98 on 806 clusters (interval unchanged); energy is affine in prompt
   tokens (R2 0.902, BIC 29,290) better than in depth (0.888 / 30,212) and the depth coefficient
   conditional on tokens is −0.11 (SE 0.11); `k≥1` fit `a=26.90 [25.85,27.95]`, `b=2.149
@@ -173,7 +173,7 @@ outputs, acceptance.
 
 ### Phase 7 — ✅ done · Metrology: block estimator + falsified windows (5–8 GPU-h) — DONE SECOND
 
-**Execution plan:** [docs/PHASE7_PLAN.md](docs/PHASE7_PLAN.md) (design, estimand, decision rules, risks).
+**Execution plan:** [docs/PLANS.md](docs/PLANS.md) (design, estimand, decision rules, risks).
 
 - **Goal:** replace the falsified per-query window with a block estimator, and report the window
   failure as a finding rather than correcting it with a scalar.
@@ -183,7 +183,7 @@ outputs, acceptance.
   - **H-M2 (CV):** per-depth CV is ≤ a pre-specified threshold at `k ≥ 4`; `k ∈ {0,1}`
     reported but not gated.
   - **H-M3 (carryover):** `J(k | preceding depth)` differs across predecessors; quantify `γ`.
-- **Inputs:** `docs/MEASUREMENT_VALIDITY.md`, `analysis/calibration_bias.json`,
+- **Inputs:** `docs/MEASUREMENT.md`, `analysis/calibration_bias.json`,
   `analysis/measurement/replay_qwen15b.json`, `runs/squad_qwen4b_p1/{blocks,repeat,manifest}.json`.
 - **Steps (new run IDs + new prereg — never patch P1):**
   1. **Block estimator is primary.** `B ≥ 5` blocks per depth, all seven depths, `Q = 20`,
@@ -211,7 +211,7 @@ outputs, acceptance.
 - **Acceptance (G7):** block estimator with CI; windows explicitly reported as falsified (`0.817`)
   and not used; `γ` reported; CV distributions for all seven depths; replay agreement within 3 pp;
   manifest complete.
-- **Status (D-032, D-033; results in [docs/PHASE7_RESULTS.md](docs/PHASE7_RESULTS.md)):** all Phase 7
+- **Status (D-032, D-033; results in [docs/archive/results/PHASE7_RESULTS.md](docs/archive/results/PHASE7_RESULTS.md)):** all Phase 7
   measurements are complete. Saving 65.25% [61.27, 69.11] at `k=4` vs `k=32`; `A(k)` reproduces P1
   within 0.9 pp; CV 1.2–7.0% at all seven depths (H-M2 pass); slope 2.131 [2.043, 2.219] J/passage
   (H-M3 pass); carryover `γ` = 0.091 J/depth, unchanged by temperature and clock controls; session
@@ -230,7 +230,7 @@ outputs, acceptance.
   [-1.99, +3.29]** at **+0.00 pp [-0.30, +0.30]** accuracy difference; oracle gap
   **3.80 pp [2.70, 5.00]**, below the 10% stop rule. 995 of 1,000 questions routed to
   `k=4`, so the policy collapsed onto the static baseline. **G8-router fires**; documented
-  null, no adaptive claim. Details: `docs/PHASE8_ROUTER_RESULTS.md`.
+  null, no adaptive claim. Details: `docs/archive/results/PHASE8_ROUTER_RESULTS.md`.
 
 - **Goal:** identify the mechanism causally, and test a router that has **real** headroom.
 - **Correction that drives this phase (R5):** the quoted 7.21% gap is a per-query-noise artifact
@@ -317,7 +317,7 @@ outputs, acceptance.
   4) publish **v0.3.0** — **BLOCKED 2026-11-26**: the `.env` token returns HTTP 403 on deposit
   list and create (scope/account issue, needs owner action in the Zenodo account);
   5) tag v0.3.0 only after the DOI is recorded (per the deposit doc rule);
-  6) verify `docs/BACKUP.md` checksums.
+  6) verify `docs/OPERATIONS.md` checksums.
 
 ---
 

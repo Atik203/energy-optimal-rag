@@ -23,8 +23,9 @@ def test_router_uses_fixed_costs():
     mod = _load("qc_router_policy", "40_qc_router_policy.py")
     assert set(mod.K_PAIR) == {1, 4}
     assert mod.STATIC_DEPTH == 4
+    source = (ROOT / "scripts" / "40_qc_router_policy.py").read_text(encoding="utf-8")
     # fixed-cost helper must average block energies per question
-    assert "energy_j" in open(ROOT / "scripts" / "40_qc_router_policy.py").read()
+    assert "energy_j" in source
     # select output, once generated, must record fixed costs (not per-query windows)
     sel = ROOT / "analysis" / "qc_router" / "select.json"
     if sel.is_file():
@@ -33,4 +34,4 @@ def test_router_uses_fixed_costs():
         assert set(map(int, payload["fixed_j_per_query"].keys())) == {1, 4}
     else:
         # script exists with the fixed-cost contract even before first run
-        assert "fixed_j_per_query" in open(ROOT / "scripts" / "40_qc_router_policy.py").read()
+        assert "fixed_j_per_query" in source

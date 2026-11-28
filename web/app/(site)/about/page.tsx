@@ -57,8 +57,8 @@ const repoLinks = [
   { href: `${project.repo}/blob/main/docs/IMPLEMENTATION_PLAN.md`, label: "Implementation plan" },
   { href: `${project.repo}/blob/main/docs/MEASUREMENT.md`, label: "Measurement protocol" },
   { href: `${project.repo}/blob/main/docs/DATA_CARD.md`, label: "Data card" },
-  { href: `${project.repo}/blob/main/docs/PILOT_EVIDENCE.md`, label: "Pilot evidence" },
-  { href: `${project.repo}/blob/main/docs/P0_HARNESS_REPORT.md`, label: "P0 harness report" },
+  { href: `${project.repo}/blob/main/docs/archive/results/PILOT_EVIDENCE.md`, label: "Pilot evidence" },
+  { href: `${project.repo}/blob/main/docs/archive/results/P0_HARNESS_REPORT.md`, label: "P0 harness report" },
   { href: `${project.repo}/blob/main/docs/RISKS.md`, label: "Risk register" },
   { href: `${project.repo}/blob/main/docs/DECISIONS.md`, label: "Decision log" },
   { href: `${project.repo}/blob/main/prereg/PREREGISTRATION.md`, label: "Preregistration" },
@@ -166,7 +166,7 @@ export default function AboutPage() {
             </div>
             <p className="mt-3 text-lg font-semibold">{project.author}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Project team: PI and three collaborators (docs/proposal.md). The repository is the
+              Project team: PI and three collaborators (docs/archive/proposal.md). The repository is the
               public record.
             </p>
             <div className="mt-4 border-t border-line pt-3">

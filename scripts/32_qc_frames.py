@@ -38,9 +38,9 @@ def main() -> int:
     universe = [str(q) for q in questions["qid"]]
     assert len(universe) == 10570, f"expected 10570 dev qids, got {len(universe)}"
 
-    splits = json.loads((ROOT / "data" / "processed" / "squad_splits.json").read_text(encoding="utf-8"))[
-        "splits"
-    ]
+    splits = json.loads(
+        (ROOT / "data" / "processed" / "squad_splits.json").read_text(encoding="utf-8")
+    )["splits"]
     excluded = set(splits["p0_golden"]) | set(splits["p1_primary"])
     assert len(excluded) == 1200, f"expected 1200 unique excluded, got {len(excluded)}"
     pool = [q for q in universe if q not in excluded]
