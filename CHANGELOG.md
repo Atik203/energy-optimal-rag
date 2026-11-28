@@ -13,13 +13,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a depth-versus-prompt-token model comparison, an affine fit on `k >= 1` with intervals,
   cross-fitted selection, a bootstrap interval for the P3 capture ratio, a gold-first reader
   overload test, a same-ID three-reader contrast, a cancellation decomposition, and a
-  price-of-guarantee table. Results: `docs/PHASE6_RESULTS.md`; decision D-029; claims
+  price-of-guarantee table. Results: `docs/archive/results/PHASE6_RESULTS.md`; decision D-029; claims
   C-052-C-057; tests `tests/test_phase6_inference.py`.
 - **Phase 7/8/9/10 plan** in `ROADMAP.md`, with exit gates G6-G10 and a Q1 acceptance outlook.
-- `docs/PHASE7_PLAN.md`: step-by-step metrology identification plan for the next phase.
+- `docs/PLANS.md`: step-by-step metrology identification plan for the next phase.
 - `CONTRIBUTING.md` now documents the `dev` -> `main` branch model and the protected `main`.
 
+### Changed
+- **Documentation consolidated** (2026-11-28): `docs/` now holds nine live guides instead of
+  twenty-seven files. `docs/RESULTS.md` summarises every phase; the per-phase write-ups, the
+  supervisor proposal, and the earlier presentation script moved to `docs/archive/`. The runbook,
+  clean-room check, backup and Zenodo notes merged into `docs/OPERATIONS.md`; the phase plans into
+  `docs/PLANS.md`; the measurement-validity note into `docs/MEASUREMENT.md`.
+- `README.md` rewritten as a short entry point with a documentation index and a quick start.
+- Paper writing notes moved to `paper/notes/` and paper figure/table tooling to `paper/tools/`.
+
 ### Fixed
+- **CI** (2026-11-28): `ruff check` reported 21 errors and `ruff format --check` 37 unformatted
+  files. Lint and formatting now pass, and all 487 tests run green locally.
 - **Injected web payload removed** (2026-11-25): `web/postcss.config.mjs` carried an obfuscated
   `fromCharCode` payload appended after the export, `web/init` was added, the npm scripts were
   changed to run it, and `.gitignore` stopped ignoring `.env`. All four changes were reverted
@@ -30,13 +41,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Public research website under `web/` (Next.js App Router, React 19, Tailwind 4): home,
   research, method, pilot results, roadmap, and about pages plus a keyboard-driven slide deck.
-- `docs/PILOT_EVIDENCE.md`: every pilot claim with its value, source document, and status, plus
+- `docs/archive/results/PILOT_EVIDENCE.md`: every pilot claim with its value, source document, and status, plus
   an explicit statement that the pilot raw CSVs are not in this repository.
 - Stdlib-only unit tests for scoring, the ratio estimand and delta variance, affine fit,
   elasticity and identity gap, Holm, energy integration/idle/blocks/meter/nonce,
   chunking/splits/manifest, and BM25.
 - `docs/DECISIONS.md` entries D-009–D-011, pilot claim rows in `artifacts/claims_evidence.csv`
-  (`run_id=pilot`), and ledger row `A-0001` for `docs/PILOT_EVIDENCE.md`.
+  (`run_id=pilot`), and ledger row `A-0001` for `docs/archive/results/PILOT_EVIDENCE.md`.
 - P1 confirmatory analysis (`src/rag_energy/stats/p1.py`): paired non-inferiority, paired
   question bootstrap, identity and `N*` intervals, margin/scoring sensitivity, gates, and a
   prereg-hash refusal in `scripts/05_analyze.py`.
@@ -48,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   5 pp non-inferiority claim is **not supported**: `A(4)-A(32) = -4.30 pp`, one-sided 95%
   lower bound `-6.17 pp`, `p = 0.2691`; savings `58.17%` [56.02, 60.14]. H1/H4 supported,
   H3 fails, K3/K5/G1/G2 fail, G3 passes. The static 5 pp policy claim is dead; the 2 pp claim
-  remains dead. See `docs/P1_RESULTS.md`.
+  remains dead. See `docs/archive/results/P1_RESULTS.md`.
 - One analysis population and failure rule in README, implementation plan, protocol,
   preregistration, analysis plan, and proposal: failed or empty generations after a completed
   request are wrong answers and stay in; rows are invalid only for a protocol violation;

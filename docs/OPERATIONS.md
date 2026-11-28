@@ -1,9 +1,20 @@
-# Runbook
+# Operations: run, reproduce, back up, release
+
+## Contents
+
+- Runbook
+- Clean-room reproduction check
+- External backup
+- Zenodo deposit
+
+---
+
+## Runbook
 
 **Windows-first.** Commands assume the repository root `E:\PROJECT\energy-optimal-rag` and the
 conda environment `energy-optimal-rag`. POSIX equivalents are in the `Makefile`.
 
-## 0. One-time setup
+### 0. One-time setup
 
 ```powershell
 Set-Location E:\PROJECT\energy-optimal-rag
@@ -27,7 +38,7 @@ The named environment is the clean-room target. On this machine it is not presen
 P0/P1 harness work uses the existing Python 3.12 Anaconda base (D-017). The run manifest records
 the exact `sys.executable`; a clean-room rerun still uses `environment.yml`.
 
-## 1. Smoke test
+### 1. Smoke test
 
 ```powershell
 python scripts\01_smoke_test.py
@@ -37,7 +48,7 @@ Expected: `rag_energy 0.1.0`, a Python/OS line, `configs: OK`, `smoke test: PASS
 
 A failure here blocks every experiment. Fix the config or the install first.
 
-## 2. Prepare data (P0)
+### 2. Prepare data (P0)
 
 ```powershell
 python scripts\00_prepare_data.py `
@@ -64,7 +75,7 @@ the non-null checksums:
 python -c "from pathlib import Path; from rag_energy.data.manifest import load_manifest, validate_manifest; d=load_manifest(Path('data/manifest.json')); print(validate_manifest(d) or 'manifest schema OK'); [print(x['id'], x['status'], x['checksums']) for x in d['datasets']]"
 ```
 
-## 3. GPU and reader check
+### 3. GPU and reader check
 
 ```powershell
 nvidia-smi
@@ -76,7 +87,7 @@ Record the driver, GPU name, and model digest in `runs/<run_id>/manifest.json`; 
 stores the model digest, not the full environment. Confirm `qwen3.5:4b` is present and that no
 other job is using the GPU.
 
-## 4. Run a sweep (P0)
+### 4. Run a sweep (P0)
 
 ```powershell
 python scripts\02_run_sweep.py --config configs\runs\squad_qwen4b_p0_r3.toml
@@ -97,7 +108,7 @@ steps 5-7 against `_r3`. A future P0 attempt needs a new run ID and config.
 Select-String -Path runs\registry.csv -Pattern '^golden_squad_qwen4b_p0_r3,'
 ```
 
-## 5. Block calibration (P0)
+### 5. Block calibration (P0)
 
 ```powershell
 # The _r3 run is closed/invalid after the k=0 factor 0.7944 failure.
@@ -119,7 +130,7 @@ python scripts\04b_repeat_cv.py --config configs\runs\sim_run.toml --cooldown 12
 
 Expected: `runs\<run_id>\repeat.json` with per-query CV, median/max CV, and the K7 pass/fail.
 
-## 6. Energy taxes (P2)
+### 6. Energy taxes (P2)
 
 ```powershell
 python scripts\03_run_taxes.py --config configs\taxes\fixed_a.toml
@@ -129,7 +140,7 @@ python scripts\03_run_taxes.py --config configs\taxes\per_passage_b.toml
 Expected: two raw CSVs and a sign test. Fixed tax should move `k*` up; per-passage tax should
 move it down. If either sign is wrong, record it as a falsification, not as a null result.
 
-## 7. Analysis (P0/P1)
+### 7. Analysis (P0/P1)
 
 ```powershell
 python scripts\05_analyze.py --run-id golden_squad_qwen4b_p0   # failed first run; uncalibrated
@@ -147,7 +158,7 @@ The script refuses to run if the manifest's prereg hash differs from the current
 The manifest records `prereg-freeze-v1` hash `fb9e5bcf…`; the full hash is in
 `prereg/FREEZE.md`.
 
-## 8. Power and policy (P1/P3)
+### 8. Power and policy (P1/P3)
 
 ```powershell
 python scripts\06_power.py --margin 0.05 --discordant-rate 0.08
@@ -157,7 +168,7 @@ python scripts\07_train_policy.py --run-id squad_qwen4b_p1
 The power table is a planning artifact. The policy script trains on 600, tunes on 200, and
 evaluates once on 200.
 
-## 9. Tables and figures (P5)
+### 9. Tables and figures (P5)
 
 ```powershell
 python scripts\08_make_tables.py --run-id squad_qwen4b_p1
@@ -167,7 +178,7 @@ python scripts\09_make_figures.py --run-id squad_qwen4b_p1
 Every table and figure records the run ID and config hash. Do not edit generated output by
 hand; edit the generator.
 
-## 10. Backup and release
+### 10. Backup and release
 
 The run CSVs, parquet files, and gold answers are **never committed**. The local run
 directory is the only copy until this step. Create an external backup with the user's
@@ -197,7 +208,7 @@ registered runs. For the journal package keep:
 - `runs/<run_id>/raw.csv`, `blocks.json`, `repeat.json`, `manifest.json` (local/USB; never git)
 - `analysis/<run_id>/estimates.csv`, `p0_check.json`, `metadata.json`, `report.md` (tracked)
 - `runs/registry.csv`, `artifacts/ledger.csv`, `artifacts/claims_evidence.csv` (tracked)
-- `tools/paper/tables/` and `paper/figures/`, generated only from the above.
+- `paper/tools/tables/` and `paper/figures/`, generated only from the above.
 
 A table or figure without a registered run ID and artifact hash is not ready for the paper.
 
@@ -209,7 +220,7 @@ git push origin v0.1.0
 gh release create v0.1.0 --title "v0.1.0 - Project scaffold" --notes "Initial scaffold. No confirmatory results." --prerelease
 ```
 
-## Troubleshooting
+### Troubleshooting
 
 | Symptom | Likely cause | Action |
 |---|---|---|
@@ -222,8 +233,111 @@ gh release create v0.1.0 --title "v0.1.0 - Project scaffold" --notes "Initial sc
 | `tests` pass but analysis fails | Missing optional dependency | `pip install -e ".[dev]"` and re-check |
 | Raw CSV has missing depths | Run aborted | Mark the run `aborted`; do not silently complete it |
 
-## Stop conditions
+### Stop conditions
 
 Stop and report if: more than 2% of rows are invalid, the repeat CV exceeds 20%, the GPU clock
 stays below 50% of its starting value, a nonce-bearing request shows a prefix-cache hit, or the
 wall meter disagrees with the integration by more than 2×.
+
+## Clean-room reproduction check
+
+- **Date:** 2026-11-18 (initial), re-run 2026-11-26 on `exp/phase10-repro`.
+- **Source:** `git archive HEAD` (tracked files only), extracted to a fresh
+  temporary directory.
+- **Data:** copied `runs/`, `data/raw/`, and `data/processed/` into the clean
+  tree; no repository-relative state was reused. (On the 2026-11-26 re-run the
+  first copy nested runs as `runs/runs/` and misplaced processed data; fixed
+  before measuring.)
+- **Environment:** Python 3.12, project venv, same package set.
+
+### Checks (2026-11-26, `exp/phase10-repro`)
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 483 passed (matches working tree) |
+| `python -m rag_energy.cli validate` | all configs valid |
+| `scripts/38_qc_token_attribution.py` | identical: R2 0.9575, 25 mJ/token |
+| `scripts/33_qc_fresh_analysis.py` | identical: gap 3.00pp, saving 16.90% |
+
+### Checks (2026-11-18)
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 350 passed |
+| `python -m rag_energy.cli validate` | all 20 configs valid |
+| `05_analyze.py` for P1, Qwen, HotpotQA | outputs match committed analysis |
+| `07_train_policy.py` | outputs match |
+| `11_p4_analysis.py` | outputs match after line-ending normalization |
+
+The P4 files differ only by CRLF/LF; normalized SHA-256 values match. No
+substantive output changed.
+
+### Limit
+
+This is a same-machine clean-room check. A second physical machine and a
+second-site data copy remain part of the final `v0.2.0` release.
+
+## External backup
+
+- **Date:** 2026-11-18
+- **Decision:** D-027 (closes the D-020 deferral)
+- **Location:** `G:\energy-optimal-rag-backup\2026-11-18\`
+- **Contents:** tracked code archive at `v0.2.0-rc1` plus raw run directories,
+  raw datasets, processed parquet, and analysis outputs.
+
+| File | SHA-256 | Bytes |
+|---|---|---:|
+| `energy-optimal-rag-code-v0.2.0.zip` | `ba0a9e3cfec69e5b73e92408c2d3f573a5f02faf7cabbeca75e6bd2584a2aceb` | 3,928,024 |
+| `energy-optimal-rag-raw-v0.2.0.tar.gz` | `067f75eb50302c1a1c1b559862b5cc32cbbefcdee450a65474d0e1e7983b66e3` | 46,969,803 |
+
+The archive is external to the repository and contains no secrets. It is a
+single-copy backup on a second local drive; a second-site copy is still pending
+for the final release.
+
+## Zenodo deposit
+
+**Status:** published. DOI: **`10.5281/zenodo.24352803`**
+(https://doi.org/10.5281/zenodo.24352803).
+
+### Files deposited
+
+- `energy-optimal-rag-v0.2.1.zip` (tracked code, paper PDFs, supplemental PDF;
+  no raw text)
+- Raw runs, raw datasets, processed parquet, and analysis outputs remain in the
+  external backup at `G:\energy-optimal-rag-backup\2026-11-18\`; they are not in
+  the public deposit.
+
+The v0.2.0 checksums are in `docs/OPERATIONS.md`.
+
+### Metadata
+
+- Use `.zenodo.json` at the repository root. It matches `CITATION.cff` and the
+  release title.
+- Version: `0.2.1`
+- License: MIT for code; SQuAD and HotpotQA remain CC BY-SA 4.0 and are not
+  redistributed.
+- Do not add raw question/context text to the deposit. The archive contains the
+  raw parquet files for internal reproducibility only; if the deposit must be
+  public, replace the raw archive with the tracked IDs, checksums, configs,
+  predictions, and aggregate outputs.
+
+### Manual steps
+
+1. Create a Zenodo deposit and upload the two archives.
+2. Paste the DOI into `CITATION.cff`, `.zenodo.json`, and `README.md`.
+3. Re-tag `v0.2.0` only after the DOI is recorded; the current tag is
+   `v0.2.0-rc1`.
+
+### v0.3.0 (pending DOI)
+
+**Archive:** `energy-optimal-rag-v0.3.0.zip` (10,388,890 bytes)
+**SHA-256:** `b65411cee708e2d88db57dad5cc74d6251e5d18bac7c9aa225aea85c8680d306`
+**Contents:** 501 tracked files from `main` at the release commit (code, configs,
+preregs including `prereg-qc-v1`, registered analysis outputs, paper sources) plus
+`paper/out/main.pdf` (30 pages, built from the same commit). No raw SQuAD/HotpotQA
+text, no `raw.csv` with predictions, no parquet, no checkpoints, no credentials.
+**What's new since v0.2.1:** Phase 7 block estimator (65.25% saving, G7 failed by
+construction), Phase 8 causal mechanism (dose curve, dense DiD null, padding token
+result), Phase 9 token attribution (25 mJ/prefill-token), 30-page manuscript with
+the replay correction.
+**DOI:** pending (this section completed after publish).

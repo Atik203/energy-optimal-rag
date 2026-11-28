@@ -11,7 +11,7 @@ Outputs (``paper/figures``):
 Every number is read from a registered analysis output; missing inputs stop
 the run with a clear error. Run from the repository root::
 
-    python tools/paper/scripts/make_results_figures.py
+    python paper/tools/scripts/make_results_figures.py
 """
 
 from __future__ import annotations

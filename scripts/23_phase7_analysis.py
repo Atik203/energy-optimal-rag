@@ -38,7 +38,7 @@ RUN_ID = "squad_qwen4b_p7_blocks"
 CANDIDATE = 4
 REFERENCE = 32
 TOLERANCE_PP = 3.0
-# Registered comparison values, both from P1 (docs/P1_RESULTS.md).
+# Registered comparison values, both from P1 (docs/archive/results/P1_RESULTS.md).
 SWEEP_SAVINGS_PCT = 58.17
 BLOCK_SAVINGS_PCT = 64.30
 RAW_SAVINGS_PCT = 68.47

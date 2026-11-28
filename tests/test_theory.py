@@ -194,7 +194,7 @@ def test_is_unimodal_accepts_the_p1_curve() -> None:
 
 
 def test_is_unimodal_rejects_the_non_monotone_arms() -> None:
-    # Qwen2.5-1.5B and Llama 3.2 3B are non-monotone on P2 (docs/P4_RESULTS.md).
+    # Qwen2.5-1.5B and Llama 3.2 3B are non-monotone on P2 (docs/archive/results/P4_RESULTS.md).
     qwen = (0.001, 0.300, 0.340, 0.360, 0.355, 0.350, 0.340)
     assert is_unimodal(P1_DEPTHS, qwen) is False
 

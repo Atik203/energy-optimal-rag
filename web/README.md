@@ -95,7 +95,7 @@ licenses remain in force.
 
 Content is transcribed from the repository record:
 
-- `docs/PILOT_EVIDENCE.md`
+- `docs/archive/results/PILOT_EVIDENCE.md`
 - `README.md`
 - `ROADMAP.md`
 - `docs/IMPLEMENTATION_PLAN.md`
@@ -103,10 +103,10 @@ Content is transcribed from the repository record:
 - `docs/DATA_CARD.md`
 - `docs/RISKS.md`
 - `docs/DECISIONS.md`
-- `docs/proposal.md`
+- `docs/archive/proposal.md`
 - `prereg/PREREGISTRATION.md`
 
-Pilot numbers are transcribed from `docs/PILOT_EVIDENCE.md` and the repository record; the pilot
+Pilot numbers are transcribed from `docs/archive/results/PILOT_EVIDENCE.md` and the repository record; the pilot
 raw CSVs are **not** in this repository. Where the record does not report a value, the site omits
 it or marks it `TBD`. No confidence interval, p-value, run ID, or sample size has been invented.
 

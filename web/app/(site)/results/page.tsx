@@ -496,8 +496,8 @@ export default function ResultsPage() {
           ))}
         </div>
         <SourceNote>
-          Source: README.md §Status, ROADMAP.md §1.1, docs/PILOT_EVIDENCE.md,
-          docs/proposal.md Appendix A, prereg/PREREGISTRATION.md §1. Values are transcribed; run
+          Source: README.md §Status, ROADMAP.md §1.1, docs/archive/results/PILOT_EVIDENCE.md,
+          docs/archive/proposal.md Appendix A, prereg/PREREGISTRATION.md §1. Values are transcribed; run
           IDs are not invented.
         </SourceNote>
       </section>
@@ -679,7 +679,7 @@ export default function ResultsPage() {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               Every number on this page comes from README.md, ROADMAP.md,
               docs/IMPLEMENTATION_PLAN.md, docs/MEASUREMENT.md, docs/DATA_CARD.md,
-              docs/proposal.md, or prereg/PREREGISTRATION.md. The pilot raw CSVs are not in this
+              docs/archive/proposal.md, or prereg/PREREGISTRATION.md. The pilot raw CSVs are not in this
               repository. The values are transcribed from the repository record, not independently
               reproduced here.
             </p>
@@ -709,7 +709,7 @@ export default function ResultsPage() {
                 Roadmap <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
               <a
-                href={`${project.repo}/blob/main/docs/PILOT_EVIDENCE.md`}
+                href={`${project.repo}/blob/main/docs/archive/results/PILOT_EVIDENCE.md`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"

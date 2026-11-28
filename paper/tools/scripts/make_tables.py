@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Build the paper's LaTeX tables from registered run files.
 
-Outputs (``tools/paper/tables``):
+Outputs (``paper/tools/tables``):
 
 * ``p0_harness.tex``   -- P0 ``_r3`` per-depth uncalibrated GPU energy + k=0 diagnostic
 * ``p1_estimates.tex`` -- P1 per-depth estimates, or a TBD template while P1 is pending
@@ -10,7 +10,7 @@ Rules:
 
 * No number is hand-typed.  P0 values are recomputed from
   ``runs/golden_squad_qwen4b_p0_r3/raw.csv``; the three k=0 block constants are
-  documented constants from ``docs/P0_HARNESS_REPORT.md`` because the run produced no
+  documented constants from ``docs/archive/results/P0_HARNESS_REPORT.md`` because the run produced no
   ``blocks.json``.  P1 values are read from ``analysis/squad_qwen4b_p1/estimates.csv``
   only when that file exists.
 * The P1 table never promotes a descriptive difference into a non-inferiority result.
@@ -18,7 +18,7 @@ Rules:
 
 Run from the repository root::
 
-    python tools/paper/scripts/make_tables.py
+    python paper/tools/scripts/make_tables.py
 """
 
 from __future__ import annotations
@@ -39,14 +39,14 @@ P1_ESTIMATES = ROOT / "analysis" / "squad_qwen4b_p1" / "estimates.csv"
 DEPTHS = (0, 1, 2, 4, 8, 16, 32)
 
 # Measured P0 k=0 block diagnostic.  These are not fitted or rounded from a plot.
-# Source: docs/P0_HARNESS_REPORT.md Sec. 6 (verbatim); no blocks.json exists for _r3.
+# Source: docs/archive/results/P0_HARNESS_REPORT.md Sec. 6 (verbatim); no blocks.json exists for _r3.
 P0_K0_FACTOR_CSV = 0.7944
 P0_K0_FACTOR_BLOCK = 0.9989
 P0_K0_CONSISTENCY = 1.2573
 P0_BLOCK_BAND = (0.8, 1.4)  # fixed pre-registered band, report Sec. 3.1
 
 # Fallback idle values, used only if manifest.json is unreadable.
-# Source: docs/P0_HARNESS_REPORT.md Sec. 6 and runs/golden_squad_qwen4b_p0_r3/manifest.json.
+# Source: docs/archive/results/P0_HARNESS_REPORT.md Sec. 6 and runs/golden_squad_qwen4b_p0_r3/manifest.json.
 P0_IDLE_MEAN_W = 15.572577
 P0_IDLE_CV = 0.011198
 P0_IDLE_N = 551

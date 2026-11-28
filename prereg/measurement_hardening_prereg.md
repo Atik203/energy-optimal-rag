@@ -8,8 +8,8 @@ amended here.
 
 ## 1. Purpose and claim boundary
 
-The per-query NVML window estimator is falsified (`docs/MEASUREMENT_VALIDITY.md`, D-028,
-`docs/PHASE6_RESULTS.md`): the window sum recovers 81.7% of a continuous replay total, and the
+The per-query NVML window estimator is falsified (`docs/MEASUREMENT.md`, D-028,
+`docs/archive/results/PHASE6_RESULTS.md`): the window sum recovers 81.7% of a continuous replay total, and the
 `k=0` energy depends on the preceding depth by +24% to +82%. This study replaces the estimator.
 It does not re-adjudicate any P1-P4 gate.
 

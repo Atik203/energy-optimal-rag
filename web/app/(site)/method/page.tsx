@@ -140,7 +140,7 @@ export default function MethodPage() {
           </div>
         </div>
         <SourceNote>
-          Source: docs/proposal.md §6 step table; docs/IMPLEMENTATION_PLAN.md §3–6. The pipeline is
+          Source: docs/archive/proposal.md §6 step table; docs/IMPLEMENTATION_PLAN.md §3–6. The pipeline is
           deterministic and reads only registered raw CSVs.
         </SourceNote>
       </section>

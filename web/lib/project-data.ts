@@ -12,10 +12,10 @@
  * - docs/IMPLEMENTATION_PLAN.md
  * - docs/MEASUREMENT.md
  * - docs/DATA_CARD.md
- * - docs/PILOT_EVIDENCE.md
+ * - docs/archive/results/PILOT_EVIDENCE.md
  * - docs/RISKS.md
  * - docs/DECISIONS.md
- * - docs/proposal.md
+ * - docs/archive/proposal.md
  * - prereg/PREREGISTRATION.md
  *
  * Claim boundary: pre-Q1 hardening, version 0.2.1, Phase 6 complete. P1 is a
@@ -118,8 +118,8 @@ export const claimBoundary = {
 
 /* ------------------------------------------------------------------ */
 /* Pilot — README.md, ROADMAP.md §1.1, docs/MEASUREMENT.md,             */
-/* docs/IMPLEMENTATION_PLAN.md §3–7, docs/PILOT_EVIDENCE.md,           */
-/* docs/proposal.md, prereg/PREREGISTRATION.md §1                       */
+/* docs/IMPLEMENTATION_PLAN.md §3–7, docs/archive/results/PILOT_EVIDENCE.md,           */
+/* docs/archive/proposal.md, prereg/PREREGISTRATION.md §1                       */
 /* ------------------------------------------------------------------ */
 
 export const pilot = {
@@ -234,7 +234,7 @@ export const pilot = {
 } as const;
 
 /* ------------------------------------------------------------------ */
-/* Pilot table — docs/proposal.md Appendix A, README.md §Status         */
+/* Pilot table — docs/archive/proposal.md Appendix A, README.md §Status         */
 /* ------------------------------------------------------------------ */
 
 export const pilotTable: Array<{
@@ -1026,7 +1026,7 @@ export const decisions = [
     date: "2026-11-11",
     title: "Pilot evidence is transcribed, not reproducible in-repo",
     summary:
-      "The pilot raw CSVs are not in the repository. Every pilot claim is recorded in docs/PILOT_EVIDENCE.md and indexed in artifacts/claims_evidence.csv with run_id=pilot. A re-run is new evidence, not a reproduction.",
+      "The pilot raw CSVs are not in the repository. Every pilot claim is recorded in docs/archive/results/PILOT_EVIDENCE.md and indexed in artifacts/claims_evidence.csv with run_id=pilot. A re-run is new evidence, not a reproduction.",
     status: "accepted",
   },
   {
@@ -1136,7 +1136,7 @@ export const decisions = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Theory — docs/IMPLEMENTATION_PLAN.md §10, docs/proposal.md §12      */
+/* Theory — docs/IMPLEMENTATION_PLAN.md §10, docs/archive/proposal.md §12      */
 /* ------------------------------------------------------------------ */
 
 export const theory = {
@@ -1417,7 +1417,7 @@ export const taxes = {
 } as const;
 
 /* ------------------------------------------------------------------ */
-/* Prior work — docs/proposal.md §5                                    */
+/* Prior work — docs/archive/proposal.md §5                                    */
 /* ------------------------------------------------------------------ */
 
 export const priorWork = [
@@ -1512,7 +1512,7 @@ export const priorWorkNote =
   "Search to 8 November 2026; re-run before submission. We do not claim the metric, adaptive depth, or bandit machinery as new. The combination \u2014 gated E(k), identity, static-depth bound, N*, causal split test \u2014 is absent from the papers found.";
 
 /* ------------------------------------------------------------------ */
-/* References — docs/proposal.md §19                                   */
+/* References — docs/archive/proposal.md §19                                   */
 /* ------------------------------------------------------------------ */
 
 export const references = {

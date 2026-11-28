@@ -6,7 +6,7 @@ subsequent harness fixes. These runs used the RTX 3060 Laptop and `qwen3.5:4b` Q
 
 The first P0 run (`golden_squad_qwen4b_p0`, commit `7690bff`) is registered as `invalid`.
 The raw CSV is git-ignored; this directory preserves the diagnostic numbers that are cited in
-[`../../docs/P0_HARNESS_REPORT.md`](../../docs/P0_HARNESS_REPORT.md).
+[`../../docs/archive/results/P0_HARNESS_REPORT.md`](../../docs/archive/results/P0_HARNESS_REPORT.md).
 
 ## Archived measurements
 

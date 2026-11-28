@@ -10,9 +10,9 @@ Outputs (``paper/figures``):
 The default path keeps the P1 placeholder.  ``--p1`` reads the registered P1 analysis
 outputs and regenerates the P1 figure with calibrated values::
 
-    python tools/paper/scripts/make_figures.py          # design + P0 + P1 placeholders
-    python tools/paper/scripts/make_figures.py --p1     # data-backed P1 result figures
-    python tools/paper/scripts/make_figures.py --check  # size/DPI check only
+    python paper/tools/scripts/make_figures.py          # design + P0 + P1 placeholders
+    python paper/tools/scripts/make_figures.py --p1     # data-backed P1 result figures
+    python paper/tools/scripts/make_figures.py --check  # size/DPI check only
 
 The script never invents a P1 curve or a P1 block factor.  In ``--p1`` mode every point,
 interval, factor, and annotation is read from the registered output; missing inputs stop
@@ -68,7 +68,7 @@ LIGHT_GRAY = "#D9D9D9"
 INK = "#1A1A1A"
 
 # P0 block diagnostic constants.  These are measured values, not fitted ones.
-# Source: docs/P0_HARNESS_REPORT.md Sec. 6 (verbatim); no blocks.json exists for _r3.
+# Source: docs/archive/results/P0_HARNESS_REPORT.md Sec. 6 (verbatim); no blocks.json exists for _r3.
 P0_K0_FACTOR_CSV = 0.7944
 P0_K0_FACTOR_BLOCK = 0.9989
 P0_K0_CONSISTENCY = 1.2573
@@ -581,7 +581,7 @@ def figure_p0(summary: pd.DataFrame) -> None:
     fig.text(
         0.5,
         0.010,
-        "Source: runs/golden_squad_qwen4b_p0_r3/raw.csv; docs/P0_HARNESS_REPORT.md. "
+        "Source: runs/golden_squad_qwen4b_p0_r3/raw.csv; docs/archive/results/P0_HARNESS_REPORT.md. "
         "k = 0 factor 0.7944 < 0.80.",
         ha="center",
         va="center",
@@ -800,7 +800,7 @@ def figure_p1_curve(use_p1: bool = False) -> None:
         fig.text(
             0.5,
             0.012,
-            "Regenerated from analysis/squad_qwen4b_p1/estimates.csv by tools/paper/scripts/make_figures.py "
+            "Regenerated from analysis/squad_qwen4b_p1/estimates.csv by paper/tools/scripts/make_figures.py "
             "when the P1 analysis exists.",
             ha="center",
             va="center",

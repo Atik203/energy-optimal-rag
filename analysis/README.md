@@ -71,7 +71,7 @@ python scripts/23_phase7_analysis.py --run-id squad_qwen4b_p7_blocks_full
 python scripts/23_phase7_analysis.py --run-id squad_qwen4b_p7_blocks
 ```
 
-Results and interpretation: `docs/PHASE7_RESULTS.md`, decision D-032.
+Results and interpretation: `docs/archive/results/PHASE7_RESULTS.md`, decision D-032.
 
 ## Rules
 
