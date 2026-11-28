@@ -200,3 +200,6 @@ node_modules
 *.synctex.gz
 *.listing
 Slides/*.private.*
+
+# PowerPoint lock files
+~\$*
