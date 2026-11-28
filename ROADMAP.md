@@ -409,9 +409,9 @@ estimator. Do not train on P3 test IDs. Do not download weights, use paid APIs, 
 - Universal `k*`; frontier/API readers; dense-retriever *training*; multi-GPU/datacenter energy;
   carbon-optimal beyond a banded, explicitly illustrative conversion; production/SLO study.
 - 5 pp re-certification at ~7-16k pairs as the sole Q1 bet (exceeds budget, still null-prone).
-  **Amended 2026-11-29 (pending D-C):** the owner has asked for exactly this as the Phase 11–16
-  deliverable, with the fresh pool capped at 5,870 IDs. If D-C is signed, this line is superseded
-  by the plan linked in §4; if not, it stands and P11–P12 do not run.
+  **Superseded 2026-11-29 by D-041** for the Phase 11-16 programme: the owner authorised the
+  5 pp re-certification with the fresh pool capped at 5,870 IDs. This line still applies to
+  any programme outside Phases 11-16.
 - **Probe-based** routing as a claim (a `k=0` probe costs ~34.8 J/correct vs ~7.3 J/correct of
   headroom). Pre-generation routing on free features is in scope and is Phase 8's primary test.
 - H200 energy via MIG (`power.draw = N/A`); 32k CPU-offload; raw-text redistribution.
