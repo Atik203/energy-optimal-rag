@@ -1,5 +1,5 @@
 % ===========================================================================
-%  Presentation script and Q&A - Energy cost of retrieval depth
+%  Presentation script and Q&A - Energy-Optimal Retrieval Depth
 %  5 speakers x 1.5 min at ~100 words per minute = about 8 minutes total.
 %  Every paragraph follows the slide order, in full sentences, so it can be
 %  read aloud directly if a speaker loses their place.
@@ -117,7 +117,8 @@
 
 \begin{titleband}
 {\LARGE\bfseries\color{white} Presentation script and Q\&A}\\[5pt]
-{\large\color{white} Energy cost of retrieval depth: how the joules were measured}
+{\large\color{white} Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation\\[2pt]
+with a Pre-Specified Test of Accuracy Loss}
 \end{titleband}
 
 \vspace{4pt}
@@ -183,13 +184,13 @@ pp (percentage points) & ``percentage points'', never ``percent'' \\
 \section{Member 1 \textnormal{\small --- slides 1 to 3, opening}}
 
 \begin{scriptbox}
-\slideref{slide 1} Good morning. We are Group 1 from Section C. Our project measures how much GPU energy a retrieval system spends to produce one correct answer.
+\slideref{slide 1} Good morning. We are Group 1 from Section C. Our project is energy-optimal retrieval depth: how much GPU energy a retrieval system spends per correct answer.
 
 \slideref{slide 2} Most systems choose the number of retrieved passages by habit. We treat that number as a decision.
 
 The number we follow is energy per correct answer: all the joules used at one depth, divided by all the correct answers at that depth. We never average per-question ratios, because at low depth most questions are wrong, and the ratio becomes meaningless.
 
-\slideref{slide 3} We used one thousand SQuAD questions, seven depths, BM25 retrieval, and one laptop GPU. That gave seven thousand measured answers.
+\slideref{slide 3} We used one thousand SQuAD questions, seven depths, BM25 retrieval, and one laptop GPU. That gave seven thousand answers.
 
 We also tested two smaller readers on the same questions. The chart shows why the reader matters. Our main model keeps improving up to thirty-two passages. Llama peaks at four and then falls. The 1.5B model stays flat. So there is no single best depth.
 \end{scriptbox}
