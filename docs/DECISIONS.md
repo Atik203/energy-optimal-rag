@@ -834,3 +834,29 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
 - **Consequences:** no adaptive-policy claim is made, and the claim boundary is unchanged.
   The router negative now rests on two independent designs (P3 at `n=186`, seven depths;
   this at `n=1000`, `{1,4}`, fixed costs) and two separate fresh samples.
+
+## D-041 - Phase 11-16 authorised; 5pp re-certification is in scope (D-C signed)
+
+- **Date:** 2026-11-29
+- **Status:** accepted
+- **Context:** `ROADMAP.md` section 8 lists "5 pp re-certification at ~7-16k pairs as the sole
+  Q1 bet" as out of scope, on budget and null-risk grounds. The owner has since asked for
+  exactly that programme as the Phase 11-16 deliverable. The fresh SQuAD dev pool is also
+  smaller than earlier drafts assumed: 4,700 of 10,570 IDs are consumed (1,200 by P0/P1,
+  3,500 by the Phase-8 frames), leaving **5,870** never-used IDs.
+- **Decision:** Authorise Phase 11-16 as specified in
+  [`docs/archive/plans/2026-11-29-phase11-15.md`](archive/plans/2026-11-29-phase11-15.md).
+  This supersedes the ROADMAP section 8 line for this programme only. P11 uses the full
+  5,870-ID fresh tail; P12 uses 10,500 train IDs; the pooled sensitivity is 16,370 pairs.
+  The margin (5 pp), the savings floor (20%), and the alpha (one-sided 0.05) are unchanged.
+  P11 and P12 are NEW studies with their own prereg tags, not amendments to
+  `prereg-freeze-v1`.
+- **Consequences:** The 5 pp claim becomes a three-part report: P1 (n=1,000, failed), P11
+  (n=5,870 fresh, 0.44 power at d=-4.30 pp), and the pre-specified inverse-variance
+  combination (n=6,870, power 0.51). The pooled sensitivity with train reaches ~0.79 but is
+  contamination-gated and cannot overturn G11. Because power is 0.44, the most likely outcome
+  remains a third honest negative; the paper's value then rests on the 65.25% block saving,
+  the decision framework, and the R x Q mechanism. No absolute J, no N* headline, no wall
+  meter, no universal k*.
+- **Budget:** cloud spend capped at $48 total (D-D, pending); H200 slice at $0
+  (institutional). Laptop GPU-hours are the owner's own hardware.
