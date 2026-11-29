@@ -75,3 +75,4 @@ A-0073,simulations,analysis,analysis/simulations/s2.json,fecad839c2e4a3f47e67a6b
 A-0074,simulations,analysis,analysis/simulations/s3.json,7713453b5da3f12915151917cbf66e23d93ff99f2231a7ea309fafed4a5b03d7,23418,2026-11-18T19:29:57Z,CC-BY-4.0,Selection and N* simulation
 A-0075,simulations,analysis,analysis/simulations/report.md,3551ac6408db9fb2a0d222291c524bba59a968d5fd3910360e591825d231f74e,8792,2026-11-18T19:29:57Z,CC-BY-4.0,Simulation report
 A-0076,simulations,figure,paper/figures/sim_ratio.png,49955375b8fdf1fc496811e51a48f7f2ce562f91e17ecc33f73750143b33dcea,732679,2026-11-18T19:29:57Z,CC-BY-4.0,Ratio estimator figure
+A-0077,p11b_smoke,document,docs/P11B_SMOKE.md,0097c0cb59633e623ab9b67412bcc25a10a7f726438a7fe133d93bcd831ee4a1,1258,2026-11-30T00:41:00Z,CC-BY-4.0,P11B temporary-registry GPU smoke; plumbing pass with expected tiny-sample metrology abort

@@ -1,7 +1,7 @@
 # Roadmap — Depth Has a Knee → Q1 Hardening
 
 **Status:** P0–P10 ✅ done except the v0.3.0 DOI publish (Zenodo token HTTP 403, owner action) ·
-**P11 ❌ aborted twice; P11B 📋 frozen, preflight pending (D-042/D-043)** · last updated 2026-11-30 00:28
+**P11 ❌ aborted twice; P11B 📋 frozen, smoke passed / session 1 next (D-042/D-043)** · last updated 2026-11-30 00:41
 **Horizon:** 6–10 weeks · local RTX 3060 6 GB + optional H200 `1g.18gb` accuracy-only slice · ≤ $47 cash
 **Repository:** https://github.com/Atik203/energy-optimal-rag · **branch model:** `dev` integration → `main` release (PRs only)
 **Paper:** `paper/main.tex` (30 pp, 7 figs, 650 DPI) · DOI `10.5281/zenodo.24352803` · tag `v0.2.1` behind `main`
@@ -120,7 +120,7 @@ or savings floor changes.
 |---|---|---|---|
 | P11 attempt 1 | ❌ aborted | — | stopped pre-block; 3,754 rows / 537 IDs archived |
 | P11 night 1 (`_n1`) | ❌ aborted | G11 | 13,699 valid rows; blocks pass; post-idle and k=0 repeat fail |
-| **P11B — confirmatory replication** | 📋 preflight pending | **G11-R** | new prereg `ecddab85…`; same 5,870 frame, power 0.44; manual lock A-010 |
+| **P11B — confirmatory replication** | ⏳ smoke passed; session 1 next | **G11-R** | new prereg `ecddab85…`; same 5,870 frame, power 0.44; manual lock A-010 |
 | P1 + P11B combination | 📋 | G11-Rc | needs all three P11B sessions terminal |
 | P12 — train 10,500 + seed ×2 + P2 refix | 📋 | G12 | not started |
 | P13 — dense + long-context | ⏸️ | G13 | needs cloud (accuracy-only) |
@@ -398,7 +398,8 @@ gate is not re-thresholded. Power was 0.44 at d=-4.30pp; no resize was permitted
       Idle CV ≤ 0.05 and drift < 0.10 remain unchanged (A-010, D-043).
 - [x] Configs: `configs/runs/p11b_squad_qwen4b.toml`, `configs/grid/p11b_k7.toml`.
 - [ ] Subagent verification of prereg, code and docs (required before GPU).
-- [ ] End-to-end GPU smoke with the P11B config and temporary registry.
+- [x] End-to-end GPU smoke with the P11B config and temporary registry: plumbing pass;
+      tiny-n metrology aborted as expected (`docs/P11B_SMOKE.md`, `c60d366`).
 - [ ] Session 1: questions 1–1,957 (13,699 rows)
 - [ ] Session 2: questions 1,958–3,914 (13,699 rows)
 - [ ] Session 3: questions 3,915–5,870 (1,956 questions; 13,692 rows)
