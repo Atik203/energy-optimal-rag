@@ -19,8 +19,8 @@ accuracy cost; the saving is large and reproducible.
 
 **Current programme status (2026-11-29):** P1 remains the first pre-specified negative. P11 was
 aborted twice for protocol/metrology reasons and supplies no confirmatory verdict. **P11B** is a
-new, separately frozen confirmatory replication (D-042) on the same 5,870-question frame; its
-preflight is pending. The live plan and per-item status are in [`ROADMAP.md`](ROADMAP.md) §4.
+new, separately frozen confirmatory replication (D-042; manual-lock procedure A-010/D-043) on
+the same 5,870-question frame; its preflight is pending. The live plan and per-item status are in [`ROADMAP.md`](ROADMAP.md) §4.
 
 ## What the repository contains
 

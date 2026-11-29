@@ -918,3 +918,23 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   P11B is the confirmatory replication; P12 remains the train secondary.
 - **Budget:** unchanged. Laptop GPU only for P11B energy; cloud/H200 conditions
   remain separate and blocked where unsigned.
+
+---
+
+## D-043 - P11B quiet desktop uses manual-lock attestation
+
+- **Status:** accepted, 2026-11-30, before any P11B outcome data.
+- **Decision:** the operator locks the workstation manually before each P11B idle
+  window. The runner must not issue an automatic screen-lock command. P11B uses
+  `--manual-lock --settle-s 30`; `--lock-screen` is retained only as a mutually
+  exclusive alternative and is not the approved path for this programme.
+- **Reason:** owner instruction, 2026-11-30: "dont start with lock screen again i
+  will do that". Display composition remains controlled because the workstation is
+  still locked and settled; only the mechanism changes.
+- **Amendment:** `prereg/amendments.md` A-010. The base `prereg-p11b-v1.md` hash
+  remains `ecddab85764337ad26894059229dbc2e3082e8c6dab39add07c063b64800b93a`;
+  A-010 is the immutable procedural supplement. The amendments file SHA-256 at
+  approval is `b69b85c01e60413b341ee9658af9f40bc8258dba4dba5b1fc5711460d7453c38`.
+- **Impact:** none on frame, n, depths, estimand, margin, savings floor, power,
+  gates, or analysis. Session ledgers record the manual attestation. No P11B data
+  existed when this was approved.

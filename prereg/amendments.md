@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 9 amendments (A-001 to A-009) · opened 2026-11-09
+**Status:** 10 amendments (A-001 to A-010) · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -255,3 +255,32 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   are unchanged.
 - **approved_by:** Owner, 2026-11-29.
 - **decision_log:** `docs/DECISIONS.md` D-041 addendum.
+
+---
+
+### A-010 - P11B uses operator manual-lock attestation
+
+- **amendment_id:** A-010
+- **date_utc:** 2026-11-30
+- **prereg_version:** `prereg-p11b-v1`
+- **section:** Section 1, procedural correction 2: "The workstation is locked and
+  allowed to settle before each idle window"; Section 4, Quiet desktop row:
+  "lock workstation + 30 s settle before pre-idle and post-idle".
+- **replacement:** The operator locks the workstation manually before each P11B idle
+  window and attests this with `--manual-lock`. The session script does not issue an
+  operating-system lock command. The 30 s settle, idle CV ≤ 0.05, drift < 0.10, and
+  prohibition on browser/PDF/video use remain unchanged. `--lock-screen` remains
+  available only as a mutually exclusive alternative; the approved P11B execution
+  path is `--manual-lock --settle-s 30`.
+- **reason:** The owner instructed that the screen must not be locked automatically.
+  Manual locking preserves the frozen quiet-desktop control while avoiding an
+  unrequested operating-system action.
+- **outcome_data_seen:** no. No P11B outcome row exists. The change is procedural and
+  was approved before the P11B smoke or any confirmatory session.
+- **impact:** Execution method only. The frame, sample size, depths, estimand, 5 pp
+  margin, 20% floor, power, repeat gate, calibration gate, and analysis plan are
+  unchanged. Session ledgers record `lock_method="manual-attestation"` and
+  `manual_lock_attested=true`.
+- **approved_by:** Owner, 2026-11-30 ("dont start with lock screen again i will do
+  that").
+- **decision_log:** `docs/DECISIONS.md` D-043.

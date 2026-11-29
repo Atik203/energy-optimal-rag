@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **P11B confirmatory replication** (2026-11-29): new prereg
   `prereg/prereg-p11b-v1.md`, configs `p11b_squad_qwen4b` / `p11b_k7`, and D-042.
   Same 5,870-question frame and 5 pp margin; k=0 is diagnostic-only for repeats;
-  the workstation is locked and settled before each idle window.
+  the operator locks the workstation manually and the runner settles it before each idle window
+  (`--manual-lock`, A-010/D-043).
 - **Phase 11-16 plan of record** in `ROADMAP.md` §4, with a per-item progress ledger
   and a mandatory GPU preflight in `AGENTS.md` §13.
 - **Phase 6 inference repair** (2026-11-25): `scripts/21_phase6_inference.py` and

@@ -54,8 +54,9 @@ and a 20 s post-run baseline (17.63 W, CV 15.9%). Using the post-run baseline lo
 energy by about 4% almost uniformly and changes E ratios by under 1%.
 
 **P11B quiet-desktop rule.** Display composition is GPU work. Before each 60 s idle window the
-workstation is locked and allowed 30 s to settle (`--lock-screen --settle-s 30`); browser, PDF and
-video use on the metered laptop is forbidden during a session. The P11 restart failed its post-idle
+operator locks the workstation manually and attests with `--manual-lock`; the runner does not issue
+a lock command. The desktop then settles for 30 s (`--manual-lock --settle-s 30`, A-010/D-043).
+Browser, PDF and video use on the metered laptop is forbidden during a session. The P11 restart failed its post-idle
 gate with CV 0.416 and drift 0.114 while the desktop was active, so this is an operational
 requirement, not a suggestion. P11B keeps the frozen idle limits: CV ≤ 0.05 and drift < 0.10.
 

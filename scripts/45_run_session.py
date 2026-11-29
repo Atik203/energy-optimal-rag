@@ -20,7 +20,7 @@ Usage:
       --night 1 --limit 1957 --cooldown 120
   python scripts/45_run_session.py --dry-run          # no GPU, 2 questions
   python scripts/45_run_session.py --config configs/runs/p11b_squad_qwen4b.toml \
-      --night 1 --limit 1957 --cooldown 120 --lock-screen --settle-s 30
+      --night 1 --limit 1957 --cooldown 120 --manual-lock --settle-s 30
 """
 
 from __future__ import annotations
@@ -169,8 +169,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--smoke", action="store_true", help="tiny isolated plumbing run; skips full-frame guards"
     )
-    parser.add_argument(
+    lock_group = parser.add_mutually_exclusive_group()
+    lock_group.add_argument(
         "--lock-screen", action="store_true", help="lock Windows before each idle window"
+    )
+    lock_group.add_argument(
+        "--manual-lock",
+        action="store_true",
+        help="attest that the operator locked Windows manually; do not issue a lock command",
     )
     parser.add_argument(
         "--settle-s", type=float, default=0.0, help="quiet settle time before each idle window"
@@ -277,8 +283,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit("P11B frame IDs do not match the frozen prereg digest")
             if window != frame["qids"][offset : offset + limit]:
                 raise SystemExit("P11B session window differs from the frozen frame slice")
-            if not args.lock_screen:
-                raise SystemExit("P11B requires --lock-screen")
+            if not args.lock_screen and not args.manual_lock:
+                raise SystemExit("P11B requires --lock-screen or --manual-lock")
             if args.settle_s < 30:
                 raise SystemExit("P11B requires --settle-s 30 or more")
             if repeat_gate_depths != (4, 32):
@@ -441,7 +447,13 @@ def _write(
         "dry_run": bool(args.dry_run),
         "cooldown_s": args.cooldown,
         "quiet": {
-            "screen_locked": bool(args.lock_screen and not args.dry_run),
+            "screen_locked": bool((args.lock_screen or args.manual_lock) and not args.dry_run),
+            "lock_method": "automatic"
+            if args.lock_screen
+            else "manual-attestation"
+            if args.manual_lock
+            else "none",
+            "manual_lock_attested": bool(args.manual_lock),
             "settle_s": args.settle_s,
         },
         "config_path": str(config_path),

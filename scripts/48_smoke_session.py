@@ -55,7 +55,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=3)
     parser.add_argument("--cooldown", type=float, default=2.0)
     parser.add_argument("--config", default=str(SOURCE))
-    parser.add_argument("--lock-screen", action="store_true")
+    lock_group = parser.add_mutually_exclusive_group()
+    lock_group.add_argument("--lock-screen", action="store_true")
+    lock_group.add_argument(
+        "--manual-lock",
+        action="store_true",
+        help="attest that the operator locked the screen manually; do not issue a lock command",
+    )
     parser.add_argument("--settle-s", type=float, default=0.0)
     parser.add_argument(
         "--allow-metrology-abort",
@@ -92,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
             ]
             + ["--smoke"]
             + (["--lock-screen"] if args.lock_screen else [])
+            + (["--manual-lock"] if args.manual_lock else [])
             + (["--settle-s", str(args.settle_s)] if args.settle_s else []),
             cwd=ROOT,
             capture_output=True,

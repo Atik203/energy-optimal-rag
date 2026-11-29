@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 
@@ -165,3 +166,63 @@ def test_dry_run_session_writes_ledger(tmp_path: Path) -> None:
     # the dry path is deterministic, so it must complete
     assert code == 0
     assert ledger["status"] == "completed"
+
+
+def test_dry_run_accepts_manual_lock_without_auto_lock(tmp_path: Path) -> None:
+    mod = _load()
+    config = _fixture(tmp_path)
+    out_root = tmp_path / "runs"
+
+    code = mod.main(
+        [
+            "--dry-run",
+            "--config",
+            str(config),
+            "--night",
+            "1",
+            "--out-root",
+            str(out_root),
+            "--manual-lock",
+            "--settle-s",
+            "30",
+        ]
+    )
+
+    ledger_path = out_root / "p11_dry_n1" / "sessions" / "night-1" / "session.json"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    assert code == 0
+    assert ledger["quiet"]["lock_method"] == "manual-attestation"
+    assert ledger["quiet"]["manual_lock_attested"] is True
+    assert ledger["quiet"]["screen_locked"] is False
+
+
+def test_manual_lock_attestation_is_recorded_as_locked_for_real_sessions(tmp_path: Path) -> None:
+    mod = _load()
+    args = SimpleNamespace(
+        night=1,
+        dry_run=False,
+        cooldown=120.0,
+        lock_screen=False,
+        manual_lock=True,
+        settle_s=30.0,
+    )
+    path = tmp_path / "session.json"
+    config = tmp_path / "config.toml"
+    config.write_text('phase = "P11B"\n', encoding="utf-8")
+
+    mod._write(
+        path,
+        {"status": "completed"},
+        "2026-11-30T00:00:00Z",
+        config,
+        args,
+        "squad_qwen4b_p11b_n1",
+    )
+
+    ledger = json.loads(path.read_text(encoding="utf-8"))
+    assert ledger["quiet"] == {
+        "screen_locked": True,
+        "lock_method": "manual-attestation",
+        "manual_lock_attested": True,
+        "settle_s": 30.0,
+    }

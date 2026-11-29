@@ -231,8 +231,9 @@ Before **any** confirmatory GPU session, all of the following are mandatory:
    a row into `runs/registry.csv`.
 6. Confirm the frozen window: three sessions tile the frame exactly, with no
    overlap or gap. P11B uses 1,957 / 1,957 / 1,956 questions.
-7. Lock the workstation and allow the configured settle time before pre-idle and
-   post-idle. Use `--lock-screen --settle-s 30` for P11B. Browser/PDF/video use on
+7. The operator locks the workstation manually and allows the configured settle time
+   before pre-idle and post-idle. Use `--manual-lock --settle-s 30` for P11B; the runner
+   must not issue an automatic lock command (A-010, D-043). Browser/PDF/video use on
    the metered laptop is forbidden during a session; display composition is GPU work.
 8. k=0 is measured but **diagnostic-only** for calibration and repeats in P11B.
    The repeat gate covers k=4 and k=32. Never widen a gate after seeing an outcome.
