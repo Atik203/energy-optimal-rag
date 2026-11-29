@@ -132,7 +132,10 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
             "P11B requires the block-ratio/context-cluster analysis; "
             "the descriptive sweep report is not a confirmatory output"
         )
-    raw_path = Path(args.raw) if args.raw else root / "runs" / args.run_id / "raw.csv"
+    registered_raw = (root / str(row["raw_csv"])).resolve()
+    raw_path = Path(args.raw).resolve() if args.raw else registered_raw
+    if raw_path != registered_raw:
+        raise SystemExit(f"--raw {raw_path} does not match registered raw_csv {registered_raw}")
     out_dir = Path(args.out) if args.out else root / "analysis" / args.run_id
     path = write_analysis(raw_path, out_dir, run_id=args.run_id)
     print(f"Analysis: {path}")

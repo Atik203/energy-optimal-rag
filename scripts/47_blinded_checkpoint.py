@@ -9,8 +9,9 @@ The output is committed before the correctness lock opens, so the sequence is
 auditable: checkpoint hash first, analysis second.
 
 Usage:
-  python scripts/47_blinded_checkpoint.py --raw runs/squad_qwen4b_p11/raw.csv \
-      --out analysis/p11/checkpoint.json
+  python scripts/47_blinded_checkpoint.py \
+      --run-id squad_qwen4b_p11b_n1 --run-id squad_qwen4b_p11b_n2 \
+      --out analysis/p11b/checkpoint.json
 """
 
 from __future__ import annotations
@@ -74,11 +75,10 @@ def main(argv: list[str] | None = None) -> int:
                 f"{run_id}: registered {row.get('status')!r}; the blinded checkpoint "
                 "may read completed sessions only"
             )
-        if str(row.get("phase", "")).upper() == "P11B":
-            try:
-                assert_p11b_run_id(run_id)
-            except ValueError as exc:
-                raise SystemExit(str(exc)) from None
+        try:
+            assert_p11b_run_id(run_id)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
         raw = ROOT / str(row["raw_csv"])
         if not raw.is_file():
             raise SystemExit(f"{run_id}: raw file not found at {raw}")

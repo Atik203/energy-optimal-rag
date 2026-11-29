@@ -337,6 +337,16 @@ def _relative(path: Path, root: Path) -> str:
         return str(path)
 
 
+def _assert_nonterminal_run(root: Path, run_id: str) -> None:
+    """Refuse to add block/repeat evidence to a terminal run."""
+    path = Path(root) / "runs" / "registry.csv"
+    if not path.is_file():
+        return
+    row = next((item for item in read_registry(path) if item["run_id"] == run_id), None)
+    if row is not None and row.get("status") in {"completed", "aborted"}:
+        raise ValueError(f"{run_id}: terminal run is immutable; use a new run id")
+
+
 def _effective_run_id(spec: RunSpec, session: str | None) -> str:
     """One session is one run id, so three nights cannot share one registry row."""
     return f"{spec.run_id}_{session}" if session else spec.run_id
@@ -430,6 +440,13 @@ def run_depth_sweep(
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
     if raw_path.exists() and not resume:
         raise FileExistsError(f"{raw_path} already exists; use resume=True or a new run_id")
+    if resume:
+        early_row = next(
+            (item for item in read_registry(registry_path) if item["run_id"] == spec.run_id),
+            None,
+        )
+        if early_row is not None and early_row.get("status") in {"completed", "aborted"}:
+            raise ValueError(f"{spec.run_id}: terminal run is immutable; use a new run id")
     _write_context_sidecar(run_dir, split)
 
     completed = _completed_rows(raw_path) if resume else set()
@@ -464,7 +481,7 @@ def run_depth_sweep(
             )
     if existing_row is None:
         append_registry_row(registry_path, registry_row)
-    update_registry_status(registry_path, spec.run_id, "running")
+    update_registry_status(registry_path, spec.run_id, "running", started_utc=started)
 
     interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
     warmup_queries = int(config.get("energy", {}).get("warmup_queries", 20))
@@ -641,11 +658,20 @@ def run_depth_sweep(
         # A session's gates are evaluated after this returns, so a sweep alone
         # is not "completed" when it belongs to a multi-stage session.
         update_registry_status(
-            registry_path, spec.run_id, "completed" if mark_completed else "running"
+            registry_path,
+            spec.run_id,
+            "completed" if mark_completed else "running",
+            finished_utc=finished if mark_completed else None,
         )
     except BaseException as exc:
         with contextlib.suppress(Exception):
-            update_registry_status(registry_path, spec.run_id, "aborted", notes=str(exc))
+            update_registry_status(
+                registry_path,
+                spec.run_id,
+                "aborted",
+                notes=str(exc),
+                finished_utc=_utc_now(),
+            )
         raise
 
     return raw_path
@@ -745,6 +771,7 @@ def run_block_calibration(
     question_ids: Sequence[str] | None = None,
     session: str | None = None,
     blocks_name: str | None = None,
+    require_nonterminal: bool = False,
 ) -> Path:
     """Run back-to-back block calibration and write ``blocks.json``.
 
@@ -770,6 +797,8 @@ def run_block_calibration(
     processed_dir = Path(processed_dir or root / "data" / "processed")
     out_root = Path(out_root or root / "runs")
     run_id = _effective_run_id(spec, session)
+    if require_nonterminal:
+        _assert_nonterminal_run(root, run_id)
     run_dir = out_root / run_id
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
     rows = _read_raw_rows(raw_path)
@@ -1047,6 +1076,7 @@ def run_repeat_cv(
     session: str | None = None,
     repeat_name: str | None = None,
     gate_depths: Sequence[int] | None = None,
+    require_nonterminal: bool = False,
 ) -> Path:
     """Run repeat blocks and write ``repeat.json``.
 
@@ -1068,6 +1098,8 @@ def run_repeat_cv(
     processed_dir = Path(processed_dir or root / "data" / "processed")
     out_root = Path(out_root or root / "runs")
     run_id = _effective_run_id(spec, session)
+    if require_nonterminal:
+        _assert_nonterminal_run(root, run_id)
     run_dir = out_root / run_id
     split_name = str(config.get("id_split", ""))
     split = load_prepared_split(processed_dir, str(config.get("dataset", "squad")), split_name)

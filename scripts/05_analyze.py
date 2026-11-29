@@ -134,7 +134,12 @@ def _check_phase_prereg_hash(root: Path, run_id: str, phase: str) -> str:
         legacy_hash = prereg_sha256(root, "P1")
     except FileNotFoundError:
         legacy_hash = ""
-    if phase.upper() == "P11" and recorded and recorded == legacy_hash:
+    if (
+        phase.upper() == "P11"
+        and run_id == "squad_qwen4b_p11"
+        and recorded
+        and recorded == legacy_hash
+    ):
         print(
             f"warning: {run_id} records the legacy P1 prereg hash; the phase "
             f"witness for {phase} verifies, so the analysis proceeds and the "
@@ -186,6 +191,9 @@ def main(argv: list[str] | None = None) -> int:
     raw = Path(args.raw) if args.raw else root / "runs" / args.run_id / "raw.csv"
     out = Path(args.out) if args.out else root / "analysis" / args.run_id
     phase = _phase(root, args.run_id)
+    row = _registry_row(root, args.run_id)
+    if row is not None and row.get("status") == "aborted":
+        raise SystemExit(f"{args.run_id}: aborted runs cannot be analysed")
     is_p1 = args.p1 or phase == "P1"
     if args.p1 and phase != "P1":
         raise SystemExit(f"--p1 cannot analyze phase {phase!r}; use the phase's own prereg")

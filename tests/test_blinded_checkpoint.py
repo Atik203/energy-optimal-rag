@@ -93,7 +93,11 @@ def _load_script():
 
 
 def _write_registry(
-    path: Path, raw: Path, status: str = "completed", run_id: str = "r1", phase: str = "P0"
+    path: Path,
+    raw: Path,
+    status: str = "completed",
+    run_id: str = "squad_qwen4b_p11b_n1",
+    phase: str = "P11B",
 ) -> None:
     from rag_energy.registry import REGISTRY_FIELDS
 
@@ -113,7 +117,16 @@ def test_script_counts_only_shared_valid_pairs(tmp_path: Path) -> None:
     _write_registry(registry, raw)
     out = tmp_path / "checkpoint.json"
 
-    code = module.main(["--run-id", "r1", "--registry", str(registry), "--out", str(out)])
+    code = module.main(
+        [
+            "--run-id",
+            "squad_qwen4b_p11b_n1",
+            "--registry",
+            str(registry),
+            "--out",
+            str(out),
+        ]
+    )
 
     assert code == 0
     import json
@@ -122,7 +135,7 @@ def test_script_counts_only_shared_valid_pairs(tmp_path: Path) -> None:
     assert payload["n_pairs"] == 3
     assert payload["discordant"] == 1
     assert payload["resize_permitted"] is False
-    assert payload["source_runs"] == ["r1"]
+    assert payload["source_runs"] == ["squad_qwen4b_p11b_n1"]
     assert payload["source_raw"] == [str(raw)]
 
 
@@ -135,7 +148,14 @@ def test_script_refuses_an_aborted_run(tmp_path: Path) -> None:
 
     with pytest.raises(SystemExit, match="completed sessions only"):
         module.main(
-            ["--run-id", "r1", "--registry", str(registry), "--out", str(tmp_path / "x.json")]
+            [
+                "--run-id",
+                "squad_qwen4b_p11b_n1",
+                "--registry",
+                str(registry),
+                "--out",
+                str(tmp_path / "x.json"),
+            ]
         )
 
 

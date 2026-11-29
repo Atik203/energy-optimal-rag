@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -184,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
     repeat_max_cv = float(gates.get("k7_max_cv", REPEAT_MAX_CV))
     run_id = str(config.get("run_id", "session"))
     out_root = Path(args.out_root) if args.out_root else ROOT / "runs"
+    if args.dry_run and args.out_root is None:
+        out_root = Path(tempfile.mkdtemp(prefix="p11_dry_"))
     session_dir = out_root / f"{run_id}_n{args.night}" / "sessions" / f"night-{args.night}"
     if not args.dry_run and (session_dir / "session.json").exists():
         raise SystemExit(
@@ -270,6 +273,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit("P11B requires --settle-s 30 or more")
             if repeat_gate_depths != (4, 32):
                 raise SystemExit("P11B repeat gate must be exactly k=4 and k=32")
+            if repeat_max_cv != 0.15:
+                raise SystemExit("P11B repeat CV threshold must be exactly 0.15")
 
     started = _now()
     if not args.dry_run:
@@ -347,7 +352,9 @@ def main(argv: list[str] | None = None) -> int:
         }
         _write(session_dir / "session.json", ledger, started, config_path, args, run_id)
         if not args.dry_run:
-            update_registry_status(registry_path, run_id, "aborted", notes=reason)
+            update_registry_status(
+                registry_path, run_id, "aborted", notes=reason, finished_utc=_now()
+            )
         raise
     blocks_payload = json.loads(blocks.read_text(encoding="utf-8"))
     repeat_payload = json.loads(repeat.read_text(encoding="utf-8"))
@@ -399,6 +406,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{config.get('run_id', 'session')}_{session}",
             ledger["status"],
             notes=ledger["stopped_reason"] or f"session {session} gates passed",
+            finished_utc=_now(),
         )
     print(json.dumps({"status": ledger["status"], "reason": ledger["stopped_reason"]}))
     return 0 if ledger["status"] == "completed" else 1

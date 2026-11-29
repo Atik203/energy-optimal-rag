@@ -125,8 +125,16 @@ def update_registry_status(
     run_id: str,
     status: str,
     notes: str | None = None,
+    *,
+    started_utc: str | None = None,
+    finished_utc: str | None = None,
 ) -> None:
-    """Update one run's status in place, preserving all other rows."""
+    """Update one run's status in place, preserving all other rows.
+
+    Terminal rows are immutable: a completed/aborted row cannot be moved to a
+    different status. Re-writing the same terminal status is allowed so metadata
+    corrections remain possible without reopening the run.
+    """
     if status not in VALID_STATUSES:
         raise ValueError(f"registry status {status!r} is not one of {sorted(VALID_STATUSES)}")
     rows = read_registry(path)
@@ -137,9 +145,17 @@ def update_registry_status(
             break
     if target is None:
         raise ValueError(f"run_id {run_id!r} not found in {path}")
+    if target.get("status") in {"completed", "aborted"} and target["status"] != status:
+        raise ValueError(
+            f"{run_id}: terminal status {target['status']!r} is immutable; use a new run id"
+        )
     target["status"] = status
     if notes is not None:
         target["notes"] = notes
+    if started_utc is not None:
+        target["started_utc"] = started_utc
+    if finished_utc is not None:
+        target["finished_utc"] = finished_utc
 
     temp_path = path.with_name(path.name + ".tmp")
     with temp_path.open("w", encoding="utf-8", newline="") as handle:

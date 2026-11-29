@@ -268,12 +268,12 @@ inflation changes this.
   outcome, and its output is committed before the C-lock opens. v̂=p_disc is conservative by
   d²≈0.0019 (1.4% on N); no quantity involving the sign of b−c is computed. Because no resize is
   permitted, the checkpoint is diagnostic only and cannot change n.
-- **C-lock condition** is "all registry chunks terminal (complete or aborted-immutable)", not
-  "complete", so one abort does not deadlock the run.
+- **C-lock condition** is "all three P11B session ledgers are `completed`". An abort
+  does not deadlock the programme; it closes P11B and requires a new study tag and owner decision.
 - **Bound definition.** G11-R's bound is the context-clustered one-sided 95% bound
   `d̂ + t(0.95, G−1)·SE_CR`, context = cluster; the question bootstrap is descriptive only and is not
   compared to -5pp.
-- **Clusters.** The 5,870 frame IDs sit in 2,012 contexts (dev has 2,065), mean ~2.9 questions per
+- **Clusters.** The 5,870 frame IDs sit in 2,012 contexts (dev has 2,067), mean ~2.9 questions per
   context, not 806 — 806 is P1's cluster count at m̄=1.24 and cannot estimate ICC. DE = 1 + 2.9ρ;
   pre-specified ρ=0.041 (DE≈1.12) labelled an ASSUMPTION (P1 implies ρ̂≈-0.08). Some frame IDs share
   a context with P1; no pooled P1+P11B estimate is computed without context clustering.
@@ -297,10 +297,10 @@ inflation changes this.
   whole blocks; the sweep ratio is descriptive.
 - **Sampling rule:** ALL 5,870 dev IDs in the fixed frame are taken (no sampling choice left);
   P11B discloses that 1,957 have prior model outputs and 3,913 are untouched. The
-  context-multiplicity distribution goes in the manifest. If fewer than 5,870 are available at run
-  time, P11B shrinks and power is recomputed **before** data are seen. Power is reported as a curve
-  over d in {-0.060,-0.055,-0.050,-0.045,-0.040,-0.035}; "80%" is a conditional projection, never a
-  property of the test.
+  context-multiplicity distribution goes in the manifest. The frame and n do not shrink: if any
+  ID is unavailable, stop and seek a new owner decision rather than recomputing power after
+  outcomes. Power is reported as a curve over d in {-0.060,-0.055,-0.050,-0.045,-0.040,-0.035};
+  "80%" is a conditional projection, never a property of the test.
 
 ### 4.7 Frozen ML/generality covers (red-team 2026-11-29, pre-data)
 
