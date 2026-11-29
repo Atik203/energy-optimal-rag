@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from rag_energy.config import load_toml
+from rag_energy.energy.nvml_sampler import NvmlSampler
 from rag_energy.runner import (
     _measure_idle,
     run_block_calibration,
@@ -157,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
         reader: Any = _DryReader()
         limit = args.limit or 2
     else:
-        sampler_factory = None
+        sampler_factory = NvmlSampler
         reader = None
         limit = args.limit
 
