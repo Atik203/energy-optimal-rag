@@ -29,6 +29,7 @@ SOURCE = ROOT / "configs" / "runs" / "p11_squad_qwen4b.toml"
 def _smoke_config(dest: Path) -> Path:
     text = SOURCE.read_text(encoding="utf-8")
     text = re.sub(r'^run_id = ".*"$', 'run_id = "squad_qwen4b_p11_smoke"', text, flags=re.M)
+    text = re.sub(r"^grid_id = .*$", "# smoke: no named grid, the run file is self-contained", text, flags=re.M)
     text = re.sub(r"^n_questions = .*$", "n_questions = 3", text, flags=re.M)
     text = re.sub(r"^block_size = .*$", "block_size = 3", text, flags=re.M)
     text = re.sub(r"^repeat_blocks = .*$", "repeat_blocks = 2", text, flags=re.M)
