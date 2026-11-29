@@ -107,6 +107,7 @@ def _cmd_repeat(args: argparse.Namespace) -> int:
 
 
 def _cmd_analyze(args: argparse.Namespace) -> int:
+    from rag_energy.prereg import assert_p11b_run_id
     from rag_energy.registry import read_registry
     from rag_energy.stats.sweep import write_analysis
 
@@ -121,6 +122,15 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     if row.get("status") != "completed":
         raise SystemExit(
             f"{args.run_id}: registered {row.get('status')!r}; only completed runs may be analysed"
+        )
+    if str(row.get("phase", "")).upper() == "P11B":
+        try:
+            assert_p11b_run_id(args.run_id)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
+        raise SystemExit(
+            "P11B requires the block-ratio/context-cluster analysis; "
+            "the descriptive sweep report is not a confirmatory output"
         )
     raw_path = Path(args.raw) if args.raw else root / "runs" / args.run_id / "raw.csv"
     out_dir = Path(args.out) if args.out else root / "analysis" / args.run_id

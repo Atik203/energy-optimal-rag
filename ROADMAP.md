@@ -247,7 +247,7 @@ before confirmatory use.
 P0/P1/P2 plus 3,500 by the Phase-8 frames (`data/splits/qc_frames.json`; union of used IDs = 4,700),
 leaving **5,870 IDs** before P11. P11B uses the same frame with prior exposure disclosed
 (1,957 IDs measured in aborted attempts; 3,913 untouched). At v=0.1293 (P1 `sd_diff²`), 80% power at d=-4.30pp needs **16,312
-pairs**, so dev alone can never reach 80%. Achievable dev power: 5,870 (the entire fresh tail) →
+pairs**, so dev alone can never reach 80%. Achievable dev power: 5,870 (the entire fixed frame) →
 **0.44**. A 9,370 figure would require reusing 1,630 Phase-8 IDs and is NOT fresh. No cap, resize, or
 inflation changes this.
 
@@ -259,8 +259,8 @@ inflation changes this.
   0.51 at d=-4.30pp). P1-only and P11B-only verdicts are reported as components. "Sole confirmatory
   claim" is banned.
 - **No resize, no inflation, no cap.** Sample-size re-estimation is DELETED (target 16,312 > 5,870
-  fresh universe; the 25,000 cap is above the whole split). The 15% pre-inflation is deleted. One
-  variance only: context-clustered v̂ from the P11 sample.
+  fixed frame; the 25,000 cap is above the whole split). The 15% pre-inflation is deleted. One
+  variance only: context-clustered v̂ from the P11B sample.
 - **Single look.** No interim efficacy analysis, no O'Brien-Fleming. The test is one look at t=1 with
   critical value 1.645.
 - **Silent variance checkpoint at end of session 2 (3,914 pairs).** A dedicated script reads C, writes
@@ -273,9 +273,9 @@ inflation changes this.
 - **Bound definition.** G11-R's bound is the context-clustered one-sided 95% bound
   `d̂ + t(0.95, G−1)·SE_CR`, context = cluster; the question bootstrap is descriptive only and is not
   compared to -5pp.
-- **Clusters.** The 5,870 fresh IDs sit in ~2,030 contexts (dev has 2,065), mean ~2.9 questions per
+- **Clusters.** The 5,870 frame IDs sit in 2,012 contexts (dev has 2,065), mean ~2.9 questions per
   context, not 806 — 806 is P1's cluster count at m̄=1.24 and cannot estimate ICC. DE = 1 + 2.9ρ;
-  pre-specified ρ=0.041 (DE≈1.12) labelled an ASSUMPTION (P1 implies ρ̂≈-0.08). Some fresh IDs share
+  pre-specified ρ=0.041 (DE≈1.12) labelled an ASSUMPTION (P1 implies ρ̂≈-0.08). Some frame IDs share
   a context with P1; no pooled P1+P11B estimate is computed without context clustering.
 - **G11b is an estimate, not a gate.** Report pooled d with CI, d_dev, d_train and the interaction p;
   no pass/fail string, no threshold. Pooled point = inverse-variance fixed effect; stratified
@@ -298,14 +298,14 @@ inflation changes this.
 - **Sampling rule:** ALL 5,870 dev IDs in the fixed frame are taken (no sampling choice left);
   P11B discloses that 1,957 have prior model outputs and 3,913 are untouched. The
   context-multiplicity distribution goes in the manifest. If fewer than 5,870 are available at run
-  time, P11 shrinks and power is recomputed **before** data are seen. Power is reported as a curve
+  time, P11B shrinks and power is recomputed **before** data are seen. Power is reported as a curve
   over d in {-0.060,-0.055,-0.050,-0.045,-0.040,-0.035}; "80%" is a conditional projection, never a
   property of the test.
 
 ### 4.7 Frozen ML/generality covers (red-team 2026-11-29, pre-data)
 
 - Train contamination kill-gate: if A_train(k=0)−A_dev(k=0) > +3pp or train A(32) exceeds dev A(32)
-  by >10pp, G11b voided, dev-only P11 stands, no pooled claim. Verbatim-recall split
+  by >10pp, G11b voided, dev-only P11B stands, no pooled claim. Verbatim-recall split
   (k=0-correct-on-train excluded) as sensitivity.
 - Claim language frozen as Qwen3.5-4B + BM25 + SQuAD everywhere; universal-k* sentences banned from
   abstract/conclusion/claim map. Reader heterogeneity via same-ID interaction test only; G5 rests on
@@ -349,7 +349,7 @@ inflation changes this.
   whole blocks; sweep per-query J is for accuracy pairing + diagnostics only.
   Neighbour-invariance check, frozen: `|mean J(k=0|prev=32) − mean J(k=0|prev=1)| / mean J(k=0) <
   0.10`, else no sweep absolute enters any claim.
-- Session rule: P11 5,870 Q = 3 × ~1,957 Q sessions (~4.7 h each), each with own pre-warm-up idle,
+- Session rule: P11B 5,870 Q = 3 × ~1,957 Q sessions (~4.7 h each), each with own pre-warm-up idle,
   own 7×200 warmed blocks (20-Q blocks failed G7 at ~11 pp SE), own repeat triplet; never integrate
   power across nights. Session-stability gate: block-mean energy at k=4 and k=32 across nights CV ≤
   0.10, else absolute J is a session range and savings use the block estimator only.
@@ -490,7 +490,7 @@ is framing (negative + decision framework + mechanism), not more data.
 
 ### 4.17 Schedule (1 month)
 
-Week 1: freeze P11+P12 preregs, dry-run on laptop, create cloud template + SSH key, smoke-test 20 Q
+Week 1: P11B frozen; freeze P12 prereg, dry-run on laptop, create cloud template + SSH key, smoke-test 20 Q
 on cloud 3060 12 GB; write `prereg-p16-v1` and build the NQ manifest on CPU.
 Weeks 2–3: laptop P11B sessions, laptop P12 days (~28h); cloud P13/P14 and H200 P16 in parallel
 (separate hardware, allowed). Week 4: single analysis pass per frozen plan, paper rewrite (incl. G4

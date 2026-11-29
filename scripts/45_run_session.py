@@ -165,6 +165,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--registry", default=None, help="registry CSV (default: repo runs/)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
+        "--smoke", action="store_true", help="tiny isolated plumbing run; skips full-frame guards"
+    )
+    parser.add_argument(
         "--lock-screen", action="store_true", help="lock Windows before each idle window"
     )
     parser.add_argument(
@@ -235,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"night {args.night}: empty question window at offset {offset}")
 
     phase = str(config.get("phase", "")).upper()
-    if not args.dry_run and args.out_root is None and phase in {"P11", "P11B"}:
+    if not args.dry_run and not args.smoke and phase in {"P11", "P11B"}:
         if args.night not in {1, 2, 3}:
             raise SystemExit(f"{phase} has exactly three sessions: --night must be 1, 2 or 3")
         if limit != 1957:
@@ -247,6 +250,20 @@ def main(argv: list[str] | None = None) -> int:
         if int(config.get("energy", {}).get("block_size", 200)) != 200:
             raise SystemExit(f"{phase} requires 200 questions per block")
         if phase == "P11B":
+            if str(config.get("run_id")) != "squad_qwen4b_p11b":
+                raise SystemExit("P11B requires run_id=squad_qwen4b_p11b")
+            if str(config.get("id_split")) != "p11_fresh":
+                raise SystemExit("P11B requires id_split=p11_fresh")
+            frame_path = ROOT / "data" / "splits" / "p11_fresh.json"
+            frame = json.loads(frame_path.read_text(encoding="utf-8"))["p11_fresh"]
+            if frame.get("n") != 5870 or len(frame.get("qids", [])) != 5870:
+                raise SystemExit("P11B frame must contain exactly 5,870 IDs")
+            if frame.get("digest") != (
+                "541adda9d3310018d8c66e47e3d2aac97a179e56e7758e70828978a658ec5ef5"
+            ):
+                raise SystemExit("P11B frame digest differs from the frozen prereg")
+            if window != frame["qids"][offset : offset + limit]:
+                raise SystemExit("P11B session window differs from the frozen frame slice")
             if not args.lock_screen:
                 raise SystemExit("P11B requires --lock-screen")
             if args.settle_s < 30:

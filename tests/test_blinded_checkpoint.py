@@ -92,11 +92,13 @@ def _load_script():
     return module
 
 
-def _write_registry(path: Path, raw: Path, status: str = "completed") -> None:
+def _write_registry(
+    path: Path, raw: Path, status: str = "completed", run_id: str = "r1", phase: str = "P0"
+) -> None:
     from rag_energy.registry import REGISTRY_FIELDS
 
     row = {field: "" for field in REGISTRY_FIELDS}
-    row.update({"run_id": "r1", "status": status, "raw_csv": str(raw)})
+    row.update({"run_id": run_id, "status": status, "phase": phase, "raw_csv": str(raw)})
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=REGISTRY_FIELDS, lineterminator="\n")
         writer.writeheader()
@@ -134,4 +136,29 @@ def test_script_refuses_an_aborted_run(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="completed sessions only"):
         module.main(
             ["--run-id", "r1", "--registry", str(registry), "--out", str(tmp_path / "x.json")]
+        )
+
+
+def test_script_refuses_a_p11b_run_outside_the_allowlist(tmp_path: Path) -> None:
+    module = _load_script()
+    raw = tmp_path / "raw.csv"
+    _write_raw(raw)
+    registry = tmp_path / "registry.csv"
+    _write_registry(
+        registry,
+        raw,
+        run_id="squad_qwen4b_p11b_n4",
+        phase="P11B",
+    )
+
+    with pytest.raises(SystemExit, match="allowlist"):
+        module.main(
+            [
+                "--run-id",
+                "squad_qwen4b_p11b_n4",
+                "--registry",
+                str(registry),
+                "--out",
+                str(tmp_path / "x.json"),
+            ]
         )

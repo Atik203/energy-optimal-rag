@@ -28,7 +28,7 @@ preflight is pending. The live plan and per-item status are in [`ROADMAP.md`](RO
 |---|---|
 | `src/rag_energy/` | Installable package: data prep, BM25 retrieval, readers, NVML energy, ratio estimands, power, identity, policy |
 | `scripts/` | Numbered pipeline: prepare → smoke → sweep → calibrate → analyse → figures |
-| `tests/` | 536 tests; the smoke test and `validate` run without numpy, pandas, or a GPU |
+| `tests/` | 537 tests; the smoke test and `validate` run without numpy, pandas, or a GPU |
 | `configs/` | TOML configs for base, runs, grids, energy taxes, prereg parameters |
 | `prereg/` | Frozen preregistration, analysis plan, amendment log |
 | `paper/` | Manuscript (`main.tex`, 30 pages) and publication figures |

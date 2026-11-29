@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from rag_energy.config import load_toml  # noqa: E402
-from rag_energy.prereg import is_legacy, prereg_sha256, verify_sidecar  # noqa: E402
+from rag_energy.prereg import assert_p11b_run_id, is_legacy, prereg_sha256, verify_sidecar  # noqa: E402
 from rag_energy.runner import _prereg_sha256  # noqa: E402
 from rag_energy.stats.p1 import write_p1_analysis  # noqa: E402
 from rag_energy.stats.p2 import write_p2_analysis  # noqa: E402
@@ -226,6 +226,13 @@ def main(argv: list[str] | None = None) -> int:
         # descriptive sweep analysis would be the wrong object and would skip the
         # provenance check entirely. Verify the protocol and the row first, record
         # both hashes, and hand off to the phase's own analysis.
+        if phase.upper() == "P11B":
+            if args.allow_partial:
+                raise SystemExit("P11B is confirmatory; --allow-partial is not permitted")
+            try:
+                assert_p11b_run_id(args.run_id)
+            except ValueError as exc:
+                raise SystemExit(str(exc)) from None
         if not args.allow_partial:
             _check_complete(root, args.run_id, raw)
         prereg_sha = _check_prereg_hash(root, args.run_id)

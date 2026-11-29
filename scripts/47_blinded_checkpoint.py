@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from rag_energy.prereg import assert_p11b_run_id  # noqa: E402
 from rag_energy.registry import read_registry  # noqa: E402
 from rag_energy.stats.checkpoint import blinded_checkpoint  # noqa: E402
 
@@ -73,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
                 f"{run_id}: registered {row.get('status')!r}; the blinded checkpoint "
                 "may read completed sessions only"
             )
+        if str(row.get("phase", "")).upper() == "P11B":
+            try:
+                assert_p11b_run_id(run_id)
+            except ValueError as exc:
+                raise SystemExit(str(exc)) from None
         raw = ROOT / str(row["raw_csv"])
         if not raw.is_file():
             raise SystemExit(f"{run_id}: raw file not found at {raw}")

@@ -35,6 +35,24 @@ PHASE_PREREGS: dict[str, tuple[str, ...]] = {
     "P16": ("prereg/prereg-p16-v1.md",),
 }
 
+# Exact allowlist: a prefix glob would also match the aborted P11 runs.
+P11B_RUN_IDS: frozenset[str] = frozenset(
+    {
+        "squad_qwen4b_p11b_n1",
+        "squad_qwen4b_p11b_n2",
+        "squad_qwen4b_p11b_n3",
+    }
+)
+
+
+def assert_p11b_run_id(run_id: str) -> None:
+    """Refuse a P11B analysis/checkpoint outside the three frozen run ids."""
+    if run_id not in P11B_RUN_IDS:
+        raise ValueError(
+            f"{run_id}: not in the P11B allowlist {sorted(P11B_RUN_IDS)}; "
+            "never glob the squad_qwen4b_p11 prefix"
+        )
+
 
 def normalise(phase: str) -> str:
     """Upper-case and strip a phase label; ``""`` means unlabelled."""

@@ -23,6 +23,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from rag_energy.config import load_toml  # noqa: E402
+
 SOURCE = ROOT / "configs" / "runs" / "p11_squad_qwen4b.toml"
 
 
@@ -53,9 +57,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", default=str(SOURCE))
     parser.add_argument("--lock-screen", action="store_true")
     parser.add_argument("--settle-s", type=float, default=0.0)
+    parser.add_argument(
+        "--allow-metrology-abort",
+        action="store_true",
+        help="tiny-sample gates may abort; plumbing can still pass explicitly",
+    )
     args = parser.parse_args(argv)
 
-    is_p11b = "p11b" in Path(args.config).name
+    source_config = load_toml(Path(args.config))
+    is_p11b = str(source_config.get("phase", "")).upper() == "P11B"
     with tempfile.TemporaryDirectory(prefix="p11_smoke_") as tmp:
         tmp_dir = Path(tmp)
         config = _smoke_config(tmp_dir, Path(args.config))
@@ -80,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
                 "--registry",
                 str(out_root / "registry.csv"),
             ]
+            + ["--smoke"]
             + (["--lock-screen"] if args.lock_screen else [])
             + (["--settle-s", str(args.settle_s)] if args.settle_s else []),
             cwd=ROOT,
@@ -177,6 +188,10 @@ def main(argv: list[str] | None = None) -> int:
                 f"reason {session_payload.get('stopped_reason') or 'none'}"
             )
             if session_payload.get("status") == "aborted":
+                if not args.allow_metrology_abort:
+                    failures.append(
+                        "session aborted; pass --allow-metrology-abort for a tiny plumbing smoke"
+                    )
                 print("note      tiny-sample metrology gates aborted; plumbing checks continue")
 
             manifest_payload = json.loads(manifest.read_text(encoding="utf-8"))
@@ -206,7 +221,10 @@ def main(argv: list[str] | None = None) -> int:
             for reason in failures:
                 print(f"  - {reason}")
             return 1
-        print("PASS: the session path produces every artefact the analysis needs")
+        if session_payload.get("status") == "aborted":
+            print("PLUMBING PASS: every artefact exists; metrology aborted at tiny n")
+        else:
+            print("PASS: the session path produces every artefact the analysis needs")
         return 0
 
 
