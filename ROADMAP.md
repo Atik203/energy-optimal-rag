@@ -1,20 +1,22 @@
 # Roadmap — Depth Has a Knee → Q1 Hardening
 
-**Status:** P0–P10 COMPLETE except the v0.3.0 DOI publish (Zenodo token rejected 2026-11-26: HTTP 403 on list and create — needs deposit scopes) · archive `energy-optimal-rag-v0.3.0.zip` built (10,388,890 bytes, sha256 `b65411ce…68d306`) · last updated 2026-11-26
+**Status:** P0–P10 ✅ done except the v0.3.0 DOI publish (Zenodo token HTTP 403, owner action) ·
+**P11 night 1 ⏳ running** · last updated 2026-11-29
 **Horizon:** 6–10 weeks · local RTX 3060 6 GB + optional H200 `1g.18gb` accuracy-only slice · ≤ $47 cash
 **Repository:** https://github.com/Atik203/energy-optimal-rag · **branch model:** `dev` integration → `main` release (PRs only)
-**Paper:** `paper/main.tex` (30 pp, 7 figs, 650 DPI) + `paper/out/main.pdf` · DOI `10.5281/zenodo.24352803` · tag `v0.2.1` behind `main`
+**Paper:** `paper/main.tex` (30 pp, 7 figs, 650 DPI) · DOI `10.5281/zenodo.24352803` · tag `v0.2.1` behind `main`
 
-**Legend:** ✅ done · ❌ gate fired (= finding, reported not tuned away) · 📋 todo · ⏳ in progress · 🔬 optional · ⏸️ blocked (needs approval/hardware). Phases 6–10 continue P0–P5; each phase ends at its G-gate.
+**Legend:** ✅ done · ❌ gate fired (= finding, reported not tuned away) · 📋 todo · ⏳ in progress ·
+🔬 optional · ⏸️ blocked (needs approval/hardware)
 
-This roadmap compresses finished work (§1) and specifies the Q1 program (§4) in agent-executable
-detail. Gates are allowed to fire. A fired gate is a finding and must be reported, not tuned away.
+**This file is the plan of record.** §3 compresses Phases 0–10. §4 carries Phases 11–16 in full, with a
+tick per item. §10 says how to keep the ticks honest.
 
 ---
 
 ## 1. Completed work (compressed — do not redo)
 
-| Phase | Status | Result (one line; details in `docs/P*_RESULTS.md`) |
+| Phase | Status | Result (one line; details in `docs/archive/results/`) |
 |---|---|---|
 | Pilot (200 q × 7 k) | ✅ | Signal only: 2 pp dead (`P(k*)=0.61`); 5 pp uncertified (`k=4`, 69.3%) |
 | P0 golden | ❌ | Calibration FAIL (`k=0` 0.7944 < 0.80); sweep uncalibrated |
@@ -23,7 +25,7 @@ detail. Gates are allowed to fire. A fired gate is a finding and must be reporte
 | P3 policy | ❌ | G4 fail: capture `-2.46%`, AUC `0.733`; matched oracle `28.64%` (`n=186` test) |
 | P4 + sims | ✅ | Coverage rejected 3/4; `R×Q` decomposition; 5 pp needs ~7.1k pairs |
 | Metrology (D-028) | ✅ | Per-query NVML seq-dependent; P1 `J` provisional, P2 range-only |
-| Paper + release | ⏳ | 30 pp + 8 figs; repro + backup done; release pending — owned by Phase 10 |
+| Paper + release | ⏳ | 30 pp + 8 figs; repro + backup done; release pending — owned by P15 |
 
 Rule: no new run re-thresholds P0–P4 gates. New data needs a **new prereg**; old runs are never patched.
 
@@ -33,8 +35,8 @@ Rule: no new run re-thresholds P0–P4 gates. New data needs a **new prereg**; o
 
 **Core thesis (audit round 2):** depth has a **knee**, not an optimum. Beyond `k≈4`, extra passages
 buy recall the reader cannot use, so accuracy flattens while energy per correct rises 2.4× from
-`k=4` to `k=32`. The knee sits where
-recall gains and precision losses cancel, and its location is reader- and task-conditional.
+`k=4` to `k=32`. The knee sits where recall gains and precision losses cancel, and its location is
+reader- and task-conditional.
 
 **The decomposition is the paper** (k = 4 → max depth; from `analysis/recall_precision.json`):
 
@@ -59,7 +61,7 @@ negative on a small test set; HotpotQA as **transport**, not replication.
   itself a reviewer target. Say "not established" and "the paired contrast excludes zero".
 - No absolute `J`, `E(0)`, `N*`, `S(k)`, or intercept `a` as results; report ranges/diagnostics.
 - No universal `k*`; no adaptive-policy gain; no coverage-theory prediction; no `P(k*) ≥ 0.6` as a
-  confirmatory criterion (see §4 Phase 6, item 8).
+  confirmatory criterion.
 - No energy claim from H200/MIG, 16k probe, or any uncalibrated arm.
 - No pooling SQuAD `A(4)−A(32)` with HotpotQA `A(4)−A(10)`.
 - **No "7.21% non-abstention routing gap."** Under fixed per-depth block costs that gap is
@@ -68,310 +70,463 @@ negative on a small test set; HotpotQA as **transport**, not replication.
   BM25 features cannot route.
 - **No per-query window energy as an estimator.** The window sum is 81.7% of the replay total;
   windows are diagnostic only.
+- **No re-thresholding after an outcome**, including `0.8 → 0.6` and the 5 pp margin.
 
 ---
 
-## 3. Why this is not yet Q1 (audit rounds 1–3)
+## 3. Phases 0–10, compressed (detail: `docs/archive/results/`, `docs/DECISIONS.md`)
 
-**Round 1 (3 reviewers):** B1 energy construct falsified · B2 power misspecified (discordance
-0.131 vs planned 0.08; realized power 0.152; ~16.3k pairs for 80%) · B3 H7 disjunctive with shifted
-reference · B4 post-selection inference ignored · B5 sensor/calibration fragility · B6 no wall
-meter, CPU proxy, missing manifests · B7 contribution is a null without replacement.
+The three audit rounds that changed the plan, in one line each: **B2** the test was underpowered
+(realized 0.152 at `n=1,000`); **R1** one replay/block ratio is one equation for seven per-depth
+biases and cannot correct them; **R5** the 7.21% router gap was per-query energy noise, so the real
+headroom is 22.5% vs `k=4`; **R6** per-query windows capture only 81.7% of the replayed timeline.
 
-**Round 2 (3 deep analyses) — plan-changing:**
-
-- **R1 — Phase 7 was under-identified.** One replay/block ratio is **one equation for seven
-  unknown per-depth biases**, and the factor is demonstrably not depth-common (`k=0` 0.8089 vs
-  `k=32` 1.0587). A scalar cannot correct a per-depth curve.
-- **R2 — Probe-based routing cannot pay for itself.** A reader-side probe (`k=0`, 14.59 J/query at
-  A≈0.42) costs `≈34.8 J/correct`, far above the headroom available against a cheap baseline.
-  Break-even is `≈1.8 J/query`. **Correction (round 3):** this rules out *probe-based* routing,
-  not router policies built on **free pre-generation features** (BM25 + question shape), which carry
-  no probe cost. R5 supersedes the earlier blanket conclusion.
-- **R3 — The planned `P≥0.8 → ≥0.6` change is a forbidden re-threshold.** Keep 0.8 reported as
-  failed; present 0.6 only as a simulation-derived exploratory "what would have been needed".
-- **R4 — Sequencing errors:** rewriting energy prose before the estimator changes forces two
-  rewrites; "reuse P1 rows + fresh split" is contradictory (P3 consumed all 1,000 IDs); picking
-  Phase 9 after seeing Phase 8 is a forking path; the DOI is stale at v0.2.1.
-- **R5 — The 7.21% router target is a measurement artifact (decisive).** The "non-abstention
-  matched gap" is computed against static `k=1` with **per-query windows**. Recomputing the same
-  oracle with **fixed per-depth block costs** gives **0.000%**: every question starts at the
-  cheapest depth and the cheapest upgrades cost zero, so the gap is zero by construction. The
-  7.21% exists only because some deeper rows measured cheaper than the same question's `k=1` row —
-  the oracle was selecting **energy noise**, not a question property. Consequences: (a) P3's
-  −2.46% is partly a baseline-choice artifact, not proof that BM25 features fail; (b) the correct
-  routing headroom is against a **deeper** static depth — **22.5% vs `k=4`** on all 1,000 P1 rows
-  (23.0% on the P3 test split), 38.1% vs `k=8`; (c) an exploratory binary rule (`k=1` if
-  `p(correct@1) ≥ 0.355`, else `k=4`) already captured **60.3%** of the `k=4` gap at **−1.07 pp**
-  on the reused P3 test IDs — feasibility, not confirmation.
-- **R6 — Per-query windows are not a partition.** The recorded replay totals `7,336.9 J` vs block
-  sum `7,195.7 J` (ratio 1.020), but the **per-query window sum is `5,996.7 J` = 81.7%** of the
-  replay total. Windows miss 18.3% of the timeline, so they cannot be the estimator; a single
-  global replay/block factor cancels in the savings ratio and leaves depth-specific bias intact.
-
----
-
-## 4. Q1 hardening phases 6–10 (agent-executable)
-
-Conventions: read `AGENTS.md` first; seeds from config, never literals; joules in J, accuracy in
-[0,1], depths integers; `pytest -q`, `validate`, `ruff format/check` before commit; every number
-traces to `runs/<run_id>/raw.csv` or registered output; never commit raw text, weights, secrets, or
-`runs/<run_id>/` data (registry row only). Each phase lists goal, hypothesis, inputs, steps,
-outputs, acceptance.
-
-### Phase 6 — ✅ done 2026-11-25 · Inference repair and reframe (CPU-only, 0 GPU-h)
-
-- **Goal:** remove the three places a methods reviewer finds an *error* rather than a limitation.
-  No energy-language edits in this phase (those wait for Phase 7; see Phase 10).
-- **Result (✅):** `docs/archive/results/PHASE6_RESULTS.md`, `analysis/phase6/`, D-029, claims C-052–C-057.
-  Cluster design effect 0.98 on 806 clusters (interval unchanged); energy is affine in prompt
-  tokens (R2 0.902, BIC 29,290) better than in depth (0.888 / 30,212) and the depth coefficient
-  conditional on tokens is −0.11 (SE 0.11); `k≥1` fit `a=26.90 [25.85,27.95]`, `b=2.149
-  [2.055,2.243]`; cross-fitted selection picks `k=4` in all five folds with a 58.13% held-out
-  saving and a 0.03 pp winner's curse, while K3 stays failed at 0.7244; P3 capture corrected to
-  −9.8% [−22.8,−1.8] against the matching 7.21% gap; H7 on 1.5B relabelled inconclusive
-  (95% CI −1.46 to +5.46); gold-first overload −3.73 pp [0.73, 6.72]; three readers on the same
-  500 IDs are −2.80 / +2.00 / +5.00 pp. Paper held at 30 pages; 426 tests pass.
-- **Hypotheses:** (H-cost, re-analysis) the paired contrast is negative; (H-het) the depth effect
-  is reader×task-conditional; (H-cancel) `Q` term dominates the sign.
-- **Inputs:** `analysis/squad_qwen4b_p1/{noninferiority,bootstrap}.json`,
-  `analysis/recall_precision.json`, `analysis/inference/p1.json`, `analysis/policy/policy.json`,
-  `analysis/simulations/s3.json`, `paper/main.tex`.
-- **Steps:**
-  1. **Article-level clustering.** SQuAD has multiple questions per paragraph; question-level
-     bootstrap ignores within-article correlation. Report cluster-robust SE and the design effect
-     before publishing the NI bound — this can only widen the interval.
-  2. **Token-vs-depth confound.** Refit `J = a + c·T` (prompt tokens) against `J = a + b·k`;
-     compare AIC/BIC and lack-of-fit. If tokens explain it, H1 is "cost of tokens", not "cost of
-     depth" — state which.
-  3. **Uncertainty on the affine fit.** CIs on `a` and `b` (inverse-variance or cluster-weighted),
-     correct residual df, and no `k=0` intercept claim.
-  4. **Selection-adjusted inference.** Repeated 2-/5-fold cross-fitting plus a parametric-bootstrap
-     winner's-curse correction. Split-half at `n=1,000` leaves 500 per side and cannot resolve 5 pp.
-  5. **Reframe P3 and H7 honestly.** P3 capture `−2.46%` needs a bootstrap CI (almost certainly
-     ±25 pp at `n=186`) → "no evidence of gain", not "the policy fails". H7 Qwen1.5B `+2.00 pp`
-     with upper `+4.90` is **inconclusive**, not a sign reversal.
-  6. **Gatekeeping, not labelling.** Fixed hierarchical chain (H2 primary → H3/H4 descriptive → H7
-     split-α), or no p-values on secondary hypotheses. State that `k=4` was pilot-selected, so the
-     confirmatory test is conditional on that candidate.
-  7. **Free mechanism analyses.** (a) Gold-rank-conditional accuracy: condition on the gold passage
-     being rank 1 and compare `k=1` vs `k=32` — direct evidence for reader overload vs retrieval
-     failure. (b) Same-ID 3-reader subset: restrict to the 500 IDs shared by Qwen1.5B/Llama so the
-     reader contrast is not confounded by different question sets.
-  8. **Cancel the re-threshold.** Keep `P(k*)≥0.8` reported as **failed**; add an explicitly
-     exploratory, simulation-derived section on what stability would have been needed.
-  9. **Positive deliverables from existing data.** `k*(δ)` frontier table; "price of the
-     guarantee" (10→5 pp costs 3.7 pp of savings; 5→3 pp costs 7.8; 3→2 pp costs 17.5;
-     `E(4)/E(2) ≈ 1.10`); cancellation table promoted to the Fig. 1 slot.
-  10. **Hygiene:** README/DOI drift, v0.2.0 vs v0.2.1, "no confirmatory results" line, title.
-- **Outputs:** edited `paper/main.tex` (structure + numbers, no energy prose), regenerated
-  `p1_contrasts.png` / new cancellation figure, `analysis/inference/` additions, `docs/DECISIONS.md`.
-- **Acceptance (G6):** cluster-robust SE reported; token-vs-k comparison reported; no absolute-J
-  claim without range; 5 pp labeled "not established"; 0.8 still failed; `verify_main.py` clean;
-  420 tests pass.
-- **Effort:** small, CPU-only, ~1 day with agents.
-
-### Phase 7 — ✅ done · Metrology: block estimator + falsified windows (5–8 GPU-h) — DONE SECOND
-
-**Execution plan:** [docs/PLANS.md](docs/PLANS.md) (design, estimand, decision rules, risks).
-
-- **Goal:** replace the falsified per-query window with a block estimator, and report the window
-  failure as a finding rather than correcting it with a scalar.
-- **Hypotheses:**
-  - **H-M1 (window falsification):** the per-query window sum is not a partition of the replay
-    total (already observed `0.8173`); therefore windows are diagnostic only.
-  - **H-M2 (CV):** per-depth CV is ≤ a pre-specified threshold at `k ≥ 4`; `k ∈ {0,1}`
-    reported but not gated.
-  - **H-M3 (carryover):** `J(k | preceding depth)` differs across predecessors; quantify `γ`.
-- **Inputs:** `docs/MEASUREMENT.md`, `analysis/calibration_bias.json`,
-  `analysis/measurement/replay_qwen15b.json`, `runs/squad_qwen4b_p1/{blocks,repeat,manifest}.json`.
-- **Steps (new run IDs + new prereg — never patch P1):**
-  1. **Block estimator is primary.** `B ≥ 5` blocks per depth, all seven depths, `Q = 20`,
-     randomized block order, cooldown at every block start, pre-specified discard `W`, **same
-     question set per block**. Integrate the block window as one measurement, subtract idle over the
-     block, and use the ratio of sums:
-     `E(k) = Σ_b J_block(k,b) / Σ_b C(k,b)`; `Sav = 1 − E(4)/E(32)`. CI = cluster bootstrap
-     over blocks (and questions for the accuracy denominator).
-  2. **Replays as validation, not correction.** `R ≥ 10` replays (exact sweep permutation plus
-     different permutations). Report the **distributions** of `replay/block` and
-     `per-query sum/replay` with 95% CIs. Do **not** apply a single global factor: it cancels in the
-     savings ratio and leaves depth-specific bias.
-  3. **Carryover regression (uses existing rows).** Fit
-     `J_i = α + βk_i + γk_{i−1} + δtemp_i + εclock_i` with cluster-robust SEs; report `γ`.
-     Add a crossed subset: for target depth `k`, vary the predecessor over `{0,4,32}`.
-  4. **CV distributions.** All seven depths, 5 blocks; report full distributions, not median/max.
-  5. ~~Depth-resolved wall meter~~ — **waived 2026-11-25** (D-031): no meter will be purchased.
-     The GPU integral is the reported quantity; any system-level figure is out of scope.
-  6. **Manifest schema.** Driver, CUDA, power mode, clocks, Ollama version/digest, model digest,
-     HF cache/revision, ambient temperature, throttle reasons, screen/AC state, batch size,
-     concurrency. Backfill a P1 sidecar with `unknown` — **never fabricate** values.
-  7. **Affine fit on `k ≥ 1`**; `k=0` reported as a floor, not a fit point.
-- **Outputs:** `prereg/measurement_hardening_prereg.md` (frozen before runs), `runs/<block*>/`,
-  `analysis/measurement_hardening/<run_id>/`, updated validity figure, `docs/DECISIONS.md`.
-- **Acceptance (G7):** block estimator with CI; windows explicitly reported as falsified (`0.817`)
-  and not used; `γ` reported; CV distributions for all seven depths; replay agreement within 3 pp;
-  manifest complete.
-- **Status (D-032, D-033; results in [docs/archive/results/PHASE7_RESULTS.md](docs/archive/results/PHASE7_RESULTS.md)):** all Phase 7
-  measurements are complete. Saving 65.25% [61.27, 69.11] at `k=4` vs `k=32`; `A(k)` reproduces P1
-  within 0.9 pp; CV 1.2–7.0% at all seven depths (H-M2 pass); slope 2.131 [2.043, 2.219] J/passage
-  (H-M3 pass); carryover `γ` = 0.091 J/depth, unchanged by temperature and clock controls; session
-  ICC ≈ 0 with a 3–6% between-occasion offset in the absolute level while the ratio holds to
-  0.92 pp; P1 manifest sidecar complete at 13/14 `unknown`. **Replay agreement fails at 7.08 pp
-  (H-M1), so G7 fails** and absolute `J` stays a range. `E(k)` is minimised at `k=1`–`k=2`, reported
-  as a knee, not an optimum. The crossed-predecessor subset was not run: the predecessor sets the
-  thermal history, so it cannot separate carryover from it.
-- **Effort:** medium; single GPU, batch 1, no concurrent jobs; `df -h`/`du -sh` before runs.
-
-### Phase 8 — ✅ done · Causal tests + router (confirmatory null) · DONE
-
-- **Router status (D-039):** re-opened after the earlier drop as a confirmatory test under
-  `prereg-qc-router-v1`. Max-reuse split: train on P1, threshold frozen on `qc_fresh`,
-  evaluated once on `qc_router_eval` (fresh, disjoint). Result: capture **0.54%
-  [-1.99, +3.29]** at **+0.00 pp [-0.30, +0.30]** accuracy difference; oracle gap
-  **3.80 pp [2.70, 5.00]**, below the 10% stop rule. 995 of 1,000 questions routed to
-  `k=4`, so the policy collapsed onto the static baseline. **G8-router fires**; documented
-  null, no adaptive claim. Details: `docs/archive/results/PHASE8_ROUTER_RESULTS.md`.
-
-- **Goal:** identify the mechanism causally, and test a router that has **real** headroom.
-- **Correction that drives this phase (R5):** the quoted 7.21% gap is a per-query-noise artifact
-  (`0.000%` under fixed block costs vs `k=1`). The real headroom is against static `k=4`:
-  **22.5%** on all 1,000 P1 rows, **23.0%** on the P3 test split. An exploratory rule captured
-  **60.3%** of it at `−1.07 pp` — feasibility only.
-- **Hypotheses:**
-  - **H-overload:** at fixed gold rank 1, adding distractors lowers accuracy (reader overload, not
-    retrieval failure).
-  - **H-dense:** precision collapse is a BM25-rank artifact; dense retrieval restores monotonicity
-    or shifts the knee.
-  - **H-route:** a pre-generation policy captures ≥ 30% of the `k=4` gap at a 2 pp accuracy margin.
-- **Steps:**
-  1. **Freeze `prereg/qc_prereg.md` first**, then draw a **fresh sample ≥ 1,000 SQuAD dev
-     questions not in P1/P3**, run `k ∈ {1,4}` (~2,000 generations, ~1 h). **Report the `k=4`
-     oracle gap before running the policy; stop rule: gap < 10% → do not run it.**
-  2. **C3 distractor dose-response (1–2 h).** 300–500 questions with gold at rank 1 at `k=1`;
-     hold gold first and add 0/1/3/7/15/31 distractors after it. Add a position condition (gold at
-     rank 1/8/32 at fixed `k`). Paired McNemar/GLMM + trend test. This is the causal test of `Q`.
-  3. **C2 dense 2×2 (2 h, `n = 1,000`).** Use **already-cached** models (no download):
-     `sentence-transformers/all-MiniLM-L6-v2` (rev `1110a243…`, Apache 2.0) and the
-     `cross-encoder/ms-marco-MiniLM-L-6-v2` reranker (rev `233902d2…`). Same 45,651 passages,
-     same 70-word chunks, same reader/prompt/decoding, same `k` grid. Precompute and freeze rankings.
-     Estimand: `Δ = [A_d(4)−A_d(32)] − [A_b(4)−A_b(32)]` with a paired bootstrap.
-     Report `R/Q` decomposition **before** the accuracy claim; retriever energy measured separately.
-     `n=500` is direction-only.
-  4. **Router (primary, pre-generation).** Features: BM25 top/second/gap/mean/std/entropy/n-positive,
-     question length, wh-type, plus a few pre-generation interactions. **No `p(correct|k=0)`**
-     (constant 0.001, leaky, and probe-dominated), no gold presence, no post-generation signal in the
-     primary arm. Mandatory baselines: static `k=1/4/8/32`, P3 BM25-only, presence oracle,
-     confidence-only, random with the same depth histogram, knapsack oracle, and one
-     Adaptive-RAG/Self-RAG/FLARE/IRCoT-style baseline or a defensible justification. Report capture
-     **with a CI**, accuracy difference, energy difference, depth histogram, AUC, calibration,
-     learning curve.
-  5. **Decision rule (frozen):** capture ≥ 30% of the `k=4` gap with 95% CI lower bound > 0,
-     and accuracy-loss CI lower bound > `−2 pp`. Null conditions: fresh gap < 10%; capture CI
-     includes 0; accuracy beyond margin; flat ablation.
-  6. **Value-of-information note.** Probe-based routing cannot pay (`≈34.8 J/correct` probe vs
-     `≈7.3 J/correct` headroom); pre-generation routing can, because its features are free.
-     Report both, and use this to explain P3.
-  7. **Token-matched padding (0.5 h)** and **equivalence tests (TOST)** for null claims.
-- **Outputs:** `prereg/qc_prereg.md` + freeze tag, `runs/<qc_*>/`, `analysis/qc_*/`, new
-  `artifacts/claims_evidence.csv` rows, `artifacts/ledger.csv` rows.
-- **Acceptance (G8):** fresh gap reported; router capture CI with the 2 pp margin (or documented
-  null with MDE); causal contrast confirms direction; dense DiD with CI and `R/Q` decomposition.
-- **Effort:** medium; dense models already cached — no download approval needed unless a
-  retrieval-tuned encoder (`BAAI/bge-small-en-v1.5`, ~133 MB) is requested.
-
-### Phase 9 — 🔬 optional · Pick at most one (0–2 GPU-h)
-
-- **D3 token-level attribution** (0 GPU-h if timestamps kept): prefill vs decode per `k`,
-  `J/prefill-token` constancy — upgrades H1 to a hardware-grounded model. **Do this first.**
-- **D2 abstention-aware policy** (1–2 h) as a *secondary* arm alongside the Phase 8 depth
-  router. The 28.64% abstention figure is a coverage/selective-prediction gain, not depth routing —
-  report it under that label, with its own cost accounting.
-- **Dropped: reader-strength scaling law.** The premise is already contradicted by the data
-  (Qwen1.5B does not peak early; Llama peaks at 4; Qwen4B rises to 32), and `n=300` cannot identify
-  `k_peak` vs size.
-
-### Phase 10 — ✅ done except DOI publish · Rewrite, artifact, release (CPU-only)
-
-- **Goal:** 15–18 pp + supplement, structured by claim not by project phase.
-- **Steps:**
-  1. **Clean-room repro first** — it may reveal missing files that force re-runs, which cannot be
-     afforded at the end.
-  2. **Energy prose (deferred 6b):** all absolute `J/E/N*/S(k)/a` → ranges/diagnostics; point + CI
-     stated once with "provisional".
-  3. **Structure:** decision problem → paired design + measurement audit → cost curve + context
-     share → accuracy cost + margin frontier → `R/Q` cancellation + P3 failure → heterogeneity →
-     per-deployment calibration → limitations.
-  4. **Cut:** P0 forensics → 3 sentences; gate alphabet → G1/G4; S1–S3 → 1 paragraph; identity
-     derivation → footnote; notation/checklist schematics → supplement. Keep claim map at 8–10 rows.
-  5. **Venue chosen before Phase 8:** IR/ML (IP&M, KBS, Information Sciences, Patterns, TMLR) with
-     energy as a ratio-based secondary claim; an energy venue would need a wall meter and a second
-     hardware class mandatory.
-  6. **Retitle** away from "Energy-Optimal": *Depth Has a Knee: Reader-Conditional Accuracy–Energy
-     Trade-offs in Retrieval-Augmented Generation*.
-  7. **Artifact:** release predictions (SQuAD is CC BY-SA; withholding outputs makes the headline
-     negative unverifiable), full lock + manifest, one-command repro, cell-level number→artifact→hash
-     map, MLPerf-Power field mapping, artifact-appendix checklist.
-- **Acceptance (G10):** traceability, DPI, clean-room repro, Overleaf `main.tex` root verified.
-- **Release checklist:** 1) local `latexmk` matches `paper/out/main.pdf` (30 pp, done 2026-11-26);
-  2) clean-room repro passes (483 tests, analyses identical, done); 3) secret scan clean (done);
-  4) publish **v0.3.0** — **BLOCKED 2026-11-26**: the `.env` token returns HTTP 403 on deposit
-  list and create (scope/account issue, needs owner action in the Zenodo account);
-  5) tag v0.3.0 only after the DOI is recorded (per the deposit doc rule);
-  6) verify `docs/OPERATIONS.md` checksums.
-
----
-
-### Phases 11–16 — publishing push (planned 2026-11-29, DRAFT)
-
-Full plan and all pre-freeze covers: [`docs/archive/plans/2026-11-29-phase11-15.md`](docs/archive/plans/2026-11-29-phase11-15.md).
-One month, laptop primary, cloud only for accuracy arms.
-
-| Phase | Work | Hardware | Gate |
+| Phase | ✅/❌ | What it established | Effort |
 |---|---|---|---|
-| P11 | 5,870 never-used SQuAD dev IDs, 5pp, block primary (the entire fresh tail) | laptop | G11 bound > −5pp, saving ≥20% |
-| P12 | 10,500 train IDs + seed ×2 + P2 block refix | laptop | G12 same sign, pooled sensitivity (no gate) |
-| P13 | Dense E5/BGE, 2 depths, descriptive | cloud 3060 12 GB | G13 descriptive DiD |
-| P14 | Same-family energy sensitivity, 500 paired Q | cloud 3060 12 GB | G14 CI lower bound > 0 (owner approval required) |
-| P15 | Paper, artifact, DOI, release | CPU | G15 repro + DOI |
-| P16 | NQ-open, 1,000 Q, scoped 1M-passage corpus | H200 accuracy-only | G16 shape, accuracy-only |
+| **P6** Inference repair and reframe | ✅ | Cluster-robust design effect 0.98 (806 clusters); energy is affine in prompt tokens (R² 0.902) better than in depth (0.888), depth coefficient given tokens −0.11 (SE 0.11); `k≥1` fit `a=26.90`, `b=2.149`; cross-fit picks `k=4` in 5/5 folds at 58.13% held-out saving; K3 stays failed at 0.7244; P3 capture corrected to −9.8% [−22.8,−1.8]; 1.5B relabelled inconclusive; gold-first overload +3.73 pp | ~1 day CPU |
+| **P7** Metrology: blocks vs windows | ✅ (G7 ❌) | 65.25% [61.27,69.11] saving at 4 vs 32; CV 1.2–7.0% at all depths; slope 2.131 J/passage; carryover γ=0.091 J/depth; session ICC≈0 with 3–6% level offset while the ratio holds to 0.92 pp. **Replay agreement fails at 7.08 pp**, so absolute `J` stays a range and windows are diagnostic | 5–8 GPU-h |
+| **P8** Causal tests + router | ✅ (router ❌) | Recall rises with depth, precision swings −13 to +8 pp and sets the sign; held gold at rank 1, +31 distractors *raise* accuracy 3.06 pp/doubling; retriever swap −2.20 pp [−5.40,+1.00] inconclusive; padding to k=32 length costs 87% of k=32 energy. Router: capture 0.54% [−1.99,+3.29] at +0.00 pp; oracle gap 3.80 pp < 10% stop rule; 995/1000 routed to `k=4` → **G8-router fires** | 6–9 GPU-h |
+| **P9** Optional pick-one | 🔬 | Not taken; D3 token attribution was folded into P6/P11 metrics instead | 0–2 GPU-h |
+| **P10** Rewrite, artifact, release | ✅ (DOI ⏸) | 30 pp + 8 figs at 650 DPI; claim map 8–10 rows; clean-room repro passes (483 tests); secret scan clean; `v0.3.0` archive built (10,388,890 B, `b65411ce…`). **Blocked:** Zenodo token HTTP 403 on list and create → no DOI, no tag | CPU only |
 
-Owner decisions D-A…D-F and 12 implementation prerequisites are listed in the plan;
-none is signed yet. Until they are, the plan is DRAFT, not frozen.
-
-## 5. Gates (G6-G10 exit gates; old K/G frozen as history)
-
-G11–G16 apply only to Phases 11–16 and are defined in the plan. G11/G11b/G11c are the only
-confirmatory objects; G13/G14/G16 are descriptive acceptance checks.
-
-| Gate | Phase | Criterion | Pass action |
-|---|---|---|---|
-| **G6** | 6 | Cluster-robust SE + token-vs-k + cross-fit reported; 5 pp = "not established"; 0.8 still failed | Enter Phase 7 |
-| **G7** | 7 | Block estimator with CI; windows falsified (0.817) and unused; carryover `γ` reported; CV for all seven depths; replay agreement within 3 pp; manifest complete | **FAILED** — CV and slope pass, replay agreement 7.08 pp. Block estimator stays primary; absolute `J` is a range |
-| **G8** | 8 | Prereg frozen; fresh `k=4` gap reported; router capture CI vs 2 pp margin; causal contrast direction; dense DiD with CI | Headline contribution (or documented null with MDE) |
-| **G10** | 10 | 30 pp; traceability; clean-room repro; v0.3.0 archive built; DOI publish blocked on token scopes | Release archive ready; DOI + tag pending owner action |
-
-A gate may not be added, removed, or re-thresholded after seeing the primary outcome. New studies
-get new preregs; amendments go in `prereg/amendments.md` + `docs/DECISIONS.md`.
+Token model that P11/P12 will be judged against: `J` explains 95.75% of variance from prefill tokens
+vs 89.65% from depth; each prefill token ≈ 25 mJ.
 
 ---
 
-## 5b. Q1 acceptance outlook (reviewer judgment, not data)
+## 4. Phases 11–16 — publishing push (plan of record)
 
-| Stage completed | Paper becomes | Est. Q1 chance |
-|---|---|---:|
-| Now | Rigorous null + provisional joules | ~10% |
-| + Phase 6 | Statistically clean negative + mechanism | ~25–30% |
-| + Phase 7 | Block-identified joules; windows falsified | ~35–40% |
-| + Phase 8 | Knee + causal control + confirmed router | ~50–60% |
-| + Phase 10 | Full paper + artifact | ~55–65% |
+Authorising decision: **D-041** (signed 2026-11-29) supersedes §8 of this roadmap for this
+programme. Frozen integrity covers, statistics covers, ML/generality covers, reproducibility covers
+and metrology covers below all date from the 2026-11-29 four-audit red team, **before any Phase 11
+outcome existed**.
 
-Reading: Phase 6 is the best credibility per hour (free). Phase 8 is the biggest single jump,
-and it is now a *positive* bet rather than a bound: the retargeted `k=4` gap is 22.5% and the
-exploratory rule already captured 60% of it. If the fresh confirmation fails, the paper falls back
-to ~40–45% (knee + causal control, no router). The residual ceiling is scope — one confirmatory corpus, one retriever family, one
-laptop class — which no phase removes; only a second corpus or second hardware class would, and
-both are outside budget. If Phase 8's causal contrast comes back flat or inverted, the fallback is
-a measurement/reproducibility venue or a short paper, not a tuned positive.
+**Energy rule (D-031):** laptop RTX 3060 6 GB joules and any cloud joules are SEPARATE hardware
+conditions — reported side-by-side, never pooled. Wall meter permanently waived (D-016/D-031).
+
+### 4.0 Progress ledger
+
+| Phase | Status | Gate | Note |
+|---|---|---|---|
+| P11 — fresh 5,870 dev, 5 pp | ⏳ running | G11 | night 1 in flight; prereg frozen |
+| P11c — pooled with P1 | 📋 | G11c | needs all P11 sessions terminal |
+| P12 — train 10,500 + seed ×2 + P2 refix | 📋 | G12 | not started |
+| P13 — dense + long-context | ⏸️ | G13 | needs cloud (accuracy-only) |
+| P14 — same-family energy | ⏸️ | G14 | **needs D-B + D-D ($48)** |
+| P15 — paper, artifact, release | ⏸️ | G15 | **needs Zenodo token fix** |
+| P16 — NQ-open corpus | ⏸️ | G16 | **needs D-F** |
+
+### 4.1 Hardware split
+
+| Work | Where | Why |
+|---|---|---|
+| All NVML energy feeding the 5pp claim (P11, P12-energy) | Laptop RTX 3060 6 GB | Primary claim must stay on one device, batch 1, no concurrent jobs |
+| Accuracy-only overflow, dense embeddings, 16k / k=64 prompts that OOM on 6 GB | Cloud RTX 3060 12 GB (same Ampere family, big VRAM) | Frees the laptop; 12 GB holds contexts the laptop cannot |
+| Same-family energy sensitivity (P14) | Cloud RTX 3060 12 GB | Cheapest same-family device; directional overlap only, never pooled |
+| Router training, analysis, paper, artifact | CPU anywhere | 0 GPU-h |
+
+Cloud costing (checked 2026-11-29, on-demand, all-in for a 30 h job; storage is charged hourly from
+creation, including stopped time, so the disk term is hours+1):
+
+| GPU | VRAM | $/h | disk $/h | down/up Mbps | 30 h all-in (incl. weights pull) | reliability |
+|---|---|---:|---:|---|---:|---:|
+| RTX 3060 | 12 GB | 0.048 | 0.0014 | 922/927 | **$1.49** | 1.00 |
+| RTX 4060 | 8 GB | 0.068 | 0.0014 | 908/559 | $2.09 | 1.00 |
+| RTX 5070 | 12 GB | 0.121 | 0.0014 | 749/450 | $3.69 | 0.96 |
+| RTX 4070 | 12 GB | 0.168 | 0.0014 | 677/656 | $5.09 | 1.00 |
+| RTX 4090 | 24 GB | 0.366 | 0.0060 | 935/490 | $11.17 | 0.79 |
+
+Rules: at ~900 Mbps down the 6 GB weight pull costs ~1 min, so transfer time is noise; the dominant
+risks are host reliability and stopped-disk hours, not bandwidth. Skip any host with reliability
+<0.95 or 4090-class prices without need. 3060 12 GB is the default (cheapest, same Ampere family,
+12 GB); 4060/5070/4070 are approved fallbacks **only** if no 3060 12 GB is available, and must be
+labelled as their own hardware condition. Balance is $0 — top up first. Prefer verified hosts,
+reliability >0.95, `direct_port_count>=1`.
+
+### 4.2 Approved cloud fallbacks
+
+- Primary pick: RTX 3060 12 GB (Ampere, same family as laptop).
+- Fallbacks if unavailable, in order: RTX 4060 8 GB ($2.09/30 h, smallest VRAM — only for dense
+  embeddings / router, not 16k), RTX 5070 12 GB ($3.69), RTX 4070 12 GB ($5.09).
+- 4090 only for a one-off long-context run that cannot fit 12 GB; never as a second energy condition.
+- Every fallback is a distinct hardware condition: separate row, separate caption, never pooled with
+  laptop or 3060 joules. Accuracy-only arms may move freely between fallbacks as long as the device
+  is recorded per run.
+
+### 4.3 Offload & thermal plan (laptop runs hot — energy stays, everything else moves)
+
+Meter stays WAIVED (D-016/D-031 permanent). No meter purchase, no system-joule claim, ever. Laptop
+RTX 3060 6 GB throttles at ~88–90 °C, so it runs ONLY:
+
+- [x] P11/P12 NVML energy sweeps + warmed blocks + repeats (the 5pp claim lives here)
+- [ ] P2 recalibration blocks (same reason) — P12
+
+Everything else leaves the laptop, in this order of preference:
+
+| Work | Goes to | Why |
+|---|---|---|
+| Dense E5/BGE embeddings + 16k/k=64 overflow accuracy+timing (P13) | Cloud 3060 12 GB first | 12 GB holds what OOMs 6 GB; energy never enters claim |
+| Second reader family accuracy (7B Q4), router train/eval, HotpotQA overflow | H200 `1g.18gb` slice second | 18 GB VRAM, accuracy-only (per-instance power telemetry unavailable — energy impossible there by design) |
+| Analysis, figures, tables, paper build | Any CPU (laptop or cloud) | 0 GPU-h |
+
+H200 rules (AGENTS.md §2, binding): access via `uiu-h200` alias only; use ONLY the `1g.18gb` slice;
+never touch driver 580.178.04 / CUDA 13.5 / clocks / MIG / SSH config / other users' files;
+project-local venv only, no sudo; tmux/screen with idle jobs stopped; ≤200 GB in project space;
+never commit hostnames, usernames, or keys. H200 energy is a separate hardware condition — accuracy
+only, never pooled with laptop joules. Record the H200 env (driver/CUDA/slice) in `docs/DECISIONS.md`
+before confirmatory use.
+
+### 4.4 Frozen venue covers (red-team 2026-11-29, pre-data — OWNER DECISION PENDING on retitle)
+
+- **Estimator disclosure:** the preregistered savings estimand was the ratio of per-query sums
+  (window). P11/P12 use the cooldown-separated block ratio `E(k)=sum_b J_b / sum_b C_b` as primary
+  (A-00x; outcome_data_seen: yes for the Phase 7 7.08pp sweep-block gap; no for P11/P12). Both
+  numbers are reported: 58.17% [56.02,60.14] window (preregistered, superseded) and 65.25%
+  [61.27,69.11] block. The conservative cross-estimator claim is "more than 55%". Do NOT quote "more
+  than 60%" and do NOT drop the word "preregistered".
+- **Retitle (BLOCKED-OWNER, D-A).** Candidate: `A Knee, Not an Optimum: Reader-Conditional
+  Accuracy–Energy Trade-offs in RAG` — the bare "Depth Has a Knee" asserts the universality the paper
+  forbids (only 1 of 4 arms plateaus). Title words optimal/universal/certified = 0. Needs a D-0xx
+  decision naming every file: README, LICENSE-DOCS, DATA_LICENSE, configs/base, web/lib/project-data.ts,
+  web about page, Slides, IMPLEMENTATION_PLAN, DATA_CARD, CITATION.cff, .zenodo.json, paper main.tex
+  (\title, \shorttitle, pdftitle). The v0.2.1 DOI metadata is immutable; the change is a v0.3.0
+  changelog item, and PREREGISTRATION.md keeps its original name and hash.
+- Replacement-first framing: abstract/intro/conclusion foreground (i) the margin-indexed frontier
+  k*(δ) + price-of-a-stated-margin table (point estimates from one sample, never "guarantees"),
+  (iii) R×Q decomposition as the reusable instability explanation. N* stays in
+  limitations/diagnostics only (ROADMAP §2). Story: the framework is validated as a procedure — it
+  returns an unambiguous negative at 5pp — not as a policy that improves accuracy or energy.
+- Scope-honesty table (Limitations): tested = SQuAD dev + BM25 + Qwen3.5-4B Q4 + laptop 3060;
+  transport = HotpotQA direction, Qwen1.5B inconclusive, train direction-holds; out-of-scope =
+  dense-trained, long-context/API readers, datacenter GPUs, carbon/SLO. P14 relabelled SAME-FAMILY
+  sensitivity (Ampere 3060 6→12 GB), side-by-side, never pooled — not a "second class". G14 success =
+  directional overlap only, never level replication.
+- Related-work table (§2.1): method × what varies × metric × paired isolation × joules measured, for
+  Adaptive-RAG/Self-RAG/FLARE/IRCoT/per-passage-compute + this work. Explicit: no joint cost model;
+  P3/P8 null is BM25+pre-generation features only, not those families.
+
+### 4.5 Frozen integrity covers (audit 2026-11-29 — resolves 5 blockers)
+
+- **P1 is not demoted.** P1 (n=1,000, `prereg-freeze-v1`, H2) was the first pre-specified
+  confirmatory test and returned "not supported". P11 is a second, independent confirmatory study
+  under `prereg-p11-v1`, NOT a replacement. The paper reports both tests and both verdicts, plus the
+  pre-specified inverse-variance combination. The phrase "sole confirmatory claim" is banned.
+- **G11b cannot be a backdoor.** It is a "pre-specified pooled sensitivity", never "the 80%-power
+  analysis" (power is a design property, not a verdict). Placement rule: if G11 does not reject, the
+  abstract and conclusion carry that verdict in the accuracy sentence; G11b appears only in the
+  sensitivity table and in one sentence beginning "A pre-specified pooled sensitivity, which is not
+  a confirmatory test and cannot overturn G11, gives ...".
+- **Cloud energy is unauthorized until the owner amends AGENTS §2 / this roadmap.** P14 does not
+  proceed on the strength of a costing table. Required entry: "Cloud RTX 3060 12 GB is authorized as
+  a separate hardware condition for one directional sensitivity only; no primary claim, no pooled
+  joule, no energy-venue evidence." Until signed, P14 is BLOCKED-OWNER and the paper keeps "one
+  laptop GPU" intact.
+- **N\* leaves the headline.** N* is a descriptive break-even in limitations/diagnostics only — never
+  in abstract, intro, or conclusion. Same for S(k) and intercept a.
+- **k=0 gate change is an amendment, not a silent edit.** A-00x: for P11 and later the calibration
+  gate covers k in {1,2,4,8,16,32}; k=0 is reported but excluded (outcome_data_seen: yes; P0 0.7944,
+  P1 0.8089). P0 remains FAIL under the frozen seven-depth rule, which is not retroactively changed,
+  and the other six `_r3` factors are not implied to have passed.
+
+### 4.6 Frozen statistics covers (audit 2026-11-29 — supersedes the red-team draft)
+
+**Universe arithmetic (this decides the design).** SQuAD dev has 10,570 questions. Consumed: 1,200 by
+P0/P1/P2 plus 3,500 by the Phase-8 frames (`data/splits/qc_frames.json`; union of used IDs = 4,700),
+leaving **5,870 never-used IDs**. At v=0.1293 (P1 `sd_diff²`), 80% power at d=-4.30pp needs **16,312
+pairs**, so dev alone can never reach 80%. Achievable dev power: 5,870 (the entire fresh tail) →
+**0.44**. A 9,370 figure would require reusing 1,630 Phase-8 IDs and is NOT fresh. No cap, resize, or
+inflation changes this.
+
+- **What is confirmatory.** P1 (n=1,000) was the first pre-specified test and returned "not
+  supported". P11 (5,870 fresh dev — the whole unused tail) is a second, independent pre-specified
+  test under `prereg-p11-v1`; it is not a replacement and P1 is not a "prior". The paper's single
+  overall statement is the pre-specified inverse-variance combination of P1+P11 (n=8,500, one test at
+  alpha=0.05, power 0.56 at d=-4.30pp) — declared in `prereg/amendments.md` before P11 data with
+  `outcome_data_seen: yes` for P1. P1-only and P11-only verdicts are reported as components. "Sole
+  confirmatory claim" is banned.
+- **No resize, no inflation, no cap.** Sample-size re-estimation is DELETED (target 16,312 > 5,870
+  fresh universe; the 25,000 cap is above the whole split). The 15% pre-inflation is deleted. One
+  variance only: context-clustered v̂ from the P11 sample.
+- **Single look.** No interim efficacy analysis, no O'Brien-Fleming. The test is one look at t=1 with
+  critical value 1.645.
+- **Silent variance checkpoint at end of night 2 (5,000 pairs).** A dedicated script reads C, writes
+  only (b+c), v̂=p_disc=(b+c)/n, DE_hat and N; it never writes d, p_b, p_c, or any per-question
+  outcome, and its output is committed before the C-lock opens. v̂=p_disc is conservative by
+  d²≈0.0019 (1.4% on N); no quantity involving the sign of b−c is computed. Because no resize is
+  permitted, the checkpoint is diagnostic only and cannot change n.
+- **C-lock condition** is "all registry chunks terminal (complete or aborted-immutable)", not
+  "complete", so one abort does not deadlock the run.
+- **Bound definition.** G11's bound is the context-clustered one-sided 95% bound
+  `d̂ + t(0.95, G−1)·SE_CR`, context = cluster; the question bootstrap is descriptive only and is not
+  compared to -5pp.
+- **Clusters.** The 5,870 fresh IDs sit in ~2,030 contexts (dev has 2,065), mean ~2.9 questions per
+  context, not 806 — 806 is P1's cluster count at m̄=1.24 and cannot estimate ICC. DE = 1 + 2.9ρ;
+  pre-specified ρ=0.041 (DE≈1.12) labelled an ASSUMPTION (P1 implies ρ̂≈-0.08). Some fresh IDs share
+  a context with P1; no pooled P1+P11 estimate is computed without context clustering.
+- **G11b is an estimate, not a gate.** Report pooled d with CI, d_dev, d_train and the interaction p;
+  no pass/fail string, no threshold. Pooled point = inverse-variance fixed effect; stratified
+  variance 1/sum(1/SE_s²) with cluster-robust SE_s; the plain 16,370-question proportion is
+  descriptive only. DerSimonian-Laird is not estimable with two strata and is reported as such. It
+  never appears in abstract, claim map, or conclusion, and never overturns G11.
+- **Heterogeneity is one rule.** Report z_het and two-sided p; if p<0.10, no pooled number is
+  reported (side-by-side only). Threshold at these n is |diff|≈0.92pp; state that.
+- **Cross-fit stability (new descriptive metric, does not re-adjudicate K3/G2).** Folds by CONTEXT
+  (sort 2,065 contexts by SHA-256, deal 5 folds; no context spans folds), not by question ID — the
+  implemented qid-hash fold leaks siblings and at m̄=3.66 inflates held-out saving. Frozen rule:
+  ascending k in {1,2,4,8,16,32}, first k with A(k)-A(32) > -5pp and saving ≥20%, default 32. Pass =
+  k* ≤ 4 on all five folds (k=2 counts, k=8 does not) AND mean held-out saving ≥20% with clustered CI
+  excluding 0; per-fold values reported.
+- **K3/G2 stay FAILED.** Pr(k*=4)=0.7244 < 0.80 is reported as failed. The cross-fit rule is a new
+  pre-specified descriptive metric and may not be cited as evidence that K3 passed.
+- **20% floor** is evaluated on the block-mean saving `1-Ē_block(4)/Ē_block(32)` with a block-cluster
+  bootstrap CI; the sweep ratio is descriptive.
+- **Sampling rule:** ALL 5,870 never-used dev IDs are taken (no sampling choice left); the
+  context-multiplicity distribution goes in the manifest. If fewer than 5,870 are available at run
+  time, P11 shrinks and power is recomputed **before** data are seen. Power is reported as a curve
+  over d in {-0.060,-0.055,-0.050,-0.045,-0.040,-0.035}; "80%" is a conditional projection, never a
+  property of the test.
+
+### 4.7 Frozen ML/generality covers (red-team 2026-11-29, pre-data)
+
+- Train contamination kill-gate: if A_train(k=0)−A_dev(k=0) > +3pp or train A(32) exceeds dev A(32)
+  by >10pp, G11b voided, dev-only P11 stands, no pooled claim. Verbatim-recall split
+  (k=0-correct-on-train excluded) as sensitivity.
+- Claim language frozen as Qwen3.5-4B + BM25 + SQuAD everywhere; universal-k* sentences banned from
+  abstract/conclusion/claim map. Reader heterogeneity via same-ID interaction test only; G5 rests on
+  HotpotQA alone. P13 dense arm: full grid k in {1,2,4,8,32} on 1,000 fresh IDs disjoint from P1
+  (falsification arm). ONLY if budget forces it: k in {4,32} on the 1,000 P1 IDs, G13 is a DiD with
+  CI only and NO shape claim.
+- Gate naming: G13/G14/G16 are "acceptance checks (descriptive)", carrying no alpha and no
+  confirmatory verdict. Only G11 is confirmatory (with P1 as the first pre-specified test, reported
+  alongside).
+- The frozen claim sentence applies to the PRIMARY claim only: "On SQuAD v1.1 with BM25 and
+  Qwen3.5-4B Q4 on one laptop GPU, ...". P13/P14/P16 are secondary generality checks with their own
+  device/corpus labels.
+- Failure sentences, one per check: if G13 fails, drop the retriever-generality sentence; if G14
+  reverses, report it as a same-family disagreement and drop the directional claim; if G16 disagrees,
+  report the pre-frozen heterogeneity — the primary claim is unchanged in all three cases.
+- H7 direction-only, no cross-dataset magnitude contrasts; router null stays policy-class-specific
+  ("BM25-logistic") with ≥10% headroom gate; 16k probe relabelled allocation check with token audit
+  (p50/p95/max vs 4096 budget).
+
+### 4.8 Frozen reproducibility covers (red-team 2026-11-29, pre-data)
+
+- [ ] P15 unblocks DOI first: publish exact v0.3.0 zip, write DOI into CITATION.cff, .zenodo.json,
+      README, OPERATIONS, then tag v0.3.0. **BLOCKED: Zenodo token HTTP 403.**
+- Phase-scoped freeze enforcement: phase→(prereg,.sha256,tag) map + `_check_prereg_hash` in
+  `05_analyze.py`; record config/prereg sha + commit in every registry row + manifest.
+  - [x] phase→prereg map (`src/rag_energy/prereg.py`) with legacy P0/P1/P2 preserved byte for byte
+  - [x] `prereg/prereg-p11-v1.sha256` witness beside the frozen protocol
+  - [x] `05_analyze.py` refuses a phase run whose prereg text no longer matches its witness
+- [ ] Verifier-usable release: per-question correct_em, j_*, token counts for all P11/P12 pairs +
+      P13/P14 arms in `artifacts/release/` (no raw text); second-site copy + second-machine rerun;
+      clean-room expanded to full pipeline.
+- [x] Registry: `hardware_condition` + `population` columns; 20 historical rows migrated
+- [ ] Pre-register all P11–P14 run_ids/configs/seeds/hashes; aborted/invalid rows immutable
+- [ ] Secrets: blocking secret-scan in `validate` + CI; rotate Zenodo/vastai keys;
+      tag-before-first-GPU-run check
+
+### 4.9 Frozen metrology covers (red-team 2026-11-29, pre-data)
+
+- Primary energy estimand for P11/P12 is the cooldown-separated block mean (120 s cooldowns, cluster
+  bootstrap over blocks); sweep per-query J is for accuracy pairing + diagnostics only.
+  Neighbour-invariance check, frozen: `|mean J(k=0|prev=32) − mean J(k=0|prev=1)| / mean J(k=0) <
+  0.10`, else no sweep absolute enters any claim.
+- Session rule: P11 5,870 Q = 3 × ~1,957 Q sessions (~4.7 h each), each with own pre-warm-up idle,
+  own 7×200 warmed blocks (20-Q blocks failed G7 at ~11 pp SE), own repeat triplet; never integrate
+  power across nights. Session-stability gate: block-mean energy at k=4 and k=32 across nights CV ≤
+  0.10, else absolute J is a session range and savings use the block estimator only.
+- Calibration gate applies to k in {1,2,4,8,16,32} in [0.8,1.4]; k=0 is diagnostic-only (A(0)≈0.001,
+  E(0) uninterpretable anyway). Interior fail → no sweep absolute claimed; published absolute =
+  per-depth [min(sweep,block), max(sweep,block)] + block point.
+- [x] Idle gate: pre-warm-up CV ≤ 0.05 AND |post−pre|/pre < 0.10, else the session is `aborted`
+- [x] Repeats at k=0, 4, 32 (not k=8 only), max CV ≤ 0.15
+- G14 is directional-existence only: pass = both hardware conditions clear the 20% floor with
+  same-sign saving. Forbid cross-hardware J-level or CI-overlap comparisons; every energy caption
+  states GPU NVML integral, wall meter not measured (waiver D-016/D-031), absolute J provisional.
+  NVML cross-check: `nvidia-smi` short-window agreement within 5% of pynvml on the same block.
+
+### 4.10 P11 — Fresh 5pp confirmatory (laptop, ~14h)
+
+- [x] 5,870 fresh SQuAD dev IDs (the entire never-used tail; disjoint from P0/P1/P2/Phase-7/Phase-8),
+      `data/splits/p11_fresh.json`, digest `541adda9…`; same reader `qwen3.5:4b`, BM25 top-32, prompt,
+      normalized EM
+- [x] Prereg `prereg/prereg-p11-v1.md` frozen + hash witness, before the first measurement
+- [x] Same `Algorithm run`: idle before warm-up (tightened gate), per-question shuffled depth order,
+      10-hex nonce, 0.3 s tail, 7 warmed blocks of 200 Q, 120 s cooldowns, calibration gate on
+      k in {1,2,4,8,16,32} in `[0.8,1.4]` (k=0 diagnostic-only; this protocol change is a NEW prereg)
+- [ ] Night 1 (questions 1–1,957) — ⏳ running
+- [ ] Night 2 (1,958–3,914)
+- [ ] Night 3 (3,915–5,870)
+- [ ] Single analysis pass (block ratio, clustered bound, savings CI)
+- Primary = fresh sample only (P1 is reported alongside, not demoted). **Power is 0.44 at d=-4.30pp**
+  and the exhausted dev universe caps it there — G11 is underpowered by construction and no sentence
+  may call it "powered".
+- Gate G11: clustered one-sided bound > −5pp AND block saving ≥20% on the fresh sample. A
+  non-rejection is reported as "did not clear 5pp at 44% power; this is not evidence that the true
+  loss exceeds 5pp".
+
+### 4.11 P12 — Train secondary + robustness (laptop, ~28h)
+
+- [ ] 10,500 SQuAD train IDs (sized so the pooled sensitivity reaches ~16,370), same grid/protocol.
+      Reported separately as "direction holds on train", never pooled with P11 except via the frozen
+      stratified analysis
+- [ ] PRE-SPECIFIED STRATIFIED POOLED SENSITIVITY (G11b, frozen before any new data): dev 5,870
+      (P11) + train 10,500 (P12) = 16,370 pairs with a population flag. Dev-only stays the
+      confirmatory claim; pooled is a sensitivity at ~0.79 power conditionally on d=-4.30pp, and it
+      is contamination-gated and cannot overturn G11. No pass/fail threshold
+- [ ] Seed robustness: 500 P11 IDs × 2 order-seeds. Kills "single seed"
+- [ ] Re-run failed P2 calibration blocks (Qwen k=0,1,2 + Hotpot k=0) warmed
+- Gate G12: train point estimate same sign as P11 + seed DiD interval covers zero. G11b: no gate;
+  estimate + CI only; if the interaction p<0.10 no pooled number is reported
+
+### 4.12 P13 — Dense + long-context on cloud/H200 12–18 GB (accuracy-led, ~15h off-laptop)
+
+- [ ] E5/BGE dense retrieval on the 1,000 P1 IDs (reused; no fresh dev remains), same reader,
+      k=4 vs 32 only. Embeddings on CPU, reader on cloud 3060 12 GB; second reader family and
+      HotpotQA overflow prefer the H200 18 GB slice (accuracy-only). Laptop does ZERO of this work
+- [ ] 16k-budget / k=64 prompts that OOM on 6 GB go here (accuracy + timing only)
+- [ ] No cloud joule enters the primary claim; timing reported as timing
+- Check G13 (descriptive): dense-vs-BM25 DiD with CI reported; no shape claim
+
+### 4.13 P14 — Same-family energy sensitivity on cloud 3060 12 GB (~8h cloud)
+
+⏸️ BLOCKED-OWNER: needs D-B (authorise the condition) and D-D (budget ≤ $48).
+
+- [ ] k=4 vs k=32 × 500 paired P1 IDs, 7 blocks of 200 Q, same block protocol. Only on the 3060
+      12 GB; if unavailable the arm is cancelled (do not substitute 4060/5070/4070 — not Ampere)
+- [ ] Reported as its own condition: saving + CI + CVs, side-by-side with laptop, NEVER pooled,
+      NEVER called a second hardware class
+- Gate G14 passes only if, on the same 500 questions, the cloud saving is same-sign and ≥20% AND the
+  paired accuracy contrast A(4)−A(32) is reported with its CI and does not reverse sign relative to
+  the laptop. G14 requires the saving CI lower bound > 0 on that device
+- Wall meter stays WAIVED (D-016/D-031 permanent). Every table keeps "wall meter: not measured
+  (waiver)"
+
+### 4.14 P15 — Paper + artifact + release (CPU-only, 0 GPU-h)
+
+- [ ] **G4 bound is conditional, not universal.** Within the BM25 + question-shape feature class and
+      under the fitted affine model J(k)=a+bk, any policy spending more than X J/query on features
+      cannot beat static k=4 at matched accuracy. Call it a "no-gain bound", never an "impossibility
+      result"
+- [ ] Rewrite around decision → paired design + audit → 65.25% block saving → accuracy cost +
+      frontier → R/Q mechanism → heterogeneity → per-deployment rule
+- [ ] Claim map ≤10 rows, numbers match abstract/figures/captions; 600+ DPI figures
+- [ ] Release: predictions, lock + manifest, one-command repro, cell→artifact→hash map
+- [ ] Publish v0.3.0 (⏸️ BLOCKED: Zenodo token HTTP 403 — owner action) then tag
+- Gate G15: clean-room repro passes, secret scan clean, DOI recorded in files
+
+### 4.15 P16 — Second corpus, open-domain (CPU prep + ~30h cloud/H200)
+
+⏸️ BLOCKED-OWNER: needs D-F (fix the dataset to NQ-open).
+
+- [ ] Dataset FIXED: NQ-open (not MS MARCO; no fallback). 1,000 questions, k in {0,1,2,4,8,16,32},
+      same reader
+- [ ] Corpus is SCOPED, not full NQ: a fixed 1M-passage Wikipedia snapshot with a persisted sparse
+      index (bm25s/Pyserini). Full NQ/MS MARCO cannot be indexed by rank_bm25 in RAM (30–50 GB).
+      Record corpus SHA-256, index SHA-256, licence (NQ is CC BY-SA), and storage size before any run
+- [ ] Scoring: normalized EM (primary, same rule as SQuAD) + token-F1 (secondary); the two corpora
+      are never pooled and magnitudes are not compared
+- [ ] Report side-by-side with SQuAD. NEVER pool magnitudes; a sign flip is a finding, not a failure
+- [ ] Accuracy-first on H200 18 GB slice; energy only if a cloud 3060 12 GB is used, as a separate
+      hardware condition, never mixed with laptop joules
+- Gate G16: knee reproduced in shape (both corpora select k ≤ 4 at 5pp), or a documented,
+  pre-frozen heterogeneity report if they disagree
+
+### 4.16 Expected acceptance outlook (approx, not guaranteed)
+
+| Stage | IEEE Access |
+|---|---:|
+| Current committed state | 30–40% |
+| + filed statistics/metrology/ML/repro/venue covers | ~82–88% |
+| + second corpus + dense full grid + 7B reader (all framed honestly) | ~88–93% |
+
+Caps that no plan removes: reviewer variance on whether a rigorous limited-scope negative plus
+framework clears Access novelty, and the 5pp verdict itself may stay negative at n=5,870. Mitigation
+is framing (negative + decision framework + mechanism), not more data.
+
+### 4.17 Schedule (1 month)
+
+Week 1: freeze P11+P12 preregs, dry-run on laptop, create cloud template + SSH key, smoke-test 20 Q
+on cloud 3060 12 GB; write `prereg-p16-v1` and build the NQ manifest on CPU.
+Weeks 2–3: laptop P11 sessions, laptop P12 days (~28h); cloud P13/P14 and H200 P16 in parallel
+(separate hardware, allowed). Week 4: single analysis pass per frozen plan, paper rewrite (incl. G4
+bound), artifact, release.
+
+Stop rules: idle CV >0.05 or |post−pre|/pre ≥0.10 stops the session; any interior block-factor fail →
+whole run uncalibrated per all-or-nothing rule (k=0 excluded from gate); aborted runs stay `aborted`,
+never edited.
+
+### 4.18 Owner decisions required
+
+| ID | Decision | Why it is needed | Status |
+|---|---|---|---|
+| D-A | Retitle at v0.3.0 to `A Knee, Not an Optimum: Reader-Conditional Accuracy–Energy Trade-offs in RAG` | Current title promises an optimisation result the paper refutes | ⏸️ unsigned |
+| D-B | Authorise cloud RTX 3060 12 GB as a separate hardware CONDITION for P14 only | AGENTS §2 and this roadmap name only the laptop and the H200 accuracy slice | ⏸️ unsigned |
+| D-C | Amend §8: allow the 5pp re-certification (~16,370 pairs) as the deliverable | Was the blocker for the whole programme | ✅ **D-041, 2026-11-29** |
+| D-D | Budget cap: cloud ≤ $48 total, H200 $0 (institutional) | Balance is $0; AGENTS §10 requires approval before paid use | ⏸️ unsigned |
+| D-E | Accept P11/P12 as NEW studies (new prereg tags), not amendments to `prereg-freeze-v1` | k=0 gate, 200-Q blocks, repeats at 0/4/32 all differ from the frozen protocol | 📋 prereg-p11-v1 written; acceptance not signed |
+| D-F | Fix P16 to NQ-open with a 1M-passage scoped corpus | Full corpus is not indexable in RAM with the current stack | ⏸️ unsigned |
+
+### 4.19 Preregistration files to create before any GPU run
+
+- [x] `prereg/prereg-p11-v1.md` (fresh 5,870, 5pp, block primary, new protocol) + `.sha256` witness
+- [ ] `prereg/prereg-p12-v1.md` (train 10,500, contamination gate, pooled sensitivity)
+- [ ] `prereg/prereg-p13-v1.md` (dense, 2 depths, descriptive)
+- [ ] `prereg/prereg-p14-v1.md` (same-family directional)
+- [ ] `prereg/prereg-p16-v1.md` (NQ, scoped corpus, scoring)
+
+Each gets a tag and a SHA-256 recorded in `docs/DECISIONS.md`; the analysis script refuses on a hash
+mismatch. P1 stays frozen under `prereg-freeze-v1` and is reported as the first test, not amended.
+
+### 4.20 Implementation prerequisites
+
+1. [ ] `prep_squad` needs a `questions_path` input + `p12_train` split name
+2. [x] Split builder for the 5,870 tail with an `exclude_ids` argument and a capacity assertion;
+       `data/splits/used_ids.json` (union 4,700) + SHA-256 — `scripts/42_build_p11_split.py`
+3. [x] `_sample_splits` refuses to sample beyond the remaining pool — `src/rag_energy/data/frames.py`
+4. [x] `run_block_calibration.all_passed` excludes k=0 from the gate (still measures it) and
+       implements the interior-failure range fallback
+5. [x] `run_repeat_cv` supports k=0/4/32
+6. [x] Per-night session runner: idle → sweep → 7×200 blocks → repeats at k=0/4/32 (blocks follow the
+       sweep so they share its thermal state), session ledger, one analysis chunk —
+       `scripts/45_run_session.py`
+7. [x] Registry migration: `hardware_condition`, `population`, `started_utc`, `finished_utc`;
+       20 historical rows rewritten — `scripts/44_migrate_registry.py`
+8. [x] Blinded checkpoint script (writes only b+c, v̂, DE, N) — `scripts/47_blinded_checkpoint.py`
+9. [x] Phase → (prereg, sha, tag) map enforced in `05_analyze.py` — `src/rag_energy/prereg.py`
+10. [ ] Secret scan in `validate` + CI triggers on `dev`; Vast.ai key stored outside the repo;
+        rotate Zenodo/Vast.ai keys
+11. [ ] NQ prep + loader + manifest + config + persisted index (P16 only)
+12. [ ] Linux/cloud runbook: Vast template, SSH/tmux, HF cache staging, 20-query NVML smoke test
+        (`nvidia-smi --query-gpu=power.draw`) before P14
+
+### 4.21 Gate table (frozen)
+
+| Check | Phase | Criterion | If it fails |
+|---|---|---|---|
+| G11 | P11 | clustered one-sided bound > -5pp AND block saving >= 20% | report negative at 44% power; no claim |
+| G11c | P11+P1 | pre-specified IV combination bound > -5pp | report both components; combination not claimed |
+| G11b | P12 | estimate only (no pass/fail); interaction p reported | if p<0.10, no pooled number; side-by-side only |
+| G12 | P12 | train point same sign as dev + seed DiD CI covers 0 | drop train-direction sentence |
+| G13 | P13 | descriptive DiD with CI | drop retriever-generality sentence |
+| G14 | P14 | saving CI lower bound > 0 and accuracy contrast does not reverse | cancel directional claim |
+| G16 | P16 | accuracy-only: smallest depth within 5pp of A(32) is <= 4 on both corpora | report pre-frozen heterogeneity; primary unchanged |
+| G15 | P15 | DOI recorded, clean-room CPU repro passes, secret scan clean | no release tag |
+
+---
+
+## 5. Gates 6–10 (history; old K/G gates frozen as history)
+
+| Gate | Phase | Criterion | Outcome |
+|---|---|---|---|
+| **G6** | 6 | Cluster-robust SE + token-vs-k + cross-fit reported; 5 pp = "not established"; 0.8 still failed | ✅ |
+| **G7** | 7 | Block estimator with CI; windows falsified (0.817) and unused; carryover `γ`; CV for all depths; replay agreement within 3 pp; manifest complete | ❌ — replay agreement 7.08 pp; block estimator stays primary, absolute `J` is a range |
+| **G8** | 8 | Prereg frozen; fresh `k=4` gap reported; router capture CI vs 2 pp margin; causal contrast direction; dense DiD with CI | ✅ causal, ❌ router (capture 0.54%, documented null) |
+| **G10** | 10 | 30 pp; traceability; clean-room repro; v0.3.0 archive built | ✅ except DOI, blocked on token scopes |
+
+A gate may not be added, removed, or re-thresholded after seeing the primary outcome. New studies get
+new preregs; amendments go in `prereg/amendments.md` + `docs/DECISIONS.md`.
 
 ---
 
@@ -379,24 +534,22 @@ a measurement/reproducibility venue or a short paper, not a tuned positive.
 
 | Item | Cost | Notes |
 |---|---|---|
-| GPU compute (Phases 7–9) | **$0** | Local RTX 3060 6 GB, batch 1, single job; **~12–18 GPU-h** new work (Phase 7 5–8, Phase 8 6–9, Phase 9 0–2) |
+| GPU compute (P11/P12, laptop) | **$0** | Local RTX 3060 6 GB, batch 1, single job; P11 ~14 h, P12 ~28 h |
+| Cloud (P13/P14) | ≤ **$48** cap | ⏸️ needs D-D; 3060 12 GB ≈ $1.49 per 30 h |
 | Electricity | ~$2 | Indicative, not metered billing |
 | Backup USB | $10 | Verify checksums before new runs |
-| Contingency | $10 | Hard cap **≤ $47** unchanged |
-| Storage | 0 | Project space only; `df -h`/`du -sh`; 200 GB quota |
-| H200 slice | $0 | Accuracy-only replication only; SSH via `uiu-h200`; **no energy claim** |
+| H200 slice | $0 | Accuracy-only; SSH via `uiu-h200`; **no energy claim** |
+| Storage | 0 | Project space only; 200 GB quota shared server |
 
-Order: **Phase 6 (now) → 7 → 8 → 9 (optional) → 10.** Do not run the new sweep on the old
-estimator. Do not train on P3 test IDs. Do not download weights, use paid APIs, or write outside
-`E:\PROJECT\energy-optimal-rag` without asking.
+Do not run a new sweep on the old estimator. Do not train on P3 test IDs. Do not download weights,
+use paid APIs, or write outside `E:\PROJECT\energy-optimal-rag` without asking.
 
 ---
 
 ## 7. Deliverables (additive)
 
-1. `prereg/measurement_hardening_prereg.md` and `prereg/qc_prereg.md` (+ freeze tags) before
-   any Phase 7/8 outcome.
-2. `runs/<new_id>/raw.csv` + registry rows + `analysis/<phase>/` for Phases 7–9.
+1. `prereg/prereg-p11-v1.md` ✅ and `prereg-p12/p13/p14/p16-v1.md` (+ freeze tags) before any outcome.
+2. `runs/<new_id>/raw.csv` + registry rows + `analysis/<phase>/` for Phases 11–16.
 3. Updated `paper/main.tex`, figures (≥600 DPI), `paper/out/main.pdf` via Overleaf `main.tex` root.
 4. Extended `artifacts/claims_evidence.csv` + `artifacts/ledger.csv`.
 5. `docs/DECISIONS.md` entries for every estimator/hardware/environment change.
@@ -408,10 +561,8 @@ estimator. Do not train on P3 test IDs. Do not download weights, use paid APIs, 
 
 - Universal `k*`; frontier/API readers; dense-retriever *training*; multi-GPU/datacenter energy;
   carbon-optimal beyond a banded, explicitly illustrative conversion; production/SLO study.
-- 5 pp re-certification at ~7-16k pairs as the sole Q1 bet (exceeds budget, still null-prone).
-  **Superseded 2026-11-29 by D-041** for the Phase 11-16 programme: the owner authorised the
-  5 pp re-certification with the fresh pool capped at 5,870 IDs. This line still applies to
-  any programme outside Phases 11-16.
+- 5 pp re-certification outside Phases 11–16. **Superseded 2026-11-29 by D-041** for this programme:
+  the owner authorised the 5 pp re-certification with the fresh pool capped at 5,870 IDs.
 - **Probe-based** routing as a claim (a `k=0` probe costs ~34.8 J/correct vs ~7.3 J/correct of
   headroom). Pre-generation routing on free features is in scope and is Phase 8's primary test.
 - H200 energy via MIG (`power.draw = N/A`); 32k CPU-offload; raw-text redistribution.
@@ -426,3 +577,19 @@ estimator. Do not train on P3 test IDs. Do not download weights, use paid APIs, 
 3. Gate re-thresholding after seeing an outcome is forbidden — including the `0.8 → 0.6` change.
 4. Secret scan + `git status` before any data/config commit; `pytest -q`, `validate`,
    `ruff format` + `ruff check` green before any paper-affecting commit.
+
+---
+
+## 10. Keeping the ticks honest
+
+§4 is the plan of record, and its checkboxes are the only progress tracker.
+
+- **Ticking is a claim.** A box goes `[x]` only when the work is committed and verified (test, run,
+  or ledger row). Prefer "done in commit X" in the note over a bare tick.
+- **Never tick a gate you have not evaluated.** A fired gate is `❌` and stays reported, not ticked.
+- **Blocked stays blocked.** ⏸️ items name the decision they need; they do not become todo because a
+  week passed.
+- **Update in the same commit as the work.** A finished P12 run and its ticks land together; a tick
+  without the underlying row is a fabricated claim under AGENTS.md §5.
+- **Every agent session starts here.** Before acting, read §4.0 and the phase you are about to touch;
+  after finishing, update the tick and the "last updated" line at the top of this file.

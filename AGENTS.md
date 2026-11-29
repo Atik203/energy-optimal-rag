@@ -8,12 +8,13 @@ It is project-specific and overrides generic habits.
 Before changing code or analysis, read:
 
 1. `README.md` — claim boundary and current status.
-2. `ROADMAP.md` — phases, gates, budget, out-of-scope items.
+2. `ROADMAP.md` — **§4 is the plan of record for Phases 11–16**, one tick per item; §2 is the
+   claim boundary; §10 says how to keep the ticks honest.
 3. `docs/RESULTS.md` — what each phase found and what may not be claimed.
 4. `docs/IMPLEMENTATION_PLAN.md` — the full design.
 5. `docs/MEASUREMENT.md` — how energy is measured.
 6. `prereg/PREREGISTRATION.md` — the analysis intent (frozen 2026-11-15 at
-`prereg-freeze-v1`).
+`prereg-freeze-v1`), plus `prereg/prereg-p11-v1.md` for the current phase.
 
 If a request conflicts with the claim boundary, say so before implementing it. Do not
 silently strengthen a claim, add a "certified" result, or introduce a universal `k*`.
@@ -165,9 +166,42 @@ A PR that changes analysis code without a prereg/amendment check is not done.
 ## 11. Branch workflow (dev → main, no feature branches)
 
 - Do all work directly on `dev`. Do not create `exp/*` or other feature branches.
+- **Current exception:** the Phase 11–16 programme runs on `update` (owner request,
+  2026-11-29) because a GPU study is in flight and `dev` must stay releasable.
+  Merge `update` → `dev` when the programme reaches a documented boundary, and
+  delete `update` then.
 - Release with a single PR `dev` → `main` (admin merge if `main` is protected).
   Vercel auto-deploys from `main`.
 - Delete a branch immediately after its PR is merged. The only branches that
   exist are `dev`, `main`, and at most one active work branch when the owner
   explicitly asks for isolation (e.g. a running GPU study that must not be
   disturbed).
+
+## 12. Plan progress (Phases 11–16)
+
+`ROADMAP.md` §4 is the plan of record, and its checkboxes are the only progress tracker.
+Every agent session must treat it as live state, not background reading.
+
+**Before starting work:**
+
+1. Read `ROADMAP.md` §4.0 (progress ledger) and the phase you are about to touch.
+2. If the work you were asked for is not in that phase, say so and ask before adding it.
+3. If the phase is ⏸️ blocked, name the decision it needs (`D-A`, `D-B`, `D-D`, `D-E`,
+   `D-F`) instead of proceeding.
+
+**After finishing work:**
+
+1. Tick the item (`- [ ]` → `- [x]`) **in the same commit as the work**.
+2. Update the "last updated" line at the top of `ROADMAP.md`.
+3. Update §4.0 if a phase changed status (e.g. 📋 → ⏳, ⏳ → ✅).
+
+**Rules that keep the tracker trustworthy:**
+
+- A tick is a claim, and it is held to §5 (no fabricated results). Tick only what is
+  committed and verified — a test, a registry row, a ledger entry.
+- Do not tick a gate you have not evaluated, and never tick a gate that fired. ❌ is a
+  finding, reported and left alone.
+- ⏸️ does not become 📋 because time passed. Only the owner's signature unblocks it.
+- Do not edit §4 to match what you did; do what §4 says, or file an amendment.
+- If an item is finished but its evidence is not, it stays unticked and the gap goes in
+  the note.
