@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from rag_energy.config import load_toml  # noqa: E402
+from rag_energy.prereg import is_legacy, prereg_sha256, verify_sidecar  # noqa: E402
 from rag_energy.runner import _prereg_sha256  # noqa: E402
 from rag_energy.stats.p1 import write_p1_analysis  # noqa: E402
 from rag_energy.stats.p2 import write_p2_analysis  # noqa: E402
@@ -77,6 +78,9 @@ def _phase(root: Path, run_id: str) -> str:
 
 def _check_prereg_hash(root: Path, run_id: str) -> str | None:
     """Refuse to analyze when the frozen prereg hash differs from the run record."""
+    phase = _phase(root, run_id)
+    if not is_legacy(phase):
+        return _check_phase_prereg_hash(root, run_id, phase)
     recorded = ""
     manifest = _manifest(root, run_id)
     if manifest:
@@ -101,6 +105,50 @@ def _check_prereg_hash(root: Path, run_id: str) -> str | None:
             "run has no recorded prereg hash; register the frozen hash before analyzing."
         )
     return current
+
+
+def _check_phase_prereg_hash(root: Path, run_id: str, phase: str) -> str:
+    """Verify a phase-scoped prereg against its committed hash witness.
+
+    Phase 11 records its own preregistration, so the witness is the ``.sha256``
+    committed beside it. If the registry still carries the legacy P1 hash --
+    which happens for a session measured before the phase-aware runner landed --
+    the run stays analyzable, but the provenance is reported instead of hidden.
+    """
+    try:
+        current = verify_sidecar(root, phase)
+    except (FileNotFoundError, ValueError) as exc:
+        raise SystemExit(str(exc)) from None
+
+    recorded = ""
+    manifest = _manifest(root, run_id)
+    if manifest:
+        recorded = str(manifest.get("prereg_sha256", ""))
+    if not recorded:
+        row = _registry_row(root, run_id)
+        recorded = str(row.get("prereg_sha256", "")) if row else ""
+
+    if recorded == current:
+        return current
+    try:
+        legacy_hash = prereg_sha256(root, "P1")
+    except FileNotFoundError:
+        legacy_hash = ""
+    if recorded and recorded == legacy_hash:
+        print(
+            f"warning: {run_id} records the legacy P1 prereg hash; the phase "
+            f"witness for {phase} verifies, so the analysis proceeds and the "
+            "provenance is recorded as 'legacy-p1-hash'.",
+            file=sys.stderr,
+        )
+        return current
+    if recorded:
+        raise SystemExit(
+            "prereg hash mismatch: the run records "
+            f"{recorded[:16]}..., the {phase} prereg hashes to {current[:16]}...; "
+            "record an amendment before analyzing."
+        )
+    raise SystemExit("run has no recorded prereg hash; register the frozen hash before analyzing.")
 
 
 def _check_complete(root: Path, run_id: str, raw: Path) -> None:

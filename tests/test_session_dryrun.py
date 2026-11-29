@@ -21,6 +21,16 @@ def _load():
 
 
 def _fixture(tmp_path: Path) -> Path:
+    # A Phase 11 run may not register without a frozen preregistration.
+    import hashlib
+
+    prereg = tmp_path / "prereg"
+    prereg.mkdir(parents=True, exist_ok=True)
+    text = "stand-in P11 protocol for the dry-run test\n"
+    (prereg / "prereg-p11-v1.md").write_text(text, encoding="utf-8")
+    digest = hashlib.sha256((prereg / "prereg-p11-v1.md").read_bytes()).hexdigest()
+    (prereg / "prereg-p11-v1.sha256").write_text(f"{digest}  prereg-p11-v1.md\n", encoding="utf-8")
+
     configs = tmp_path / "configs"
     (configs / "runs").mkdir(parents=True)
     (configs / "base.toml").write_text(

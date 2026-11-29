@@ -29,6 +29,7 @@ def _write_registry(
     phase: str = "P1",
     k_grid: str = "0|1",
     n_questions: str = "2",
+    prereg_sha256: str = "abc",
 ) -> None:
     runs = root / "runs"
     runs.mkdir(parents=True)
@@ -71,7 +72,7 @@ def _write_registry(
                 "git_commit": "abc1234",
                 "config_path": "configs/runs/squad_qwen4b.toml",
                 "config_sha256": "deadbeef",
-                "prereg_sha256": "abc",
+                "prereg_sha256": prereg_sha256,
                 "model_digest": "sha256:model",
                 "raw_csv": f"runs/{run_id}/raw.csv",
                 "notes": "",
@@ -189,3 +190,90 @@ def test_p2_phase_routes_to_the_direction_analysis(
     assert calls["resamples"] == 25
     assert calls["margin"] is None
     assert calls["out_dir"] == tmp_path / "analysis" / run_id
+
+
+def _write_phase11_prereg(root: Path, text: str = "frozen p11 protocol\n") -> str:
+    import hashlib
+
+    prereg = root / "prereg"
+    prereg.mkdir(parents=True, exist_ok=True)
+    path = prereg / "prereg-p11-v1.md"
+    path.write_text(text, encoding="utf-8")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    (prereg / "prereg-p11-v1.sha256").write_text(f"{digest}  prereg-p11-v1.md\n", encoding="utf-8")
+    return digest
+
+
+def _write_legacy_prereg(root: Path) -> str:
+    import hashlib
+
+    prereg = root / "prereg"
+    prereg.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256()
+    for name, body in (
+        ("PREREGISTRATION.md", "legacy protocol\n"),
+        ("analysis_plan.md", "legacy plan\n"),
+    ):
+        path = prereg / name
+        path.write_text(body, encoding="utf-8")
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def test_phase_11_uses_its_own_prereg_hash(tmp_path: Path) -> None:
+    module = _load_script()
+    digest = _write_phase11_prereg(tmp_path)
+    _write_registry(
+        tmp_path,
+        phase="P11",
+        run_id="squad_qwen4b_p11",
+        prereg_sha256=digest,
+    )
+
+    assert module._check_prereg_hash(tmp_path, "squad_qwen4b_p11") == digest
+
+
+def test_phase_11_run_with_the_legacy_hash_is_analyzable_but_flagged(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    module = _load_script()
+    digest = _write_phase11_prereg(tmp_path)
+    legacy = _write_legacy_prereg(tmp_path)
+    _write_registry(
+        tmp_path,
+        phase="P11",
+        run_id="squad_qwen4b_p11",
+        prereg_sha256=legacy,
+    )
+
+    assert module._check_prereg_hash(tmp_path, "squad_qwen4b_p11") == digest
+    assert "legacy P1 prereg hash" in capsys.readouterr().err
+
+
+def test_phase_11_refuses_a_third_hash(tmp_path: Path) -> None:
+    module = _load_script()
+    _write_phase11_prereg(tmp_path)
+    _write_registry(
+        tmp_path,
+        phase="P11",
+        run_id="squad_qwen4b_p11",
+        prereg_sha256="not-the-prereg",
+    )
+
+    with pytest.raises(SystemExit, match="prereg hash mismatch"):
+        module._check_prereg_hash(tmp_path, "squad_qwen4b_p11")
+
+
+def test_phase_11_refuses_a_prereg_edited_after_the_witness(tmp_path: Path) -> None:
+    module = _load_script()
+    digest = _write_phase11_prereg(tmp_path)
+    (tmp_path / "prereg" / "prereg-p11-v1.md").write_text("edited later\n", encoding="utf-8")
+    _write_registry(
+        tmp_path,
+        phase="P11",
+        run_id="squad_qwen4b_p11",
+        prereg_sha256=digest,
+    )
+
+    with pytest.raises(SystemExit, match="changed after it was frozen"):
+        module._check_prereg_hash(tmp_path, "squad_qwen4b_p11")

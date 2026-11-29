@@ -35,6 +35,7 @@ from rag_energy.energy.idle import IdleStats, summarize_idle
 from rag_energy.energy.integrate import idle_subtract, mean_power, trapezoid_joules
 from rag_energy.energy.nonce import make_nonce
 from rag_energy.energy.nvml_sampler import NvmlSampler, PowerSample
+from rag_energy.prereg import is_legacy, prereg_sha256
 from rag_energy.readers.base import Reader, ReaderError
 from rag_energy.registry import (
     append_registry_row,
@@ -114,7 +115,17 @@ def _git_commit(root: Path) -> str:
     return completed.stdout.strip()
 
 
-def _prereg_sha256(root: Path) -> str:
+def _prereg_sha256(root: Path, phase: str = "") -> str:
+    """Hash the frozen preregistration that governs this run.
+
+    Phases P0/P1/P2 keep the original pair of files and the ``frozen`` gate in
+    ``configs/analysis/prereg.toml``, byte for byte, so historical registry rows
+    still verify. Phase 11 and later hash their own preregistration, and a run
+    with no frozen file is refused rather than recorded with an empty hash.
+    """
+    if not is_legacy(phase):
+        return prereg_sha256(root, phase)
+
     config_path = root / "configs" / "analysis" / "prereg.toml"
     if not config_path.is_file():
         return ""
@@ -346,7 +357,7 @@ def run_depth_sweep(
 
     reader = reader or _default_reader(config)
     digest = model_digest if model_digest is not None else _model_digest(reader, config)
-    prereg_hash = _prereg_sha256(root)
+    prereg_hash = _prereg_sha256(root, str(config.get("phase", "")))
     git_commit = _git_commit(root)
     registry_row = _registry_row(spec, split, raw_path, root, git_commit, prereg_hash, digest)
     existing_row = None
