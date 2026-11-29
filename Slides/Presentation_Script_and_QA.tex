@@ -190,7 +190,7 @@ pp (percentage points) & ``percentage points'', never ``percent'' \\
 
 The number we follow is energy per correct answer: all the joules used at one depth, divided by all the correct answers at that depth. We never average per-question ratios, because at low depth most questions are wrong, and the ratio becomes meaningless.
 
-\slideref{slide 3} We used one thousand SQuAD questions, seven depths, BM25 retrieval, and one laptop GPU. That gave seven thousand answers.
+\slideref{slide 3} We used one thousand SQuAD questions, seven depths, BM25 retrieval, and one laptop GPU. That gave seven thousand answers. Next, sixteen thousand more questions, same depths.
 
 We also tested two smaller readers on the same questions. The chart shows why the reader matters. Our main model keeps improving up to thirty-two passages. Llama peaks at four and then falls. The 1.5B model stays flat. So there is no single best depth.
 \end{scriptbox}
@@ -239,7 +239,7 @@ A smaller depth counts as good only if it does both. It must save at least twent
 
 At k equals four, the accuracy loss was four point three points. The estimate is inside the limit. But the rule is about the lower bound, and the bound is minus six point one seven, which is outside it. So the saving condition was met, and the accuracy condition was not. We report that honestly.
 
-\slideref{slide 9} Before the runs, we wrote three plans, hashed them, and tagged them, so the rules could not move after we saw the numbers. Five tests are listed. Not all passed; the saving did. No threshold was moved afterwards. That is the easiest mistake to make, so we guard it most.
+\slideref{slide 9} Before the runs, we wrote three plans, hashed them, and tagged them, so the rules could not move after we saw the numbers. A fourth plan is frozen for the new questions. Five tests are listed. Not all passed; the saving did. No threshold was moved afterwards. That is the easiest mistake to make, so we guard it most.
 \end{scriptbox}
 
 \handover{``Thank you. My teammate will finish with the cause and the close.''}
@@ -254,7 +254,7 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 
 \slideref{slide 11} Energy follows text length, not passage count. The equation explains ninety-five point seven five percent of the variation, against eighty-nine point six five for depth. Each extra prefill token costs about twenty-five millijoules.
 
-\slideref{slide 12} So: four passages instead of thirty-two saves about two thirds of the GPU energy per correct answer. We do not claim a five-point guarantee, a single best depth, or a router gain. Thank you. We are happy to take questions.
+\slideref{slide 12} So: four passages instead of thirty-two saves about two thirds of the GPU energy per correct answer. We do not claim a five-point guarantee, a single best depth, or a router gain. The second study will follow. Thank you. We are happy to take questions.
 \end{scriptbox}
 
 \newpage
