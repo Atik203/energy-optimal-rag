@@ -192,7 +192,7 @@ before confirmatory use.
 
 - **Estimator disclosure:** the preregistered savings estimand was the ratio of per-query sums
   (window). P11/P12 use the cooldown-separated block ratio `E(k)=sum_b J_b / sum_b C_b` as primary
-  (A-00x; outcome_data_seen: yes for the Phase 7 7.08pp sweep-block gap; no for P11/P12). Both
+  (A-007; outcome_data_seen: yes for the Phase 7 7.08pp sweep-block gap; no for P11/P12). Both
   numbers are reported: 58.17% [56.02,60.14] window (preregistered, superseded) and 65.25%
   [61.27,69.11] block. The conservative cross-estimator claim is "more than 55%". Do NOT quote "more
   than 60%" and do NOT drop the word "preregistered".
@@ -235,7 +235,7 @@ before confirmatory use.
   laptop GPU" intact.
 - **N\* leaves the headline.** N* is a descriptive break-even in limitations/diagnostics only — never
   in abstract, intro, or conclusion. Same for S(k) and intercept a.
-- **k=0 gate change is an amendment, not a silent edit.** A-00x: for P11 and later the calibration
+- **k=0 gate change is an amendment, not a silent edit.** A-006: for P11 and later the calibration
   gate covers k in {1,2,4,8,16,32}; k=0 is reported but excluded (outcome_data_seen: yes; P0 0.7944,
   P1 0.8089). P0 remains FAIL under the frozen seven-depth rule, which is not retroactively changed,
   and the other six `_r3` factors are not implied to have passed.
@@ -252,8 +252,8 @@ inflation changes this.
 - **What is confirmatory.** P1 (n=1,000) was the first pre-specified test and returned "not
   supported". P11 (5,870 fresh dev — the whole unused tail) is a second, independent pre-specified
   test under `prereg-p11-v1`; it is not a replacement and P1 is not a "prior". The paper's single
-  overall statement is the pre-specified inverse-variance combination of P1+P11 (n=8,500, one test at
-  alpha=0.05, power 0.56 at d=-4.30pp) — declared in `prereg/amendments.md` before P11 data with
+  overall statement is the pre-specified inverse-variance combination of P1+P11 (n=6,870, one test at
+  alpha=0.05, power 0.51 at d=-4.30pp) — declared in `prereg/amendments.md` before P11 data with
   `outcome_data_seen: yes` for P1. P1-only and P11-only verdicts are reported as components. "Sole
   confirmatory claim" is banned.
 - **No resize, no inflation, no cap.** Sample-size re-estimation is DELETED (target 16,312 > 5,870
@@ -290,8 +290,9 @@ inflation changes this.
   excluding 0; per-fold values reported.
 - **K3/G2 stay FAILED.** Pr(k*=4)=0.7244 < 0.80 is reported as failed. The cross-fit rule is a new
   pre-specified descriptive metric and may not be cited as evidence that K3 passed.
-- **20% floor** is evaluated on the block-mean saving `1-Ē_block(4)/Ē_block(32)` with a block-cluster
-  bootstrap CI; the sweep ratio is descriptive.
+- **20% floor** is evaluated on the block-mean saving `1-Ē_block(4)/Ē_block(32)`.
+  The CI bootstraps the 10-query segments recorded inside each block (A-009), not the three
+  whole blocks; the sweep ratio is descriptive.
 - **Sampling rule:** ALL 5,870 never-used dev IDs are taken (no sampling choice left); the
   context-multiplicity distribution goes in the manifest. If fewer than 5,870 are available at run
   time, P11 shrinks and power is recomputed **before** data are seen. Power is reported as a curve
@@ -367,9 +368,10 @@ inflation changes this.
 - [x] Same `Algorithm run`: idle before warm-up (tightened gate), per-question shuffled depth order,
       10-hex nonce, 0.3 s tail, 7 warmed blocks of 200 Q, 120 s cooldowns, calibration gate on
       k in {1,2,4,8,16,32} in `[0.8,1.4]` (k=0 diagnostic-only; this protocol change is a NEW prereg)
-- [ ] Night 1 (questions 1–1,957) — ⏳ running
+- [x] Attempt 1 (questions 1–537 measured) — ⏸️ stopped before blocks; 3,754 rows archived
+- [ ] Night 1 restart (questions 1–1,957) — ⏸️ pending fixed code + smoke test
 - [ ] Night 2 (1,958–3,914)
-- [ ] Night 3 (3,915–5,870)
+- [ ] Night 3 (3,915–5,870; 1,956 questions, 13,692 rows)
 - [ ] Single analysis pass (block ratio, clustered bound, savings CI)
 - Primary = fresh sample only (P1 is reported alongside, not demoted). **Power is 0.44 at d=-4.30pp**
   and the exhausted dev universe caps it there — G11 is underpowered by construction and no sentence

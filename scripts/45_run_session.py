@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     config = load_toml(config_path)
     run_id = str(config.get("run_id", "session"))
     out_root = Path(args.out_root) if args.out_root else ROOT / "runs"
-    session_dir = out_root / run_id / "sessions" / f"night-{args.night}"
+    session_dir = out_root / f"{run_id}_n{args.night}" / "sessions" / f"night-{args.night}"
     session_dir.mkdir(parents=True, exist_ok=True)
 
     interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
@@ -174,6 +174,9 @@ def main(argv: list[str] | None = None) -> int:
     # the whole split and would measure another night's questions.
     session = f"n{args.night}"
     run_id = f"{run_id}_{session}"
+    # One registry for the whole flow: the sweep and the terminal status must
+    # write the same file, including when --out-root redirects run artefacts.
+    registry_path = out_root / "registry.csv" if args.dry_run else ROOT / "runs" / "registry.csv"
     session_root = ROOT if not args.dry_run else Path(config_path).parents[2]
     split = load_prepared_split(
         session_root / "data" / "processed",
@@ -185,6 +188,14 @@ def main(argv: list[str] | None = None) -> int:
     window = [str(qid) for qid in split.questions.iloc[offset:stop]["qid"].tolist()]
     if not window:
         raise SystemExit(f"night {args.night}: empty question window at offset {offset}")
+
+    if not args.dry_run and args.out_root is None and str(config.get("phase")) == "P11":
+        if args.night not in {1, 2, 3}:
+            raise SystemExit("P11 has exactly three sessions: --night must be 1, 2 or 3")
+        if limit != 1957:
+            raise SystemExit("P11 sessions use --limit 1957; night 3 will hold 1,956")
+        if int(config.get("energy", {}).get("block_size", 200)) != 200:
+            raise SystemExit("P11 requires 200 questions per block")
 
     started = _now()
     idle_pre = _measure_idle(sampler_factory, interval_ms, idle_seconds)
@@ -209,8 +220,8 @@ def main(argv: list[str] | None = None) -> int:
         idle_power_w=sweep_idle,
         limit_questions=limit,
         question_offset=offset,
-        registry_path=(out_root / "registry.csv") if args.dry_run else None,
-        session=None if args.dry_run else session,
+        registry_path=registry_path,
+        session=session,
         mark_completed=args.dry_run,
     )
     blocks = run_block_calibration(
@@ -229,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
             int(limit),
         ),
         question_ids=window,
-        session=None if args.dry_run else session,
+        session=session,
         blocks_name=f"blocks-night-{args.night}.json",
     )
     repeat = run_repeat_cv(
@@ -242,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
         cooldown_s=args.cooldown,
         depths=REPEAT_DEPTHS,
         question_ids=window,
-        session=None if args.dry_run else session,
+        session=session,
         repeat_name=f"repeat-night-{args.night}.json",
     )
     idle_post = _measure_idle(sampler_factory, interval_ms, idle_seconds)
@@ -284,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
         # The registry is the analysis gate, so the session's verdict must reach
         # it; otherwise a failed calibration still looks like a completed run.
         update_registry_status(
-            out_root / "registry.csv",
+            registry_path,
             f"{config.get('run_id', 'session')}_{session}",
             ledger["status"],
             notes=ledger["stopped_reason"] or f"session {session} gates passed",

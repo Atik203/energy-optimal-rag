@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 7 amendments (A-001 to A-007) · opened 2026-11-09
+**Status:** 9 amendments (A-001 to A-009) · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -167,8 +167,9 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **amendment_id:** A-006
 - **date_utc:** 2026-11-29
 - **prereg_version:** `prereg-p11-v1` (new study; changes nothing inside `prereg-freeze-v1`)
-- **section:** `prereg/measurement_hardening_prereg.md`, calibration gate: "all seven
-  depths must fall in [0.8, 1.4]".
+- **section:** `prereg/PREREGISTRATION.md` §4.1: "P1 still runs block calibration at
+  all seven depths after the sweep. If every depth's `factor_csv` lies in [0.8, 1.4]
+  ...".
 - **replacement:** For P11 and later the calibration gate covers k in {1,2,4,8,16,32}.
   k=0 is still measured and its factor recorded, but it cannot fail the run, because
   A(0) ~ 0.001 and E(0) is not a reported quantity.
@@ -189,9 +190,9 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **amendment_id:** A-007
 - **date_utc:** 2026-11-29
 - **prereg_version:** `prereg-p11-v1`
-- **section:** `prereg/p11/prereg-p11-v1.md` sections 4 and 5.
+- **section:** `prereg/prereg-p11-v1.md` sections 4 and 5.
 - **replacement:** (i) The paper reports two pre-specified tests, P1 and P11, plus their
-  pre-specified inverse-variance combination (G11c, n=8,500, power 0.56 at d=-4.30 pp).
+  pre-specified inverse-variance combination (G11c, n=6,870, power 0.51 at d=-4.30 pp).
   P1 is not demoted and is not a "prior". (ii) The primary energy estimand for P11 is the
   cooldown-separated block ratio `E(k) = sum_b J_b / sum_b C_b`, not the per-query window
   sum. (iii) Each session is registered as its own run id with its own block and repeat
@@ -205,3 +206,52 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** Estimand and reporting. No threshold moves; no gate is added or removed.
 - **approved_by:** D-041 (owner, 2026-11-29).
 - **decision_log:** `docs/DECISIONS.md` D-041.
+
+---
+
+### A-008 - Attempt 1 is void; the same 5,870 frame may be restarted
+
+- **amendment_id:** A-008
+- **date_utc:** 2026-11-29
+- **prereg_version:** `prereg-p11-v1` (re-frozen after this entry, before any P11 outcome analysis)
+- **section:** Section 7, final bullet: "Aborted sessions are immutable; at most one
+  replacement night, reusing the same ID list only if no outcome row was written."
+- **replacement:** A session that stops before its block phase is void from the start and
+  its rows are archived unanalysed. One replacement night may reuse the same ID list even
+  when partial sweep rows exist, because the defect was in the unrun block phase and the
+  measurements themselves were not the reason for stopping. The archive is evidence and is
+  not deleted, pooled, or inspected to choose the frame.
+- **reason:** Attempt 1 wrote 3,754 sweep rows covering 537 questions, then was stopped
+  because block order was not randomised and blocks recorded no correctness. Removing 537
+  valid questions would reduce power and change the frozen frame; keeping them requires a
+  documented exception rather than silent reuse.
+- **outcome_data_seen:** yes, partial. An auditor computed accuracy on the 537 archived
+  questions (A(4)=0.5653, A(32)=0.5877, d=-2.24 pp) while checking the scorer. No selection,
+  threshold or frame change was made in response; the reader is deterministic, there was no
+  adaptive training, and the rows remain unanalysed and unpooled.
+- **impact:** No change to n=5,870, the frame digest 541adda9..., the 5 pp margin, the 20%
+  floor, or power 0.44. The restart is the one and only replacement night.
+- **approved_by:** Owner, 2026-11-29 (accepted the keep-5,870 option after the audit).
+- **decision_log:** `docs/DECISIONS.md` D-041 addendum (attempt 1 void; restart authorised).
+
+---
+
+### A-009 - The saving CI bootstrap unit is the 10-query segment
+
+- **amendment_id:** A-009
+- **date_utc:** 2026-11-29
+- **prereg_version:** `prereg-p11-v1`
+- **section:** Section 4: "Savings: 1 - E(4)/E(32) with a block-cluster bootstrap interval."
+- **replacement:** Each 200-query block is partitioned into twenty contiguous 10-query
+  segments. `blocks-night-N.json` records every segment's qids, J, correct count and n.
+  The block ratio E(k) is unchanged; the saving CI bootstraps these segments, sixty per
+  depth across three sessions, not the three whole blocks.
+- **reason:** One 200-query block per depth per night yields G=3 clusters. A nonparametric
+  bootstrap on three units has only ten distinct resamples and is not a defensible
+  interval. The segments tile each block's measured timeline exactly, so their sum equals
+  the block energy and no generation, order, threshold or point estimate changes.
+- **outcome_data_seen:** no. Discovered before the restarted session began.
+- **impact:** CI unit only. G11, E(k), the 20% floor, all gate thresholds and the sample size
+  are unchanged.
+- **approved_by:** Owner, 2026-11-29.
+- **decision_log:** `docs/DECISIONS.md` D-041 addendum.

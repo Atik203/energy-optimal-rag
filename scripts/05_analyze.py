@@ -228,12 +228,23 @@ def main(argv: list[str] | None = None) -> int:
             _check_complete(root, args.run_id, raw)
         prereg_sha = _check_prereg_hash(root, args.run_id)
         row = _registry_row(root, args.run_id) or {}
+        manifest = _manifest(root, args.run_id) or {}
+        recorded = str(manifest.get("prereg_sha256", "")) or str(row.get("prereg_sha256", ""))
+        provenance = (
+            "phase-witness"
+            if recorded == prereg_sha
+            else "legacy-p1-hash"
+            if recorded == prereg_sha256(root, "P1")
+            else "unknown"
+        )
         out.mkdir(parents=True, exist_ok=True)
         preflight = {
             "schema_version": 1,
             "run_id": args.run_id,
             "phase": phase,
             "prereg_sha256": prereg_sha,
+            "recorded_prereg_sha256": recorded,
+            "prereg_provenance": provenance,
             "config_sha256": row.get("config_sha256", ""),
             "status": row.get("status", ""),
             "n_questions": row.get("n_questions", ""),

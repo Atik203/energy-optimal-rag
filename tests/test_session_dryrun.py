@@ -153,7 +153,7 @@ def test_dry_run_session_writes_ledger(tmp_path: Path) -> None:
         ]
     )
 
-    ledger_path = out_root / "p11_dry" / "sessions" / "night-1" / "session.json"
+    ledger_path = out_root / "p11_dry_n1" / "sessions" / "night-1" / "session.json"
     assert ledger_path.is_file()
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     assert ledger["schema_version"] == 1

@@ -42,12 +42,13 @@ answer?
 
 ## 4. Estimands
 
-- Primary energy: **block ratio** `E(k) = Σ_b J_b / Σ_b C_b` (A-00x). The sweep
+- Primary energy: **block ratio** `E(k) = Σ_b J_b / Σ_b C_b` (A-007). The sweep
   per-query ratio is a diagnostic only.
 - Primary accuracy: paired difference `d = A(4) − A(32)` over questions with
   valid rows at both depths.
 - Bound: context-clustered one-sided 95% bound, `context_id` as cluster.
-- Savings: `1 − E(4)/E(32)` with a block-cluster bootstrap interval.
+- Savings: `1 − E(4)/E(32)` with a bootstrap over the 10-query segments
+  recorded inside each block (A-009).
 
 ## 5. Gates (not to be re-thresholded)
 
@@ -76,8 +77,9 @@ permitted; the 25,000 cap and 15% inflation are withdrawn.
 - The analyst sees only J, idle, nonce and n_valid per night; correctness is
   locked until the registry shows every session terminal.
 - `scripts/05_analyze.py` must refuse on a prereg-hash mismatch.
-- Aborted sessions are immutable; at most one replacement night, reusing the
-  same ID list only if no outcome row was written.
+- Aborted sessions are immutable. A-008 voids attempt 1 before its block phase and
+  permits one replacement night on the same ID list despite partial sweep rows;
+  the archive stays unanalysed and is never pooled.
 
 ## 8. What P11 cannot claim
 

@@ -139,6 +139,10 @@ def test_block_records_correctness_so_the_ratio_exists(tmp_path: Path) -> None:
     assert by_depth[4]["n"] == 2
     assert by_depth[4]["accuracy"] == 1.0
     assert by_depth[0]["correct"] == 0
+    assert len(by_depth[4]["per_query"]) == 2
+    assert len(by_depth[4]["segments"]) == 1
+    assert by_depth[4]["segments"][0]["n"] == 2
+    assert by_depth[4]["segment_size"] == 10
 
 
 def test_block_takes_the_session_window_not_the_split_head(tmp_path: Path) -> None:
@@ -197,3 +201,69 @@ def test_repeat_gate_comes_from_the_run_config(tmp_path: Path) -> None:
     assert payload["threshold"] == 0.15, "the P1 default of 0.20 would grade P11 too loosely"
     assert payload["depths_gated"] == [0, 2, 4]
     assert path.name == "repeat-night-1.json"
+
+
+def test_block_seed_changes_with_the_session(tmp_path: Path) -> None:
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+    _sweep_csv(tmp_path, "p11_dry_n1")
+    _sweep_csv(tmp_path, "p11_dry_n2")
+
+    one = run_block_calibration(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        reader=ScoringReader(),
+        sampler_factory=ClockSampler,
+        idle_power_w=0.0,
+        session="n1",
+        blocks_name="blocks-night-1.json",
+    )
+    two = run_block_calibration(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        reader=ScoringReader(),
+        sampler_factory=ClockSampler,
+        idle_power_w=0.0,
+        session="n2",
+        blocks_name="blocks-night-2.json",
+    )
+    first = json.loads(one.read_text(encoding="utf-8"))
+    second = json.loads(two.read_text(encoding="utf-8"))
+
+    assert first["block_seed"] != second["block_seed"]
+    assert first["block_order"] != second["block_order"]
+    assert first["session"] == "n1"
+    assert second["session"] == "n2"
+
+
+def test_split_digest_is_the_id_digest_not_the_json_file_hash(tmp_path: Path) -> None:
+    import hashlib
+
+    from rag_energy.data.frames import digest
+    from rag_energy.runner import _split_digest, _split_file_sha256
+
+    path = tmp_path / "data" / "splits" / "p11_fresh.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"p11_fresh": {"qids": ["b", "a"], "digest": digest(["a", "b"])}}),
+        encoding="utf-8",
+    )
+
+    assert _split_digest(tmp_path, "p11_fresh") == digest(["a", "b"])
+    assert (
+        _split_file_sha256(tmp_path, "p11_fresh") == hashlib.sha256(path.read_bytes()).hexdigest()
+    )
+    assert _split_digest(tmp_path, "p11_fresh") != _split_file_sha256(tmp_path, "p11_fresh")
+
+
+def test_repository_frame_digest_matches_the_prereg(tmp_path: Path) -> None:
+    from rag_energy.runner import _split_digest
+
+    root = Path(__file__).resolve().parents[1]
+    assert _split_digest(root, "p11_fresh") == (
+        "541adda9d3310018d8c66e47e3d2aac97a179e56e7758e70828978a658ec5ef5"
+    )

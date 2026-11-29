@@ -860,3 +860,30 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
   meter, no universal k*.
 - **Budget:** cloud spend capped at $48 total (D-D, pending); H200 slice at $0
   (institutional). Laptop GPU-hours are the owner's own hardware.
+
+
+### D-041 addendum - P11 attempt 1 void; prereg re-frozen before restart
+
+- **Date:** 2026-11-29.
+- **Attempt 1:** stopped at 5:20 pm BD with 3,754 sweep rows over 537 questions, before
+  the block phase. The sweep was structurally sound, but the block arm was not: depth order
+  was fixed ascending instead of randomised as prereg-p11-v1 requires, and the block record
+  had no correctness, so the primary E(k)=sum_b J_b/sum_b C_b could not be formed.
+- **Evidence:** rows archived at 
+uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
+  STOPPED.json reason; registry row marked aborted; no session ledger exists because the
+  block phase never began.
+- **Exposure:** one auditor read accuracy on those 537 questions while checking the scorer
+  (A(4)=0.5653, A(32)=0.5877, d=-2.24 pp). No threshold, frame or selection changed in
+  response. The reader is deterministic and there was no adaptive training. A-008 records
+  the exposure and voids attempt 1.
+- **Restart:** owner accepted keeping all 5,870 questions rather than shrinking to 5,333.
+  A-008 permits the same ID list despite partial rows. Power stays 0.44 at d=-4.30 pp;
+  frame digest stays 541adda9d3310018d8c66e47e3d2aac97a179e56e7758e70828978a658ec5ef5.
+- **Prereg:** citation and restart-rule fixes were made before any P11 analysis. SHA-256
+  changed from 44a76f7015057ccb8a6d8ca4b91a62f4c16d805dd4db2a799b5fb02e1c1b7b78
+  to 11781acd49cbd12b0e39bd995b01d6fe4c6c243c8517f800badc36ea22875200;
+  prereg/prereg-p11-v1.sha256 records the new hash. No gate, margin or sample size moved.
+- **CI unit:** A-009 declares the 10-query segment as the bootstrap unit inside each
+  200-query block. The block ratio is unchanged; only the number of clusters used to form
+  the savings interval changes (from 3 whole blocks to 60 segments per depth).

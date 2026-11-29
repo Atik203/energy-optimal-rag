@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from rag_energy.config import REPO_ROOT, load_toml, resolve_run_config
+from rag_energy.data.frames import digest
 from rag_energy.data.loader import SquadSplit, load_prepared_split
 from rag_energy.energy.idle import IdleStats, summarize_idle
 from rag_energy.energy.integrate import idle_subtract, mean_power, trapezoid_joules
@@ -217,11 +218,26 @@ def _model_digest(reader: Reader, config: dict[str, Any]) -> str:
 
 
 def _split_digest(root: Path, split_name: str) -> str:
-    """SHA-256 of the frozen split file, or "" when the split has no file."""
+    """The ID-list digest cited by the prereg, not the JSON-file checksum.
+
+    ``frames.digest`` is SHA-256 over the sorted qid set. The JSON file can be
+    reformatted without changing the frame, so hashing its bytes would give a
+    different number from the one frozen in the protocol.
+    """
     path = Path(root) / "data" / "splits" / f"{split_name}.json"
     if not path.is_file():
         return ""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if split_name in data and isinstance(data[split_name], dict):
+        qids = data[split_name].get("qids", [])
+        if qids:
+            return digest(qids)
+    return ""
+
+
+def _split_file_sha256(root: Path, split_name: str) -> str:
+    path = Path(root) / "data" / "splits" / f"{split_name}.json"
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
 
 
 def _context_multiplicity(split: SquadSplit) -> dict[str, Any]:
@@ -237,6 +253,34 @@ def _context_multiplicity(split: SquadSplit) -> dict[str, Any]:
         "max_per_context": int(counts.max()),
         "histogram": {str(int(k)): int(v) for k, v in counts.value_counts().sort_index().items()},
     }
+
+
+def _write_context_sidecar(run_dir: Path, split: SquadSplit) -> None:
+    """Record the joinable cluster key and the deterministic context-fold map.
+
+    ``data/processed`` is git-ignored, so the cluster map must travel with the
+    run. Folding by SHA-256 of context_id keeps siblings on one side of the
+    split; the qid-hash fold used by Phase 6 leaked siblings.
+    """
+    if "context_id" not in split.questions:
+        return
+    rows = [
+        {
+            "question_id": str(row.qid),
+            "context_id": str(row.context_id),
+            "fold": int(hashlib.sha256(str(row.context_id).encode("utf-8")).hexdigest(), 16) % 5,
+        }
+        for row in split.questions.itertuples(index=False)
+    ]
+    _write_json_atomic(
+        run_dir / "context_map.json",
+        {
+            "schema_version": 1,
+            "fold_rule": "SHA-256(context_id) modulo 5; all siblings share a fold",
+            "n_questions": len(rows),
+            "rows": rows,
+        },
+    )
 
 
 def _measure_idle(
@@ -365,21 +409,25 @@ def run_depth_sweep(
     if not split_name:
         raise ValueError(f"{config_path}: id_split is required")
 
-    split = load_prepared_split(
+    frame_split = load_prepared_split(
         processed_dir,
         str(config.get("dataset", "squad")),
         split_name,
-        limit=None if question_offset else limit_questions,
+        limit=None,
     )
-    if question_offset:
+    if question_offset or limit_questions is not None:
+        start = question_offset
         stop = None if limit_questions is None else question_offset + limit_questions
         split = replace(
-            split,
-            questions=split.questions.iloc[question_offset:stop].reset_index(drop=True),
+            frame_split,
+            questions=frame_split.questions.iloc[start:stop].reset_index(drop=True),
         )
+    else:
+        split = frame_split
     k_grid = [int(k) for k in config["k_grid"]]
     run_dir = out_root / spec.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
+    _write_context_sidecar(run_dir, split)
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
     if raw_path.exists() and not resume:
         raise FileExistsError(f"{raw_path} already exists; use resume=True or a new run_id")
@@ -562,7 +610,8 @@ def run_depth_sweep(
             "session": session,
             "mark_completed": mark_completed,
             "split_digest": _split_digest(root, split_name),
-            "context_multiplicity": _context_multiplicity(split),
+            "split_file_sha256": _split_file_sha256(root, split_name),
+            "context_multiplicity": _context_multiplicity(frame_split),
             "hardware_condition": str(config.get("hardware_condition", "")),
             "population": str(config.get("population", "")),
             "counts": {
@@ -782,7 +831,8 @@ def run_block_calibration(
     # The frozen protocol requires a randomised block order, recorded with its
     # seed. Fixed ascending order would put k=4 fourth and k=32 last on every
     # night, confounding depth with thermal position for the primary contrast.
-    block_seed = int(config.get("seed", 0))
+    night = int(session[1:]) if session and session.startswith("n") else 0
+    block_seed = int(config.get("seed", 0)) + night * 1009
     block_order = list(k_grid)
     random.Random(block_seed).shuffle(block_order)
     gold_by_qid = {str(row.qid): str(row.gold) for row in split.questions.itertuples(index=False)}
@@ -819,6 +869,7 @@ def run_block_calibration(
         sampler.start()
         started = _utc_now()
         windows: list[tuple[float, float]] = []
+        correct_flags: list[bool] = []
         correct = 0
         try:
             for row in depth_rows:
@@ -834,7 +885,9 @@ def run_block_calibration(
                     time.sleep(tail_s)
                 query_finished = time.monotonic()
                 windows.append((query_started, query_finished))
-                if correctness(result.text, gold_by_qid.get(qid, ""), "normalized_em"):
+                is_correct = correctness(result.text, gold_by_qid.get(qid, ""), "normalized_em")
+                correct_flags.append(is_correct)
+                if is_correct:
                     correct += 1
                 if result.load_s is not None and result.load_s > 1.0:
                     raise RuntimeError(f"k={depth}: model reloaded inside the block")
@@ -845,6 +898,42 @@ def run_block_calibration(
         per_query = [
             _window_energy(samples, start, end, idle_power_w, clip=False) for start, end in windows
         ]
+        per_query_records = [
+            {
+                "question_id": row["question_id"],
+                "correct": int(ok),
+                "energy_j": round(energy, 6),
+            }
+            for row, ok, energy in zip(depth_rows, correct_flags, per_query, strict=True)
+        ]
+        # One 200-query block per depth per night gives only three clusters for
+        # a bootstrap. Ten-query contiguous segments are the recorded cluster
+        # unit: they tile the block timeline exactly, so their energies sum to
+        # the block energy and no generation, ordering or estimand changes.
+        segments: list[dict[str, Any]] = []
+        segment_start = samples[0].t_s
+        for start in range(0, len(windows), 10):
+            stop = min(start + 10, len(windows))
+            # Segment boundaries are contiguous. Segment 0 begins at the first
+            # sampler point, every next segment starts where the previous one
+            # ended, and the final segment ends at the last sampler point. The
+            # segment energies therefore sum to the block integral exactly.
+            segment_end = samples[-1].t_s if stop == len(windows) else windows[stop - 1][1]
+            segment_energy = _window_energy(
+                samples, segment_start, segment_end, idle_power_w, clip=False
+            )
+            segments.append(
+                {
+                    "index": start // 10,
+                    "question_ids": [row["question_id"] for row in depth_rows[start:stop]],
+                    "correct": sum(correct_flags[start:stop]),
+                    "n": stop - start,
+                    "energy_j": round(segment_energy, 6),
+                    "started_s": segment_start,
+                    "finished_s": segment_end,
+                }
+            )
+            segment_start = segment_end
         raw_sum_block = sum(per_query)
         if raw_sum_block <= 0:
             raise ValueError(f"k={depth}: block-window energy sum must be positive")
@@ -860,6 +949,9 @@ def run_block_calibration(
                 "correct": correct,
                 "n": len(depth_rows),
                 "accuracy": round(correct / len(depth_rows), 6) if depth_rows else None,
+                "per_query": per_query_records,
+                "segments": segments,
+                "segment_size": 10,
                 "raw_sum_j": round(raw_sum_csv, 6),
                 "raw_sum_csv_j": round(raw_sum_csv, 6),
                 "raw_sum_block_j": round(raw_sum_block, 6),
@@ -883,7 +975,7 @@ def run_block_calibration(
     # make the ratio estimand depend on which depths happened to pass.
     if all_passed:
         _apply_block_factors(
-            raw_path, factors, only_qids=set(first_qids) if question_ids is not None else None
+            raw_path, factors, only_qids=set(pool) if question_ids is not None else None
         )
     payload = {
         "run_id": run_id,
