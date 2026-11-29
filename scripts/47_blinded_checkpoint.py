@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from rag_energy.registry import read_registry  # noqa: E402
 from rag_energy.stats.checkpoint import blinded_checkpoint  # noqa: E402
 
 
@@ -42,8 +43,14 @@ def _correctness(raw: Path, depth: int) -> dict[str, bool]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw", required=True, help="sweep raw.csv for the sessions so far")
+    parser.add_argument(
+        "--run-id",
+        action="append",
+        required=True,
+        help="completed registered run to read; repeat for multiple sessions",
+    )
     parser.add_argument("--out", required=True, help="where to write the checkpoint JSON")
+    parser.add_argument("--registry", default=str(ROOT / "runs" / "registry.csv"))
     parser.add_argument("--candidate", type=int, default=4)
     parser.add_argument("--reference", type=int, default=32)
     parser.add_argument("--margin-pp", type=float, default=5.0)
@@ -53,11 +60,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.candidate == args.reference:
         raise SystemExit("candidate and reference must differ")
 
-    raw = Path(args.raw)
-    if not raw.is_file():
-        raise SystemExit(f"{raw}: no sweep rows")
-    candidate = _correctness(raw, args.candidate)
-    reference = _correctness(raw, args.reference)
+    rows = read_registry(Path(args.registry))
+    candidate: dict[str, bool] = {}
+    reference: dict[str, bool] = {}
+    sources: list[str] = []
+    for run_id in args.run_id:
+        row = next((item for item in rows if item["run_id"] == run_id), None)
+        if row is None:
+            raise SystemExit(f"{run_id}: not registered")
+        if row.get("status") != "completed":
+            raise SystemExit(
+                f"{run_id}: registered {row.get('status')!r}; the blinded checkpoint "
+                "may read completed sessions only"
+            )
+        raw = ROOT / str(row["raw_csv"])
+        if not raw.is_file():
+            raise SystemExit(f"{run_id}: raw file not found at {raw}")
+        for target, depth in ((candidate, args.candidate), (reference, args.reference)):
+            for qid, correct in _correctness(raw, depth).items():
+                if qid in target:
+                    raise SystemExit(f"{run_id}: duplicate question {qid} across sessions")
+                target[qid] = correct
+        sources.append(str(raw))
+
     shared = sorted(set(candidate) & set(reference))
     if not shared:
         raise SystemExit("no question has a valid row at both depths")
@@ -70,7 +95,8 @@ def main(argv: list[str] | None = None) -> int:
         assumed_d_pp=args.assumed_d_pp,
     )
     payload = result.as_dict()
-    payload["source_raw"] = str(raw)
+    payload["source_runs"] = list(args.run_id)
+    payload["source_raw"] = sources
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -80,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         f"p_disc {result.p_disc:.4f}  DE {result.design_effect:.3f}  "
         f"N(80%) {result.n_for_80pct}  clustered {result.n_for_80pct_clustered}"
     )
-    print("no effect was computed; resize not permitted (prereg-p11-v1)")
+    print("no effect was computed; resize not permitted (prereg-p11b-v1)")
     return 0
 
 

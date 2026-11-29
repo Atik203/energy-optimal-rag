@@ -107,9 +107,21 @@ def _cmd_repeat(args: argparse.Namespace) -> int:
 
 
 def _cmd_analyze(args: argparse.Namespace) -> int:
+    from rag_energy.registry import read_registry
     from rag_energy.stats.sweep import write_analysis
 
     root = Path(args.root).resolve() if args.root else REPO_ROOT
+    registry = root / "runs" / "registry.csv"
+    row = next(
+        (item for item in read_registry(registry) if item["run_id"] == args.run_id),
+        None,
+    )
+    if row is None:
+        raise SystemExit(f"{args.run_id}: not registered; analysis requires a terminal run")
+    if row.get("status") != "completed":
+        raise SystemExit(
+            f"{args.run_id}: registered {row.get('status')!r}; only completed runs may be analysed"
+        )
     raw_path = Path(args.raw) if args.raw else root / "runs" / args.run_id / "raw.csv"
     out_dir = Path(args.out) if args.out else root / "analysis" / args.run_id
     path = write_analysis(raw_path, out_dir, run_id=args.run_id)

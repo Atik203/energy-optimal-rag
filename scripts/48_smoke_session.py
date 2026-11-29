@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--settle-s", type=float, default=0.0)
     args = parser.parse_args(argv)
 
+    is_p11b = "p11b" in Path(args.config).name
     with tempfile.TemporaryDirectory(prefix="p11_smoke_") as tmp:
         tmp_dir = Path(tmp)
         config = _smoke_config(tmp_dir, Path(args.config))
@@ -164,6 +165,10 @@ def main(argv: list[str] | None = None) -> int:
                 failures.append(
                     f"repeat threshold is {repeat_payload.get('threshold')}, expected 0.15"
                 )
+            if is_p11b and repeat_payload.get("gate_depths") != [4, 32]:
+                failures.append(
+                    f"P11B repeat gate is {repeat_payload.get('gate_depths')}, expected [4, 32]"
+                )
 
             session_payload = json.loads(session.read_text(encoding="utf-8"))
             print(
@@ -171,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
                 f"idle CV {session_payload.get('idle', {}).get('pre_cv')}  "
                 f"reason {session_payload.get('stopped_reason') or 'none'}"
             )
+            if session_payload.get("status") == "aborted":
+                print("note      tiny-sample metrology gates aborted; plumbing checks continue")
 
             manifest_payload = json.loads(manifest.read_text(encoding="utf-8"))
             extra = manifest_payload.get("context_multiplicity") or {}

@@ -167,6 +167,15 @@ def test_cli_analyze_writes_report(tmp_path: Path) -> None:
         writer.writeheader()
         writer.writerows(_rows())
 
+    from rag_energy.registry import REGISTRY_FIELDS
+
+    registry_row = {field: "" for field in REGISTRY_FIELDS}
+    registry_row.update({"run_id": "test_run", "status": "completed", "raw_csv": str(raw)})
+    with (tmp_path / "runs" / "registry.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=REGISTRY_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerow(registry_row)
+
     code = main(["analyze", "--run-id", "test_run", "--root", str(tmp_path)])
 
     assert code == 0

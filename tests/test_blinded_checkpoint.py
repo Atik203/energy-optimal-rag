@@ -92,13 +92,26 @@ def _load_script():
     return module
 
 
+def _write_registry(path: Path, raw: Path, status: str = "completed") -> None:
+    from rag_energy.registry import REGISTRY_FIELDS
+
+    row = {field: "" for field in REGISTRY_FIELDS}
+    row.update({"run_id": "r1", "status": status, "raw_csv": str(raw)})
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=REGISTRY_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerow(row)
+
+
 def test_script_counts_only_shared_valid_pairs(tmp_path: Path) -> None:
     module = _load_script()
     raw = tmp_path / "raw.csv"
     _write_raw(raw)
+    registry = tmp_path / "registry.csv"
+    _write_registry(registry, raw)
     out = tmp_path / "checkpoint.json"
 
-    code = module.main(["--raw", str(raw), "--out", str(out)])
+    code = module.main(["--run-id", "r1", "--registry", str(registry), "--out", str(out)])
 
     assert code == 0
     import json
@@ -107,4 +120,18 @@ def test_script_counts_only_shared_valid_pairs(tmp_path: Path) -> None:
     assert payload["n_pairs"] == 3
     assert payload["discordant"] == 1
     assert payload["resize_permitted"] is False
-    assert "source_raw" in payload
+    assert payload["source_runs"] == ["r1"]
+    assert payload["source_raw"] == [str(raw)]
+
+
+def test_script_refuses_an_aborted_run(tmp_path: Path) -> None:
+    module = _load_script()
+    raw = tmp_path / "raw.csv"
+    _write_raw(raw)
+    registry = tmp_path / "registry.csv"
+    _write_registry(registry, raw, status="aborted")
+
+    with pytest.raises(SystemExit, match="completed sessions only"):
+        module.main(
+            ["--run-id", "r1", "--registry", str(registry), "--out", str(tmp_path / "x.json")]
+        )

@@ -427,10 +427,10 @@ def run_depth_sweep(
     k_grid = [int(k) for k in config["k_grid"]]
     run_dir = out_root / spec.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    _write_context_sidecar(run_dir, split)
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
     if raw_path.exists() and not resume:
         raise FileExistsError(f"{raw_path} already exists; use resume=True or a new run_id")
+    _write_context_sidecar(run_dir, split)
 
     completed = _completed_rows(raw_path) if resume else set()
     rows_written = 0
@@ -451,6 +451,8 @@ def run_depth_sweep(
             (row for row in read_registry(registry_path) if row["run_id"] == spec.run_id),
             None,
         )
+        if existing_row is not None and existing_row.get("status") in {"aborted", "completed"}:
+            raise ValueError(f"{spec.run_id}: terminal run is immutable; use a new run id")
         if existing_row is not None and existing_row.get("config_sha256") not in (
             "",
             spec.config_sha256,
@@ -1197,7 +1199,8 @@ def run_repeat_cv(
         "passed": bool(all_cv_ok),
         "per_query": first["per_query"],
         "depths": by_depth,
-        "all_depths_passed": bool(
+        "all_depths_passed": bool(all_cv_ok),
+        "all_measured_depths_passed": bool(
             all(
                 isinstance(entry["cv_max"], (int, float))
                 and math.isfinite(entry["cv_max"])

@@ -115,7 +115,8 @@ def _quiet_desktop(lock_screen: bool, settle_s: float) -> None:
     if lock_screen:
         import ctypes
 
-        ctypes.windll.user32.LockWorkStation()
+        if not ctypes.windll.user32.LockWorkStation():
+            raise RuntimeError("LockWorkStation failed; the desktop is not confirmed locked")
     if settle_s > 0:
         time.sleep(settle_s)
 
@@ -181,6 +182,13 @@ def main(argv: list[str] | None = None) -> int:
     run_id = str(config.get("run_id", "session"))
     out_root = Path(args.out_root) if args.out_root else ROOT / "runs"
     session_dir = out_root / f"{run_id}_n{args.night}" / "sessions" / f"night-{args.night}"
+    if not args.dry_run and (session_dir / "session.json").exists():
+        raise SystemExit(
+            f"{session_dir / 'session.json'} already exists; aborted/terminal sessions are immutable"
+        )
+    session_run_dir = out_root / f"{run_id}_n{args.night}"
+    if not args.dry_run and (session_run_dir / "raw.csv").exists():
+        raise SystemExit(f"{session_run_dir / 'raw.csv'} already exists; use a new study/run id")
     session_dir.mkdir(parents=True, exist_ok=True)
 
     interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
@@ -226,13 +234,25 @@ def main(argv: list[str] | None = None) -> int:
     if not window:
         raise SystemExit(f"night {args.night}: empty question window at offset {offset}")
 
-    if not args.dry_run and args.out_root is None and str(config.get("phase")) == "P11":
+    phase = str(config.get("phase", "")).upper()
+    if not args.dry_run and args.out_root is None and phase in {"P11", "P11B"}:
         if args.night not in {1, 2, 3}:
-            raise SystemExit("P11 has exactly three sessions: --night must be 1, 2 or 3")
+            raise SystemExit(f"{phase} has exactly three sessions: --night must be 1, 2 or 3")
         if limit != 1957:
-            raise SystemExit("P11 sessions use --limit 1957; night 3 will hold 1,956")
+            raise SystemExit(f"{phase} sessions use --limit 1957; night 3 will hold 1,956")
+        if offset != (args.night - 1) * 1957:
+            raise SystemExit(f"{phase} offset must be (night-1)*1957")
+        if args.cooldown != 120:
+            raise SystemExit(f"{phase} requires --cooldown 120")
         if int(config.get("energy", {}).get("block_size", 200)) != 200:
-            raise SystemExit("P11 requires 200 questions per block")
+            raise SystemExit(f"{phase} requires 200 questions per block")
+        if phase == "P11B":
+            if not args.lock_screen:
+                raise SystemExit("P11B requires --lock-screen")
+            if args.settle_s < 30:
+                raise SystemExit("P11B requires --settle-s 30 or more")
+            if repeat_gate_depths != (4, 32):
+                raise SystemExit("P11B repeat gate must be exactly k=4 and k=32")
 
     started = _now()
     if not args.dry_run:
@@ -250,56 +270,68 @@ def main(argv: list[str] | None = None) -> int:
     # The dry sampler reports a constant power, so idle subtraction would cancel
     # the integral; the dry path therefore subtracts nothing.
     sweep_idle = 0.0 if args.dry_run else idle_pre.mean_w
-    sweep = run_depth_sweep(
-        config_path,
-        root=ROOT if not args.dry_run else Path(config_path).parents[2],
-        out_root=out_root,
-        reader=reader,
-        sampler_factory=sampler_factory,
-        idle_power_w=sweep_idle,
-        limit_questions=limit,
-        question_offset=offset,
-        registry_path=registry_path,
-        session=session,
-        mark_completed=args.dry_run,
-    )
-    blocks = run_block_calibration(
-        config_path,
-        root=ROOT if not args.dry_run else Path(config_path).parents[2],
-        out_root=out_root,
-        reader=reader,
-        sampler_factory=sampler_factory,
-        idle_power_w=sweep_idle,
-        cooldown_s=args.cooldown,
-        gate_depths=GATE_DEPTHS,
-        questions_per_block=None
-        if limit is None
-        else min(
-            int(config.get("energy", {}).get("block_size", 200)),
-            int(limit),
-        ),
-        question_ids=window,
-        session=session,
-        blocks_name=f"blocks-night-{args.night}.json",
-    )
-    repeat = run_repeat_cv(
-        config_path,
-        root=ROOT if not args.dry_run else Path(config_path).parents[2],
-        out_root=out_root,
-        reader=reader,
-        sampler_factory=sampler_factory,
-        idle_power_w=sweep_idle,
-        cooldown_s=args.cooldown,
-        depths=REPEAT_DEPTHS,
-        question_ids=window,
-        session=session,
-        repeat_name=f"repeat-night-{args.night}.json",
-        gate_depths=repeat_gate_depths,
-    )
-    if not args.dry_run:
-        _quiet_desktop(args.lock_screen, args.settle_s)
-    idle_post = _measure_idle(sampler_factory, interval_ms, idle_seconds)
+    try:
+        sweep = run_depth_sweep(
+            config_path,
+            root=ROOT if not args.dry_run else Path(config_path).parents[2],
+            out_root=out_root,
+            reader=reader,
+            sampler_factory=sampler_factory,
+            idle_power_w=sweep_idle,
+            limit_questions=limit,
+            question_offset=offset,
+            registry_path=registry_path,
+            session=session,
+            mark_completed=args.dry_run,
+        )
+        blocks = run_block_calibration(
+            config_path,
+            root=ROOT if not args.dry_run else Path(config_path).parents[2],
+            out_root=out_root,
+            reader=reader,
+            sampler_factory=sampler_factory,
+            idle_power_w=sweep_idle,
+            cooldown_s=args.cooldown,
+            gate_depths=GATE_DEPTHS,
+            questions_per_block=None
+            if limit is None
+            else min(
+                int(config.get("energy", {}).get("block_size", 200)),
+                int(limit),
+            ),
+            question_ids=window,
+            session=session,
+            blocks_name=f"blocks-night-{args.night}.json",
+        )
+        repeat = run_repeat_cv(
+            config_path,
+            root=ROOT if not args.dry_run else Path(config_path).parents[2],
+            out_root=out_root,
+            reader=reader,
+            sampler_factory=sampler_factory,
+            idle_power_w=sweep_idle,
+            cooldown_s=args.cooldown,
+            depths=REPEAT_DEPTHS,
+            question_ids=window,
+            session=session,
+            repeat_name=f"repeat-night-{args.night}.json",
+            gate_depths=repeat_gate_depths,
+        )
+        if not args.dry_run:
+            _quiet_desktop(args.lock_screen, args.settle_s)
+        idle_post = _measure_idle(sampler_factory, interval_ms, idle_seconds)
 
+    except BaseException as exc:
+        reason = f"session exception: {type(exc).__name__}: {exc}"
+        ledger = {
+            "status": "aborted",
+            "stopped_reason": reason,
+            "gates_evaluated": False,
+        }
+        _write(session_dir / "session.json", ledger, started, config_path, args, run_id)
+        if not args.dry_run:
+            update_registry_status(registry_path, run_id, "aborted", notes=reason)
+        raise
     blocks_payload = json.loads(blocks.read_text(encoding="utf-8"))
     repeat_payload = json.loads(repeat.read_text(encoding="utf-8"))
     # A dry run validates plumbing, not metrology: the synthetic sampler cannot

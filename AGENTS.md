@@ -168,7 +168,8 @@ A PR that changes analysis code without a prereg/amendment check is not done.
 
 - Do all work directly on `dev`. Do not create `exp/*` or other feature branches.
 - **Current exception:** the Phase 11–16 programme runs on `update` (owner request,
-  2026-11-29) because a GPU study is in flight and `dev` must stay releasable.
+  2026-11-29) because the P11B confirmatory programme needs an isolated,
+  auditable branch and `dev` must stay releasable.
   Merge `update` → `dev` when the programme reaches a documented boundary, and
   delete `update` then.
 - Release with a single PR `dev` → `main` (admin merge if `main` is protected).
@@ -239,3 +240,5 @@ Before **any** confirmatory GPU session, all of the following are mandatory:
    and an owner decision — never a quiet edit to the ledger or a repeated command.
 10. Update `ROADMAP.md` §4.0 and the phase checklist in the same commit as the
     verified work.
+11. P11B analysis uses the exact run-id allowlist `squad_qwen4b_p11b_n1`,
+    `_n2`, `_n3`; never glob `squad_qwen4b_p11*`, which also matches aborted P11.

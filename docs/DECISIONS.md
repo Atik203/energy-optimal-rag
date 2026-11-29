@@ -902,7 +902,7 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   537-question subset. No threshold, frame or selection changed in response.
 - **Decision:** authorise **P11B**, a new confirmatory study under
   prereg/prereg-p11b-v1.md, SHA-256
-  cddab85764337ad26894059229dbc2e3082e8c6dab39add07c063b64800b93a.
+  `ecddab85764337ad26894059229dbc2e3082e8c6dab39add07c063b64800b93a`.
   Same 5,870-ID frame, same k=4 vs k=32 contrast, same 5 pp margin, same 20%
   floor, same power 0.44, no resize. The study is a replication on a previously
   measured frame, not a never-used claim.

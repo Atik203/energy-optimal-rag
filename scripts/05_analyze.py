@@ -134,7 +134,7 @@ def _check_phase_prereg_hash(root: Path, run_id: str, phase: str) -> str:
         legacy_hash = prereg_sha256(root, "P1")
     except FileNotFoundError:
         legacy_hash = ""
-    if recorded and recorded == legacy_hash:
+    if phase.upper() == "P11" and recorded and recorded == legacy_hash:
         print(
             f"warning: {run_id} records the legacy P1 prereg hash; the phase "
             f"witness for {phase} verifies, so the analysis proceeds and the "
@@ -187,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out) if args.out else root / "analysis" / args.run_id
     phase = _phase(root, args.run_id)
     is_p1 = args.p1 or phase == "P1"
+    if args.p1 and phase != "P1":
+        raise SystemExit(f"--p1 cannot analyze phase {phase!r}; use the phase's own prereg")
     if is_p1:
         if not args.allow_partial:
             _check_complete(root, args.run_id, raw)
@@ -256,6 +258,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Prereg SHA-256: {prereg_sha}")
         print(f"Config SHA-256: {row.get('config_sha256', '')}")
     else:
+        row = _registry_row(root, args.run_id)
+        if row is not None and row.get("status") != "completed":
+            raise SystemExit(
+                f"{args.run_id} is registered {row.get('status')!r}; descriptive analysis "
+                "cannot reinterpret a non-completed run"
+            )
         path = write_analysis(raw, out, run_id=args.run_id)
     print(f"Analysis: {path}")
     return 0

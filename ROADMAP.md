@@ -170,7 +170,7 @@ reliability >0.95, `direct_port_count>=1`.
 Meter stays WAIVED (D-016/D-031 permanent). No meter purchase, no system-joule claim, ever. Laptop
 RTX 3060 6 GB throttles at ~88–90 °C, so it runs ONLY:
 
-- [x] P11B/P12 NVML energy sweeps + warmed blocks + repeats (the 5pp claim lives here)
+- [ ] P11B/P12 NVML energy sweeps + warmed blocks + repeats (the 5pp claim lives here)
 - [ ] P2 recalibration blocks (same reason) — P12
 
 Everything else leaves the laptop, in this order of preference:
@@ -220,9 +220,10 @@ before confirmatory use.
 ### 4.5 Frozen integrity covers (audit 2026-11-29 — resolves 5 blockers)
 
 - **P1 is not demoted.** P1 (n=1,000, `prereg-freeze-v1`, H2) was the first pre-specified
-  confirmatory test and returned "not supported". P11 is a second, independent confirmatory study
-  under `prereg-p11-v1`, NOT a replacement. The paper reports both tests and both verdicts, plus the
-  pre-specified inverse-variance combination. The phrase "sole confirmatory claim" is banned.
+  confirmatory test and returned "not supported". P11 was intended as the second but aborted twice
+  and supplies no verdict. P11B is the current second confirmatory study under D-042. The paper
+  reports P1, the P11 metrology aborts, and P11B, plus the pre-specified P1+P11B combination. The
+  phrase "sole confirmatory claim" is banned.
 - **G11b cannot be a backdoor.** It is a "pre-specified pooled sensitivity", never "the 80%-power
   analysis" (power is a design property, not a verdict). Placement rule: if G11-R does not reject, the
   abstract and conclusion carry that verdict in the accuracy sentence; G11b appears only in the
@@ -244,24 +245,25 @@ before confirmatory use.
 
 **Universe arithmetic (this decides the design).** SQuAD dev has 10,570 questions. Consumed: 1,200 by
 P0/P1/P2 plus 3,500 by the Phase-8 frames (`data/splits/qc_frames.json`; union of used IDs = 4,700),
-leaving **5,870 never-used IDs**. At v=0.1293 (P1 `sd_diff²`), 80% power at d=-4.30pp needs **16,312
+leaving **5,870 IDs** before P11. P11B uses the same frame with prior exposure disclosed
+(1,957 IDs measured in aborted attempts; 3,913 untouched). At v=0.1293 (P1 `sd_diff²`), 80% power at d=-4.30pp needs **16,312
 pairs**, so dev alone can never reach 80%. Achievable dev power: 5,870 (the entire fresh tail) →
 **0.44**. A 9,370 figure would require reusing 1,630 Phase-8 IDs and is NOT fresh. No cap, resize, or
 inflation changes this.
 
 - **What is confirmatory.** P1 (n=1,000) was the first pre-specified test and returned "not
-  supported". P11 (5,870 fresh dev — the whole unused tail) is a second, independent pre-specified
-  test under `prereg-p11-v1`; it is not a replacement and P1 is not a "prior". The paper's single
-  overall statement is the pre-specified inverse-variance combination of P1+P11 (n=6,870, one test at
-  alpha=0.05, power 0.51 at d=-4.30pp) — declared in `prereg/amendments.md` before P11 data with
-  `outcome_data_seen: yes` for P1. P1-only and P11-only verdicts are reported as components. "Sole
-  confirmatory claim" is banned.
+  supported". P11 aborted twice and is reported only as a metrology finding. P11B (5,870 dev,
+  previously measured frame with exposure disclosed) is the current second pre-specified test under
+  `prereg-p11b-v1`; it is not a replacement and P1 is not a "prior". The paper's overall statement is
+  the pre-specified inverse-variance combination of P1+P11B (n=6,870, one test at alpha=0.05, power
+  0.51 at d=-4.30pp). P1-only and P11B-only verdicts are reported as components. "Sole confirmatory
+  claim" is banned.
 - **No resize, no inflation, no cap.** Sample-size re-estimation is DELETED (target 16,312 > 5,870
   fresh universe; the 25,000 cap is above the whole split). The 15% pre-inflation is deleted. One
   variance only: context-clustered v̂ from the P11 sample.
 - **Single look.** No interim efficacy analysis, no O'Brien-Fleming. The test is one look at t=1 with
   critical value 1.645.
-- **Silent variance checkpoint at end of night 2 (5,000 pairs).** A dedicated script reads C, writes
+- **Silent variance checkpoint at end of session 2 (3,914 pairs).** A dedicated script reads C, writes
   only (b+c), v̂=p_disc=(b+c)/n, DE_hat and N; it never writes d, p_b, p_c, or any per-question
   outcome, and its output is committed before the C-lock opens. v̂=p_disc is conservative by
   d²≈0.0019 (1.4% on N); no quantity involving the sign of b−c is computed. Because no resize is
@@ -274,7 +276,7 @@ inflation changes this.
 - **Clusters.** The 5,870 fresh IDs sit in ~2,030 contexts (dev has 2,065), mean ~2.9 questions per
   context, not 806 — 806 is P1's cluster count at m̄=1.24 and cannot estimate ICC. DE = 1 + 2.9ρ;
   pre-specified ρ=0.041 (DE≈1.12) labelled an ASSUMPTION (P1 implies ρ̂≈-0.08). Some fresh IDs share
-  a context with P1; no pooled P1+P11 estimate is computed without context clustering.
+  a context with P1; no pooled P1+P11B estimate is computed without context clustering.
 - **G11b is an estimate, not a gate.** Report pooled d with CI, d_dev, d_train and the interaction p;
   no pass/fail string, no threshold. Pooled point = inverse-variance fixed effect; stratified
   variance 1/sum(1/SE_s²) with cluster-robust SE_s; the plain 16,370-question proportion is
@@ -293,7 +295,8 @@ inflation changes this.
 - **20% floor** is evaluated on the block-mean saving `1-Ē_block(4)/Ē_block(32)`.
   The CI bootstraps the 10-query segments recorded inside each block (A-009), not the three
   whole blocks; the sweep ratio is descriptive.
-- **Sampling rule:** ALL 5,870 never-used dev IDs are taken (no sampling choice left); the
+- **Sampling rule:** ALL 5,870 dev IDs in the fixed frame are taken (no sampling choice left);
+  P11B discloses that 1,957 have prior model outputs and 3,913 are untouched. The
   context-multiplicity distribution goes in the manifest. If fewer than 5,870 are available at run
   time, P11 shrinks and power is recomputed **before** data are seen. Power is reported as a curve
   over d in {-0.060,-0.055,-0.050,-0.045,-0.040,-0.035}; "80%" is a conditional projection, never a
@@ -341,8 +344,9 @@ inflation changes this.
 
 ### 4.9 Frozen metrology covers (red-team 2026-11-29, pre-data)
 
-- Primary energy estimand for P11B/P12 is the cooldown-separated block mean (120 s cooldowns, cluster
-  bootstrap over blocks); sweep per-query J is for accuracy pairing + diagnostics only.
+- Primary energy estimand for P11B/P12 is the cooldown-separated block mean (120 s cooldowns).
+  The savings CI bootstraps the 10-query segments recorded inside each block (A-009), not the three
+  whole blocks; sweep per-query J is for accuracy pairing + diagnostics only.
   Neighbour-invariance check, frozen: `|mean J(k=0|prev=32) − mean J(k=0|prev=1)| / mean J(k=0) <
   0.10`, else no sweep absolute enters any claim.
 - Session rule: P11 5,870 Q = 3 × ~1,957 Q sessions (~4.7 h each), each with own pre-warm-up idle,
@@ -352,7 +356,8 @@ inflation changes this.
 - Calibration gate applies to k in {1,2,4,8,16,32} in [0.8,1.4]; k=0 is diagnostic-only (A(0)≈0.001,
   E(0) uninterpretable anyway). Interior fail → no sweep absolute claimed; published absolute =
   per-depth [min(sweep,block), max(sweep,block)] + block point.
-- [x] Idle gate: pre-warm-up CV ≤ 0.05 AND |post−pre|/pre < 0.10, else the session is `aborted`
+- [x] Idle gate: pre-warm-up CV ≤ 0.05, post CV ≤ 0.05 AND |post−pre|/pre < 0.10, else the
+  session is `aborted`; P11B locks and settles the desktop before each idle window
 - [x] P11 measured repeats at k=0/4/32 and aborted on k=0 CV 0.336
 - [x] P11B measures k=0/4/32 but gates only k=4/32 at max CV ≤ 0.15
 - G14 is directional-existence only: pass = both hardware conditions clear the 20% floor with
@@ -397,6 +402,7 @@ gate is not re-thresholded. Power was 0.44 at d=-4.30pp; no resize was permitted
 - [ ] Session 2: questions 1,958–3,914 (13,699 rows)
 - [ ] Session 3: questions 3,915–5,870 (1,956 questions; 13,692 rows)
 - [ ] Single analysis pass: block ratio, context-clustered bound, segment bootstrap
+  using the exact allowlist `squad_qwen4b_p11b_n1`, `_n2`, `_n3` (never a prefix glob)
 - Gate **G11-R**: clustered one-sided bound > −5 pp AND block saving ≥ 20%.
   A non-rejection is reported as "did not clear 5 pp at 44% power; this is not
   evidence that the true loss exceeds 5 pp".
@@ -545,7 +551,7 @@ mismatch. P1 stays frozen under `prereg-freeze-v1` and is reported as the first 
 |---|---|---|---|
 | G11 | P11 | clustered one-sided bound > -5pp AND block saving >= 20% | aborted before a valid session; no claim |
 | **G11-R** | **P11B** | clustered one-sided bound > -5pp AND block saving >= 20% | report negative at 44% power; no claim |
-| G11c | P11+P1 | pre-specified IV combination bound > -5pp | report both components; combination not claimed |
+| G11-Rc | P1+P11B | pre-specified IV combination bound > -5pp | report both components; combination not claimed |
 | G11b | P12 | estimate only (no pass/fail); interaction p reported | if p<0.10, no pooled number; side-by-side only |
 | G12 | P12 | train point same sign as dev + seed DiD CI covers 0 | drop train-direction sentence |
 | G13 | P13 | descriptive DiD with CI | drop retriever-generality sentence |
