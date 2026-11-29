@@ -267,3 +267,34 @@ def test_repository_frame_digest_matches_the_prereg(tmp_path: Path) -> None:
     assert _split_digest(root, "p11_fresh") == (
         "541adda9d3310018d8c66e47e3d2aac97a179e56e7758e70828978a658ec5ef5"
     )
+
+
+def test_repeat_gate_can_exclude_the_diagnostic_k0(tmp_path: Path) -> None:
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+
+    path = run_repeat_cv(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        reader=ScoringReader(),
+        sampler_factory=ClockSampler,
+        idle_power_w=0.0,
+        depths=(0, 2, 4),
+        gate_depths=(4,),
+    )
+    payload = json.loads(path.read_text(encoding="utf-8"))
+
+    assert payload["depths_measured"] == [0, 2, 4]
+    assert payload["gate_depths"] == [4]
+    assert payload["depths_gated"] == [4]
+    assert "0" in payload["depths"], "k=0 is still measured and reported"
+
+
+def test_p11b_prereg_has_a_matching_witness() -> None:
+    from rag_energy.prereg import prereg_files, verify_sidecar
+
+    root = Path(__file__).resolve().parents[1]
+    assert prereg_files("P11B") == ("prereg/prereg-p11b-v1.md",)
+    assert len(verify_sidecar(root, "P11B")) == 64

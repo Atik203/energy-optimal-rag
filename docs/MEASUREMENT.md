@@ -53,6 +53,12 @@ exceeds `idle_max_cv` (0.20). The pilot used a 60 s pre-run idle baseline (15.56
 and a 20 s post-run baseline (17.63 W, CV 15.9%). Using the post-run baseline lowers every
 energy by about 4% almost uniformly and changes E ratios by under 1%.
 
+**P11B quiet-desktop rule.** Display composition is GPU work. Before each 60 s idle window the
+workstation is locked and allowed 30 s to settle (`--lock-screen --settle-s 30`); browser, PDF and
+video use on the metered laptop is forbidden during a session. The P11 restart failed its post-idle
+gate with CV 0.416 and drift 0.114 while the desktop was active, so this is an operational
+requirement, not a suggestion. P11B keeps the frozen idle limits: CV ≤ 0.05 and drift < 0.10.
+
 ```
 J_gpu_raw(q) = max(0, trapz(power, time) - idle_power_w * duration_s)
 ```
@@ -139,6 +145,11 @@ at the same thermal state. Compute the coefficient of variation per query across
 The pilot's median was **3.80%** and maximum **9.24%**. The minimum detectable effect is
 approximated as `2 × CV`. If the observed effect is smaller, report "not measurable" and fire
 K7.
+
+**P11B repeat gate.** k=0, k=4 and k=32 are each measured in triplicate, but only k=4 and k=32
+decide the gate (max per-query CV ≤ 0.15). k=0 is reported as a diagnostic: it sits at the idle
+floor, and the P11 restart's k=0 CV of 0.336 was dominated by baseline noise. This narrowing was
+frozen in `prereg-p11b-v1.md` before new data, not applied retroactively to P11.
 
 ### 8. Wall-meter cross-check
 

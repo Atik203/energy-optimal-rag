@@ -1044,6 +1044,7 @@ def run_repeat_cv(
     question_ids: Sequence[str] | None = None,
     session: str | None = None,
     repeat_name: str | None = None,
+    gate_depths: Sequence[int] | None = None,
 ) -> Path:
     """Run repeat blocks and write ``repeat.json``.
 
@@ -1054,6 +1055,10 @@ def run_repeat_cv(
 
     ``question_ids`` pins the repeat set to the session's window; ``repeat_name``
     keeps one file per session so a later night cannot overwrite an earlier one.
+
+    ``gate_depths`` selects which measured depths decide the repeat gate. Phase
+    11b measures k=0 for diagnostics but gates only k=4 and k=32, because k=0
+    sits at the idle floor and its CV is dominated by baseline noise.
     """
     root = (root or REPO_ROOT).resolve()
     spec = load_run_spec(config_path, root=root)
@@ -1162,11 +1167,15 @@ def run_repeat_cv(
         }
 
     threshold = _repeat_threshold(root, config)
+    repeat_gate = sorted(set(depth_list) if gate_depths is None else set(gate_depths))
+    missing = [depth for depth in repeat_gate if str(depth) not in by_depth]
+    if missing:
+        raise ValueError(f"repeat gate depths {missing} were not measured")
     all_cv_ok = all(
-        isinstance(entry["cv_max"], (int, float))
-        and math.isfinite(entry["cv_max"])
-        and entry["cv_max"] <= threshold
-        for entry in by_depth.values()
+        isinstance(by_depth[str(depth)]["cv_max"], (int, float))
+        and math.isfinite(by_depth[str(depth)]["cv_max"])
+        and by_depth[str(depth)]["cv_max"] <= threshold
+        for depth in repeat_gate
     )
     first = by_depth[str(depth_list[0])]
     cv_median = first["cv_median"]
@@ -1180,9 +1189,11 @@ def run_repeat_cv(
         "queries_per_block": n_queries,
         "cv_median": cv_median,
         "cv_max": cv_max,
-        "depths_gated": [int(d) for d in depth_list],
+        "depths_gated": repeat_gate,
+        "depths_measured": [int(d) for d in depth_list],
         "mde_approx": round(2 * cv_median, 6) if isinstance(cv_median, (int, float)) else None,
         "threshold": threshold,
+        "gate_depths": repeat_gate,
         "passed": bool(all_cv_ok),
         "per_query": first["per_query"],
         "depths": by_depth,

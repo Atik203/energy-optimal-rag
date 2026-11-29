@@ -1,7 +1,7 @@
 # Roadmap — Depth Has a Knee → Q1 Hardening
 
 **Status:** P0–P10 ✅ done except the v0.3.0 DOI publish (Zenodo token HTTP 403, owner action) ·
-**P11 attempt 1 ⏸️ stopped for a protocol defect; restart pending** · last updated 2026-11-29 17:45
+**P11 ❌ aborted twice; P11B 📋 frozen, preflight pending (D-042)** · last updated 2026-11-29 23:30
 **Horizon:** 6–10 weeks · local RTX 3060 6 GB + optional H200 `1g.18gb` accuracy-only slice · ≤ $47 cash
 **Repository:** https://github.com/Atik203/energy-optimal-rag · **branch model:** `dev` integration → `main` release (PRs only)
 **Paper:** `paper/main.tex` (30 pp, 7 figs, 650 DPI) · DOI `10.5281/zenodo.24352803` · tag `v0.2.1` behind `main`
@@ -89,7 +89,7 @@ headroom is 22.5% vs `k=4`; **R6** per-query windows capture only 81.7% of the r
 | **P9** Optional pick-one | 🔬 | Not taken; D3 token attribution was folded into P6/P11 metrics instead | 0–2 GPU-h |
 | **P10** Rewrite, artifact, release | ✅ (DOI ⏸) | 30 pp + 8 figs at 650 DPI; claim map 8–10 rows; clean-room repro passes (483 tests); secret scan clean; `v0.3.0` archive built (10,388,890 B, `b65411ce…`). **Blocked:** Zenodo token HTTP 403 on list and create → no DOI, no tag | CPU only |
 
-Token model that P11/P12 will be judged against: `J` explains 95.75% of variance from prefill tokens
+Token model that P11B/P12 will be judged against: `J` explains 95.75% of variance from prefill tokens
 vs 89.65% from depth; each prefill token ≈ 25 mJ.
 
 ---
@@ -106,22 +106,22 @@ conditions — reported side-by-side, never pooled. Wall meter permanently waive
 
 ### 4.0 Progress ledger
 
-**Pre-run audit, 2026-11-29 (six independent read-only audits).** Attempt 1 was stopped at
-3,754 of 13,699 rows before its block phase, because the block arm could not have produced the
-frozen estimand: depth order was fixed ascending instead of randomised (`prereg-p11-v1.md` §3),
-and `blocks.json` recorded no correctness, so `E(k) = Σ_b J_b / Σ_b C_b` did not exist.
-The sweep rows were structurally sound and are archived unanalysed in
-`runs/squad_qwen4b_p11/aborted/night-1-attempt-1/`. Fixed before restart: block randomisation
-and recorded seed, per-block correctness, per-session question window, per-session run id and
-`blocks-night-N.json` / `repeat-night-N.json`, calibration applied only to the session's own
-rows, terminal registry status taken from the gates rather than the sweep, repeat gate read from
-the run's own config (0.15, not P1's 0.20), and manifest fields for split digest and context
-multiplicity.
+**P11 audit and abort record, 2026-11-29.** Six independent read-only audits found that the
+block arm could not form the frozen estimand: depth order was fixed ascending and the block
+record had no correctness. Attempt 1 was stopped at 3,754 rows (537 questions) before blocks.
+The fixed restart (`squad_qwen4b_p11_n1`) completed 13,699 valid sweep rows, seven calibrated
+blocks and all repeats, then aborted on post-idle CV 0.416, idle drift 0.114 and k=0 repeat CV
+0.336. All six gated calibration factors passed. The two attempts cover 1,957 unique frame IDs;
+3,913 remain untouched. D-042 authorises P11B as a new study with k=0 diagnostic-only for repeats
+and a locked, settled desktop before each idle window. No accuracy threshold, margin, sample size
+or savings floor changes.
 
 | Phase | Status | Gate | Note |
 |---|---|---|---|
-| P11 — fresh 5,870 dev, 5 pp | 📋 restart pending | G11 | attempt 1 stopped pre-block; 3,754 rows archived |
-| P11c — pooled with P1 | 📋 | G11c | needs all P11 sessions terminal |
+| P11 attempt 1 | ❌ aborted | — | stopped pre-block; 3,754 rows / 537 IDs archived |
+| P11 night 1 (`_n1`) | ❌ aborted | G11 | 13,699 valid rows; blocks pass; post-idle and k=0 repeat fail |
+| **P11B — confirmatory replication** | 📋 preflight pending | **G11-R** | new prereg `ecddab85…`; same 5,870 frame, power 0.44 |
+| P1 + P11B combination | 📋 | G11-Rc | needs all three P11B sessions terminal |
 | P12 — train 10,500 + seed ×2 + P2 refix | 📋 | G12 | not started |
 | P13 — dense + long-context | ⏸️ | G13 | needs cloud (accuracy-only) |
 | P14 — same-family energy | ⏸️ | G14 | **needs D-B + D-D ($48)** |
@@ -170,7 +170,7 @@ reliability >0.95, `direct_port_count>=1`.
 Meter stays WAIVED (D-016/D-031 permanent). No meter purchase, no system-joule claim, ever. Laptop
 RTX 3060 6 GB throttles at ~88–90 °C, so it runs ONLY:
 
-- [x] P11/P12 NVML energy sweeps + warmed blocks + repeats (the 5pp claim lives here)
+- [x] P11B/P12 NVML energy sweeps + warmed blocks + repeats (the 5pp claim lives here)
 - [ ] P2 recalibration blocks (same reason) — P12
 
 Everything else leaves the laptop, in this order of preference:
@@ -191,8 +191,8 @@ before confirmatory use.
 ### 4.4 Frozen venue covers (red-team 2026-11-29, pre-data — OWNER DECISION PENDING on retitle)
 
 - **Estimator disclosure:** the preregistered savings estimand was the ratio of per-query sums
-  (window). P11/P12 use the cooldown-separated block ratio `E(k)=sum_b J_b / sum_b C_b` as primary
-  (A-007; outcome_data_seen: yes for the Phase 7 7.08pp sweep-block gap; no for P11/P12). Both
+  (window). P11B/P12 use the cooldown-separated block ratio `E(k)=sum_b J_b / sum_b C_b` as primary
+  (A-007; outcome_data_seen: yes for the Phase 7 7.08pp sweep-block gap; no for P11B/P12). Both
   numbers are reported: 58.17% [56.02,60.14] window (preregistered, superseded) and 65.25%
   [61.27,69.11] block. The conservative cross-estimator claim is "more than 55%". Do NOT quote "more
   than 60%" and do NOT drop the word "preregistered".
@@ -224,10 +224,10 @@ before confirmatory use.
   under `prereg-p11-v1`, NOT a replacement. The paper reports both tests and both verdicts, plus the
   pre-specified inverse-variance combination. The phrase "sole confirmatory claim" is banned.
 - **G11b cannot be a backdoor.** It is a "pre-specified pooled sensitivity", never "the 80%-power
-  analysis" (power is a design property, not a verdict). Placement rule: if G11 does not reject, the
+  analysis" (power is a design property, not a verdict). Placement rule: if G11-R does not reject, the
   abstract and conclusion carry that verdict in the accuracy sentence; G11b appears only in the
   sensitivity table and in one sentence beginning "A pre-specified pooled sensitivity, which is not
-  a confirmatory test and cannot overturn G11, gives ...".
+  a confirmatory test and cannot overturn G11-R, gives ...".
 - **Cloud energy is unauthorized until the owner amends AGENTS §2 / this roadmap.** P14 does not
   proceed on the strength of a costing table. Required entry: "Cloud RTX 3060 12 GB is authorized as
   a separate hardware condition for one directional sensitivity only; no primary claim, no pooled
@@ -268,7 +268,7 @@ inflation changes this.
   permitted, the checkpoint is diagnostic only and cannot change n.
 - **C-lock condition** is "all registry chunks terminal (complete or aborted-immutable)", not
   "complete", so one abort does not deadlock the run.
-- **Bound definition.** G11's bound is the context-clustered one-sided 95% bound
+- **Bound definition.** G11-R's bound is the context-clustered one-sided 95% bound
   `d̂ + t(0.95, G−1)·SE_CR`, context = cluster; the question bootstrap is descriptive only and is not
   compared to -5pp.
 - **Clusters.** The 5,870 fresh IDs sit in ~2,030 contexts (dev has 2,065), mean ~2.9 questions per
@@ -279,7 +279,7 @@ inflation changes this.
   no pass/fail string, no threshold. Pooled point = inverse-variance fixed effect; stratified
   variance 1/sum(1/SE_s²) with cluster-robust SE_s; the plain 16,370-question proportion is
   descriptive only. DerSimonian-Laird is not estimable with two strata and is reported as such. It
-  never appears in abstract, claim map, or conclusion, and never overturns G11.
+  never appears in abstract, claim map, or conclusion, and never overturns G11-R.
 - **Heterogeneity is one rule.** Report z_het and two-sided p; if p<0.10, no pooled number is
   reported (side-by-side only). Threshold at these n is |diff|≈0.92pp; state that.
 - **Cross-fit stability (new descriptive metric, does not re-adjudicate K3/G2).** Folds by CONTEXT
@@ -310,7 +310,7 @@ inflation changes this.
   (falsification arm). ONLY if budget forces it: k in {4,32} on the 1,000 P1 IDs, G13 is a DiD with
   CI only and NO shape claim.
 - Gate naming: G13/G14/G16 are "acceptance checks (descriptive)", carrying no alpha and no
-  confirmatory verdict. Only G11 is confirmatory (with P1 as the first pre-specified test, reported
+  confirmatory verdict. Only G11-R is confirmatory (with P1 as the first pre-specified test, reported
   alongside).
 - The frozen claim sentence applies to the PRIMARY claim only: "On SQuAD v1.1 with BM25 and
   Qwen3.5-4B Q4 on one laptop GPU, ...". P13/P14/P16 are secondary generality checks with their own
@@ -331,7 +331,7 @@ inflation changes this.
   - [x] phase→prereg map (`src/rag_energy/prereg.py`) with legacy P0/P1/P2 preserved byte for byte
   - [x] `prereg/prereg-p11-v1.sha256` witness beside the frozen protocol
   - [x] `05_analyze.py` refuses a phase run whose prereg text no longer matches its witness
-- [ ] Verifier-usable release: per-question correct_em, j_*, token counts for all P11/P12 pairs +
+- [ ] Verifier-usable release: per-question correct_em, j_*, token counts for all P11B/P12 pairs +
       P13/P14 arms in `artifacts/release/` (no raw text); second-site copy + second-machine rerun;
       clean-room expanded to full pipeline.
 - [x] Registry: `hardware_condition` + `population` columns; 20 historical rows migrated
@@ -341,7 +341,7 @@ inflation changes this.
 
 ### 4.9 Frozen metrology covers (red-team 2026-11-29, pre-data)
 
-- Primary energy estimand for P11/P12 is the cooldown-separated block mean (120 s cooldowns, cluster
+- Primary energy estimand for P11B/P12 is the cooldown-separated block mean (120 s cooldowns, cluster
   bootstrap over blocks); sweep per-query J is for accuracy pairing + diagnostics only.
   Neighbour-invariance check, frozen: `|mean J(k=0|prev=32) − mean J(k=0|prev=1)| / mean J(k=0) <
   0.10`, else no sweep absolute enters any claim.
@@ -353,45 +353,68 @@ inflation changes this.
   E(0) uninterpretable anyway). Interior fail → no sweep absolute claimed; published absolute =
   per-depth [min(sweep,block), max(sweep,block)] + block point.
 - [x] Idle gate: pre-warm-up CV ≤ 0.05 AND |post−pre|/pre < 0.10, else the session is `aborted`
-- [x] Repeats at k=0, 4, 32 (not k=8 only), max CV ≤ 0.15
+- [x] P11 measured repeats at k=0/4/32 and aborted on k=0 CV 0.336
+- [x] P11B measures k=0/4/32 but gates only k=4/32 at max CV ≤ 0.15
 - G14 is directional-existence only: pass = both hardware conditions clear the 20% floor with
   same-sign saving. Forbid cross-hardware J-level or CI-overlap comparisons; every energy caption
   states GPU NVML integral, wall meter not measured (waiver D-016/D-031), absolute J provisional.
   NVML cross-check: `nvidia-smi` short-window agreement within 5% of pynvml on the same block.
 
-### 4.10 P11 — Fresh 5pp confirmatory (laptop, ~14h)
+### 4.10 P11 — aborted confirmatory study (history, never pooled)
 
-- [x] 5,870 fresh SQuAD dev IDs (the entire never-used tail; disjoint from P0/P1/P2/Phase-7/Phase-8),
-      `data/splits/p11_fresh.json`, digest `541adda9…`; same reader `qwen3.5:4b`, BM25 top-32, prompt,
-      normalized EM
-- [x] Prereg `prereg/prereg-p11-v1.md` frozen + hash witness, before the first measurement
-- [x] Same `Algorithm run`: idle before warm-up (tightened gate), per-question shuffled depth order,
-      10-hex nonce, 0.3 s tail, 7 warmed blocks of 200 Q, 120 s cooldowns, calibration gate on
-      k in {1,2,4,8,16,32} in `[0.8,1.4]` (k=0 diagnostic-only; this protocol change is a NEW prereg)
-- [x] Attempt 1 (questions 1–537 measured) — ⏸️ stopped before blocks; 3,754 rows archived
-- [ ] Night 1 restart (questions 1–1,957) — ⏸️ pending fixed code + smoke test
-- [ ] Night 2 (1,958–3,914)
-- [ ] Night 3 (3,915–5,870; 1,956 questions, 13,692 rows)
-- [ ] Single analysis pass (block ratio, clustered bound, savings CI)
-- Primary = fresh sample only (P1 is reported alongside, not demoted). **Power is 0.44 at d=-4.30pp**
-  and the exhausted dev universe caps it there — G11 is underpowered by construction and no sentence
-  may call it "powered".
-- Gate G11: clustered one-sided bound > −5pp AND block saving ≥20% on the fresh sample. A
-  non-rejection is reported as "did not clear 5pp at 44% power; this is not evidence that the true
-  loss exceeds 5pp".
+- [x] Frame: 5,870 IDs, digest `541adda9…`; reader `qwen3.5:4b`, BM25, normalized EM.
+- [x] Prereg `prereg/prereg-p11-v1.md` frozen before measurement; re-frozen at
+      `11781acd…` after A-006…A-009, before any analysis.
+- [x] Attempt 1: 3,754 rows / 537 IDs; stopped before blocks because the block arm
+      could not form `E(k)=Σ_b J_b/Σ_b C_b`. Archived at
+      `runs/squad_qwen4b_p11/aborted/night-1-attempt-1/`.
+- [x] Restart `squad_qwen4b_p11_n1`: 13,699 valid sweep rows, zero invalid; block
+      order randomised and recorded; all six gated calibration factors passed;
+      20 ten-query segments per depth; per-query block correctness recorded.
+- [x] Terminal verdict **aborted**: post-idle CV 0.416, drift 0.114, k=0 repeat CV
+      0.336. k=4 repeat CV 0.121 and k=32 0.101 passed. Registry and ledger agree.
+- [ ] Confirmatory analysis — **not permitted**; G11 did not produce a valid session.
+
+P11 is reported as a metrology finding. Its rows are not pooled into P11B and its
+gate is not re-thresholded. Power was 0.44 at d=-4.30pp; no resize was permitted.
+
+### 4.10b P11B — confirmatory replication (laptop, ~14h, D-042)
+
+- [x] New study authorised: D-042; `prereg/prereg-p11b-v1.md` frozen at
+      `ecddab85764337ad26894059229dbc2e3082e8c6dab39add07c063b64800b93a`.
+- [x] Same 5,870-ID frame and digest; prior exposure disclosed: 1,957 unique IDs
+      measured in aborted attempts, 3,913 untouched. No adaptive training; reader
+      deterministic; no outcome-based frame or threshold change.
+- [x] Same depths, k=4 vs k=32, 5 pp one-sided margin, 20% floor, power 0.44, no resize.
+- [x] k=0 measured but diagnostic-only for calibration **and repeats**; repeat gate
+      covers k=4 and k=32 at max CV ≤ 0.15.
+- [x] Quiet-desktop procedure: lock workstation + 30 s settle before pre-idle and
+      post-idle; idle CV ≤ 0.05 and drift < 0.10 remain unchanged.
+- [x] Configs: `configs/runs/p11b_squad_qwen4b.toml`, `configs/grid/p11b_k7.toml`.
+- [ ] Subagent verification of prereg, code and docs (required before GPU).
+- [ ] End-to-end GPU smoke with the P11B config and temporary registry.
+- [ ] Session 1: questions 1–1,957 (13,699 rows)
+- [ ] Session 2: questions 1,958–3,914 (13,699 rows)
+- [ ] Session 3: questions 3,915–5,870 (1,956 questions; 13,692 rows)
+- [ ] Single analysis pass: block ratio, context-clustered bound, segment bootstrap
+- Gate **G11-R**: clustered one-sided bound > −5 pp AND block saving ≥ 20%.
+  A non-rejection is reported as "did not clear 5 pp at 44% power; this is not
+  evidence that the true loss exceeds 5 pp".
+- Another abort requires a **new study tag and owner decision**. No ledger editing,
+  no gate relaxation, no silent rerun.
 
 ### 4.11 P12 — Train secondary + robustness (laptop, ~28h)
 
 - [ ] 10,500 SQuAD train IDs (sized so the pooled sensitivity reaches ~16,370), same grid/protocol.
-      Reported separately as "direction holds on train", never pooled with P11 except via the frozen
+      Reported separately as "direction holds on train", never pooled with P11B except via the frozen
       stratified analysis
 - [ ] PRE-SPECIFIED STRATIFIED POOLED SENSITIVITY (G11b, frozen before any new data): dev 5,870
-      (P11) + train 10,500 (P12) = 16,370 pairs with a population flag. Dev-only stays the
+      (P11B) + train 10,500 (P12) = 16,370 pairs with a population flag. Dev-only stays the
       confirmatory claim; pooled is a sensitivity at ~0.79 power conditionally on d=-4.30pp, and it
-      is contamination-gated and cannot overturn G11. No pass/fail threshold
-- [ ] Seed robustness: 500 P11 IDs × 2 order-seeds. Kills "single seed"
+      is contamination-gated and cannot overturn G11-R. No pass/fail threshold
+- [ ] Seed robustness: 500 P11B IDs × 2 order-seeds. Kills "single seed"
 - [ ] Re-run failed P2 calibration blocks (Qwen k=0,1,2 + Hotpot k=0) warmed
-- Gate G12: train point estimate same sign as P11 + seed DiD interval covers zero. G11b: no gate;
+- Gate G12: train point estimate same sign as P11B + seed DiD interval covers zero. G11b: no gate;
   estimate + CI only; if the interaction p<0.10 no pooled number is reported
 
 ### 4.12 P13 — Dense + long-context on cloud/H200 12–18 GB (accuracy-led, ~15h off-laptop)
@@ -463,7 +486,7 @@ is framing (negative + decision framework + mechanism), not more data.
 
 Week 1: freeze P11+P12 preregs, dry-run on laptop, create cloud template + SSH key, smoke-test 20 Q
 on cloud 3060 12 GB; write `prereg-p16-v1` and build the NQ manifest on CPU.
-Weeks 2–3: laptop P11 sessions, laptop P12 days (~28h); cloud P13/P14 and H200 P16 in parallel
+Weeks 2–3: laptop P11B sessions, laptop P12 days (~28h); cloud P13/P14 and H200 P16 in parallel
 (separate hardware, allowed). Week 4: single analysis pass per frozen plan, paper rewrite (incl. G4
 bound), artifact, release.
 
@@ -484,7 +507,8 @@ never edited.
 
 ### 4.19 Preregistration files to create before any GPU run
 
-- [x] `prereg/prereg-p11-v1.md` (fresh 5,870, 5pp, block primary, new protocol) + `.sha256` witness
+- [x] `prereg/prereg-p11-v1.md` (aborted study) + `.sha256` witness
+- [x] `prereg/prereg-p11b-v1.md` (confirmatory replication, D-042) + `.sha256` witness
 - [ ] `prereg/prereg-p12-v1.md` (train 10,500, contamination gate, pooled sensitivity)
 - [ ] `prereg/prereg-p13-v1.md` (dense, 2 depths, descriptive)
 - [ ] `prereg/prereg-p14-v1.md` (same-family directional)
@@ -519,7 +543,8 @@ mismatch. P1 stays frozen under `prereg-freeze-v1` and is reported as the first 
 
 | Check | Phase | Criterion | If it fails |
 |---|---|---|---|
-| G11 | P11 | clustered one-sided bound > -5pp AND block saving >= 20% | report negative at 44% power; no claim |
+| G11 | P11 | clustered one-sided bound > -5pp AND block saving >= 20% | aborted before a valid session; no claim |
+| **G11-R** | **P11B** | clustered one-sided bound > -5pp AND block saving >= 20% | report negative at 44% power; no claim |
 | G11c | P11+P1 | pre-specified IV combination bound > -5pp | report both components; combination not claimed |
 | G11b | P12 | estimate only (no pass/fail); interaction p reported | if p<0.10, no pooled number; side-by-side only |
 | G12 | P12 | train point same sign as dev + seed DiD CI covers 0 | drop train-direction sentence |
@@ -548,7 +573,7 @@ new preregs; amendments go in `prereg/amendments.md` + `docs/DECISIONS.md`.
 
 | Item | Cost | Notes |
 |---|---|---|
-| GPU compute (P11/P12, laptop) | **$0** | Local RTX 3060 6 GB, batch 1, single job; P11 ~14 h, P12 ~28 h |
+| GPU compute (P11B/P12, laptop) | **$0** | Local RTX 3060 6 GB, batch 1, single job; P11B ~14 h, P12 ~28 h |
 | Cloud (P13/P14) | ≤ **$48** cap | ⏸️ needs D-D; 3060 12 GB ≈ $1.49 per 30 h |
 | Electricity | ~$2 | Indicative, not metered billing |
 | Backup USB | $10 | Verify checksums before new runs |

@@ -26,10 +26,15 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "configs" / "runs" / "p11_squad_qwen4b.toml"
 
 
-def _smoke_config(dest: Path) -> Path:
-    text = SOURCE.read_text(encoding="utf-8")
+def _smoke_config(dest: Path, source: Path) -> Path:
+    text = source.read_text(encoding="utf-8")
     text = re.sub(r'^run_id = ".*"$', 'run_id = "squad_qwen4b_p11_smoke"', text, flags=re.M)
-    text = re.sub(r"^grid_id = .*$", "# smoke: no named grid, the run file is self-contained", text, flags=re.M)
+    text = re.sub(
+        r"^grid_id = .*$",
+        "# smoke: no named grid, the run file is self-contained",
+        text,
+        flags=re.M,
+    )
     text = re.sub(r"^n_questions = .*$", "n_questions = 3", text, flags=re.M)
     text = re.sub(r"^block_size = .*$", "block_size = 3", text, flags=re.M)
     text = re.sub(r"^repeat_blocks = .*$", "repeat_blocks = 2", text, flags=re.M)
@@ -45,11 +50,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=3)
     parser.add_argument("--cooldown", type=float, default=2.0)
+    parser.add_argument("--config", default=str(SOURCE))
+    parser.add_argument("--lock-screen", action="store_true")
+    parser.add_argument("--settle-s", type=float, default=0.0)
     args = parser.parse_args(argv)
 
     with tempfile.TemporaryDirectory(prefix="p11_smoke_") as tmp:
         tmp_dir = Path(tmp)
-        config = _smoke_config(tmp_dir)
+        config = _smoke_config(tmp_dir, Path(args.config))
         out_root = tmp_dir / "runs"
         print(f"temp root {tmp_dir}")
         print(f"config    {config.name}  limit {args.limit}  cooldown {args.cooldown}s")
@@ -70,7 +78,9 @@ def main(argv: list[str] | None = None) -> int:
                 str(out_root),
                 "--registry",
                 str(out_root / "registry.csv"),
-            ],
+            ]
+            + (["--lock-screen"] if args.lock_screen else [])
+            + (["--settle-s", str(args.settle_s)] if args.settle_s else []),
             cwd=ROOT,
             capture_output=True,
             text=True,

@@ -887,3 +887,34 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **CI unit:** A-009 declares the 10-query segment as the bootstrap unit inside each
   200-query block. The block ratio is unchanged; only the number of clusters used to form
   the savings interval changes (from 3 whole blocks to 60 segments per depth).
+
+
+## D-042 - P11B authorised as a new confirmatory study after two aborts
+
+- **Status:** accepted, 2026-11-29.
+- **Context:** P11 attempt 1 was stopped before its block phase (3,754 rows,
+  537 questions) because the block arm could not form the frozen estimand.
+  The restarted P11 night 1 completed 13,699 sweep rows, all seven blocks and
+  all repeats, but aborted on post-idle CV 0.416, idle drift 0.114 and k=0
+  repeat CV 0.336. All six gated calibration factors passed.
+- **Exposure:** the two attempts cover 1,957 unique frame IDs (attempt 1 is a
+  subset of night 1); 3,913 remain untouched. One auditor saw accuracy on the
+  537-question subset. No threshold, frame or selection changed in response.
+- **Decision:** authorise **P11B**, a new confirmatory study under
+  prereg/prereg-p11b-v1.md, SHA-256
+  cddab85764337ad26894059229dbc2e3082e8c6dab39add07c063b64800b93a.
+  Same 5,870-ID frame, same k=4 vs k=32 contrast, same 5 pp margin, same 20%
+  floor, same power 0.44, no resize. The study is a replication on a previously
+  measured frame, not a never-used claim.
+- **Procedural corrections, fixed before new data:** k=0 remains measured but is
+  diagnostic-only for the repeat gate; the repeat gate covers k=4 and k=32.
+  The workstation is locked and allowed a 30 s settle before pre-idle and
+  post-idle. Block calibration, accuracy bound, sample size and savings floor
+  are unchanged.
+- **Gate:** G11-R (not G11b, which remains the P12 pooled sensitivity). A further
+  abort requires another new study tag and owner decision; aborted ledgers are
+  never edited and thresholds are never relaxed after outcomes.
+- **Reporting:** P1 keeps its verdict; P11 is reported as a metrology abort;
+  P11B is the confirmatory replication; P12 remains the train secondary.
+- **Budget:** unchanged. Laptop GPU only for P11B energy; cloud/H200 conditions
+  remain separate and blocked where unsigned.

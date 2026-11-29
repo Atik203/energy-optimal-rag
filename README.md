@@ -17,13 +17,18 @@ though the same contrast saves **58.17%** of GPU energy per correct answer on th
 estimator and **65.25%** on the block estimator that supersedes it. Depth reduction has a real
 accuracy cost; the saving is large and reproducible.
 
+**Current programme status (2026-11-29):** P1 remains the first pre-specified negative. P11 was
+aborted twice for protocol/metrology reasons and supplies no confirmatory verdict. **P11B** is a
+new, separately frozen confirmatory replication (D-042) on the same 5,870-question frame; its
+preflight is pending. The live plan and per-item status are in [`ROADMAP.md`](ROADMAP.md) §4.
+
 ## What the repository contains
 
 | Area | Contents |
 |---|---|
 | `src/rag_energy/` | Installable package: data prep, BM25 retrieval, readers, NVML energy, ratio estimands, power, identity, policy |
 | `scripts/` | Numbered pipeline: prepare → smoke → sweep → calibrate → analyse → figures |
-| `tests/` | 487 tests; the smoke test and `validate` run without numpy, pandas, or a GPU |
+| `tests/` | 535 tests; the smoke test and `validate` run without numpy, pandas, or a GPU |
 | `configs/` | TOML configs for base, runs, grids, energy taxes, prereg parameters |
 | `prereg/` | Frozen preregistration, analysis plan, amendment log |
 | `paper/` | Manuscript (`main.tex`, 30 pages) and publication figures |

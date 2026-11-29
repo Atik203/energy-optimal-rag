@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **P11B confirmatory replication** (2026-11-29): new prereg
+  `prereg/prereg-p11b-v1.md`, configs `p11b_squad_qwen4b` / `p11b_k7`, and D-042.
+  Same 5,870-question frame and 5 pp margin; k=0 is diagnostic-only for repeats;
+  the workstation is locked and settled before each idle window.
+- **Phase 11-16 plan of record** in `ROADMAP.md` §4, with a per-item progress ledger
+  and a mandatory GPU preflight in `AGENTS.md` §13.
 - **Phase 6 inference repair** (2026-11-25): `scripts/21_phase6_inference.py` and
   `analysis/phase6/` (nine outputs plus a report). Adds a context-clustered paired interval,
   a depth-versus-prompt-token model comparison, an affine fit on `k >= 1` with intervals,
@@ -20,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CONTRIBUTING.md` now documents the `dev` -> `main` branch model and the protected `main`.
 
 ### Changed
+- **P11 closed as aborted** (2026-11-29): attempt 1 stopped pre-block; the fixed
+  restart completed 13,699 valid rows and passed all gated block factors, then
+  aborted on post-idle CV/drift and k=0 repeat CV. No P11 verdict is claimed and
+  no row is pooled into P11B. Details: `docs/RESULTS.md`, D-042.
 - **Documentation consolidated** (2026-11-28): `docs/` now holds nine live guides instead of
   twenty-seven files. `docs/RESULTS.md` summarises every phase; the per-phase write-ups, the
   supervisor proposal, and the earlier presentation script moved to `docs/archive/`. The runbook,

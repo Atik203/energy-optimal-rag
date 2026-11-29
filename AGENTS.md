@@ -14,7 +14,8 @@ Before changing code or analysis, read:
 4. `docs/IMPLEMENTATION_PLAN.md` — the full design.
 5. `docs/MEASUREMENT.md` — how energy is measured.
 6. `prereg/PREREGISTRATION.md` — the analysis intent (frozen 2026-11-15 at
-`prereg-freeze-v1`), plus `prereg/prereg-p11-v1.md` for the current phase.
+`prereg-freeze-v1`). For the current confirmatory replication also read
+`prereg/prereg-p11b-v1.md`; P11 is aborted history and must not be reused.
 
 If a request conflicts with the claim boundary, say so before implementing it. Do not
 silently strengthen a claim, add a "certified" result, or introduce a universal `k*`.
@@ -205,3 +206,36 @@ Every agent session must treat it as live state, not background reading.
 - Do not edit §4 to match what you did; do what §4 says, or file an amendment.
 - If an item is finished but its evidence is not, it stays unticked and the gap goes in
   the note.
+
+## 13. Confirmatory GPU preflight (P11B and later)
+
+Two P11 attempts were lost before this rule existed. Do not repeat them.
+
+- Attempt 1 was stopped before blocks: the block arm did not randomise depth order
+  and recorded no correctness, so the primary estimand could not be formed.
+- P11 night 1 completed its measurements but aborted: post-idle CV 0.416, idle drift
+  0.114, and k=0 repeat CV 0.336. All gated block factors passed.
+
+Before **any** confirmatory GPU session, all of the following are mandatory:
+
+1. Read `ROADMAP.md` §4.0 and the phase's own prereg. P11B is a new study under
+   D-042; P11's aborted rows are never pooled into it.
+2. Commit the code first. The registry/manifest must name the commit that actually
+   produced the data; a dirty tree is not a valid provenance record.
+3. Run `pytest -q`, `ruff check`, `ruff format --check` and
+   `python -m rag_energy.cli validate`, and record the result.
+4. Run at least two independent read-only subagent audits of the session path and
+   the prereg/plan consistency. Fix findings and re-audit before spending GPU time.
+5. Run the end-to-end smoke with a **temporary registry**. A smoke must never write
+   a row into `runs/registry.csv`.
+6. Confirm the frozen window: three sessions tile the frame exactly, with no
+   overlap or gap. P11B uses 1,957 / 1,957 / 1,956 questions.
+7. Lock the workstation and allow the configured settle time before pre-idle and
+   post-idle. Use `--lock-screen --settle-s 30` for P11B. Browser/PDF/video use on
+   the metered laptop is forbidden during a session; display composition is GPU work.
+8. k=0 is measured but **diagnostic-only** for calibration and repeats in P11B.
+   The repeat gate covers k=4 and k=32. Never widen a gate after seeing an outcome.
+9. An aborted session is immutable. A rerun requires a new study tag, a new prereg
+   and an owner decision — never a quiet edit to the ledger or a repeated command.
+10. Update `ROADMAP.md` §4.0 and the phase checklist in the same commit as the
+    verified work.

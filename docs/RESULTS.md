@@ -119,6 +119,25 @@ timing gives `J = 13.88 + 0.02549 T_pre + 1.135 T_dec` (`R² = 0.9575` vs 0.8965
 prompt tokens at about 25 mJ each.
 [`PHASE8_RESULTS.md`](archive/results/PHASE8_RESULTS.md)
 
+## P11 - aborted confirmatory attempts
+
+Two attempts were made under `prereg-p11-v1`. Neither supplies a confirmatory verdict.
+
+- **Attempt 1:** stopped before the block phase after 3,754 sweep rows (537 questions). The block
+  arm did not randomise depth order and recorded no correctness, so the primary block estimand
+  could not be formed. Rows are archived at
+  `runs/squad_qwen4b_p11/aborted/night-1-attempt-1/`.
+- **Restart (`squad_qwen4b_p11_n1`):** completed 13,699 valid sweep rows (zero invalid), seven
+  200-question blocks, 20 ten-query segments per depth, and repeats at k=0/4/32. All six gated
+  calibration factors passed: k=1 1.182, k=2 1.290, k=4 1.349, k=8 1.347, k=16 1.359,
+  k=32 1.128. The session then **aborted**: post-idle CV 0.416, idle drift 0.114, and k=0 repeat
+  CV 0.336; k=4 repeat CV 0.121 and k=32 0.101 passed.
+
+The two attempts cover 1,957 unique frame IDs; 3,913 remain untouched. No P11 row is pooled into
+P11B. **P11B** is a new study under D-042 with k=0 diagnostic-only for repeats and a locked,
+settled desktop before each idle window. Its prereg is `prereg/prereg-p11b-v1.md`; power remains
+0.44 at d=-4.30pp and no gate threshold or sample size changes.
+
 ## Claim boundary
 
 No universal `k*`. No 2 pp optimum. No certified 5 pp guarantee: the bound missed by 1.17 pp.

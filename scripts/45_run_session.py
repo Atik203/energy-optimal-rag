@@ -7,11 +7,11 @@ Order is fixed by the frozen protocol: block calibration runs at the sweep's
 thermal state, so the sweep comes first. The idle baseline is taken before
 warm-up, and a second idle reading at the end checks drift.
 
-Gates applied here (prereg-p11-v1):
+Gates applied here (prereg-p11-v1; P11b narrows the repeat gate to k=4/32):
   idle pre  CV <= 0.05
   idle post CV <= 0.05 and |post - pre| / pre < 0.10
   blocks    all gated depths in [0.8, 1.4]  (k=0 measured, not gated)
-  repeats   max CV <= 0.15 at k=0, 4, 32
+  repeats   max CV <= 0.15 at the configured gate depths (P11b: k=4, 32)
 A failed gate writes the ledger with status "aborted" and a reason; the run is
 never edited afterwards.
 
@@ -19,6 +19,8 @@ Usage:
   python scripts/45_run_session.py --config configs/runs/p11_squad_qwen4b.toml \
       --night 1 --limit 1957 --cooldown 120
   python scripts/45_run_session.py --dry-run          # no GPU, 2 questions
+  python scripts/45_run_session.py --config configs/runs/p11b_squad_qwen4b.toml \
+      --night 1 --limit 1957 --cooldown 120 --lock-screen --settle-s 30
 """
 
 from __future__ import annotations
@@ -103,11 +105,29 @@ class _DrySampler:
         return self._samples
 
 
+def _quiet_desktop(lock_screen: bool, settle_s: float) -> None:
+    """Lock the workstation and let the desktop settle before an idle window.
+
+    Display composition is GPU work. The 2026-11-29 P11 abort showed a post-idle
+    CV of 0.416 when the desktop was active, so P11b makes this an explicit
+    pre-run step rather than a hope.
+    """
+    if lock_screen:
+        import ctypes
+
+        ctypes.windll.user32.LockWorkStation()
+    if settle_s > 0:
+        time.sleep(settle_s)
+
+
 def _gate_ledger(
     idle_pre: Any,
     idle_post: Any,
     blocks: dict[str, Any],
     repeat: dict[str, Any],
+    *,
+    repeat_gate_depths: tuple[int, ...] = REPEAT_DEPTHS,
+    repeat_max_cv: float = REPEAT_MAX_CV,
 ) -> list[str]:
     reasons: list[str] = []
     if idle_pre.cv > IDLE_MAX_CV:
@@ -125,10 +145,11 @@ def _gate_ledger(
             if item["k"] in blocks.get("gate_depths", GATE_DEPTHS) and not item["passed"]
         ]
         reasons.append(f"calibration failed at k={failed}")
-    for depth, entry in repeat.get("depths", {}).items():
+    for depth in repeat_gate_depths:
+        entry = repeat.get("depths", {}).get(str(depth), {})
         cv = entry.get("cv_max")
-        if not isinstance(cv, (int, float)) or cv > REPEAT_MAX_CV:
-            reasons.append(f"repeat CV at k={depth} is {cv} > {REPEAT_MAX_CV}")
+        if not isinstance(cv, (int, float)) or cv > repeat_max_cv:
+            reasons.append(f"repeat CV at k={depth} is {cv} > {repeat_max_cv}")
     return reasons
 
 
@@ -142,12 +163,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-root", default=None)
     parser.add_argument("--registry", default=None, help="registry CSV (default: repo runs/)")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--lock-screen", action="store_true", help="lock Windows before each idle window"
+    )
+    parser.add_argument(
+        "--settle-s", type=float, default=0.0, help="quiet settle time before each idle window"
+    )
     args = parser.parse_args(argv)
 
     config_path = Path(args.config)
     if not config_path.is_absolute():
         config_path = ROOT / config_path
     config = load_toml(config_path)
+    gates = config.get("gates", {})
+    repeat_gate_depths = tuple(int(d) for d in gates.get("repeat_depths", REPEAT_DEPTHS))
+    repeat_max_cv = float(gates.get("k7_max_cv", REPEAT_MAX_CV))
     run_id = str(config.get("run_id", "session"))
     out_root = Path(args.out_root) if args.out_root else ROOT / "runs"
     session_dir = out_root / f"{run_id}_n{args.night}" / "sessions" / f"night-{args.night}"
@@ -205,6 +235,8 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("P11 requires 200 questions per block")
 
     started = _now()
+    if not args.dry_run:
+        _quiet_desktop(args.lock_screen, args.settle_s)
     idle_pre = _measure_idle(sampler_factory, interval_ms, idle_seconds)
     if idle_pre.cv > IDLE_MAX_CV:
         ledger = {
@@ -262,7 +294,10 @@ def main(argv: list[str] | None = None) -> int:
         question_ids=window,
         session=session,
         repeat_name=f"repeat-night-{args.night}.json",
+        gate_depths=repeat_gate_depths,
     )
+    if not args.dry_run:
+        _quiet_desktop(args.lock_screen, args.settle_s)
     idle_post = _measure_idle(sampler_factory, interval_ms, idle_seconds)
 
     blocks_payload = json.loads(blocks.read_text(encoding="utf-8"))
@@ -270,7 +305,16 @@ def main(argv: list[str] | None = None) -> int:
     # A dry run validates plumbing, not metrology: the synthetic sampler cannot
     # reproduce block-vs-sweep factors or repeat CV, so gates are not evaluated.
     reasons = (
-        [] if args.dry_run else _gate_ledger(idle_pre, idle_post, blocks_payload, repeat_payload)
+        []
+        if args.dry_run
+        else _gate_ledger(
+            idle_pre,
+            idle_post,
+            blocks_payload,
+            repeat_payload,
+            repeat_gate_depths=repeat_gate_depths,
+            repeat_max_cv=repeat_max_cv,
+        )
     )
 
     ledger = {
@@ -327,6 +371,10 @@ def _write(
         "finished_utc": _now(),
         "dry_run": bool(args.dry_run),
         "cooldown_s": args.cooldown,
+        "quiet": {
+            "screen_locked": bool(args.lock_screen and not args.dry_run),
+            "settle_s": args.settle_s,
+        },
         "config_path": str(config_path),
         "config_sha256": _sha256(config_path),
         **ledger,

@@ -28,6 +28,7 @@ LEGACY_PHASES: frozenset[str] = frozenset({"", "P0", "P1", "P2"})
 # One preregistration per phase; tags and hashes are recorded in docs/DECISIONS.md.
 PHASE_PREREGS: dict[str, tuple[str, ...]] = {
     "P11": ("prereg/prereg-p11-v1.md",),
+    "P11B": ("prereg/prereg-p11b-v1.md",),
     "P12": ("prereg/prereg-p12-v1.md",),
     "P13": ("prereg/prereg-p13-v1.md",),
     "P14": ("prereg/prereg-p14-v1.md",),

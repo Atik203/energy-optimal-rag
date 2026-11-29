@@ -8,6 +8,11 @@ This protocol is the operational companion to `docs/MEASUREMENT.md` and
 `prereg/PREREGISTRATION.md`. Where they disagree, the preregistration wins for analysis and
 this document wins for execution.
 
+> **Current confirmatory execution:** P11B, under `prereg/prereg-p11b-v1.md` and D-042.
+> The P1 protocol below remains historical. P11B uses per-session run ids and files, locks and
+> settles the desktop before each idle window, and measures k=0 repeats but gates only k=4/32.
+> Where this document and the P11B prereg differ, the P11B prereg wins.
+
 ## 1. Design summary
 
 | Condition | Dataset | n | Depths | Reader | Purpose |
