@@ -134,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", default="configs/runs/squad_qwen4b.toml")
     parser.add_argument("--night", type=int, default=1)
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--offset", type=int, default=None)
     parser.add_argument("--cooldown", type=float, default=0.0)
     parser.add_argument("--out-root", default=None)
     parser.add_argument("--dry-run", action="store_true")
@@ -160,6 +161,11 @@ def main(argv: list[str] | None = None) -> int:
         reader = None
         limit = args.limit
 
+    if args.offset is None:
+        offset = 0 if limit is None else max(0, (args.night - 1) * limit)
+    else:
+        offset = args.offset
+
     started = _now()
     idle_pre = _measure_idle(sampler_factory, interval_ms, idle_seconds)
     if idle_pre.cv > IDLE_MAX_CV:
@@ -182,6 +188,7 @@ def main(argv: list[str] | None = None) -> int:
         sampler_factory=sampler_factory,
         idle_power_w=sweep_idle,
         limit_questions=limit,
+        question_offset=offset,
         registry_path=(out_root / "registry.csv") if args.dry_run else None,
     )
     blocks = run_block_calibration(

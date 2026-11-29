@@ -215,3 +215,28 @@ def test_repeat_cv_rejects_depth_outside_grid(tmp_path: Path) -> None:
 def test_registry_schema_has_phase11_columns() -> None:
     for field in ("hardware_condition", "population", "started_utc", "finished_utc"):
         assert field in REGISTRY_FIELDS
+
+
+def test_sweep_question_offset_selects_a_disjoint_window(tmp_path: Path) -> None:
+    import csv
+
+    from rag_energy.runner import run_depth_sweep
+
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+
+    raw = run_depth_sweep(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        registry_path=tmp_path / "runs" / "registry.csv",
+        reader=FakeReader(),
+        sampler_factory=FakeSampler,
+        idle_power_w=0.0,
+        limit_questions=1,
+        question_offset=1,
+    )
+
+    qids = {row["question_id"] for row in csv.DictReader(raw.open(encoding="utf-8"))}
+    assert qids == {"q2"}

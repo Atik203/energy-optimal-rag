@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -301,6 +301,7 @@ def run_depth_sweep(
     sampler_factory: Callable[[int], Any] | None = None,
     idle_power_w: float | None = None,
     limit_questions: int | None = None,
+    question_offset: int = 0,
     model_digest: str | None = None,
     resume: bool = False,
 ) -> Path:
@@ -320,8 +321,14 @@ def run_depth_sweep(
         processed_dir,
         str(config.get("dataset", "squad")),
         split_name,
-        limit=limit_questions,
+        limit=None if question_offset else limit_questions,
     )
+    if question_offset:
+        stop = None if limit_questions is None else question_offset + limit_questions
+        split = replace(
+            split,
+            questions=split.questions.iloc[question_offset:stop].reset_index(drop=True),
+        )
     k_grid = [int(k) for k in config["k_grid"]]
     run_dir = out_root / spec.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
