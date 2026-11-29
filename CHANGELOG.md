@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **P11B session-1 to session-2 handoff** (2026-11-30): `scripts/49_advance_p11b.py`
+  verifies terminal ledger/registry records, exact frame/config/prereg hashes, raw question-depth
+  identity, block/repeat/context artefacts, duplicate-launch guards, clean Git state, and the
+  CPU-only test/lint/format/config gates before starting session 2 with manual-lock attestation.
 - **P11B confirmatory replication** (2026-11-29): new prereg
   `prereg/prereg-p11b-v1.md`, configs `p11b_squad_qwen4b` / `p11b_k7`, and D-042.
   Same 5,870-question frame and 5 pp margin; k=0 is diagnostic-only for repeats;

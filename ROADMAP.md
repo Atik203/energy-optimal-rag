@@ -536,7 +536,9 @@ mismatch. P1 stays frozen under `prereg-freeze-v1` and is reported as the first 
 5. [x] `run_repeat_cv` supports k=0/4/32
 6. [x] Per-night session runner: idle → sweep → 7×200 blocks → repeats at k=0/4/32 (blocks follow the
        sweep so they share its thermal state), session ledger, one analysis chunk —
-       `scripts/45_run_session.py`
+       `scripts/45_run_session.py`. The session-1→2 handoff re-verifies terminal evidence,
+       hashes, clean Git state and CPU preflight gates before launching session 2 —
+       `scripts/49_advance_p11b.py`
 7. [x] Registry migration: `hardware_condition`, `population`, `started_utc`, `finished_utc`;
        20 historical rows rewritten — `scripts/44_migrate_registry.py`
 8. [x] Blinded checkpoint script (writes only b+c, v̂, DE, N) — `scripts/47_blinded_checkpoint.py`
