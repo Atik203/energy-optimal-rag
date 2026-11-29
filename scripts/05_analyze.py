@@ -191,9 +191,24 @@ def main(argv: list[str] | None = None) -> int:
     raw = Path(args.raw) if args.raw else root / "runs" / args.run_id / "raw.csv"
     out = Path(args.out) if args.out else root / "analysis" / args.run_id
     phase = _phase(root, args.run_id)
+    if args.run_id.startswith("squad_qwen4b_p11b"):
+        try:
+            assert_p11b_run_id(args.run_id)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
+        if phase.upper() != "P11B":
+            raise SystemExit(f"{args.run_id}: P11B run id has conflicting phase {phase!r}")
+        if args.allow_partial:
+            raise SystemExit("P11B is confirmatory; --allow-partial is not permitted")
     row = _registry_row(root, args.run_id)
     if row is not None and row.get("status") == "aborted":
         raise SystemExit(f"{args.run_id}: aborted runs cannot be analysed")
+    if args.raw and row is not None:
+        registered_raw = (root / str(row["raw_csv"])).resolve()
+        if Path(args.raw).resolve() != registered_raw:
+            raise SystemExit(
+                f"--raw {Path(args.raw).resolve()} does not match registered raw_csv {registered_raw}"
+            )
     is_p1 = args.p1 or phase == "P1"
     if args.p1 and phase != "P1":
         raise SystemExit(f"--p1 cannot analyze phase {phase!r}; use the phase's own prereg")

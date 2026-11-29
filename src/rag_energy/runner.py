@@ -440,7 +440,7 @@ def run_depth_sweep(
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
     if raw_path.exists() and not resume:
         raise FileExistsError(f"{raw_path} already exists; use resume=True or a new run_id")
-    if resume:
+    if registry_path.is_file():
         early_row = next(
             (item for item in read_registry(registry_path) if item["run_id"] == spec.run_id),
             None,

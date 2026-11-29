@@ -123,11 +123,13 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
         raise SystemExit(
             f"{args.run_id}: registered {row.get('status')!r}; only completed runs may be analysed"
         )
-    if str(row.get("phase", "")).upper() == "P11B":
+    if args.run_id.startswith("squad_qwen4b_p11b"):
         try:
             assert_p11b_run_id(args.run_id)
         except ValueError as exc:
             raise SystemExit(str(exc)) from None
+        if str(row.get("phase", "")).upper() != "P11B":
+            raise SystemExit(f"{args.run_id}: P11B run id has conflicting phase metadata")
         raise SystemExit(
             "P11B requires the block-ratio/context-cluster analysis; "
             "the descriptive sweep report is not a confirmatory output"

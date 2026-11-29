@@ -187,12 +187,19 @@ def main(argv: list[str] | None = None) -> int:
                 f"idle CV {session_payload.get('idle', {}).get('pre_cv')}  "
                 f"reason {session_payload.get('stopped_reason') or 'none'}"
             )
-            if session_payload.get("status") == "aborted":
-                if not args.allow_metrology_abort:
+            status = session_payload.get("status")
+            if status == "running":
+                failures.append("session ledger is non-terminal (running)")
+            elif status == "aborted":
+                if not session_payload.get("gates_evaluated"):
+                    failures.append("session aborted by exception, not by tiny-sample metrology")
+                elif not args.allow_metrology_abort:
                     failures.append(
                         "session aborted; pass --allow-metrology-abort for a tiny plumbing smoke"
                     )
                 print("note      tiny-sample metrology gates aborted; plumbing checks continue")
+            elif status != "completed":
+                failures.append(f"unknown session status {status!r}")
 
             manifest_payload = json.loads(manifest.read_text(encoding="utf-8"))
             extra = manifest_payload.get("context_multiplicity") or {}

@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from rag_energy.config import load_toml
+from rag_energy.data.frames import digest
 from rag_energy.data.loader import load_prepared_split
 from rag_energy.energy.nvml_sampler import NvmlSampler
 from rag_energy.registry import update_registry_status
@@ -185,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     repeat_max_cv = float(gates.get("k7_max_cv", REPEAT_MAX_CV))
     run_id = str(config.get("run_id", "session"))
     out_root = Path(args.out_root) if args.out_root else ROOT / "runs"
-    if args.dry_run and args.out_root is None:
+    if (args.dry_run or args.smoke) and args.out_root is None:
         out_root = Path(tempfile.mkdtemp(prefix="p11_dry_"))
     session_dir = out_root / f"{run_id}_n{args.night}" / "sessions" / f"night-{args.night}"
     if not args.dry_run and (session_dir / "session.json").exists():
@@ -225,9 +226,15 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.registry)
         if args.registry
         else out_root / "registry.csv"
-        if args.dry_run
+        if args.dry_run or args.smoke
         else ROOT / "runs" / "registry.csv"
     )
+    if args.dry_run or args.smoke:
+        real_runs = (ROOT / "runs").resolve()
+        if out_root.resolve().is_relative_to(real_runs) or registry_path.resolve().is_relative_to(
+            real_runs
+        ):
+            raise SystemExit("dry-run/smoke must use temporary out-root and registry paths")
     session_root = ROOT if not args.dry_run else Path(config_path).parents[2]
     split = load_prepared_split(
         session_root / "data" / "processed",
@@ -261,10 +268,13 @@ def main(argv: list[str] | None = None) -> int:
             frame = json.loads(frame_path.read_text(encoding="utf-8"))["p11_fresh"]
             if frame.get("n") != 5870 or len(frame.get("qids", [])) != 5870:
                 raise SystemExit("P11B frame must contain exactly 5,870 IDs")
-            if frame.get("digest") != (
-                "541adda9d3310018d8c66e47e3d2aac97a179e56e7758e70828978a658ec5ef5"
+            computed_digest = digest(frame.get("qids", []))
+            if (
+                computed_digest
+                != ("541adda9d3310018d8c66e47e3d2aac97a179e56e7758e70828978a658ec5ef5")
+                or frame.get("digest") != computed_digest
             ):
-                raise SystemExit("P11B frame digest differs from the frozen prereg")
+                raise SystemExit("P11B frame IDs do not match the frozen prereg digest")
             if window != frame["qids"][offset : offset + limit]:
                 raise SystemExit("P11B session window differs from the frozen frame slice")
             if not args.lock_screen:
@@ -324,6 +334,7 @@ def main(argv: list[str] | None = None) -> int:
             question_ids=window,
             session=session,
             blocks_name=f"blocks-night-{args.night}.json",
+            require_nonterminal=not args.dry_run,
         )
         repeat = run_repeat_cv(
             config_path,
@@ -338,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
             session=session,
             repeat_name=f"repeat-night-{args.night}.json",
             gate_depths=repeat_gate_depths,
+            require_nonterminal=not args.dry_run,
         )
         if not args.dry_run:
             _quiet_desktop(args.lock_screen, args.settle_s)
