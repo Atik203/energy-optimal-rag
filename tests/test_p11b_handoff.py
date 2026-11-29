@@ -44,3 +44,20 @@ def test_handoff_requires_completed_ledger_and_registry() -> None:
     assert mod.can_advance("running", "running") is False
     assert mod.can_advance("completed", "running") is False
     assert mod.can_advance(None, None) is False
+
+
+def test_registry_row_exposes_the_data_producing_commit(tmp_path: Path, monkeypatch) -> None:
+    mod = _load()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    (runs / "registry.csv").write_text(
+        "run_id,status,git_commit\nsquad_qwen4b_p11b_n1,completed,be6e5ec\n",
+        encoding="utf-8",
+    )
+
+    row = mod.registry_row(mod.RUN1)
+
+    assert row is not None
+    assert row["status"] == "completed"
+    assert row["git_commit"] == "be6e5ec"

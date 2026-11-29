@@ -122,16 +122,22 @@ def read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def registry_status(run_id: str) -> str | None:
-    """Return the registered status for a run id, if present."""
+def registry_row(run_id: str) -> dict[str, str] | None:
+    """Return the full registry row for a run id, if present."""
     path = ROOT / "runs" / "registry.csv"
     if not path.is_file():
         return None
     with path.open(encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
             if row.get("run_id") == run_id:
-                return row.get("status")
+                return row
     return None
+
+
+def registry_status(run_id: str) -> str | None:
+    """Return the registered status for a run id, if present."""
+    row = registry_row(run_id)
+    return row.get("status") if row is not None else None
 
 
 def raw_counts(path: Path) -> tuple[int, int]:
@@ -314,7 +320,8 @@ def main(argv: list[str] | None = None) -> int:
 
     ledger = read_json(LEDGER1)
     ledger_status = str(ledger.get("status", ""))
-    registered = registry_status(RUN1)
+    row = registry_row(RUN1)
+    registered = row.get("status") if row is not None else None
     if not can_advance(ledger_status, registered):
         write_marker(
             {
@@ -353,6 +360,19 @@ def main(argv: list[str] | None = None) -> int:
         print("SESSION 2 ALREADY STARTED: duplicate launch refused")
         return 0
 
+    producing_commit = str((row or {}).get("git_commit", "")).strip()
+    if not producing_commit:
+        write_marker(
+            {
+                "status": "stopped",
+                "reason": "registry row has no producing git commit",
+                "session2_started": False,
+                "recorded_utc": datetime.now(UTC).isoformat(),
+            }
+        )
+        print("STOPPED: registry row has no producing git commit")
+        return 4
+
     rows, invalid = raw_counts(SESSION1 / "raw.csv")
     stamped = datetime.now(ZoneInfo("Asia/Dhaka")).strftime("%Y-%m-%d %H:%M")
     roadmap_path = ROOT / "ROADMAP.md"
@@ -371,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
         update_changelog(changelog_path.read_text(encoding="utf-8")), encoding="utf-8"
     )
     REPORT.write_text(
-        session_report(ledger, rows, invalid, git("rev-parse", "HEAD").stdout.strip()),
+        session_report(ledger, rows, invalid, producing_commit),
         encoding="utf-8",
     )
     append_ledger()
