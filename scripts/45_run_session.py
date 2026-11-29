@@ -32,7 +32,9 @@ from pathlib import Path
 from typing import Any
 
 from rag_energy.config import load_toml
+from rag_energy.data.loader import load_prepared_split
 from rag_energy.energy.nvml_sampler import NvmlSampler
+from rag_energy.registry import update_registry_status
 from rag_energy.runner import (
     _measure_idle,
     run_block_calibration,
@@ -167,6 +169,23 @@ def main(argv: list[str] | None = None) -> int:
     else:
         offset = args.offset
 
+    # One session owns one run id and one question window. The window is passed
+    # explicitly to the block and repeat stages, which otherwise take the head of
+    # the whole split and would measure another night's questions.
+    session = f"n{args.night}"
+    run_id = f"{run_id}_{session}"
+    session_root = ROOT if not args.dry_run else Path(config_path).parents[2]
+    split = load_prepared_split(
+        session_root / "data" / "processed",
+        str(config.get("dataset", "squad")),
+        str(config.get("id_split", "")),
+        limit=None if offset else limit,
+    )
+    stop = None if limit is None else offset + limit
+    window = [str(qid) for qid in split.questions.iloc[offset:stop]["qid"].tolist()]
+    if not window:
+        raise SystemExit(f"night {args.night}: empty question window at offset {offset}")
+
     started = _now()
     idle_pre = _measure_idle(sampler_factory, interval_ms, idle_seconds)
     if idle_pre.cv > IDLE_MAX_CV:
@@ -191,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
         limit_questions=limit,
         question_offset=offset,
         registry_path=(out_root / "registry.csv") if args.dry_run else None,
+        session=None if args.dry_run else session,
+        mark_completed=args.dry_run,
     )
     blocks = run_block_calibration(
         config_path,
@@ -207,6 +228,9 @@ def main(argv: list[str] | None = None) -> int:
             int(config.get("energy", {}).get("block_size", 200)),
             int(limit),
         ),
+        question_ids=window,
+        session=None if args.dry_run else session,
+        blocks_name=f"blocks-night-{args.night}.json",
     )
     repeat = run_repeat_cv(
         config_path,
@@ -217,6 +241,9 @@ def main(argv: list[str] | None = None) -> int:
         idle_power_w=sweep_idle,
         cooldown_s=args.cooldown,
         depths=REPEAT_DEPTHS,
+        question_ids=window,
+        session=None if args.dry_run else session,
+        repeat_name=f"repeat-night-{args.night}.json",
     )
     idle_post = _measure_idle(sampler_factory, interval_ms, idle_seconds)
 
@@ -253,6 +280,15 @@ def main(argv: list[str] | None = None) -> int:
         },
     }
     _write(session_dir / "session.json", ledger, started, config_path, args, run_id)
+    if not args.dry_run:
+        # The registry is the analysis gate, so the session's verdict must reach
+        # it; otherwise a failed calibration still looks like a completed run.
+        update_registry_status(
+            out_root / "registry.csv",
+            f"{config.get('run_id', 'session')}_{session}",
+            ledger["status"],
+            notes=ledger["stopped_reason"] or f"session {session} gates passed",
+        )
     print(json.dumps({"status": ledger["status"], "reason": ledger["stopped_reason"]}))
     return 0 if ledger["status"] == "completed" else 1
 

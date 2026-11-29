@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 1 amendment (A-001) · opened 2026-11-09
+**Status:** 7 amendments (A-001 to A-007) · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -159,3 +159,49 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   unchanged. Future runners should persist per-question outcomes (noted in D-036).
 - **approved_by:** PI standing instruction 2026-11-26 (complete through Phase 10).
 - **decision_log:** `docs/DECISIONS.md` D-036.
+
+---
+
+### A-006 - K=0 leaves the calibration gate for P11 and later
+
+- **amendment_id:** A-006
+- **date_utc:** 2026-11-29
+- **prereg_version:** `prereg-p11-v1` (new study; changes nothing inside `prereg-freeze-v1`)
+- **section:** `prereg/measurement_hardening_prereg.md`, calibration gate: "all seven
+  depths must fall in [0.8, 1.4]".
+- **replacement:** For P11 and later the calibration gate covers k in {1,2,4,8,16,32}.
+  k=0 is still measured and its factor recorded, but it cannot fail the run, because
+  A(0) ~ 0.001 and E(0) is not a reported quantity.
+- **reason:** The k=0 factor measures a depth at which the reader is right about 0.1% of
+  the time. Gating on it let an uninformative depth decide whether every other depth was
+  usable. P0 failed exactly there (0.7944); P1 recorded 0.8089.
+- **outcome_data_seen:** yes for the P0/P1 k=0 factors (0.7944, 0.8089); no for P11.
+  P0 remains FAIL under the frozen seven-depth rule, which is not retroactively changed.
+- **impact:** Calibration gate only. The estimand, the margin, the 20% floor, the
+  clustered bound and the sample size are unchanged.
+- **approved_by:** D-041 (owner, 2026-11-29).
+- **decision_log:** `docs/DECISIONS.md` D-041.
+
+---
+
+### A-007 - P1 and P11 are combined, and the block estimand is primary
+
+- **amendment_id:** A-007
+- **date_utc:** 2026-11-29
+- **prereg_version:** `prereg-p11-v1`
+- **section:** `prereg/p11/prereg-p11-v1.md` sections 4 and 5.
+- **replacement:** (i) The paper reports two pre-specified tests, P1 and P11, plus their
+  pre-specified inverse-variance combination (G11c, n=8,500, power 0.56 at d=-4.30 pp).
+  P1 is not demoted and is not a "prior". (ii) The primary energy estimand for P11 is the
+  cooldown-separated block ratio `E(k) = sum_b J_b / sum_b C_b`, not the per-query window
+  sum. (iii) Each session is registered as its own run id with its own block and repeat
+  files, so no session can overwrite another's evidence.
+- **reason:** The window sum recovers 81.7% of the replayed timeline and its bias is
+  depth-dependent, so it cannot be the estimator. The combination was frozen before any
+  P11 outcome existed and is the only honest way to state an overall result from two
+  underpowered studies.
+- **outcome_data_seen:** yes for the P1 verdict and the Phase 7 sweep-block gap (7.08 pp);
+  no for P11.
+- **impact:** Estimand and reporting. No threshold moves; no gate is added or removed.
+- **approved_by:** D-041 (owner, 2026-11-29).
+- **decision_log:** `docs/DECISIONS.md` D-041.

@@ -1,7 +1,7 @@
 # Roadmap — Depth Has a Knee → Q1 Hardening
 
 **Status:** P0–P10 ✅ done except the v0.3.0 DOI publish (Zenodo token HTTP 403, owner action) ·
-**P11 night 1 ⏳ running** · last updated 2026-11-29
+**P11 attempt 1 ⏸️ stopped for a protocol defect; restart pending** · last updated 2026-11-29 17:45
 **Horizon:** 6–10 weeks · local RTX 3060 6 GB + optional H200 `1g.18gb` accuracy-only slice · ≤ $47 cash
 **Repository:** https://github.com/Atik203/energy-optimal-rag · **branch model:** `dev` integration → `main` release (PRs only)
 **Paper:** `paper/main.tex` (30 pp, 7 figs, 650 DPI) · DOI `10.5281/zenodo.24352803` · tag `v0.2.1` behind `main`
@@ -106,9 +106,21 @@ conditions — reported side-by-side, never pooled. Wall meter permanently waive
 
 ### 4.0 Progress ledger
 
+**Pre-run audit, 2026-11-29 (six independent read-only audits).** Attempt 1 was stopped at
+3,754 of 13,699 rows before its block phase, because the block arm could not have produced the
+frozen estimand: depth order was fixed ascending instead of randomised (`prereg-p11-v1.md` §3),
+and `blocks.json` recorded no correctness, so `E(k) = Σ_b J_b / Σ_b C_b` did not exist.
+The sweep rows were structurally sound and are archived unanalysed in
+`runs/squad_qwen4b_p11/aborted/night-1-attempt-1/`. Fixed before restart: block randomisation
+and recorded seed, per-block correctness, per-session question window, per-session run id and
+`blocks-night-N.json` / `repeat-night-N.json`, calibration applied only to the session's own
+rows, terminal registry status taken from the gates rather than the sweep, repeat gate read from
+the run's own config (0.15, not P1's 0.20), and manifest fields for split digest and context
+multiplicity.
+
 | Phase | Status | Gate | Note |
 |---|---|---|---|
-| P11 — fresh 5,870 dev, 5 pp | ⏳ running | G11 | night 1 in flight; prereg frozen |
+| P11 — fresh 5,870 dev, 5 pp | 📋 restart pending | G11 | attempt 1 stopped pre-block; 3,754 rows archived |
 | P11c — pooled with P1 | 📋 | G11c | needs all P11 sessions terminal |
 | P12 — train 10,500 + seed ×2 + P2 refix | 📋 | G12 | not started |
 | P13 — dense + long-context | ⏸️ | G13 | needs cloud (accuracy-only) |

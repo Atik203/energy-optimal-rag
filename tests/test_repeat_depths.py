@@ -137,6 +137,8 @@ cpu_retrieval_proxy_watts = 20.0
 repeat_blocks = 2
 repeat_queries_per_block = 2
 repeat_depth = 2
+[gates]
+k7_max_cv = 0.15
 """,
         encoding="utf-8",
     )

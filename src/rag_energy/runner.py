@@ -216,6 +216,29 @@ def _model_digest(reader: Reader, config: dict[str, Any]) -> str:
     return "unknown"
 
 
+def _split_digest(root: Path, split_name: str) -> str:
+    """SHA-256 of the frozen split file, or "" when the split has no file."""
+    path = Path(root) / "data" / "splits" / f"{split_name}.json"
+    if not path.is_file():
+        return ""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _context_multiplicity(split: SquadSplit) -> dict[str, Any]:
+    """Questions per context, so the cluster design is auditable after the run."""
+    questions = split.questions
+    if "context_id" not in questions:
+        return {}
+    counts = questions["context_id"].astype(str).value_counts()
+    return {
+        "contexts": int(counts.size),
+        "questions": int(counts.sum()),
+        "mean_per_context": round(float(counts.mean()), 4),
+        "max_per_context": int(counts.max()),
+        "histogram": {str(int(k)): int(v) for k, v in counts.value_counts().sort_index().items()},
+    }
+
+
 def _measure_idle(
     sampler_factory: Callable[[int], Any],
     interval_ms: int,
@@ -242,11 +265,16 @@ def _integrate(samples: Sequence[PowerSample], idle_power_w: float) -> tuple[flo
 
 
 def _completed_rows(raw_path: Path) -> set[tuple[str, int]]:
+    """Rows that count as done. An invalid row is not done: it can be retried."""
     if not raw_path.is_file():
         return set()
     with raw_path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
-        return {(row["question_id"], int(row["k"])) for row in reader}
+        return {
+            (row["question_id"], int(row["k"]))
+            for row in reader
+            if str(row.get("valid", "1")).lower() in {"1", "true", "yes"}
+        }
 
 
 def _write_json_atomic(path: Path, data: dict[str, Any]) -> None:
@@ -263,6 +291,11 @@ def _relative(path: Path, root: Path) -> str:
         return str(path.resolve().relative_to(root.resolve())).replace("\\", "/")
     except ValueError:
         return str(path)
+
+
+def _effective_run_id(spec: RunSpec, session: str | None) -> str:
+    """One session is one run id, so three nights cannot share one registry row."""
+    return f"{spec.run_id}_{session}" if session else spec.run_id
 
 
 def _registry_row(
@@ -315,6 +348,8 @@ def run_depth_sweep(
     question_offset: int = 0,
     model_digest: str | None = None,
     resume: bool = False,
+    session: str | None = None,
+    mark_completed: bool = True,
 ) -> Path:
     """Execute one depth sweep and return the raw CSV path."""
     root = (root or REPO_ROOT).resolve()
@@ -324,6 +359,8 @@ def run_depth_sweep(
     out_root = Path(out_root or root / "runs")
     registry_path = Path(registry_path or root / "runs" / "registry.csv")
     sampler_factory = sampler_factory or NvmlSampler
+    # One session is one registered run, so three nights cannot share a row.
+    spec = replace(spec, run_id=_effective_run_id(spec, session))
     split_name = str(config.get("id_split", ""))
     if not split_name:
         raise ValueError(f"{config_path}: id_split is required")
@@ -522,6 +559,12 @@ def run_depth_sweep(
             "model_digest": digest,
             "git_commit": git_commit,
             "sources": [_relative(path, root) for path in spec.sources],
+            "session": session,
+            "mark_completed": mark_completed,
+            "split_digest": _split_digest(root, split_name),
+            "context_multiplicity": _context_multiplicity(split),
+            "hardware_condition": str(config.get("hardware_condition", "")),
+            "population": str(config.get("population", "")),
             "counts": {
                 "rows": rows_written + len(completed),
                 "questions": len(split.questions),
@@ -544,7 +587,11 @@ def run_depth_sweep(
             },
         }
         _write_json_atomic(run_dir / "manifest.json", manifest)
-        update_registry_status(registry_path, spec.run_id, "completed")
+        # A session's gates are evaluated after this returns, so a sweep alone
+        # is not "completed" when it belongs to a multi-stage session.
+        update_registry_status(
+            registry_path, spec.run_id, "completed" if mark_completed else "running"
+        )
     except BaseException as exc:
         with contextlib.suppress(Exception):
             update_registry_status(registry_path, spec.run_id, "aborted", notes=str(exc))
@@ -560,9 +607,19 @@ def _read_raw_rows(raw_path: Path) -> list[dict[str, str]]:
         return [dict(row) for row in csv.DictReader(handle)]
 
 
-def _apply_block_factors(raw_path: Path, factors: dict[int, float]) -> None:
+def _apply_block_factors(
+    raw_path: Path, factors: dict[int, float], only_qids: set[str] | None = None
+) -> None:
+    """Write calibrated joules from the raw column, optionally for one session.
+
+    ``only_qids`` keeps a later session's factors off an earlier session's rows:
+    one ``raw.csv`` holds every night, and each night has its own block
+    calibration. ``None`` preserves the historical single-session behaviour.
+    """
     rows = _read_raw_rows(raw_path)
     for row in rows:
+        if only_qids is not None and row["question_id"] not in only_qids:
+            continue
         factor = factors[int(row["k"])]
         calibrated = float(row["j_gpu_raw"]) * factor
         row["j_gpu_calibrated"] = round(calibrated, 6)
@@ -634,6 +691,9 @@ def run_block_calibration(
     cooldown_s: float = 0.0,
     gate_depths: Sequence[int] | None = None,
     questions_per_block: int | None = None,
+    question_ids: Sequence[str] | None = None,
+    session: str | None = None,
+    blocks_name: str | None = None,
 ) -> Path:
     """Run back-to-back block calibration and write ``blocks.json``.
 
@@ -642,13 +702,24 @@ def run_block_calibration(
     passes ``[1, 2, 4, 8, 16, 32]`` so that ``k=0`` is still measured and its
     factor recorded, but cannot fail a run on a depth where accuracy is ~0 and
     ``E(0)`` is not reported (D-041 / prereg-p11-v1).
+
+    ``question_ids`` pins the block to the session's own question window; without
+    it the block takes the head of the whole split, which on a later night would
+    borrow another night's sweep rows as the calibration denominator.
+
+    Each block's answers are scored, because the frozen primary estimand is
+    ``E(k) = sum_b J_b / sum_b C_b``: energy without correctness cannot form it.
+
+    ``blocks_name`` keeps one file per session. The default stays ``blocks.json``
+    so a single-session run is unchanged.
     """
     root = (root or REPO_ROOT).resolve()
     spec = load_run_spec(config_path, root=root)
     config = spec.config
     processed_dir = Path(processed_dir or root / "data" / "processed")
     out_root = Path(out_root or root / "runs")
-    run_dir = out_root / spec.run_id
+    run_id = _effective_run_id(spec, session)
+    run_dir = out_root / run_id
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
     rows = _read_raw_rows(raw_path)
     split_name = str(config.get("id_split", ""))
@@ -700,15 +771,27 @@ def run_block_calibration(
 
     blocks: list[dict[str, Any]] = []
     factors: dict[int, float] = {}
-    first_qids = [str(row.qid) for row in split.questions.head(block_size).itertuples(index=False)]
+    pool = (
+        list(question_ids)
+        if question_ids is not None
+        else [str(row.qid) for row in split.questions.itertuples(index=False)]
+    )
+    first_qids = pool[:block_size]
     if len(first_qids) < block_size:
         raise ValueError(f"block needs {block_size} question IDs, only {len(first_qids)} available")
+    # The frozen protocol requires a randomised block order, recorded with its
+    # seed. Fixed ascending order would put k=4 fourth and k=32 last on every
+    # night, confounding depth with thermal position for the primary contrast.
+    block_seed = int(config.get("seed", 0))
+    block_order = list(k_grid)
+    random.Random(block_seed).shuffle(block_order)
+    gold_by_qid = {str(row.qid): str(row.gold) for row in split.questions.itertuples(index=False)}
     valid_rows = {
         (str(row["question_id"]), int(row["k"])): row
         for row in rows
         if row.get("valid", "1") == "1"
     }
-    for depth in k_grid:
+    for depth in block_order:
         depth_rows = []
         for qid in first_qids:
             row = valid_rows.get((qid, depth))
@@ -736,6 +819,7 @@ def run_block_calibration(
         sampler.start()
         started = _utc_now()
         windows: list[tuple[float, float]] = []
+        correct = 0
         try:
             for row in depth_rows:
                 qid = row["question_id"]
@@ -750,6 +834,8 @@ def run_block_calibration(
                     time.sleep(tail_s)
                 query_finished = time.monotonic()
                 windows.append((query_started, query_finished))
+                if correctness(result.text, gold_by_qid.get(qid, ""), "normalized_em"):
+                    correct += 1
                 if result.load_s is not None and result.load_s > 1.0:
                     raise RuntimeError(f"k={depth}: model reloaded inside the block")
         finally:
@@ -771,6 +857,9 @@ def run_block_calibration(
             {
                 "k": depth,
                 "n_queries": len(depth_rows),
+                "correct": correct,
+                "n": len(depth_rows),
+                "accuracy": round(correct / len(depth_rows), 6) if depth_rows else None,
                 "raw_sum_j": round(raw_sum_csv, 6),
                 "raw_sum_csv_j": round(raw_sum_csv, 6),
                 "raw_sum_block_j": round(raw_sum_block, 6),
@@ -793,11 +882,18 @@ def run_block_calibration(
     # All-or-nothing calibration: mixing calibrated and uncalibrated depths would
     # make the ratio estimand depend on which depths happened to pass.
     if all_passed:
-        _apply_block_factors(raw_path, factors)
+        _apply_block_factors(
+            raw_path, factors, only_qids=set(first_qids) if question_ids is not None else None
+        )
     payload = {
-        "run_id": spec.run_id,
+        "run_id": run_id,
+        "session": session,
         "created_utc": _utc_now(),
         "block_size": block_size,
+        "block_order": block_order,
+        "block_seed": block_seed,
+        "question_ids": first_qids,
+        "cooldown_s": cooldown_s,
         "idle_power_w": round(float(idle_power_w), 6),
         "idle": idle_record,
         "depths": blocks,
@@ -813,19 +909,30 @@ def run_block_calibration(
             "as the calibration-invariant ratio; absolute J is not claimed."
         ),
     }
-    blocks_path = run_dir / str(config.get("output", {}).get("blocks_json", "blocks.json"))
+    blocks_path = run_dir / (
+        blocks_name or str(config.get("output", {}).get("blocks_json", "blocks.json"))
+    )
     _write_json_atomic(blocks_path, payload)
     return blocks_path
 
 
-def _repeat_threshold(root: Path) -> float:
+def _repeat_threshold(root: Path, config: dict[str, Any] | None = None) -> float:
+    """The CV gate for this run, not the P1 default.
+
+    A run's own frozen config wins; the historical P1 file is only a fallback so
+    that pre-Phase-11 runs keep grading against the threshold they were frozen
+    with.
+    """
+    value = (config or {}).get("gates", {}).get("k7_max_cv")
+    if isinstance(value, (int, float)):
+        return float(value)
     path = root / "configs" / "analysis" / "prereg.toml"
     if path.is_file():
         try:
-            config = load_toml(path)
+            config_file = load_toml(path)
         except Exception:
-            config = {}
-        value = config.get("gates", {}).get("k7_max_cv", 0.20)
+            config_file = {}
+        value = config_file.get("gates", {}).get("k7_max_cv", 0.20)
         if isinstance(value, (int, float)):
             return float(value)
     return 0.20
@@ -842,6 +949,9 @@ def run_repeat_cv(
     idle_power_w: float | None = None,
     cooldown_s: float = 0.0,
     depths: Sequence[int] | None = None,
+    question_ids: Sequence[str] | None = None,
+    session: str | None = None,
+    repeat_name: str | None = None,
 ) -> Path:
     """Run repeat blocks and write ``repeat.json``.
 
@@ -849,13 +959,17 @@ def run_repeat_cv(
     single ``repeat_depth`` from the config, which preserves historical
     behaviour; Phase 11 passes ``(0, 4, 32)`` so repeatability is measured where
     the fixed overhead (k=0) and the claimed contrast (k=4, 32) live.
+
+    ``question_ids`` pins the repeat set to the session's window; ``repeat_name``
+    keeps one file per session so a later night cannot overwrite an earlier one.
     """
     root = (root or REPO_ROOT).resolve()
     spec = load_run_spec(config_path, root=root)
     config = spec.config
     processed_dir = Path(processed_dir or root / "data" / "processed")
     out_root = Path(out_root or root / "runs")
-    run_dir = out_root / spec.run_id
+    run_id = _effective_run_id(spec, session)
+    run_dir = out_root / run_id
     split_name = str(config.get("id_split", ""))
     split = load_prepared_split(processed_dir, str(config.get("dataset", "squad")), split_name)
     measurement = config.get("measurement", {})
@@ -871,10 +985,13 @@ def run_repeat_cv(
         raise ValueError(f"repeat depths {missing} are not in k_grid")
     if n_blocks <= 0 or n_queries <= 0:
         raise ValueError("repeat block counts must be positive")
-    if n_queries > len(split.questions):
-        raise ValueError(
-            f"repeat block needs {n_queries} questions, only {len(split.questions)} available"
-        )
+    pool = (
+        list(question_ids)
+        if question_ids is not None
+        else [str(row.qid) for row in split.questions.itertuples(index=False)]
+    )
+    if n_queries > len(pool):
+        raise ValueError(f"repeat block needs {n_queries} questions, only {len(pool)} available")
     interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
     nonce_hex_chars = int(config.get("energy", {}).get("nonce_hex_chars", 10))
     tail_s = float(config.get("energy", {}).get("post_query_tail_s", 0.0))
@@ -892,7 +1009,7 @@ def run_repeat_cv(
         idle_power_w = idle_stats.mean_w
 
     index = RetrievalIndex.from_corpus(split.corpus)
-    questions = split.questions.head(n_queries)
+    questions = split.questions[split.questions["qid"].astype(str).isin(set(pool[:n_queries]))]
     by_depth: dict[str, dict[str, Any]] = {}
 
     for depth in depth_list:
@@ -952,23 +1069,29 @@ def run_repeat_cv(
             "per_query": records,
         }
 
+    threshold = _repeat_threshold(root, config)
+    all_cv_ok = all(
+        isinstance(entry["cv_max"], (int, float))
+        and math.isfinite(entry["cv_max"])
+        and entry["cv_max"] <= threshold
+        for entry in by_depth.values()
+    )
     first = by_depth[str(depth_list[0])]
-    threshold = _repeat_threshold(root)
     cv_median = first["cv_median"]
     cv_max = first["cv_max"]
     payload = {
-        "run_id": spec.run_id,
+        "run_id": run_id,
+        "session": session,
         "created_utc": _utc_now(),
         "k": depth_list[0] if len(depth_list) == 1 else None,
         "n_blocks": n_blocks,
         "queries_per_block": n_queries,
         "cv_median": cv_median,
         "cv_max": cv_max,
+        "depths_gated": [int(d) for d in depth_list],
         "mde_approx": round(2 * cv_median, 6) if isinstance(cv_median, (int, float)) else None,
         "threshold": threshold,
-        "passed": bool(
-            isinstance(cv_max, (int, float)) and math.isfinite(cv_max) and cv_max <= threshold
-        ),
+        "passed": bool(all_cv_ok),
         "per_query": first["per_query"],
         "depths": by_depth,
         "all_depths_passed": bool(
@@ -980,6 +1103,6 @@ def run_repeat_cv(
             )
         ),
     }
-    repeat_path = run_dir / "repeat.json"
+    repeat_path = run_dir / (repeat_name or "repeat.json")
     _write_json_atomic(repeat_path, payload)
     return repeat_path

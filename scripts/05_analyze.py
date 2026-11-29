@@ -219,6 +219,31 @@ def main(argv: list[str] | None = None) -> int:
             margin=None if margin_pp is None else float(margin_pp) / 100.0,
         )
         print(f"Prereg SHA-256: {prereg_sha}")
+    elif phase and not is_legacy(phase):
+        # Phase 11 and later are confirmatory under their own frozen prereg, so a
+        # descriptive sweep analysis would be the wrong object and would skip the
+        # provenance check entirely. Verify the protocol and the row first, record
+        # both hashes, and hand off to the phase's own analysis.
+        if not args.allow_partial:
+            _check_complete(root, args.run_id, raw)
+        prereg_sha = _check_prereg_hash(root, args.run_id)
+        row = _registry_row(root, args.run_id) or {}
+        out.mkdir(parents=True, exist_ok=True)
+        preflight = {
+            "schema_version": 1,
+            "run_id": args.run_id,
+            "phase": phase,
+            "prereg_sha256": prereg_sha,
+            "config_sha256": row.get("config_sha256", ""),
+            "status": row.get("status", ""),
+            "n_questions": row.get("n_questions", ""),
+            "k_grid": row.get("k_grid", ""),
+            "next": "block estimand E(k)=sum_b J_b/sum_b C_b; see ROADMAP section 4.10",
+        }
+        path = out / "preflight.json"
+        path.write_text(json.dumps(preflight, indent=2) + "\n", encoding="utf-8")
+        print(f"Prereg SHA-256: {prereg_sha}")
+        print(f"Config SHA-256: {row.get('config_sha256', '')}")
     else:
         path = write_analysis(raw, out, run_id=args.run_id)
     print(f"Analysis: {path}")
