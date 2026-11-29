@@ -41,6 +41,10 @@ def _row(**overrides: object) -> dict[str, object]:
         "model_digest": "sha256:model",
         "raw_csv": "runs/golden_squad_qwen4b_p0/raw.csv",
         "notes": "golden harness check",
+        "hardware_condition": "laptop-rtx3060-6gb",
+        "population": "dev",
+        "started_utc": "",
+        "finished_utc": "",
     }
     row.update(overrides)
     return row

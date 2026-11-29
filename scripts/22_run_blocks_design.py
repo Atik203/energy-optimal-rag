@@ -507,6 +507,10 @@ def main(argv: list[str] | None = None) -> int:
             "model_digest": "unknown",
             "raw_csv": "raw.csv",
             "notes": f"block design: {len(observations)} blocks; saving {saving_note}",
+            "hardware_condition": str(config.get("hardware_condition", "laptop-rtx3060-6gb")),
+            "population": str(config.get("population", "dev")),
+            "started_utc": started,
+            "finished_utc": _utc_now(),
         },
     )
 

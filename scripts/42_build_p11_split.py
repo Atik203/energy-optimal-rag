@@ -112,8 +112,26 @@ def main() -> int:
 
     _write(OUT_FRESH, {"schema_version": 1, **data, "qids": fresh["qids"]})
     _write(OUT_USED, {"schema_version": 1, **consumed})
+    _merge_into_processed(fresh["qids"])
     print(f"wrote {OUT_FRESH.relative_to(ROOT)} and {OUT_USED.relative_to(ROOT)}")
     return 0
+
+
+def _merge_into_processed(qids: list[str]) -> None:
+    """Add the frame to data/processed/squad_splits.json when it exists.
+
+    The processed splits file is git-ignored and is what the loader reads, so a
+    run configured with ``id_split = "p11_fresh"`` needs the list there too.
+    """
+    processed = ROOT / "data" / "processed" / "squad_splits.json"
+    if not processed.is_file():
+        print(f"note: {processed.relative_to(ROOT)} absent; skipped loader merge")
+        return
+    payload = json.loads(processed.read_text(encoding="utf-8"))
+    payload.setdefault("splits", {})["p11_fresh"] = qids
+    payload.setdefault("sha256", {})["p11_fresh"] = digest(qids)
+    _write(processed, payload)
+    print(f"merged p11_fresh into {processed.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

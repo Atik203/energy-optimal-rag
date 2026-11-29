@@ -1,0 +1,68 @@
+# P11 - fresh 5pp confirmatory frame (Phase 11).
+# 5,870 never-used SQuAD dev IDs; block estimator primary; k=0 diagnostic.
+schema_version = 1
+kind = "run"
+run_id = "squad_qwen4b_p11"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "dev"
+n_questions = 5870
+k_grid = [0, 1, 2, 4, 8, 16, 32]
+seed = 20261129
+phase = "P11"
+id_split = "p11_fresh"
+grid_id = "p11_k7"
+hardware_condition = "laptop-rtx3060-6gb"
+population = "dev"
+
+[reader]
+backend = "ollama"
+model = "qwen3.5:4b"
+quantization = "Q4"
+num_ctx = 4096
+num_predict = 24
+temperature = 0.0
+top_k = 1
+seed = 42
+think = false
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+chunking = "word"
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+sampler = "nvml"
+sample_interval_ms = 100
+idle_baseline_s = 60
+block_size = 200
+warmup_queries = 20
+nonce_hex_chars = 10
+cpu_retrieval_proxy_watts = 20.0
+idle_max_cv = 0.05
+post_query_tail_s = 0.3
+
+[measurement]
+repeat_blocks = 3
+repeat_queries_per_block = 20
+repeat_depth = 8
+
+[gates]
+k7_max_cv = 0.15
+
+[scoring]
+primary = "normalized_em"
+secondary = ["lenient_span", "token_f1_ge_0.5"]
+
+[output]
+dir = "runs"
+raw_csv = "raw.csv"
+blocks_json = "blocks.json"
+
+[notes]
+purpose = "Second pre-specified 5pp test on the fresh dev tail; block ratio primary."
+claim_status = "confirmatory-after-prereg-p11-freeze"
+prereg = "prereg-p11-v1"
+power_note = "0.44 at d=-4.30pp; the dev universe caps it there (D-041)."

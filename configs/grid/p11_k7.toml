@@ -1,0 +1,18 @@
+# P11 depth grid: same seven depths and the same 5pp margin as P1.
+schema_version = 1
+kind = "grid"
+grid_id = "p11_k7"
+k_grid = [0, 1, 2, 4, 8, 16, 32]
+n_questions = 5870
+base_run = "squad_qwen4b_p11"
+phase = "P11"
+
+[analysis]
+primary_depth = 4
+reference_depth = 32
+primary_margin_pp = 5.0
+secondary_margin_pp = 2.0
+min_energy_savings_pct = 20.0
+
+[notes]
+purpose = "Fresh-tail repeat of the 7-depth grid; margin and decision rule unchanged from P1."

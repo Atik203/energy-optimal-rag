@@ -283,6 +283,10 @@ def _registry_row(
         "model_digest": model_digest,
         "raw_csv": _relative(raw_path, root),
         "notes": f"{config.get('phase', '')} sweep; split={config.get('id_split', '')}",
+        "hardware_condition": str(config.get("hardware_condition", "laptop-rtx3060-6gb")),
+        "population": str(config.get("population", config.get("dataset", "dev"))),
+        "started_utc": "",
+        "finished_utc": "",
     }
 
 
@@ -611,6 +615,7 @@ def run_block_calibration(
     idle_power_w: float | None = None,
     cooldown_s: float = 0.0,
     gate_depths: Sequence[int] | None = None,
+    questions_per_block: int | None = None,
 ) -> Path:
     """Run back-to-back block calibration and write ``blocks.json``.
 
@@ -631,7 +636,11 @@ def run_block_calibration(
     split_name = str(config.get("id_split", ""))
     split = load_prepared_split(processed_dir, str(config.get("dataset", "squad")), split_name)
     k_grid = [int(k) for k in config["k_grid"]]
-    block_size = int(config.get("energy", {}).get("block_size", 20))
+    block_size = int(
+        questions_per_block
+        if questions_per_block is not None
+        else config.get("energy", {}).get("block_size", 20)
+    )
     interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
     nonce_hex_chars = int(config.get("energy", {}).get("nonce_hex_chars", 10))
     tail_s = float(config.get("energy", {}).get("post_query_tail_s", 0.0))
@@ -814,8 +823,15 @@ def run_repeat_cv(
     sampler_factory: Callable[[int], Any] | None = None,
     idle_power_w: float | None = None,
     cooldown_s: float = 0.0,
+    depths: Sequence[int] | None = None,
 ) -> Path:
-    """Run the 3x20 repeat block at k=8 and write ``repeat.json``."""
+    """Run repeat blocks and write ``repeat.json``.
+
+    ``depths`` selects which depths get a repeat triplet. The default is the
+    single ``repeat_depth`` from the config, which preserves historical
+    behaviour; Phase 11 passes ``(0, 4, 32)`` so repeatability is measured where
+    the fixed overhead (k=0) and the claimed contrast (k=4, 32) live.
+    """
     root = (root or REPO_ROOT).resolve()
     spec = load_run_spec(config_path, root=root)
     config = spec.config
@@ -827,10 +843,14 @@ def run_repeat_cv(
     measurement = config.get("measurement", {})
     n_blocks = int(measurement.get("repeat_blocks", 3))
     n_queries = int(measurement.get("repeat_queries_per_block", 20))
-    depth = int(measurement.get("repeat_depth", 8))
+    default_depth = int(measurement.get("repeat_depth", 8))
+    depth_list = [int(d) for d in (depths if depths is not None else (default_depth,))]
+    if not depth_list:
+        raise ValueError("depths must not be empty")
     k_grid = [int(k) for k in config["k_grid"]]
-    if depth not in k_grid:
-        raise ValueError(f"repeat depth {depth} is not in k_grid")
+    missing = [d for d in depth_list if d not in k_grid]
+    if missing:
+        raise ValueError(f"repeat depths {missing} are not in k_grid")
     if n_blocks <= 0 or n_queries <= 0:
         raise ValueError("repeat block counts must be positive")
     if n_queries > len(split.questions):
@@ -855,68 +875,92 @@ def run_repeat_cv(
 
     index = RetrievalIndex.from_corpus(split.corpus)
     questions = split.questions.head(n_queries)
-    per_query: dict[str, list[float]] = {
-        str(row.qid): [] for row in questions.itertuples(index=False)
-    }
-    for _block in range(n_blocks):
-        if cooldown_s > 0:
-            time.sleep(cooldown_s)
-        for row in questions.itertuples(index=False):
-            qid = str(row.qid)
-            question = str(row.question)
-            retrieved = index.search(qid, question, depth)
-            sampler = sampler_factory(interval_ms)
-            sampler.start()
-            try:
-                result = reader.generate(
-                    question,
-                    [passage.text for passage in retrieved],
-                    make_nonce(nonce_hex_chars),
-                )
-                if tail_s > 0:
-                    time.sleep(tail_s)
-                if result.load_s is not None and result.load_s > 1.0:
-                    raise RuntimeError("model reloaded inside the repeat block")
-            finally:
-                samples = sampler.stop()
-            raw_j, _average, _duration = _integrate(samples, idle_power_w)
-            per_query[qid].append(raw_j)
+    by_depth: dict[str, dict[str, Any]] = {}
 
-    records: list[dict[str, Any]] = []
-    cvs: list[float] = []
-    for qid, values in per_query.items():
-        mean = sum(values) / len(values)
-        if len(values) > 1 and mean > 0:
-            variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
-            sd = math.sqrt(variance)
-            cv = sd / mean
-        else:
-            sd = 0.0
-            cv = 0.0 if mean > 0 else float("inf")
-        cvs.append(cv)
-        records.append(
-            {
-                "question_id": qid,
-                "mean_j": round(mean, 6),
-                "sd_j": round(sd, 6),
-                "cv": round(cv, 6) if math.isfinite(cv) else None,
-            }
-        )
-    cv_median = statistics.median(cvs)
-    cv_max = max(cvs)
+    for depth in depth_list:
+        per_query: dict[str, list[float]] = {
+            str(row.qid): [] for row in questions.itertuples(index=False)
+        }
+        for _block in range(n_blocks):
+            if cooldown_s > 0:
+                time.sleep(cooldown_s)
+            for row in questions.itertuples(index=False):
+                qid = str(row.qid)
+                question = str(row.question)
+                retrieved = index.search(qid, question, depth)
+                sampler = sampler_factory(interval_ms)
+                sampler.start()
+                try:
+                    result = reader.generate(
+                        question,
+                        [passage.text for passage in retrieved],
+                        make_nonce(nonce_hex_chars),
+                    )
+                    if tail_s > 0:
+                        time.sleep(tail_s)
+                    if result.load_s is not None and result.load_s > 1.0:
+                        raise RuntimeError("model reloaded inside the repeat block")
+                finally:
+                    samples = sampler.stop()
+                raw_j, _average, _duration = _integrate(samples, idle_power_w)
+                per_query[qid].append(raw_j)
+
+        records: list[dict[str, Any]] = []
+        cvs: list[float] = []
+        for qid, values in per_query.items():
+            mean = sum(values) / len(values)
+            if len(values) > 1 and mean > 0:
+                variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
+                sd = math.sqrt(variance)
+                cv = sd / mean
+            else:
+                sd = 0.0
+                cv = 0.0 if mean > 0 else float("inf")
+            cvs.append(cv)
+            records.append(
+                {
+                    "question_id": qid,
+                    "mean_j": round(mean, 6),
+                    "sd_j": round(sd, 6),
+                    "cv": round(cv, 6) if math.isfinite(cv) else None,
+                }
+            )
+        by_depth[str(depth)] = {
+            "k": depth,
+            "n_blocks": n_blocks,
+            "queries_per_block": n_queries,
+            "cv_median": round(statistics.median(cvs), 6),
+            "cv_max": round(max(cvs), 6) if math.isfinite(max(cvs)) else None,
+            "per_query": records,
+        }
+
+    first = by_depth[str(depth_list[0])]
     threshold = _repeat_threshold(root)
+    cv_median = first["cv_median"]
+    cv_max = first["cv_max"]
     payload = {
         "run_id": spec.run_id,
         "created_utc": _utc_now(),
-        "k": depth,
+        "k": depth_list[0] if len(depth_list) == 1 else None,
         "n_blocks": n_blocks,
         "queries_per_block": n_queries,
-        "cv_median": round(cv_median, 6),
-        "cv_max": round(cv_max, 6) if math.isfinite(cv_max) else None,
-        "mde_approx": round(2 * cv_median, 6) if math.isfinite(cv_median) else None,
+        "cv_median": cv_median,
+        "cv_max": cv_max,
+        "mde_approx": round(2 * cv_median, 6) if isinstance(cv_median, (int, float)) else None,
         "threshold": threshold,
-        "passed": bool(math.isfinite(cv_max) and cv_max <= threshold),
-        "per_query": records,
+        "passed": bool(
+            isinstance(cv_max, (int, float)) and math.isfinite(cv_max) and cv_max <= threshold
+        ),
+        "per_query": first["per_query"],
+        "depths": by_depth,
+        "all_depths_passed": bool(
+            all(
+                isinstance(entry["cv_max"], (int, float))
+                and math.isfinite(entry["cv_max"])
+                and entry["cv_max"] <= threshold
+                for entry in by_depth.values()
+            )
+        ),
     }
     repeat_path = run_dir / "repeat.json"
     _write_json_atomic(repeat_path, payload)

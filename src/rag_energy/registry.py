@@ -33,6 +33,10 @@ REGISTRY_FIELDS: tuple[str, ...] = (
     "model_digest",
     "raw_csv",
     "notes",
+    "hardware_condition",
+    "population",
+    "started_utc",
+    "finished_utc",
 )
 
 VALID_STATUSES = {"planned", "running", "completed", "aborted", "invalid"}

@@ -1,0 +1,276 @@
+"""45 - Run one measurement session (idle -> sweep -> blocks -> repeats).
+
+One session is one night: its own idle baseline, its own sweep, its own warmed
+blocks and its own repeat triplet, never integrated with another night.
+
+Order is fixed by the frozen protocol: block calibration runs at the sweep's
+thermal state, so the sweep comes first. The idle baseline is taken before
+warm-up, and a second idle reading at the end checks drift.
+
+Gates applied here (prereg-p11-v1):
+  idle pre  CV <= 0.05
+  idle post CV <= 0.05 and |post - pre| / pre < 0.10
+  blocks    all gated depths in [0.8, 1.4]  (k=0 measured, not gated)
+  repeats   max CV <= 0.15 at k=0, 4, 32
+A failed gate writes the ledger with status "aborted" and a reason; the run is
+never edited afterwards.
+
+Usage:
+  python scripts/45_run_session.py --config configs/runs/p11_squad_qwen4b.toml \
+      --night 1 --limit 1957 --cooldown 120
+  python scripts/45_run_session.py --dry-run          # no GPU, 2 questions
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from rag_energy.config import load_toml
+from rag_energy.runner import (
+    _measure_idle,
+    run_block_calibration,
+    run_depth_sweep,
+    run_repeat_cv,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+GATE_DEPTHS = (1, 2, 4, 8, 16, 32)
+REPEAT_DEPTHS = (0, 4, 32)
+IDLE_MAX_CV = 0.05
+IDLE_MAX_DRIFT = 0.10
+REPEAT_MAX_CV = 0.15
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class _DryReader:
+    """Deterministic reader for the no-GPU path.
+
+    A short sleep gives each query a non-empty wall-clock window, because block
+    windows are recorded with ``time.monotonic()``.
+    """
+
+    name = "dry"
+
+    def generate(self, question: str, passages: list[str], nonce: str):
+        from rag_energy.readers.base import ReaderResult
+
+        time.sleep(0.02)
+        return ReaderResult(
+            text="alpha",
+            latency_s=0.02,
+            prompt_tokens=8,
+            output_tokens=1,
+            load_s=0.0,
+            prompt_eval_s=0.001,
+            eval_s=0.001,
+        )
+
+
+class _DrySampler:
+    """Constant-power sampler on the same clock the runner uses."""
+
+    def __init__(self, interval_ms: int) -> None:
+        self.interval_ms = interval_ms
+        self._samples: list[Any] = []
+
+    def start(self) -> None:
+        from rag_energy.energy.nvml_sampler import PowerSample
+
+        step = max(self.interval_ms / 1000.0, 0.002)
+        base = time.monotonic()
+        self._samples = [
+            PowerSample(t_s=base, power_w=30.0),
+            PowerSample(t_s=base + step, power_w=30.0),
+        ]
+
+    def stop(self):
+        return self._samples
+
+
+def _gate_ledger(
+    idle_pre: Any,
+    idle_post: Any,
+    blocks: dict[str, Any],
+    repeat: dict[str, Any],
+) -> list[str]:
+    reasons: list[str] = []
+    if idle_pre.cv > IDLE_MAX_CV:
+        reasons.append(f"idle pre CV {idle_pre.cv:.3f} > {IDLE_MAX_CV}")
+    if idle_post.cv > IDLE_MAX_CV:
+        reasons.append(f"idle post CV {idle_post.cv:.3f} > {IDLE_MAX_CV}")
+    if idle_pre.mean_w > 0:
+        drift = abs(idle_post.mean_w - idle_pre.mean_w) / idle_pre.mean_w
+        if drift >= IDLE_MAX_DRIFT:
+            reasons.append(f"idle drift {drift:.3f} >= {IDLE_MAX_DRIFT}")
+    if not blocks.get("all_passed"):
+        failed = [
+            item["k"]
+            for item in blocks.get("depths", [])
+            if item["k"] in blocks.get("gate_depths", GATE_DEPTHS) and not item["passed"]
+        ]
+        reasons.append(f"calibration failed at k={failed}")
+    for depth, entry in repeat.get("depths", {}).items():
+        cv = entry.get("cv_max")
+        if not isinstance(cv, (int, float)) or cv > REPEAT_MAX_CV:
+            reasons.append(f"repeat CV at k={depth} is {cv} > {REPEAT_MAX_CV}")
+    return reasons
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="configs/runs/squad_qwen4b.toml")
+    parser.add_argument("--night", type=int, default=1)
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--cooldown", type=float, default=0.0)
+    parser.add_argument("--out-root", default=None)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+
+    config_path = Path(args.config)
+    if not config_path.is_absolute():
+        config_path = ROOT / config_path
+    config = load_toml(config_path)
+    run_id = str(config.get("run_id", "session"))
+    out_root = Path(args.out_root) if args.out_root else ROOT / "runs"
+    session_dir = out_root / run_id / "sessions" / f"night-{args.night}"
+    session_dir.mkdir(parents=True, exist_ok=True)
+
+    interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
+    idle_seconds = float(config.get("energy", {}).get("idle_baseline_s", 60))
+    if args.dry_run:
+        idle_seconds = min(idle_seconds, 1.0)
+        sampler_factory: Any = _DrySampler
+        reader: Any = _DryReader()
+        limit = args.limit or 2
+    else:
+        sampler_factory = None
+        reader = None
+        limit = args.limit
+
+    started = _now()
+    idle_pre = _measure_idle(sampler_factory, interval_ms, idle_seconds)
+    if idle_pre.cv > IDLE_MAX_CV:
+        ledger = {
+            "status": "aborted",
+            "stopped_reason": f"idle pre CV {idle_pre.cv:.3f} > {IDLE_MAX_CV}",
+        }
+        _write(session_dir / "session.json", ledger, started, config_path, args, run_id)
+        print(ledger["stopped_reason"])
+        return 1
+
+    # The dry sampler reports a constant power, so idle subtraction would cancel
+    # the integral; the dry path therefore subtracts nothing.
+    sweep_idle = 0.0 if args.dry_run else idle_pre.mean_w
+    sweep = run_depth_sweep(
+        config_path,
+        root=ROOT if not args.dry_run else Path(config_path).parents[2],
+        out_root=out_root,
+        reader=reader,
+        sampler_factory=sampler_factory,
+        idle_power_w=sweep_idle,
+        limit_questions=limit,
+        registry_path=(out_root / "registry.csv") if args.dry_run else None,
+    )
+    blocks = run_block_calibration(
+        config_path,
+        root=ROOT if not args.dry_run else Path(config_path).parents[2],
+        out_root=out_root,
+        reader=reader,
+        sampler_factory=sampler_factory,
+        idle_power_w=sweep_idle,
+        cooldown_s=args.cooldown,
+        gate_depths=GATE_DEPTHS,
+        questions_per_block=None
+        if limit is None
+        else min(
+            int(config.get("energy", {}).get("block_size", 200)),
+            int(limit),
+        ),
+    )
+    repeat = run_repeat_cv(
+        config_path,
+        root=ROOT if not args.dry_run else Path(config_path).parents[2],
+        out_root=out_root,
+        reader=reader,
+        sampler_factory=sampler_factory,
+        idle_power_w=sweep_idle,
+        cooldown_s=args.cooldown,
+        depths=REPEAT_DEPTHS,
+    )
+    idle_post = _measure_idle(sampler_factory, interval_ms, idle_seconds)
+
+    blocks_payload = json.loads(blocks.read_text(encoding="utf-8"))
+    repeat_payload = json.loads(repeat.read_text(encoding="utf-8"))
+    # A dry run validates plumbing, not metrology: the synthetic sampler cannot
+    # reproduce block-vs-sweep factors or repeat CV, so gates are not evaluated.
+    reasons = (
+        [] if args.dry_run else _gate_ledger(idle_pre, idle_post, blocks_payload, repeat_payload)
+    )
+
+    ledger = {
+        "status": "completed" if not reasons else "aborted",
+        "stopped_reason": "; ".join(reasons),
+        "gates_evaluated": not args.dry_run,
+        "idle": {
+            "pre_w": round(idle_pre.mean_w, 4),
+            "pre_cv": round(idle_pre.cv, 4),
+            "post_w": round(idle_post.mean_w, 4),
+            "post_cv": round(idle_post.cv, 4),
+            "drift": round(abs(idle_post.mean_w - idle_pre.mean_w) / idle_pre.mean_w, 4)
+            if idle_pre.mean_w
+            else None,
+        },
+        "sweep": {"path": str(sweep.relative_to(out_root)), "limit": limit},
+        "blocks": {
+            "path": str(blocks.relative_to(out_root)),
+            "all_passed": blocks_payload.get("all_passed"),
+            "gate_depths": blocks_payload.get("gate_depths"),
+        },
+        "repeat": {
+            "path": str(repeat.relative_to(out_root)),
+            "all_depths_passed": repeat_payload.get("all_depths_passed"),
+        },
+    }
+    _write(session_dir / "session.json", ledger, started, config_path, args, run_id)
+    print(json.dumps({"status": ledger["status"], "reason": ledger["stopped_reason"]}))
+    return 0 if ledger["status"] == "completed" else 1
+
+
+def _write(
+    path: Path,
+    ledger: dict[str, Any],
+    started: str,
+    config_path: Path,
+    args: argparse.Namespace,
+    run_id: str,
+) -> None:
+    payload = {
+        "schema_version": 1,
+        "session_id": f"{run_id}-night-{args.night}",
+        "night": args.night,
+        "started_utc": started,
+        "finished_utc": _now(),
+        "dry_run": bool(args.dry_run),
+        "cooldown_s": args.cooldown,
+        "config_path": str(config_path),
+        "config_sha256": _sha256(config_path),
+        **ledger,
+    }
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
