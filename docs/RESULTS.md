@@ -134,9 +134,23 @@ Two attempts were made under `prereg-p11-v1`. Neither supplies a confirmatory ve
   CV 0.336; k=4 repeat CV 0.121 and k=32 0.101 passed.
 
 The two attempts cover 1,957 unique frame IDs; 3,913 remain untouched. No P11 row is pooled into
-P11B. **P11B** is a new study under D-042 with k=0 diagnostic-only for repeats and a locked,
-settled desktop before each idle window. Its prereg is `prereg/prereg-p11b-v1.md`; power remains
-0.44 at d=-4.30pp and no gate threshold or sample size changes.
+P11B. **P11B** was a new study under D-042 with k=0 diagnostic-only for repeats and a manually
+locked, settled desktop before each idle window. Its prereg was `prereg/prereg-p11b-v1.md`;
+power remained 0.44 at d=-4.30pp and no gate threshold or sample size changed.
+
+## P11B - session 1 terminal abort
+
+P11B session 1 (`squad_qwen4b_p11b_n1`) completed 13,699 valid sweep rows over 1,957 questions,
+with zero invalid rows, seven 200-question blocks and repeats at k=0/4/32. All six gated block
+calibration factors passed. The session then aborted on two frozen metrology gates:
+
+- idle drift **0.3055** (required `< 0.10`), despite pre-idle CV 0.0083 and post-idle CV 0.0073;
+- k=4 repeat CV **1.261399** (required `≤ 0.15`); k=32 repeat CV 0.036015 passed.
+
+P11B is closed as `aborted`. Session 2, session 3 and the G11-R analysis were not started. No
+confirmatory accuracy or energy verdict is claimed, and no P11B row is pooled with P1 or P11.
+Any continuation requires a new study tag, new frozen preregistration and owner decision.
+The immutable terminal record is [`P11B_SESSION1_ABORT.md`](P11B_SESSION1_ABORT.md).
 
 ## Claim boundary
 

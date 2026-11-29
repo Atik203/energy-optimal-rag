@@ -14,8 +14,10 @@ Before changing code or analysis, read:
 4. `docs/IMPLEMENTATION_PLAN.md` — the full design.
 5. `docs/MEASUREMENT.md` — how energy is measured.
 6. `prereg/PREREGISTRATION.md` — the analysis intent (frozen 2026-11-15 at
-`prereg-freeze-v1`). For the current confirmatory replication also read
-`prereg/prereg-p11b-v1.md`; P11 is aborted history and must not be reused.
+`prereg-freeze-v1`). `prereg/prereg-p11b-v1.md` is now aborted history: P11B
+session 1 failed idle drift and k=4 repeat gates and the study is closed. P11
+and P11B rows must not be reused; any continuation needs a new study tag,
+preregistration and owner decision.
 
 If a request conflicts with the claim boundary, say so before implementing it. Do not
 silently strengthen a claim, add a "certified" result, or introduce a universal `k*`.
@@ -216,11 +218,15 @@ Two P11 attempts were lost before this rule existed. Do not repeat them.
   and recorded no correctness, so the primary estimand could not be formed.
 - P11 night 1 completed its measurements but aborted: post-idle CV 0.416, idle drift
   0.114, and k=0 repeat CV 0.336. All gated block factors passed.
+- P11B night 1 completed 13,699 valid rows and all gated block factors, then aborted:
+  idle drift 0.3055 and k=4 repeat CV 1.261399. P11B is closed; session 2/3 were
+  not started. See `docs/P11B_SESSION1_ABORT.md`.
 
 Before **any** confirmatory GPU session, all of the following are mandatory:
 
-1. Read `ROADMAP.md` §4.0 and the phase's own prereg. P11B is a new study under
-   D-042; P11's aborted rows are never pooled into it.
+1. Read `ROADMAP.md` §4.0 and the phase's own prereg. P11B is closed as aborted;
+   no P11 or P11B session may be resumed, and no future study may reuse those
+   rows without a new tag, preregistration and owner decision.
 2. Commit the code first. The registry/manifest must name the commit that actually
    produced the data; a dirty tree is not a valid provenance record.
 3. Run `pytest -q`, `ruff check`, `ruff format --check` and

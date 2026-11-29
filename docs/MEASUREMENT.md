@@ -58,7 +58,9 @@ operator locks the workstation manually and attests with `--manual-lock`; the ru
 a lock command. The desktop then settles for 30 s (`--manual-lock --settle-s 30`, A-010/D-043).
 Browser, PDF and video use on the metered laptop is forbidden during a session. The P11 restart failed its post-idle
 gate with CV 0.416 and drift 0.114 while the desktop was active, so this is an operational
-requirement, not a suggestion. P11B keeps the frozen idle limits: CV ≤ 0.05 and drift < 0.10.
+requirement, not a suggestion. P11B kept the frozen idle limits: CV ≤ 0.05 and drift < 0.10.
+Its session 1 passed both idle CVs but aborted on drift 0.3055; the terminal record is
+`docs/P11B_SESSION1_ABORT.md`.
 
 ```
 J_gpu_raw(q) = max(0, trapz(power, time) - idle_power_w * duration_s)
@@ -150,7 +152,9 @@ K7.
 **P11B repeat gate.** k=0, k=4 and k=32 are each measured in triplicate, but only k=4 and k=32
 decide the gate (max per-query CV ≤ 0.15). k=0 is reported as a diagnostic: it sits at the idle
 floor, and the P11 restart's k=0 CV of 0.336 was dominated by baseline noise. This narrowing was
-frozen in `prereg-p11b-v1.md` before new data, not applied retroactively to P11.
+frozen in `prereg-p11b-v1.md` before new data, not applied retroactively to P11. P11B session 1
+passed k=32 (CV 0.036015) but failed k=4 (CV 1.261399), so the study aborted; k=0 remained
+diagnostic-only.
 
 ### 8. Wall-meter cross-check
 

@@ -1,7 +1,7 @@
 # Roadmap — Depth Has a Knee → Q1 Hardening
 
 **Status:** P0–P10 ✅ done except the v0.3.0 DOI publish (Zenodo token HTTP 403, owner action) ·
-**P11 ❌ aborted twice; P11B 📋 frozen, smoke passed / session 1 next (D-042/D-043)** · last updated 2026-11-30 00:41
+**P11 ❌ aborted twice; P11B ❌ session 1 aborted — closed, new study/owner decision required (D-042/D-043)** · last updated 2026-11-30 05:44
 **Horizon:** 6–10 weeks · local RTX 3060 6 GB + optional H200 `1g.18gb` accuracy-only slice · ≤ $47 cash
 **Repository:** https://github.com/Atik203/energy-optimal-rag · **branch model:** `dev` integration → `main` release (PRs only)
 **Paper:** `paper/main.tex` (30 pp, 7 figs, 650 DPI) · DOI `10.5281/zenodo.24352803` · tag `v0.2.1` behind `main`
@@ -116,12 +116,20 @@ blocks and all repeats, then aborted on post-idle CV 0.416, idle drift 0.114 and
 and an operator-locked, settled desktop before each idle window. No accuracy threshold, margin, sample size
 or savings floor changes.
 
+**P11B terminal abort, 2026-11-30.** Session 1 (`squad_qwen4b_p11b_n1`) completed 13,699 valid
+rows over 1,957 questions with zero invalid rows, seven 200-question blocks and repeats at
+k=0/4/32. All six gated calibration factors passed. It aborted on idle drift 0.3055 (limit < 0.10)
+and k=4 repeat CV 1.261399 (limit ≤ 0.15); pre/post idle CVs and k=32 repeat CV passed. P11B is
+closed. Session 2/3 and G11-R analysis were not started. The immutable record is
+`docs/P11B_SESSION1_ABORT.md`; any continuation requires a new study tag, preregistration and
+owner decision.
+
 | Phase | Status | Gate | Note |
 |---|---|---|---|
 | P11 attempt 1 | ❌ aborted | — | stopped pre-block; 3,754 rows / 537 IDs archived |
 | P11 night 1 (`_n1`) | ❌ aborted | G11 | 13,699 valid rows; blocks pass; post-idle and k=0 repeat fail |
-| **P11B — confirmatory replication** | ⏳ smoke passed; session 1 next | **G11-R** | new prereg `ecddab85…`; same 5,870 frame, power 0.44; manual lock A-010 |
-| P1 + P11B combination | 📋 | G11-Rc | needs all three P11B sessions terminal |
+| **P11B — confirmatory replication** | ❌ session 1 aborted; closed | **G11-R** | 13,699 valid rows; blocks pass; idle drift 0.3055 and k=4 repeat CV 1.261399 fail; new study + owner decision required |
+| P1 + P11B combination | ⏸️ | G11-Rc | unavailable: P11B closed abort; no pooled estimate |
 | P12 — train 10,500 + seed ×2 + P2 refix | 📋 | G12 | not started |
 | P13 — dense + long-context | ⏸️ | G13 | needs cloud (accuracy-only) |
 | P14 — same-family energy | ⏸️ | G14 | **needs D-B + D-D ($48)** |
@@ -221,9 +229,10 @@ before confirmatory use.
 
 - **P1 is not demoted.** P1 (n=1,000, `prereg-freeze-v1`, H2) was the first pre-specified
   confirmatory test and returned "not supported". P11 was intended as the second but aborted twice
-  and supplies no verdict. P11B is the current second confirmatory study under D-042. The paper
-  reports P1, the P11 metrology aborts, and P11B, plus the pre-specified P1+P11B combination. The
-  phrase "sole confirmatory claim" is banned.
+  and supplies no verdict. P11B was authorised under D-042 but session 1 also aborted on metrology
+  gates, so no second confirmatory verdict exists. The paper reports P1 and the P11/P11B metrology
+  aborts; the P1+P11B combination is unavailable and must not be reported. The phrase "sole
+  confirmatory claim" is banned.
 - **G11b cannot be a backdoor.** It is a "pre-specified pooled sensitivity", never "the 80%-power
   analysis" (power is a design property, not a verdict). Placement rule: if G11-R does not reject, the
   abstract and conclusion carry that verdict in the accuracy sentence; G11b appears only in the
@@ -252,12 +261,11 @@ pairs**, so dev alone can never reach 80%. Achievable dev power: 5,870 (the enti
 inflation changes this.
 
 - **What is confirmatory.** P1 (n=1,000) was the first pre-specified test and returned "not
-  supported". P11 aborted twice and is reported only as a metrology finding. P11B (5,870 dev,
-  previously measured frame with exposure disclosed) is the current second pre-specified test under
-  `prereg-p11b-v1`; it is not a replacement and P1 is not a "prior". The paper's overall statement is
-  the pre-specified inverse-variance combination of P1+P11B (n=6,870, one test at alpha=0.05, power
-  0.51 at d=-4.30pp). P1-only and P11B-only verdicts are reported as components. "Sole confirmatory
-  claim" is banned.
+  supported". P11 aborted twice and is reported only as a metrology finding. P11B was separately
+  pre-specified under `prereg-p11b-v1`, but session 1 aborted on idle drift and k=4 repeat CV, so
+  P11B supplies no verdict and the pre-specified P1+P11B combination cannot be computed. P1 remains
+  the only confirmatory result; the paper reports the P11/P11B aborts as metrology findings. "Sole
+  confirmatory claim" is banned.
 - **No resize, no inflation, no cap.** Sample-size re-estimation is DELETED (target 16,312 > 5,870
   fixed frame; the 25,000 cap is above the whole split). The 15% pre-inflation is deleted. One
   variance only: context-clustered v̂ from the P11B sample.
@@ -276,7 +284,7 @@ inflation changes this.
 - **Clusters.** The 5,870 frame IDs sit in 2,012 contexts (dev has 2,067), mean ~2.9 questions per
   context, not 806 — 806 is P1's cluster count at m̄=1.24 and cannot estimate ICC. DE = 1 + 2.9ρ;
   pre-specified ρ=0.041 (DE≈1.12) labelled an ASSUMPTION (P1 implies ρ̂≈-0.08). Some frame IDs share
-  a context with P1; no pooled P1+P11B estimate is computed without context clustering.
+  a context with P1; no pooled P1+P11B estimate is computed, because P11B is closed aborted.
 - **G11b is an estimate, not a gate.** Report pooled d with CI, d_dev, d_train and the interaction p;
   no pass/fail string, no threshold. Pooled point = inverse-variance fixed effect; stratified
   variance 1/sum(1/SE_s²) with cluster-robust SE_s; the plain 16,370-question proportion is
@@ -304,9 +312,10 @@ inflation changes this.
 
 ### 4.7 Frozen ML/generality covers (red-team 2026-11-29, pre-data)
 
-- Train contamination kill-gate: if A_train(k=0)−A_dev(k=0) > +3pp or train A(32) exceeds dev A(32)
-  by >10pp, G11b voided, dev-only P11B stands, no pooled claim. Verbatim-recall split
-  (k=0-correct-on-train excluded) as sensitivity.
+- Train contamination kill-gate: the frozen rule was that if A_train(k=0)−A_dev(k=0) > +3pp or
+  train A(32) exceeds dev A(32) by >10pp, G11b would be voided and dev-only P11B would stand.
+  P11B is now closed aborted, so no dev-only P11B result or pooled claim exists. Verbatim-recall
+  split (k=0-correct-on-train excluded) remains a possible P12 sensitivity only.
 - Claim language frozen as Qwen3.5-4B + BM25 + SQuAD everywhere; universal-k* sentences banned from
   abstract/conclusion/claim map. Reader heterogeneity via same-ID interaction test only; G5 rests on
   HotpotQA alone. P13 dense arm: full grid k in {1,2,4,8,32} on 1,000 fresh IDs disjoint from P1
@@ -400,16 +409,20 @@ gate is not re-thresholded. Power was 0.44 at d=-4.30pp; no resize was permitted
 - [ ] Subagent verification of prereg, code and docs (required before GPU).
 - [x] End-to-end GPU smoke with the P11B config and temporary registry: plumbing pass;
       tiny-n metrology aborted as expected (`docs/P11B_SMOKE.md`, `c60d366`).
-- [ ] Session 1: questions 1–1,957 (13,699 rows)
-- [ ] Session 2: questions 1,958–3,914 (13,699 rows)
-- [ ] Session 3: questions 3,915–5,870 (1,956 questions; 13,692 rows)
+- [ ] Session 1: questions 1–1,957 (13,699 rows) — ❌ aborted on idle drift 0.3055
+  and k=4 repeat CV 1.261399; 13,699 valid rows, zero invalid, all gated block factors passed.
+  Terminal evidence: `docs/P11B_SESSION1_ABORT.md`.
+- [ ] Session 2: questions 1,958–3,914 (13,699 rows) — not started; P11B closed.
+- [ ] Session 3: questions 3,915–5,870 (1,956 questions; 13,692 rows) — not started; P11B closed.
 - [ ] Single analysis pass: block ratio, context-clustered bound, segment bootstrap
-  using the exact allowlist `squad_qwen4b_p11b_n1`, `_n2`, `_n3` (never a prefix glob)
+  using the exact allowlist `squad_qwen4b_p11b_n1`, `_n2`, `_n3` (never a prefix glob) —
+  not run; an aborted session cannot supply G11-R.
 - Gate **G11-R**: clustered one-sided bound > −5 pp AND block saving ≥ 20%.
   A non-rejection is reported as "did not clear 5 pp at 44% power; this is not
   evidence that the true loss exceeds 5 pp".
-- Another abort requires a **new study tag and owner decision**. No ledger editing,
-  no gate relaxation, no silent rerun.
+- **P11B is now closed as `aborted`.** Session 2/3 and the single analysis pass were not
+  started. Another attempt requires a **new study tag, new frozen preregistration and owner
+  decision**. No ledger editing, gate relaxation, frame change or silent rerun.
 
 ### 4.11 P12 — Train secondary + robustness (laptop, ~28h)
 
@@ -555,7 +568,7 @@ mismatch. P1 stays frozen under `prereg-freeze-v1` and is reported as the first 
 |---|---|---|---|
 | G11 | P11 | clustered one-sided bound > -5pp AND block saving >= 20% | aborted before a valid session; no claim |
 | **G11-R** | **P11B** | clustered one-sided bound > -5pp AND block saving >= 20% | report negative at 44% power; no claim |
-| G11-Rc | P1+P11B | pre-specified IV combination bound > -5pp | report both components; combination not claimed |
+| G11-Rc | P1+P11B | unavailable: P11B closed abort | no combination; report P1 plus metrology aborts |
 | G11b | P12 | estimate only (no pass/fail); interaction p reported | if p<0.10, no pooled number; side-by-side only |
 | G12 | P12 | train point same sign as dev + seed DiD CI covers 0 | drop train-direction sentence |
 | G13 | P13 | descriptive DiD with CI | drop retriever-generality sentence |

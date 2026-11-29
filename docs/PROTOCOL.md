@@ -8,11 +8,11 @@ This protocol is the operational companion to `docs/MEASUREMENT.md` and
 `prereg/PREREGISTRATION.md`. Where they disagree, the preregistration wins for analysis and
 this document wins for execution.
 
-> **Current confirmatory execution:** P11B, under `prereg/prereg-p11b-v1.md` and D-042.
-> The P1 protocol below remains historical. P11B uses per-session run ids and files; the operator
-> locks the desktop manually and the runner settles it before each idle window (`--manual-lock`,
-> A-010/D-043). P11B measures k=0 repeats but gates only k=4/32.
-> Where this document and the P11B prereg differ, the P11B prereg wins.
+> **Current confirmatory execution:** none. P11B session 1 is terminal `aborted` and the study is
+> closed. The P1 protocol below remains historical. P11B used per-session run ids and files; the
+> operator locked the desktop manually and the runner settled it before each idle window
+> (`--manual-lock`, A-010/D-043). P11B measured k=0 repeats but gated only k=4/32. No session 2,
+> session 3 or G11-R analysis was started. See `docs/P11B_SESSION1_ABORT.md`.
 
 ## 1. Design summary
 

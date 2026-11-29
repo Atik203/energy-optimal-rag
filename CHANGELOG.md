@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   verifies terminal ledger/registry records, exact frame/config/prereg hashes, raw question-depth
   identity, block/repeat/context artefacts, duplicate-launch guards, clean Git state, and the
   CPU-only test/lint/format/config gates before starting session 2 with manual-lock attestation.
+  On the P11B session-1 abort it correctly refused to advance and created no session-2 PID.
 - **P11B confirmatory replication** (2026-11-29): new prereg
   `prereg/prereg-p11b-v1.md`, configs `p11b_squad_qwen4b` / `p11b_k7`, and D-042.
   Same 5,870-question frame and 5 pp margin; k=0 is diagnostic-only for repeats;
@@ -31,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CONTRIBUTING.md` now documents the `dev` -> `main` branch model and the protected `main`.
 
 ### Changed
+- **P11B session 1 closed as aborted** (2026-11-30): 13,699 valid rows, zero invalid,
+  seven blocks and all gated calibration factors completed. Idle drift 0.3055 and k=4 repeat
+  CV 1.261399 failed the frozen gates. Session 2/3 and G11-R analysis were not started; any
+  continuation requires a new study tag, preregistration and owner decision. Details:
+  `docs/P11B_SESSION1_ABORT.md`.
 - **P11 closed as aborted** (2026-11-29): attempt 1 stopped pre-block; the fixed
   restart completed 13,699 valid rows and passed all gated block factors, then
   aborted on post-idle CV/drift and k=0 repeat CV. No P11 verdict is claimed and

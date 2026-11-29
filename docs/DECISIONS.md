@@ -938,3 +938,24 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Impact:** none on frame, n, depths, estimand, margin, savings floor, power,
   gates, or analysis. Session ledgers record the manual attestation. No P11B data
   existed when this was approved.
+
+---
+
+## D-044 - P11B session 1 terminal abort; study closed
+
+- **Status:** recorded, 2026-11-30. No continuation authorised.
+- **Evidence:** `squad_qwen4b_p11b_n1` completed 13,699 valid rows over 1,957
+  questions with zero invalid rows, seven 200-question blocks and repeats at
+  k=0/4/32. All six gated calibration factors passed.
+- **Terminal gates:** idle drift 0.3055 failed `< 0.10`; k=4 repeat CV 1.261399
+  failed `≤ 0.15`. Pre-idle CV 0.0083, post-idle CV 0.0073 and k=32 repeat CV
+  0.036015 passed.
+- **Decision:** P11B is closed as `aborted`. Session 2, session 3 and the G11-R
+  analysis were not started. The handoff guard refused to advance and no
+  session-2 PID exists.
+- **Reporting:** no confirmatory accuracy or energy verdict is claimed. No P11B
+  row is pooled with P1 or P11. The terminal evidence is immutable and recorded
+  in `docs/P11B_SESSION1_ABORT.md`.
+- **Continuation:** requires a new study tag, a new frozen preregistration and an
+  owner decision. No gate, threshold, frame or sample-size relaxation is
+  permitted.
