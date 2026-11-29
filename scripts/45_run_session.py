@@ -140,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--offset", type=int, default=None)
     parser.add_argument("--cooldown", type=float, default=0.0)
     parser.add_argument("--out-root", default=None)
+    parser.add_argument("--registry", default=None, help="registry CSV (default: repo runs/)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
@@ -176,7 +177,13 @@ def main(argv: list[str] | None = None) -> int:
     run_id = f"{run_id}_{session}"
     # One registry for the whole flow: the sweep and the terminal status must
     # write the same file, including when --out-root redirects run artefacts.
-    registry_path = out_root / "registry.csv" if args.dry_run else ROOT / "runs" / "registry.csv"
+    registry_path = (
+        Path(args.registry)
+        if args.registry
+        else out_root / "registry.csv"
+        if args.dry_run
+        else ROOT / "runs" / "registry.csv"
+    )
     session_root = ROOT if not args.dry_run else Path(config_path).parents[2]
     split = load_prepared_split(
         session_root / "data" / "processed",

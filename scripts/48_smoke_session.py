@@ -67,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
                 str(args.cooldown),
                 "--out-root",
                 str(out_root),
+                "--registry",
+                str(out_root / "registry.csv"),
             ],
             cwd=ROOT,
             capture_output=True,
@@ -75,8 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         tail = (completed.stdout or "").strip().splitlines()[-1:] or [""]
         print(f"session exit {completed.returncode}: {tail[0]}")
+        if completed.returncode != 0 and completed.stderr.strip():
+            print(completed.stderr[-1800:])
         if completed.returncode not in (0, 1):
-            print(completed.stderr[-2000:])
             return 1
 
         candidates = list(out_root.glob("*_n1"))
