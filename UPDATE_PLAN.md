@@ -306,8 +306,8 @@ The paid transfer cost is small compared with GPU hours, but it is now included:
 | Qwen3-8B AWQ weights | ~5.7 GB | $9/TB | ~$0.05 |
 | SQuAD/HotpotQA processed data | <1–2 GB | $9/TB | <$0.02 |
 | Upload raw/checkpoints | <1 GB | $9/TB | <$0.01 |
-| **3060 total** | **~20–30 GB** |  | **~$0.18–$0.30** |
-| P14 3080 Ti transfer | ~20–25 GB | $0.133/TB | **<$0.01** |
+| **3060 total** | **~20–30 GB** |  | **~$0.18–$0.27** |
+| P14 3080 Ti transfer | ~20–25 GB | $9/TB | **~$0.18–$0.23** |
 | H200 transfer | ~10–20 GB | institutional | **$0** |
 
 Use a persistent host disk for the whole 3060 campaign so the image and model are downloaded once.
@@ -326,22 +326,23 @@ storage/setup/contingency line.
 | P14 RTX 3080 Ti | **8–10 h × $0.1747 = $1.40–$1.75** |
 | H200 accuracy-only | **$0** |
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
-| **Total** | **~$4.7–$6.6** |
+| **Total** | **~$4.6–$6.6** |
 
-Wall-clock with H200 parallel: **45–70 h**.
+Wall-clock with H200 parallel: **43–70 h**.
 Acceptance outlook: **~87–90%**, conditional.
 
 ### B. Better stability: 10,570 k=4/32 + 5,000 full grid
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary | **30–41 h × $0.0516 = $1.55–$2.12** |
+| RTX 3060 primary | **30.5–41 h × $0.0516 = $1.57–$2.12** |
 | P14 RTX 3080 Ti (8 h cap) | **$1.40** |
 | H200 accuracy-only | **$0** |
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
-| **Total** | **~$5.2–$6.9** |
+| **Total** | **~$5.2–$6.8** |
 
-Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
+Wall-clock: **43–70 h** with the H200 running in parallel; paid 3060 + 3080 Ti time is
+**38.5–49 h**. Acceptance outlook: **~88–91%**, conditional.
 
 ### B.1 Phase-level paid cost, Scenario B
 
@@ -355,7 +356,7 @@ Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
 | **P14 3080 Ti** | **3,980** | **8 h** | **$1.40** |
 | H200 accuracy panel | ~99,820 | 43–70 h | **$0** |
 | Transfer/storage/setup/contingency | — | — | **$2.2–$3.3** |
-| **Total** |  |  | **~$5.2–$6.9** |
+| **Total** |  |  | **~$5.2–$6.8** |
 
 The optional P12e order-seed energy arm is excluded from this base table. There is no host benchmark;
 60500163 is selected directly. P12e runs only if the live quote leaves enough headroom.
@@ -364,17 +365,17 @@ The optional P12e order-seed energy arm is excluded from this base table. There 
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary | **40–53 h × $0.0516 = $2.06–$2.74** |
+| RTX 3060 primary | **40–53 h × $0.0516 = $2.06–$2.73** |
 | P14 RTX 3080 Ti | **$1.40** |
 | H200 accuracy-only | **$0** |
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$5.7–$7.4** |
 
-Wall-clock: **70–95 h**. This is above the soft $5–$7 target.
+Wall-clock: **48–70 h**. This is above the soft $5–$7 target.
 
 ### D. Confirmed hard $8 cap
 
-Use **Scenario B**. Its current planning range is **$5.2–$6.9**, leaving roughly $1.10–$2.80 of
+Use **Scenario B**. Its current planning range is **$5.2–$6.8**, leaving roughly $1.20–$2.80 of
 headroom. Scenario A is the fallback only if B cannot be completed inside the cap. If the live quote
 projects above $8, use the 4-core 3060 fallback or drop the optional P12e arm; do not remove the
 pilot or metrology gates to force a lower number.
@@ -458,7 +459,7 @@ Reuse is allowed only **inside the new study**:
 
 - P1 nested rows are reused by P11 at k=4/32; do not rerun them. Without reuse the design would
   need 56,140 primary rows; with reuse it needs 46,140. The 10,000 avoided rows save approximately
-  **5.1–6.5 h** and **$0.26–$0.34** at the current $0.0516/h 3060 rate.
+  **6.3–8.1 h** and **$0.32–$0.42** at the current $0.0516/h 3060 rate.
 - P2b model outputs are reused for H3; do not rerun the same model/question/depth.
 - NQ corpus/index is built once and reused by every P16 model.
 - Dense embeddings are computed once and reused across dense arms.
@@ -636,7 +637,7 @@ The main Q1 risks are:
 5. **H200 models are accuracy-only.** No energy comparison across models.
 
 **Q1 selection:** **Scenario B** — 5,000-question nested full-grid — is now the selected execution.
-At current offers it plans at **$5.2–$6.9**, inside the hard $8 cap. Scenario A is the budget-safe
+At current offers it plans at **$5.2–$6.8**, inside the hard $8 cap. Scenario A is the budget-safe
 fallback; Scenario C is also close to the cap but uses much more wall-clock.
 
 A realistic editorial outlook is **80–88% with B** and **75–83% with A**, conditional on clean
@@ -653,7 +654,7 @@ execution. This is not a statistical guarantee.
 - P14 on RTX 3080 Ti, clearly labelled a new condition.
 - One 200-question pilot on SQuAD train IDs.
 - 120 s cooldown.
-- Hard paid cap **$8**; current Scenario B estimate **$5.2–$6.9**.
+- Hard paid cap **$8**; current Scenario B estimate **$5.2–$6.8**.
 
 Scenario A remains the budget-safe fallback only if B cannot be completed inside the cap. Do not
 choose between A and B after seeing the primary outcome.
