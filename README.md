@@ -21,7 +21,8 @@ accuracy cost; the saving is large and reproducible.
 for the new paper by a zero-based replacement plan, D-045. Old P0–P16 rows remain immutable
 historical evidence and are excluded from the replacement analysis. The new plan uses the full
 SQuAD dev and train sets, a four-model reader panel, HotpotQA, and NQ-open, with a hard $8 paid
-Vast.ai cap and H200 accuracy-only work. See [`UPDATE_PLAN.md`](UPDATE_PLAN.md) and
+Vast.ai cap and H200 accuracy-only work. The selected execution is Scenario B: 10,570 dev at
+k=4/32 plus a 5,000-question nested full-grid. See [`UPDATE_PLAN.md`](UPDATE_PLAN.md) and
 [`docs/DECISIONS.md`](docs/DECISIONS.md) D-045.
 
 ## What the repository contains

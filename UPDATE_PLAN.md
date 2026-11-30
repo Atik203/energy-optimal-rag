@@ -33,8 +33,8 @@ still required before data.
 - Cloud primary condition: **RTX 3060 12 GB**.
 - P14 condition: **RTX 3080 Ti 12 GB**, same-generation/different-tier, not the old same-family G14.
 - Four-model accuracy-only panel on H200: Llama 3.1 8B, Qwen3-14B, Gemma 4 12B.
-- Execution baseline: **Scenario A**. Q1-preferred variant: **Scenario B**, which remains under the
-  $8 cap; use B if the extra stability is affordable and can be frozen before the primary sweep.
+- Execution selected: **Scenario B** — 10,570 dev at k=4/32 plus a 5,000-question nested full-grid.
+  Scenario A is the fallback only if B cannot be completed inside the $8 cap.
 
 ---
 
@@ -101,8 +101,8 @@ from the H200 panel before the primary analysis.
 | Dataset | Questions | Role |
 |---|---:|---|
 | SQuAD dev | **10,570** | Primary confirmatory sample |
-| Nested SQuAD dev | **1,000** | Full seven-depth pilot/mechanism subset |
-| Nested stability subset | 3,000–5,000 | Optional larger full-grid stability check |
+| Nested SQuAD dev | **5,000** | Selected Scenario B full seven-depth pilot/mechanism subset |
+| Scenario A fallback | 1,000 | Smaller full-grid fallback only if B cannot fit the cap |
 | SQuAD train | **10,500 sample** from 87,599 | P12 train secondary |
 | HotpotQA dev subset | 500 | P2 transport |
 | NQ-open | 1,000 | P16 second corpus |
@@ -112,9 +112,28 @@ from the H200 panel before the primary analysis.
 pre-specified dev subsets. They are not “fresh.” P12 train and P16 NQ are separate populations.
 
 **Power planning:** at the historical paired variance, the 10,570-question dev-only test has about
-**0.64 power** at d = −4.30 pp. The new dev + 10,500 train pooled sensitivity has **21,070 pairs**,
-not the old 16,370, and about **0.86 power** under the same effect/population assumptions. Neither
-is a guarantee.
+**0.64 power** at d = −4.30 pp. The 10,500-question train arm has approximately the same standalone
+power. The new dev + 10,500 train **stratified pooled sensitivity** has **21,070 pairs**, not the old
+16,370, and about **0.86 power** under the same effect/population assumptions. Neither is a
+guarantee.
+
+### Stratified power design
+
+The 0.8-power design is a **pooled sensitivity**, not the dev-only confirmatory test:
+
+- stratum 1: SQuAD dev, 10,570;
+- stratum 2: SQuAD train, 10,500;
+- total: **21,070 pairs**;
+- pre-specified population flag;
+- inverse-variance fixed effect;
+- contamination kill-gate before pooling;
+- heterogeneity test; if p < 0.10, report side-by-side and no pooled number;
+- cannot overturn the dev-only H1/G11-R;
+- no energy claim from train/H200.
+
+Making this pooled estimate the **primary** would require a new preregistration and would change the
+claim from dev-only to dev+train. The current plan keeps H1 dev-only at ~0.64 power, with the
+stratified 21,070 estimate as G11b sensitivity. Scenario B improves stability, not power.
 
 ---
 
@@ -123,7 +142,7 @@ is a guarantee.
 | Phase | Work | Questions | Depths | Rows | Hardware | Paid cost |
 |---|---|---:|---:|---:|---|---:|
 | P0 | Pilot + metrology; SQuAD **train** IDs, disjoint from dev | 200 | 7 | 1,400–1,800 | RTX 3060 | small |
-| **P1** | Nested mechanism pilot; records R×Q | **1,000 dev** | **7** | **7,000** | RTX 3060 | small |
+| **P1** | Nested mechanism pilot; records R×Q | **5,000 dev** | **7** | **35,000** | RTX 3060 | included in 3060 |
 | P2a | HotpotQA transport | 500 | 6 | 3,000 | H200 | $0 |
 | P2b | H200 reader panel: Llama8B, Qwen14B, Gemma12B | 10,570 dev | k=4/32 | 63,420 | H200 | $0 |
 | P3 | Policy | — | — | — | CPU | $0 |
@@ -134,7 +153,7 @@ is a guarantee.
 | P8 | Causal/router + padding energy | ~2,000 accuracy; 600 energy | 2–6 | — | H200 + 3060 | small |
 | P9 | Optional | skip | — | — | CPU | $0 |
 | P10 | Paper draft/artifact | — | — | — | CPU | $0 |
-| **P11** | **Primary confirmatory sweep** | **10,570 dev** | **k=4/32** | **21,140** | RTX 3060 | main |
+| **P11** | **Primary confirmatory sweep** | **10,570 dev** | **k=4/32** | **21,140 total; 11,140 new after P1** | RTX 3060 | main |
 | P11m | P11 metrology blocks/repeats/calibration | — | k=0/4/32 + calibration | ~3,120 | RTX 3060 | small |
 | **P12** | **Train secondary** | **10,500 train** | **k=4/32** | **21,000** | H200 | $0 |
 | P12b | Seed robustness, accuracy-only | 500 IDs × 2 order-seeds | k=4/32 | ~2,000 | H200 | $0 |
@@ -151,18 +170,20 @@ downstream analysis before its source rows exist.
 
 ### Nested P1/P11 rule
 
-The 1,000 P1 questions are **included** in the 10,570 P11 frame. Do not run a separate 1,000-row
-confirmatory study and then rerun the same 1,000 at k=4/32.
+The **5,000** P1 questions are **included** in the 10,570 P11 frame. Do not run a separate
+5,000-row confirmatory study and then rerun the same 5,000 at k=4/32.
 
-- 1,000 nested questions: full seven-depth mechanism grid;
-- remaining 9,570: k=4/32 only;
-- total unique SQuAD primary sweep rows: **7,000 + 19,140 = 26,140**.
+- 5,000 nested questions: full seven-depth mechanism grid;
+- remaining 5,570: k=4/32 only;
+- P11 total k=4/32 rows: 21,140, of which 10,000 are already in P1;
+- new P11-only k=4/32 rows: 11,140;
+- total unique SQuAD primary sweep rows: **35,000 + 11,140 = 46,140**.
 
 P11 metrology rows are additional: warmed blocks, repeats and calibration. They do not count as
 independent sweep questions.
 
-If more stability evidence is required, expand the full-grid subset to 3,000 or 5,000. That adds
-rows but does not duplicate the full k=4/32 sample.
+Scenario A is the fallback: 1,000 nested questions, 7,000 rows, and 26,140 unique primary rows.
+Do not switch between A and B after seeing the primary outcome.
 
 P12 is accuracy-only. The dev+train pooled analysis is G11b: an estimate with CI, no pass/fail
 threshold, and it cannot overturn G11-R. P2/P12 use the primary Qwen3-8B reader; HotpotQA transport
@@ -300,10 +321,11 @@ Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
 
 Wall-clock: **70–95 h**. This is above the soft $5–$7 target.
 
-### D. Hard $5–$6 cap
+### D. Confirmed hard $8 cap
 
-Use scenario A. The 8-hour 3080 Ti variant spans roughly **$4.7–$6.4**, so a hard $5–$6 cap is
-near the upper end and is not guaranteed. Do not remove the pilot or the metrology gates to force it.
+Use **Scenario B**. Its planning range is **$5.40–$7.50**, leaving roughly $0.50–$2.60 of headroom.
+Scenario A is the fallback only if B cannot be completed inside the cap. Do not remove the pilot or
+the metrology gates to force a lower number.
 
 ---
 
@@ -463,25 +485,24 @@ paper because it has:
 The main Q1 risks are:
 
 1. **Dev-only power is about 0.64**, not 0.80. The paper must report this plainly.
-2. **Scenario A has only a 1,000-question full-grid stability subset.** K3/K5 may still look thin.
+2. **Scenario B still uses a 5,000-question full-grid subset**, not all 10,570; K3/K5 remain subset
+   diagnostics.
 3. **The 3080 Ti is not the original same-family 3060 condition.** It must be framed as a
    same-generation/different-tier sensitivity, not a replication.
 4. **Four models are an unbalanced panel**, not a clean factorial. Do not claim universal
    reader-independence.
 5. **H200 models are accuracy-only.** No energy comparison across models.
 
-**Q1 recommendation:** use **Scenario B** (5,000-question nested full-grid) if it can be frozen
-before the primary sweep. It remains under the $8 cap in the planning range and substantially
-strengthens stability. Scenario A is the budget-safe fallback; Scenario C is over the target.
+**Q1 selection:** **Scenario B** — 5,000-question nested full-grid — is now the selected execution.
+It remains under the $8 cap in the planning range and substantially strengthens stability. Scenario
+A is the budget-safe fallback; Scenario C is over the target.
 
 A realistic editorial outlook is **80–88% with B** and **75–83% with A**, conditional on clean
 execution. This is not a statistical guarantee.
 
 ## 15. Recommended choice
 
-**Owner-selected baseline:** Scenario A.
-
-**Q1 recommendation:** Scenario B, if it is frozen before the P11 primary sweep:
+**Selected execution:** Scenario B.
 
 - Qwen3-8B AWQ primary on RTX 3060.
 - 10,570 dev at k=4/32.
@@ -492,5 +513,5 @@ execution. This is not a statistical guarantee.
 - 120 s cooldown.
 - Hard paid cap **$8**; Scenario B estimate **$5.40–$7.50**.
 
-Scenario A remains the budget-safe fallback. Do not choose between A and B after seeing the
-primary outcome; freeze the choice before P11.
+Scenario A remains the budget-safe fallback only if B cannot be completed inside the cap. Do not
+choose between A and B after seeing the primary outcome.

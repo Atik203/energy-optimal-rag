@@ -974,8 +974,9 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   different-tier, not the original 3060 6→12 GB same-family test; it cannot be
   pooled with the 3060 and cannot satisfy the old G14 wording unchanged.
 - **Budget:** hard paid Vast.ai cap **$8.00**; H200 is free-but-shared and
-  accuracy-only. Baseline execution is Scenario A; Scenario B (5,000 nested
-  full-grid) is the Q1-preferred variant if frozen before the primary sweep.
+  accuracy-only. Execution selected is **Scenario B** (5,000 nested full-grid);
+  Scenario A is the fallback only if B cannot be completed inside the cap.
+  Scenario B improves stability, not the dev-only ~0.64 statistical power.
 - **Models:** Qwen3-8B AWQ primary; Llama 3.1 8B, Qwen3-14B and Gemma 4 12B
   accuracy-only on H200. Qwen3.5-9B community AWQ is not the primary.
 - **Hypotheses/gates:** old K3/K5/G1/G2 thresholds are not carried forward. New
