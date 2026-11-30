@@ -38,9 +38,11 @@ still required before data.
 
 ### 1.2 Final execution decisions
 
-- Default primary host: **RTX 3060 12 GB offer 59241170**, $0.0681/h, 4 effective CPU cores.
-- Optional host swap: **58964242**, $0.0809/h, 16 effective CPU cores. Run the 200-question pilot on
-  both; switch only if the 16-core host is at least **15.8% faster** overall. Otherwise stay cheap.
+- Default primary host: **RTX 3060 12 GB offer 62431832**, $0.0867/h, 16 effective CPU cores,
+  31.3 GB CPU RAM, display inactive, reliability 0.9947.
+- Absolute budget fallback: **RTX 3060 12 GB offer 58134447**, $0.0819/h, 4 cores, reliability
+  0.9768. Use only if the reliability discount is acceptable; it is not the default.
+- The old 59241170/58964242 offers are expired and must not be assumed available.
 - Primary model: Qwen3-8B AWQ.
 - H1 remains dev-only (~0.64 power); the 21,070-pair dev+train stratified estimate is G11b
   sensitivity (~0.86), not a confirmatory primary.
@@ -281,8 +283,8 @@ as observed, never re-thresholded.
 
 | Device | Current offer | $/h | VRAM | Reliability | Use |
 |---|---:|---:|---:|---:|---|
-| RTX 3060 12 GB | 59241170 | **$0.0681** | 12 GB | 0.9985 | Primary energy |
-| RTX 3080 Ti 12 GB | 62686897 | **$0.1727** | 12 GB | 0.9960 | P14 secondary energy |
+| RTX 3060 12 GB | 62431832 | **$0.0867** | 12 GB | 0.9947 | Primary energy |
+| RTX 3080 Ti 12 GB | 62344929 | **$0.1747** | 12 GB | 0.9975 | P14 secondary energy |
 | H200 18 GB | university `uiu-h200` | **$0** | 18 GB | shared | Accuracy-only |
 
 The RTX 3080 Ti is **Ampere same-generation, different-tier**, not a same-model RTX 3060 comparison
@@ -301,11 +303,11 @@ changes, ≤200 GB, no energy claim.
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary + P0/P1/P11m/P8 | **20–29 h × $0.0681 = $1.37–$1.98** |
-| P14 RTX 3080 Ti | **8–10 h × $0.1727 = $1.38–$1.73** |
+| RTX 3060 primary + P0/P1/P11m/P8 | **20–29 h × $0.0867 = $1.73–$2.51** |
+| P14 RTX 3080 Ti | **8–10 h × $0.1747 = $1.40–$1.75** |
 | H200 accuracy-only | **$0** |
 | Storage/setup/contingency | **$2–$3** |
-| **Total** | **~$4.75–$6.70** |
+| **Total** | **~$5.13–$7.26** |
 
 Wall-clock with H200 parallel: **45–70 h**.
 Acceptance outlook: **~87–90%**, conditional.
@@ -314,11 +316,11 @@ Acceptance outlook: **~87–90%**, conditional.
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary | **30–41 h × $0.0681 = $2.04–$2.79** |
-| P14 RTX 3080 Ti | **$1.38–$1.73** |
+| RTX 3060 primary | **30–41 h × $0.0867 = $2.60–$3.55** |
+| P14 RTX 3080 Ti (8 h cap) | **$1.40** |
 | H200 accuracy-only | **$0** |
 | Storage/setup/contingency | **$2–$3** |
-| **Total** | **~$5.40–$7.50** |
+| **Total** | **~$6.00–$7.95** |
 
 Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
 
@@ -326,36 +328,38 @@ Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
 
 | Work | Rows | Time | Cost |
 |---|---:|---:|---:|
-| P0 train pilot | 1,400–1,800 | 1–2 h | $0.07–$0.14 |
-| P1 5,000 full-grid | 35,000 | 20–26 h | $1.36–$1.77 |
-| P11 new k=4/32 rows | 11,140 | 7–9 h | $0.48–$0.61 |
-| P11 metrology | 3,120 | 2–3 h | $0.14–$0.20 |
-| P8 padding energy | 600 | 0.5–1 h | $0.03–$0.07 |
-| **P14 3080 Ti** | **3,980** | **8–10 h** | **$1.38–$1.73** |
+| P0 train pilot | 1,400–1,800 | 1–2 h | $0.09–$0.17 |
+| P1 5,000 full-grid | 35,000 | 20–26 h | $1.73–$2.25 |
+| P11 new k=4/32 rows | 11,140 | 7–9 h | $0.61–$0.78 |
+| P11 metrology | 3,120 | 2–3 h | $0.17–$0.26 |
+| P8 padding energy | 600 | 0.5–1 h | $0.04–$0.09 |
+| **P14 3080 Ti** | **3,980** | **8 h** | **$1.40** |
 | H200 accuracy panel | ~99,820 | 43–70 h | **$0** |
 | Storage/setup/contingency | — | — | **$2–$3** |
-| **Total** |  |  | **~$5.4–$7.5** |
+| **Total** |  |  | **~$6.0–$7.95** |
 
-The optional 16-core host benchmark and P12e order-seed energy arm are excluded from this base
-table; each adds only a small amount and still fits under $8 if both are run.
+The optional host benchmark and P12e order-seed energy arm are excluded from this base table.
+At the upper end they can push the total over $8; run them only if the live quote leaves enough
+headroom, otherwise skip them.
 
 ### C. Full seven-depth on all 10,570
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary | **40–53 h × $0.0681 = $2.72–$3.61** |
-| P14 RTX 3080 Ti | **$1.38–$1.73** |
+| RTX 3060 primary | **40–53 h × $0.0867 = $3.47–$4.60** |
+| P14 RTX 3080 Ti | **$1.40** |
 | H200 accuracy-only | **$0** |
 | Storage/setup/contingency | **$2–$3** |
-| **Total** | **~$6.10–$8.30** |
+| **Total** | **~$6.87–$9.00** |
 
 Wall-clock: **70–95 h**. This is above the soft $5–$7 target.
 
 ### D. Confirmed hard $8 cap
 
-Use **Scenario B**. Its planning range is **$5.40–$7.50**, leaving roughly $0.50–$2.60 of headroom.
-Scenario A is the fallback only if B cannot be completed inside the cap. Do not remove the pilot or
-the metrology gates to force a lower number.
+Use **Scenario B**. Its current planning range is **$6.00–$7.95**, leaving little or no headroom at
+the upper end. Scenario A is the fallback only if B cannot be completed inside the cap. If the live
+quote projects above $8, use the 4-core 3060 fallback or drop an optional arm; do not remove the
+pilot or metrology gates to force a lower number.
 
 ---
 
@@ -422,10 +426,10 @@ batch-1 primary.
    immutable-abort rule.
 9. **No H100/4090/5090.** They raise hourly cost more than they reduce this workload’s wall time.
 10. **No A5000** if the 3080 Ti is acceptable; the 3080 Ti is cheaper for the approximately 8-hour arm.
-11. **Optional: benchmark the 4-core cheap 3060 vs the 16-core 3060.** The 16-core offer costs
-    $0.0809/h versus $0.0681/h; it wins only if it reduces total runtime by more than about **15.8%**.
-    If run, this is a separate small benchmark (about 2,800 rows, excluded from analysis), not part
-    of the P0 row count.
+11. **Optional: benchmark the 4-core 3060 fallback vs the 16-core default.** The 16-core offer
+    costs $0.0867/h versus $0.0819/h; it wins only if it reduces total runtime by more than about
+    **5.9%**. If run, this is a separate small benchmark (about 2,800 rows, excluded from analysis),
+    not part of the P0 row count.
 12. **Optional: benchmark vLLM batch 1 vs Ollama** for the primary. Use vLLM only if it is faster and
     passes the same metrology gates; otherwise use Ollama for energy and vLLM only for H200 accuracy.
     This benchmark is also excluded from P0.
@@ -436,7 +440,9 @@ batch-1 primary.
 
 Reuse is allowed only **inside the new study**:
 
-- P1 nested rows are reused by P11 at k=4/32; do not rerun them.
+- P1 nested rows are reused by P11 at k=4/32; do not rerun them. Without reuse the design would
+  need 56,140 primary rows; with reuse it needs 46,140. The 10,000 avoided rows save approximately
+  **5.1–6.5 h** and **$0.44–$0.56** at the current $0.0867/h 3060 rate.
 - P2b model outputs are reused for H3; do not rerun the same model/question/depth.
 - NQ corpus/index is built once and reused by every P16 model.
 - Dense embeddings are computed once and reused across dense arms.
@@ -614,8 +620,8 @@ The main Q1 risks are:
 5. **H200 models are accuracy-only.** No energy comparison across models.
 
 **Q1 selection:** **Scenario B** — 5,000-question nested full-grid — is now the selected execution.
-It remains under the $8 cap in the planning range and substantially strengthens stability. Scenario
-A is the budget-safe fallback; Scenario C is over the target.
+At current offers it plans at **$6.00–$7.95**, very close to the hard $8 cap. Scenario A is the
+budget-safe fallback; Scenario C is over the target.
 
 A realistic editorial outlook is **80–88% with B** and **75–83% with A**, conditional on clean
 execution. This is not a statistical guarantee.
@@ -631,7 +637,7 @@ execution. This is not a statistical guarantee.
 - P14 on RTX 3080 Ti, clearly labelled a new condition.
 - One 200-question pilot on SQuAD train IDs.
 - 120 s cooldown.
-- Hard paid cap **$8**; Scenario B estimate **$5.40–$7.50**.
+- Hard paid cap **$8**; current Scenario B estimate **$6.00–$7.95**.
 
 Scenario A remains the budget-safe fallback only if B cannot be completed inside the cap. Do not
 choose between A and B after seeing the primary outcome.

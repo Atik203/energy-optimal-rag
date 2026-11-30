@@ -979,9 +979,10 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   Scenario B improves stability, not the dev-only ~0.64 statistical power.
 - **Models:** Qwen3-8B AWQ primary; Llama 3.1 8B, Qwen3-14B and Gemma 4 12B
   accuracy-only on H200. Qwen3.5-9B community AWQ is not the primary.
-- **Host:** default RTX 3060 12 GB offer 59241170 at $0.0681/h. The 16-core offer
-  58964242 at $0.0809/h is allowed only if the 200-question pilot shows at least a
-  15.8% overall speedup.
+- **Host:** live 2026-12-01 default is RTX 3060 12 GB offer 62431832 at
+  $0.0867/h, 16 effective CPU cores. Budget fallback is 58134447 at $0.0819/h,
+  4 cores, reliability 0.9768. The expired 59241170/58964242 offers are not
+  assumed. Do not launch if the live quote projects above the $8 cap.
 - **Hypotheses/gates:** old K3/K5/G1/G2 thresholds are not carried forward. New
   H1–H6 and G11-R/G12/G13/G14/G16 are defined in `UPDATE_PLAN.md`. Only G11-R is
   confirmatory; G13/G14/G16 are descriptive.
