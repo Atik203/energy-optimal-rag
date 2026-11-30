@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is superseded for the new paper by `UPDATE_PLAN.md`; old registry rows remain immutable and are
   excluded from the replacement analysis. Hard paid Vast.ai cap $8; Scenario B selected (5,000
   nested full-grid); cloud RTX 3060 12 GB primary, RTX 3080 Ti 12 GB P14, H200 accuracy-only.
+  Recoverable infrastructure failures may use guarded checkpoint resume; metrology/protocol
+  failures abort.
 - **P11B session 1 closed as aborted** (2026-11-30): 13,699 valid rows, zero invalid,
   seven blocks and all gated calibration factors completed. Idle drift 0.3055 and k=4 repeat
   CV 1.261399 failed the frozen gates. Session 2/3 and G11-R analysis were not started; any

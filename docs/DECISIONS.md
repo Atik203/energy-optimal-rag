@@ -982,6 +982,11 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Hypotheses/gates:** old K3/K5/G1/G2 thresholds are not carried forward. New
   H1–H6 and G11-R/G12/G13/G14/G16 are defined in `UPDATE_PLAN.md`. Only G11-R is
   confirmatory; G13/G14/G16 are descriptive.
+- **Resume policy:** recoverable infrastructure failures may resume only with matching
+  config/model/prereg/host, an append-only checkpoint and no duplicate `(question_id,k)` row.
+  Idle, calibration, repeat, stability, provenance or terminal-row failures abort and are never
+  resumed. A session-resume mode and restore tests are prerequisites; the current session script
+  refuses an existing raw CSV.
 - **Prerequisites:** new master preregistration, P12/P16 preregs, D-F NQ-open,
-  H200 environment record, NQ corpus/index hashes and licence, and exact new run
-  IDs are still required before data.
+  H200 environment record, NQ corpus/index hashes and licence, session checkpoint/resume tests,
+  and exact new run IDs are still required before data.

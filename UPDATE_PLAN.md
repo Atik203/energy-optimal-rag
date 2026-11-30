@@ -402,6 +402,82 @@ batch-1 primary.
 13. **Do not rent a second paid host for CPU work.** Data prep, index work, analysis and paper are
     local CPU tasks.
 
+### 11.1 Reuse without rerun
+
+Reuse is allowed only **inside the new study**:
+
+- P1 nested rows are reused by P11 at k=4/32; do not rerun them.
+- P2b model outputs are reused for H3; do not rerun the same model/question/depth.
+- NQ corpus/index is built once and reused by every P16 model.
+- Dense embeddings are computed once and reused across dense arms.
+- Model weights/tokenizer caches stay on one host or H200 cache; do not re-download per phase.
+- H200 model servers may stay loaded across sequential accuracy-only phases.
+- Checkpointed raw rows are reused after a recoverable infrastructure failure only if the resume
+  guards pass.
+
+Reuse is **not** allowed for:
+
+- old P0–P16 registry rows or raw data;
+- a failed/aborted metrology session;
+- a different model revision, quantization, config hash or hardware condition;
+- a 3060 energy timing run with retrieval skipped/cached (that changes the measured system);
+- the P0 pilot rows in the confirmatory analysis.
+
+For accuracy-only H200 work, cached BM25 retrieval IDs may be reused. For the 3060 energy study,
+retrieval must run as measured; caching retrieval changes the CPU proxy/timing and is not allowed
+for the primary.
+
+---
+
+## 11.2 Failure handling and safe resume
+
+No plan can handle every possible failure without risking a false result. The rule is:
+
+> Recoverable infrastructure failure may resume. Metrology, protocol, model or provenance failure
+> must abort.
+
+### Failure matrix
+
+| Failure | Action | Resume? |
+|---|---|---|
+| Host image/model download fails before any row | Recreate/retry host, same study tag | **Yes** |
+| SSH/network drops before first measurement | Reconnect or new host; no rows exist | **Yes** |
+| Process crash / power loss during sweep, same host and persistent disk | Restore checkpoint, verify hashes, resume missing rows | **Yes, guarded** |
+| Disk full / write error | Free space, verify raw CSV and sidecars, resume from last complete row | **Yes, guarded** |
+| Transient Ollama/vLLM 5xx or timeout | Retry that query with a new nonce; record invalid attempts; do not silently duplicate | **Yes, bounded** |
+| Host lost/offline and raw data cannot be recovered | Session is not resumable; report `aborted`; new host is a new condition | **No** |
+| Idle CV/drift, calibration, repeat, session-stability or neighbour-invariance failure | Terminal `aborted`; no threshold or ledger edit | **No** |
+| Model/config/prereg hash mismatch or wrong run ID | Stop immediately; provenance failure | **No** |
+| Duplicate/terminal registry row | Stop; new study tag/owner decision required | **No** |
+| H200 accuracy-only node failure | Restore checkpoint from local copy, resume same model/eval | **Yes** |
+| NQ index missing/incomplete | Rebuild CPU/index from fixed snapshot; verify SHA-256 | **Yes** |
+| Analysis script crash | Rerun from immutable raw data; no GPU needed | **Yes** |
+
+### Checkpoint contract
+
+The runner must be extended before the paid run:
+
+- append-only raw CSV with atomic writes and `fsync` at a fixed interval (for example every 25–50
+  rows);
+- sidecar checkpoint containing last complete `(question_id, k)`, row count, raw CSV SHA-256,
+  config hash, model digest, host ID and git commit;
+- manifest/ledger write before the next block;
+- local/NAS copy of raw + checkpoint + ledger every checkpoint interval, so a lost Vast host does
+  not lose completed data;
+- resume guard rejects if the config, model, prereg, host/device condition or raw hash differs;
+- resume never rewrites a completed `(question_id, k)` row and never duplicates a nonce;
+- a resumed session gets a `resumed` marker and disclosed downtime; post-idle drift still applies.
+
+### Resume limits
+
+The current `run_depth_sweep` has a `resume=True` path, but `scripts/45_run_session.py` currently
+refuses an existing `raw.csv` and creates an immutable terminal ledger. A session-resume mode and
+tests must be added before relying on this. Until then, only pre-measurement host retries are safe.
+
+Confirmatory energy sessions are self-contained. If the GPU host is lost, the same session cannot
+be continued on a different host and called the same hardware condition. Use the salvageable rows
+only as diagnostic evidence, not as a completed session.
+
 ---
 
 ## 12. What is still missing before any paid run
@@ -427,6 +503,9 @@ These are prerequisites, not optional:
 - [ ] D-A retitle decision and P15 verifier-usable release plan, including per-question outputs,
       lock/manifest, one-command repro, cell→artifact→hash map, secret scan and key rotation.
 - [ ] Confirm exact vLLM/model revisions and quant formats.
+- [ ] Implement and test session checkpoint/resume: atomic raw append, checkpoint sidecar, SHA-256,
+      last `(question_id,k)`, host ID, config/model/prereg match, no duplicate nonce.
+- [ ] Implement local/NAS checkpoint copy and restore drill on a temporary registry.
 - [ ] Confirm 200-question pilot and 120 s cooldown.
 - [ ] Registry/manifest rows will use new exact run IDs only; no old-row reuse and no prefix glob
       that can match an aborted run.
