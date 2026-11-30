@@ -36,6 +36,19 @@ still required before data.
 - Execution selected: **Scenario B** — 10,570 dev at k=4/32 plus a 5,000-question nested full-grid.
   Scenario A is the fallback only if B cannot be completed inside the $8 cap.
 
+### 1.2 Final execution decisions
+
+- Default primary host: **RTX 3060 12 GB offer 59241170**, $0.0681/h, 4 effective CPU cores.
+- Optional host swap: **58964242**, $0.0809/h, 16 effective CPU cores. Run the 200-question pilot on
+  both; switch only if the 16-core host is at least **15.8% faster** overall. Otherwise stay cheap.
+- Primary model: Qwen3-8B AWQ.
+- H1 remains dev-only (~0.64 power); the 21,070-pair dev+train stratified estimate is G11b
+  sensitivity (~0.86), not a confirmatory primary.
+- P14: RTX 3080 Ti 12 GB, same-generation/different-tier, 120 s cooldown.
+- H200: four-model accuracy panel; no energy claim.
+- No spot market, H100, RTX 4090/5090, or A5000 for the paid primary.
+- Guarded checkpoint/resume must be implemented and tested before the paid session.
+
 ---
 
 ## 2. Claim boundary and relationship to the old paper
@@ -186,8 +199,8 @@ Scenario A is the fallback: 1,000 nested questions, 7,000 rows, and 26,140 uniqu
 Do not switch between A and B after seeing the primary outcome.
 
 P12 is accuracy-only. The dev+train pooled analysis is G11b: an estimate with CI, no pass/fail
-threshold, and it cannot overturn G11-R. P2/P12 use the primary Qwen3-8B reader; HotpotQA transport
-uses that reader unless a new prereg names a different one.
+threshold, and it cannot overturn G11-R. P2a HotpotQA and P12 use the primary Qwen3-8B reader; P2b is
+the separate Llama8B/Qwen14B/Gemma12B accuracy-only panel.
 
 P12 contamination kill-gate: if `A_train(k=0) − A_dev(k=0) > +3 pp` or train `A(32)` exceeds dev
 `A(32)` by more than `+10 pp`, G11b is void and no pooled claim is reported. P12d provides the train
@@ -308,6 +321,23 @@ Acceptance outlook: **~87–90%**, conditional.
 | **Total** | **~$5.40–$7.50** |
 
 Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
+
+### B.1 Phase-level paid cost, Scenario B
+
+| Work | Rows | Time | Cost |
+|---|---:|---:|---:|
+| P0 train pilot | 1,400–1,800 | 1–2 h | $0.07–$0.14 |
+| P1 5,000 full-grid | 35,000 | 20–26 h | $1.36–$1.77 |
+| P11 new k=4/32 rows | 11,140 | 7–9 h | $0.48–$0.61 |
+| P11 metrology | 3,120 | 2–3 h | $0.14–$0.20 |
+| P8 padding energy | 600 | 0.5–1 h | $0.03–$0.07 |
+| **P14 3080 Ti** | **3,980** | **8–10 h** | **$1.38–$1.73** |
+| H200 accuracy panel | ~99,820 | 43–70 h | **$0** |
+| Storage/setup/contingency | — | — | **$2–$3** |
+| **Total** |  |  | **~$5.4–$7.5** |
+
+The optional 16-core host benchmark and P12e order-seed energy arm are excluded from this base
+table; each adds only a small amount and still fits under $8 if both are run.
 
 ### C. Full seven-depth on all 10,570
 
@@ -452,6 +482,17 @@ No plan can handle every possible failure without risking a false result. The ru
 | H200 accuracy-only node failure | Restore checkpoint from local copy, resume same model/eval | **Yes** |
 | NQ index missing/incomplete | Rebuild CPU/index from fixed snapshot; verify SHA-256 | **Yes** |
 | Analysis script crash | Rerun from immutable raw data; no GPU needed | **Yes** |
+
+### Retry budget and stop rules
+
+- Transient inference/network error: at most **3 attempts** per query with a new nonce. In the
+  energy study, a still-invalid row aborts the session; in accuracy-only H200 work, it is recorded
+  and reported.
+- Host/setup failure: at most **3 host attempts** before selecting another offer; no infinite retry.
+- Energy host lost: **do not** resume on a different host; abort the session.
+- Accuracy-only H200 job: resume from checkpoint on the same model/eval; no energy claim.
+- Metrology, calibration, repeat, stability, provenance or terminal-row failure: **zero retries**.
+- Every retry/attempt is logged in the session ledger; no silent duplication.
 
 ### Checkpoint contract
 
