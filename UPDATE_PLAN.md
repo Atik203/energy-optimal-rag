@@ -1,12 +1,14 @@
 # UPDATE_PLAN — zero-based Phase 1–16 replan
 
-**Status:** planning document, 2026-12-01. Not a preregistration, not a result, and not a claim.
-**Purpose:** define a complete Phase 1–16 experiment from a zero-data starting point, keep the paid
-Vast.ai cost near **$5–$7**, and use the free-but-shared H200 18 GB slice for accuracy-only work.
+**Status:** owner-confirmed replacement plan, 2026-12-01. Hard Vast.ai cap **$8**. Not a
+preregistration, not a result, and not a claim.
+**Purpose:** define a complete Phase 1–16 experiment from a zero-data starting point, keep paid
+Vast.ai cost at or below **$8**, and use the free-but-shared H200 18 GB slice for accuracy-only work.
 
-This is a **replacement study**, not an amendment to the historical laptop study. It changes the
-primary hardware condition from laptop RTX 3060 6 GB to Vast RTX 3060 12 GB. That is a new claim
-sentence and requires an explicit owner decision and a new frozen preregistration before data.
+This is a **replacement study**, confirmed under D-045. The old laptop study is removed from the
+new paper/analysis, but its registry rows remain immutable historical records. The primary hardware
+condition changes from laptop RTX 3060 6 GB to Vast RTX 3060 12 GB. A new frozen preregistration is
+still required before data.
 
 ---
 
@@ -21,6 +23,18 @@ sentence and requires an explicit owner decision and a new frozen preregistratio
 - H200 is a shared `1g.18gb` slice, free but not dedicated. One job at a time.
 - Paid cloud is the only cash cost. Local CPU handles data preparation, analysis, figures and paper.
 - All Vast.ai prices are estimates checked 2026-11-30/12-01; they are not reservations.
+
+## 1.1 Owner-confirmed decisions (D-045)
+
+- Replacement study confirmed; old paper claim removed from the new paper.
+- Old registry rows are **superseded, not deleted**; they remain immutable and are excluded from the
+  new analysis.
+- Hard paid Vast.ai cap: **$8.00**. H200 is free-but-shared.
+- Cloud primary condition: **RTX 3060 12 GB**.
+- P14 condition: **RTX 3080 Ti 12 GB**, same-generation/different-tier, not the old same-family G14.
+- Four-model accuracy-only panel on H200: Llama 3.1 8B, Qwen3-14B, Gemma 4 12B.
+- Execution baseline: **Scenario A**. Q1-preferred variant: **Scenario B**, which remains under the
+  $8 cap; use B if the extra stability is affordable and can be frozen before the primary sweep.
 
 ---
 
@@ -187,6 +201,21 @@ sufficient; the analysis must explicitly estimate:
 - net accuracy difference.
 
 This is the paper’s mechanism claim and must be in P4, not only described as “mechanism pilot.”
+
+### Hypotheses for the replacement paper
+
+| ID | Hypothesis | Role |
+|---|---|---|
+| **H1** | Qwen3-8B at k=4 is non-inferior to k=32 at 5 pp with ≥20% block saving | **Confirmatory** |
+| H2 | The R×Q decomposition explains the sign and heterogeneity of the depth effect | Mechanism, confirmatory-adjacent descriptive |
+| H3 | The accuracy contrast and saving are reader-conditional across Qwen8, Llama8, Qwen14 and Gemma12 | Secondary, descriptive |
+| H4 | SQuAD train direction agrees with dev; pooled G11b is a sensitivity, not a confirmatory test | Secondary |
+| H5 | NQ-open reproduces the knee shape or yields pre-frozen heterogeneity | Secondary, descriptive |
+| H6 | RTX 3080 Ti saving has the same sign and does not reverse accuracy | Secondary hardware sensitivity |
+
+Only H1/G11-R is confirmatory. H2–H6 cannot overturn it. The old K3/K5/G1/G2 thresholds are not
+carried into this study; K3/K5 may be reported only as stability diagnostics on the nested full-grid
+sample.
 
 ---
 
@@ -357,11 +386,10 @@ batch-1 primary.
 
 These are prerequisites, not optional:
 
-- [ ] Owner authorises the cloud primary condition (RTX 3060 12 GB), not only P14.
-- [ ] Owner authorises the RTX 3080 Ti P14 condition, or P14 is cancelled/changed to a second 3060.
-- [ ] Owner accepts new-study tags (D-E or successor) and states whether this is a replacement paper
-      or a separate study.
-- [ ] Owner sets the cash cap. Target $5–$7; hard ceiling must be explicit.
+- [x] Owner authorises the cloud primary condition (RTX 3060 12 GB), not only P14 — D-045.
+- [x] Owner authorises the RTX 3080 Ti P14 condition — D-045, separate hardware condition.
+- [x] Owner accepts the replacement-study decision and removes the old paper claim — D-045.
+- [x] Owner sets the hard paid Vast.ai cap at **$8.00** — D-045.
 - [ ] New master preregistration and phase tags before data. Existing P1/P11/P11B preregistrations
       are historical.
 - [ ] P12 prereg: 10,500 train, 1,000 train k=0, seed robustness, contamination kill-gate,
@@ -418,18 +446,51 @@ arithmetic consequence of consumed IDs. The new plan starts from the full 10,570
 
 ---
 
-## 14. Recommended choice
+## 14. Q1 assessment
 
-Run **scenario A** first:
+**Q1-viable, not guaranteed.** The replacement is materially stronger than the old 1,000-question
+paper because it has:
+
+- a full 10,570-question dev primary;
+- a 10,500-question train secondary and 21,070-pair pooled sensitivity;
+- a four-model reader panel;
+- a second corpus (NQ-open);
+- dense-retrieval and long-context checks;
+- an R×Q mechanism analysis;
+- a separate hardware-tier sensitivity;
+- explicit metrology gates and immutable abort rules.
+
+The main Q1 risks are:
+
+1. **Dev-only power is about 0.64**, not 0.80. The paper must report this plainly.
+2. **Scenario A has only a 1,000-question full-grid stability subset.** K3/K5 may still look thin.
+3. **The 3080 Ti is not the original same-family 3060 condition.** It must be framed as a
+   same-generation/different-tier sensitivity, not a replication.
+4. **Four models are an unbalanced panel**, not a clean factorial. Do not claim universal
+   reader-independence.
+5. **H200 models are accuracy-only.** No energy comparison across models.
+
+**Q1 recommendation:** use **Scenario B** (5,000-question nested full-grid) if it can be frozen
+before the primary sweep. It remains under the $8 cap in the planning range and substantially
+strengthens stability. Scenario A is the budget-safe fallback; Scenario C is over the target.
+
+A realistic editorial outlook is **80–88% with B** and **75–83% with A**, conditional on clean
+execution. This is not a statistical guarantee.
+
+## 15. Recommended choice
+
+**Owner-selected baseline:** Scenario A.
+
+**Q1 recommendation:** Scenario B, if it is frozen before the P11 primary sweep:
 
 - Qwen3-8B AWQ primary on RTX 3060.
 - 10,570 dev at k=4/32.
-- 1,000 nested at seven depths.
+- **5,000 nested at seven depths**, not 1,000.
 - P2/P12/P13/P16 and three secondary models on H200.
 - P14 on RTX 3080 Ti, clearly labelled a new condition.
 - One 200-question pilot on SQuAD train IDs.
 - 120 s cooldown.
-- Target cost **$5–$7**, wall-clock **45–70 h**.
+- Hard paid cap **$8**; Scenario B estimate **$5.40–$7.50**.
 
-If the 1,000-question stability result is too unstable, expand the nested full-grid set to 3,000
-or 5,000 before touching the confirmatory sample. Do not expand after seeing the primary outcome.
+Scenario A remains the budget-safe fallback. Do not choose between A and B after seeing the
+primary outcome; freeze the choice before P11.

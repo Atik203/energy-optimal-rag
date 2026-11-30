@@ -959,3 +959,28 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Continuation:** requires a new study tag, a new frozen preregistration and an
   owner decision. No gate, threshold, frame or sample-size relaxation is
   permitted.
+
+---
+
+## D-045 - Zero-based replacement study confirmed; hard $8 cloud cap
+
+- **Status:** accepted, 2026-12-01.
+- **Decision:** replace the historical laptop study with a zero-based Phase 1–16
+  study. The old paper claim is removed from the new paper; old registry rows are
+  superseded and remain immutable historical evidence, not reusable inputs.
+- **Primary condition:** Vast.ai RTX 3060 12 GB. This is a new hardware and claim
+  condition, not the old laptop 6 GB condition.
+- **Secondary condition:** RTX 3080 Ti 12 GB for P14. It is same-generation,
+  different-tier, not the original 3060 6→12 GB same-family test; it cannot be
+  pooled with the 3060 and cannot satisfy the old G14 wording unchanged.
+- **Budget:** hard paid Vast.ai cap **$8.00**; H200 is free-but-shared and
+  accuracy-only. Baseline execution is Scenario A; Scenario B (5,000 nested
+  full-grid) is the Q1-preferred variant if frozen before the primary sweep.
+- **Models:** Qwen3-8B AWQ primary; Llama 3.1 8B, Qwen3-14B and Gemma 4 12B
+  accuracy-only on H200. Qwen3.5-9B community AWQ is not the primary.
+- **Hypotheses/gates:** old K3/K5/G1/G2 thresholds are not carried forward. New
+  H1–H6 and G11-R/G12/G13/G14/G16 are defined in `UPDATE_PLAN.md`. Only G11-R is
+  confirmatory; G13/G14/G16 are descriptive.
+- **Prerequisites:** new master preregistration, P12/P16 preregs, D-F NQ-open,
+  H200 environment record, NQ corpus/index hashes and licence, and exact new run
+  IDs are still required before data.

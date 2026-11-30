@@ -12,6 +12,10 @@
 **This file is the plan of record.** §3 compresses Phases 0–10. §4 carries Phases 11–16 in full, with a
 tick per item. §10 says how to keep the ticks honest.
 
+> **Replacement notice (2026-12-01, D-045):** the historical laptop programme below is superseded
+> for the new paper by the zero-based plan in [`UPDATE_PLAN.md`](UPDATE_PLAN.md). Old P0–P16 registry
+> rows remain immutable historical evidence and are excluded from the replacement analysis.
+
 ---
 
 ## 1. Completed work (compressed — do not redo)

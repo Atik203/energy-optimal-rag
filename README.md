@@ -17,12 +17,12 @@ though the same contrast saves **58.17%** of GPU energy per correct answer on th
 estimator and **65.25%** on the block estimator that supersedes it. Depth reduction has a real
 accuracy cost; the saving is large and reproducible.
 
-**Current programme status (2026-11-30):** P1 remains the first pre-specified negative. P11 was
-aborted twice for protocol/metrology reasons. **P11B session 1 is now also terminal `aborted`:**
-13,699 valid rows and all gated block factors completed, but idle drift `0.3055` and k=4 repeat
-CV `1.261399` failed their frozen gates. P11B is closed; session 2/3 and G11-R analysis were not
-started. Any continuation requires a new study tag, frozen preregistration and owner decision.
-Details: [`docs/P11B_SESSION1_ABORT.md`](docs/P11B_SESSION1_ABORT.md) and [`ROADMAP.md`](ROADMAP.md) §4.
+**Current programme status (2026-12-01):** the historical laptop study is closed and superseded
+for the new paper by a zero-based replacement plan, D-045. Old P0–P16 rows remain immutable
+historical evidence and are excluded from the replacement analysis. The new plan uses the full
+SQuAD dev and train sets, a four-model reader panel, HotpotQA, and NQ-open, with a hard $8 paid
+Vast.ai cap and H200 accuracy-only work. See [`UPDATE_PLAN.md`](UPDATE_PLAN.md) and
+[`docs/DECISIONS.md`](docs/DECISIONS.md) D-045.
 
 ## What the repository contains
 
