@@ -38,11 +38,12 @@ still required before data.
 
 ### 1.2 Final execution decisions
 
-- Default primary host: **RTX 3060 12 GB offer 62431832**, $0.0867/h, 16 effective CPU cores,
-  31.3 GB CPU RAM, display inactive, reliability 0.9947.
-- Absolute budget fallback: **RTX 3060 12 GB offer 58134447**, $0.0819/h, 4 cores, reliability
-  0.9768. Use only if the reliability discount is acceptable; it is not the default.
-- The old 59241170/58964242 offers are expired and must not be assumed available.
+- Default primary host: **RTX 3060 12 GB offer 60500163**, **$0.0516/h**, 12 effective CPU cores,
+  31.3 GB CPU RAM, 758 GB disk, display inactive, reliability 0.9903, internet $9/TB.
+- Budget fallback: **59241170**, $0.0681/h, 4 cores, only 27 GB disk; do not use if the
+  image/model cache does not fit.
+- Host benchmark removed: use 60500163 directly. Its 12 cores satisfy the ≥8-core requirement and
+  it is materially cheaper than the 16-core alternatives.
 - Primary model: Qwen3-8B AWQ.
 - H1 remains dev-only (~0.64 power); the 21,070-pair dev+train stratified estimate is G11b
   sensitivity (~0.86), not a confirmatory primary.
@@ -283,7 +284,7 @@ as observed, never re-thresholded.
 
 | Device | Current offer | $/h | VRAM | Reliability | Use |
 |---|---:|---:|---:|---:|---|
-| RTX 3060 12 GB | 62431832 | **$0.0867** | 12 GB | 0.9947 | Primary energy |
+| RTX 3060 12 GB | 60500163 | **$0.0516** | 12 GB | 0.9903 | Primary energy |
 | RTX 3080 Ti 12 GB | 62344929 | **$0.1747** | 12 GB | 0.9975 | P14 secondary energy |
 | H200 18 GB | university `uiu-h200` | **$0** | 18 GB | shared | Accuracy-only |
 
@@ -295,6 +296,24 @@ P14.
 H200 restrictions: one job, `tmux`/`screen`, stop idle jobs, project space only, no sudo or driver
 changes, ≤200 GB, no energy claim.
 
+### 7.1 Download/upload cost
+
+The paid transfer cost is small compared with GPU hours, but it is now included:
+
+| Transfer | Size | Rate | Cost |
+|---|---:|---:|---:|
+| vLLM/Ollama image | ~12–20 GB | $9/TB | $0.11–$0.18 |
+| Qwen3-8B AWQ weights | ~5.7 GB | $9/TB | ~$0.05 |
+| SQuAD/HotpotQA processed data | <1–2 GB | $9/TB | <$0.02 |
+| Upload raw/checkpoints | <1 GB | $9/TB | <$0.01 |
+| **3060 total** | **~20–30 GB** |  | **~$0.18–$0.30** |
+| P14 3080 Ti transfer | ~20–25 GB | $0.133/TB | **<$0.01** |
+| H200 transfer | ~10–20 GB | institutional | **$0** |
+
+Use a persistent host disk for the whole 3060 campaign so the image and model are downloaded once.
+Do not re-download per phase. The cost table below includes this transfer allowance in the
+storage/setup/contingency line.
+
 ---
 
 ## 8. Cost scenarios
@@ -303,11 +322,11 @@ changes, ≤200 GB, no energy claim.
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary + P0/P1/P11m/P8 | **20–29 h × $0.0867 = $1.73–$2.51** |
+| RTX 3060 primary + P0/P1/P11m/P8 | **20–29 h × $0.0516 = $1.03–$1.50** |
 | P14 RTX 3080 Ti | **8–10 h × $0.1747 = $1.40–$1.75** |
 | H200 accuracy-only | **$0** |
-| Storage/setup/contingency | **$2–$3** |
-| **Total** | **~$5.13–$7.26** |
+| Transfer/storage/setup/contingency | **$2.2–$3.3** |
+| **Total** | **~$4.7–$6.6** |
 
 Wall-clock with H200 parallel: **45–70 h**.
 Acceptance outlook: **~87–90%**, conditional.
@@ -316,11 +335,11 @@ Acceptance outlook: **~87–90%**, conditional.
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary | **30–41 h × $0.0867 = $2.60–$3.55** |
+| RTX 3060 primary | **30–41 h × $0.0516 = $1.55–$2.12** |
 | P14 RTX 3080 Ti (8 h cap) | **$1.40** |
 | H200 accuracy-only | **$0** |
-| Storage/setup/contingency | **$2–$3** |
-| **Total** | **~$6.00–$7.95** |
+| Transfer/storage/setup/contingency | **$2.2–$3.3** |
+| **Total** | **~$5.2–$6.9** |
 
 Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
 
@@ -328,37 +347,36 @@ Wall-clock: **55–80 h**. Acceptance outlook: **~88–91%**, conditional.
 
 | Work | Rows | Time | Cost |
 |---|---:|---:|---:|
-| P0 train pilot | 1,400–1,800 | 1–2 h | $0.09–$0.17 |
-| P1 5,000 full-grid | 35,000 | 20–26 h | $1.73–$2.25 |
-| P11 new k=4/32 rows | 11,140 | 7–9 h | $0.61–$0.78 |
-| P11 metrology | 3,120 | 2–3 h | $0.17–$0.26 |
-| P8 padding energy | 600 | 0.5–1 h | $0.04–$0.09 |
+| P0 train pilot | 1,400–1,800 | 1–2 h | $0.05–$0.10 |
+| P1 5,000 full-grid | 35,000 | 20–26 h | $1.03–$1.34 |
+| P11 new k=4/32 rows | 11,140 | 7–9 h | $0.36–$0.46 |
+| P11 metrology | 3,120 | 2–3 h | $0.10–$0.15 |
+| P8 padding energy | 600 | 0.5–1 h | $0.03–$0.05 |
 | **P14 3080 Ti** | **3,980** | **8 h** | **$1.40** |
 | H200 accuracy panel | ~99,820 | 43–70 h | **$0** |
-| Storage/setup/contingency | — | — | **$2–$3** |
-| **Total** |  |  | **~$6.0–$7.95** |
+| Transfer/storage/setup/contingency | — | — | **$2.2–$3.3** |
+| **Total** |  |  | **~$5.2–$6.9** |
 
-The optional host benchmark and P12e order-seed energy arm are excluded from this base table.
-At the upper end they can push the total over $8; run them only if the live quote leaves enough
-headroom, otherwise skip them.
+The optional P12e order-seed energy arm is excluded from this base table. There is no host benchmark;
+60500163 is selected directly. P12e runs only if the live quote leaves enough headroom.
 
 ### C. Full seven-depth on all 10,570
 
 | Item | Estimate |
 |---|---:|
-| RTX 3060 primary | **40–53 h × $0.0867 = $3.47–$4.60** |
+| RTX 3060 primary | **40–53 h × $0.0516 = $2.06–$2.74** |
 | P14 RTX 3080 Ti | **$1.40** |
 | H200 accuracy-only | **$0** |
-| Storage/setup/contingency | **$2–$3** |
-| **Total** | **~$6.87–$9.00** |
+| Transfer/storage/setup/contingency | **$2.2–$3.3** |
+| **Total** | **~$5.7–$7.4** |
 
 Wall-clock: **70–95 h**. This is above the soft $5–$7 target.
 
 ### D. Confirmed hard $8 cap
 
-Use **Scenario B**. Its current planning range is **$6.00–$7.95**, leaving little or no headroom at
-the upper end. Scenario A is the fallback only if B cannot be completed inside the cap. If the live
-quote projects above $8, use the 4-core 3060 fallback or drop an optional arm; do not remove the
+Use **Scenario B**. Its current planning range is **$5.2–$6.9**, leaving roughly $1.10–$2.80 of
+headroom. Scenario A is the fallback only if B cannot be completed inside the cap. If the live quote
+projects above $8, use the 4-core 3060 fallback or drop the optional P12e arm; do not remove the
 pilot or metrology gates to force a lower number.
 
 ---
@@ -426,13 +444,11 @@ batch-1 primary.
    immutable-abort rule.
 9. **No H100/4090/5090.** They raise hourly cost more than they reduce this workload’s wall time.
 10. **No A5000** if the 3080 Ti is acceptable; the 3080 Ti is cheaper for the approximately 8-hour arm.
-11. **Optional: benchmark the 4-core 3060 fallback vs the 16-core default.** The 16-core offer
-    costs $0.0867/h versus $0.0819/h; it wins only if it reduces total runtime by more than about
-    **5.9%**. If run, this is a separate small benchmark (about 2,800 rows, excluded from analysis),
-    not part of the P0 row count.
+11. **No host benchmark is needed.** Use 60500163 directly: 12 cores, 758 GB disk, display inactive,
+    $0.0516/h. The 4-core 59241170 is only a fallback for disk/price reasons.
 12. **Optional: benchmark vLLM batch 1 vs Ollama** for the primary. Use vLLM only if it is faster and
     passes the same metrology gates; otherwise use Ollama for energy and vLLM only for H200 accuracy.
-    This benchmark is also excluded from P0.
+    This benchmark is excluded from P0 and is not a host comparison.
 13. **Do not rent a second paid host for CPU work.** Data prep, index work, analysis and paper are
     local CPU tasks.
 
@@ -442,7 +458,7 @@ Reuse is allowed only **inside the new study**:
 
 - P1 nested rows are reused by P11 at k=4/32; do not rerun them. Without reuse the design would
   need 56,140 primary rows; with reuse it needs 46,140. The 10,000 avoided rows save approximately
-  **5.1–6.5 h** and **$0.44–$0.56** at the current $0.0867/h 3060 rate.
+  **5.1–6.5 h** and **$0.26–$0.34** at the current $0.0516/h 3060 rate.
 - P2b model outputs are reused for H3; do not rerun the same model/question/depth.
 - NQ corpus/index is built once and reused by every P16 model.
 - Dense embeddings are computed once and reused across dense arms.
@@ -620,8 +636,8 @@ The main Q1 risks are:
 5. **H200 models are accuracy-only.** No energy comparison across models.
 
 **Q1 selection:** **Scenario B** — 5,000-question nested full-grid — is now the selected execution.
-At current offers it plans at **$6.00–$7.95**, very close to the hard $8 cap. Scenario A is the
-budget-safe fallback; Scenario C is over the target.
+At current offers it plans at **$5.2–$6.9**, inside the hard $8 cap. Scenario A is the budget-safe
+fallback; Scenario C is also close to the cap but uses much more wall-clock.
 
 A realistic editorial outlook is **80–88% with B** and **75–83% with A**, conditional on clean
 execution. This is not a statistical guarantee.
@@ -637,7 +653,7 @@ execution. This is not a statistical guarantee.
 - P14 on RTX 3080 Ti, clearly labelled a new condition.
 - One 200-question pilot on SQuAD train IDs.
 - 120 s cooldown.
-- Hard paid cap **$8**; current Scenario B estimate **$6.00–$7.95**.
+- Hard paid cap **$8**; current Scenario B estimate **$5.2–$6.9**.
 
 Scenario A remains the budget-safe fallback only if B cannot be completed inside the cap. Do not
 choose between A and B after seeing the primary outcome.
