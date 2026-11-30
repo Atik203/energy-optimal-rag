@@ -146,7 +146,7 @@ Section C \textperiodcentered\ group of five \textperiodcentered\
 \toprule
 \rowcolor{forest!16} \textbf{Speaker} & \textbf{Slides} & \textbf{Topic} & \textbf{Time} \\
 \midrule
-Member 1 & 1--3 & Opening, the quantity we measure, what we ran & 1.5 min \\
+Member 1 & 1--3 & Opening, the quantity we measure, full study plan & 1.5 min \\
 Member 2 & 4--5 & Study design, measuring in batches & 1.5 min \\
 Member 3 & 6--7 & Why we replaced the old method, why a ratio & 1.5 min \\
 Member 4 & 8--9 & The decision rule, fixed rules & 1.5 min \\
@@ -168,6 +168,10 @@ Member 5 & 10--12 & The cause, text length, close & 1.5 min \\
 \rowcolor{forest!16} \textbf{Written} & \textbf{Say it as} \\
 \midrule
 Qwen3.5-4B & ``Kwen three point five, four B'' \\
+Qwen3-8B & ``Kwen three, eight B'' \\
+BGE & ``B G E'' \\
+H200 & ``H two hundred'' \\
+RTX 3080 Ti & ``R T X thirty eighty Ti'' \\
 BM25 & ``B M twenty-five'' \\
 NVML & ``N V M L'' (four letters) \\
 SQuAD & ``skwad'' \\
@@ -190,9 +194,9 @@ pp (percentage points) & ``percentage points'', never ``percent'' \\
 
 The number we follow is energy per correct answer: all the joules used at one depth, divided by all the correct answers at that depth. We never average per-question ratios, because at low depth most questions are wrong, and the ratio becomes meaningless.
 
-\slideref{slide 3} We used one thousand SQuAD questions, seven depths, BM25 retrieval, and one laptop GPU. That gave seven thousand answers. Next, sixteen thousand more questions, same depths.
+\slideref{slide 3} This is the full study plan. The primary energy model is Qwen3-8B in four-bit AWQ, on a cloud RTX 3060 with twelve gigabytes. We run all ten thousand five hundred and seventy SQuAD dev questions at k equals four and thirty-two, and five thousand of them at all seven depths. That is forty-six thousand primary rows.
 
-We also tested two smaller readers on the same questions. The chart shows why the reader matters. Our main model keeps improving up to thirty-two passages. Llama peaks at four and then falls. The 1.5B model stays flat. So there is no single best depth.
+Three more readers, Llama 3.1 8B, Qwen3-14B and Gemma 4 12B, run accuracy-only on the shared H200 slice. For the second hardware condition we use an RTX 3080 Ti with twelve gigabytes, on five hundred paired questions. It is reported separately and never pooled with the 3060. SQuAD train, HotpotQA and NQ-open are secondary checks; only SQuAD dev is confirmatory. The results you will see next are from Study 1, on the laptop.
 \end{scriptbox}
 
 \handover{``Thank you. My teammate will explain the study design.''}
@@ -239,25 +243,23 @@ A smaller depth counts as good only if it does both. It must save at least twent
 
 At k equals four, the accuracy loss was four point three points. The estimate is inside the limit. But the rule is about the lower bound, and the bound is minus six point one seven, which is outside it. So the saving condition was met, and the accuracy condition was not. We report that honestly.
 
-\slideref{slide 9} Before the runs, we wrote three plans, hashed them, and tagged them, so the rules could not move after we saw the numbers. A fourth plan is frozen for the new questions. Five tests are listed. Not all passed; the saving did. No threshold was moved afterwards. That is the easiest mistake to make, so we guard it most.
+\slideref{slide 9} Before the runs, we wrote three plans, hashed them, and tagged them, so the rules could not move after we saw the numbers. The full study plan is still being written; it is not frozen yet. Five tests are listed. Not all passed; the saving did. No threshold was moved afterwards. That is the easiest mistake to make, so we guard it most.
 \end{scriptbox}
 
 \handover{``Thank you. My teammate will finish with the cause and the close.''}
 
 % ===========================================================================
-\section{Member 5 \textnormal{\small --- slides 10 to 12, cause and cost, then close}}
+\section{Member 5 \textnormal{\small --- slides 10 to 12, cause, text length, then close}}
 
 \begin{scriptbox}
 \slideref{slide 10} Thank you. Why does accuracy change?
 
-Recall always rises with depth. Precision swings from minus thirteen to plus eight points across the groups, and it decides whether net accuracy rises or falls. When we hold the correct passage first, adding distractors actually helps. So the loss comes from the correct passage being pushed down the list. Two checks agree: the retriever swap moves the result by two points, and padding costs eighty-seven percent of the energy.
+Recall always rises with depth. Precision swings from minus thirteen to plus eight points across the groups, and it decides whether net accuracy rises or falls. When we hold the correct passage first, adding distractors actually helps. So the loss comes from the correct passage being pushed down the list. Two checks agree: the retriever swap moves the result by two points, and padding uses eighty-seven percent of the energy.
 
-\slideref{slide 11} Energy follows text length, not passage count. The equation explains ninety-five point seven five percent of the variation, against eighty-nine point six five for depth. Each extra prefill token costs about twenty-five millijoules.
+\slideref{slide 11} Energy follows text length, not passage count. The equation explains ninety-five point seven five percent of the variation, against eighty-nine point six five for depth. Each extra prefill token uses about twenty-five millijoules.
 
-\slideref{slide 12} So: four passages instead of thirty-two saves about two thirds of the GPU energy per correct answer. We do not claim a five-point guarantee, a single best depth, or a router gain. The second study will follow. Thank you. We are happy to take questions.
+\slideref{slide 12} So: four passages instead of thirty-two saves about two thirds of the GPU energy per correct answer. We do not claim a five-point guarantee, a single best depth, or a router gain. The full study plan follows. Thank you. We are happy to take questions.
 \end{scriptbox}
-
-\newpage
 
 % ===========================================================================
 \section{Questions and short answers}
@@ -267,15 +269,21 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 
 \needspace{8\baselineskip}\subsection*{Likely questions for Member 1}
 
-\qa{Why these numbers: one thousand questions and seven depths?}{One thousand gives a usable estimate of accuracy near the plateau, and seven depths cover the useful range from no context to the retriever's limit. Seven depths also let us fit the energy curve with enough points.}
+\qa{Why these numbers: ten thousand dev questions and seven depths?}{Ten thousand five hundred and seventy is the full SQuAD dev set, so the confirmatory test uses every dev question. Five thousand of them run at all seven depths, enough to fit the energy curve; the rest run at k equals four and thirty-two.}
 
-\qa{Why only one dataset and one GPU?}{We chose depth of measurement over breadth, because the same questions had to be run on the same machine. That gives a clean comparison, but we state it as a limit, not as a general result.}
+\qa{Why is only SQuAD dev confirmatory?}{Study 1 used one dataset on one machine for a clean depth comparison. The full study keeps SQuAD dev confirmatory, then adds SQuAD train, HotpotQA and NQ-open as secondary checks. The second energy condition is an RTX 3080 Ti, reported separately; the H200 is accuracy-only.}
 
-\qa{Why this model, and why four-bit?}{A four-billion-parameter model at four-bit fits in six gigabytes of laptop memory, which is the hardware we had. It is a realistic deployment setting for a small team.}
+\qa{Why this model, and why four-bit?}{Study 1 used a four-billion-parameter model at four-bit, because that fits in six gigabytes of laptop memory. The full study moves to Qwen3-8B AWQ on a twelve-gigabyte cloud card, so the model is larger but still small enough for one consumer GPU.}
 
-\qa{Why test three different readers?}{Because the shape of the accuracy curve is a property of the reader, not of retrieval. The main model keeps improving, Llama peaks early, and the smallest model is flat. One reader alone would have hidden that.}
+\qa{Why test three different readers?}{Study 1 tested three readers because the curve shape is a property of the reader. The full study keeps Qwen3-8B as the only energy model and adds three accuracy-only readers on the H200. It is an unbalanced panel, not a factorial, and we do not claim reader independence.}
 
-\qa{What does ``energy per correct answer'' actually mean?}{It answers the budget question: if I have to produce correct answers, how many joules does one correct answer cost. It is total energy divided by total correct answers.}
+\qa{Why an RTX 3080 Ti for the second condition?}{It is the same Ampere generation as the 3060 but a different tier, with twelve gigabytes. It is a separate hardware condition, not a replication of the 3060, and the two are never pooled.}
+
+\qa{Why add a dense retriever?}{P13 is a paired accuracy-only check: BM25 against BGE-base on the same thousand P1 questions at k equals four and thirty-two. It tests whether the knee travels with the retriever. We make no dense energy claim.}
+
+\qa{Why the H200?}{It is a shared eighteen-gigabyte slice. We use it only for accuracy, one job at a time, and never for an energy claim.}
+
+\qa{What does ``energy per correct answer'' actually mean?}{It answers the practical question: if I have to produce correct answers, how many joules does one correct answer need. It is total energy divided by total correct answers.}
 
 \needspace{8\baselineskip}\subsection*{Likely questions for Member 2}
 
@@ -303,7 +311,7 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 
 \qa{So did the method fail?}{The accuracy claim was not established, because the lower bound missed the limit by one point one seven points. The energy claim held. We report both.}
 
-\qa{What would make the five-point claim pass?}{More questions. The disagreement rate was thirteen point one percent, higher than we planned for, so we would need roughly seven thousand question pairs instead of one thousand.}
+\qa{What would make the five-point claim pass?}{More pairs. The full study uses ten thousand five hundred and seventy dev questions, which raises power to about zero point six four at the observed effect. That is still not a guarantee, so the five-point bound remains the hard part.}
 
 \qa{Why does adding distractors help?}{Because in that experiment the correct passage stayed at rank one. The extra passages add context without pushing the answer down the list. That tells us the loss comes from the correct passage being pushed away, not from the model being confused by length.}
 
@@ -315,9 +323,9 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 
 \qa{Is ``two thirds saving'' not too good to be true?}{It is energy per correct answer, not total electricity, and it is GPU only. Three independent methods gave fifty-eight, sixty-five and seventy-nine percent, so the direction is solid even though the point estimate is not, and our checks on it did not all agree.}
 
-\qa{What is the single most important message?}{Measure the cost of the decision, not only the accuracy. Once you do, you find the saving is large and stable, while the accuracy guarantee is the hard part.}
+\qa{What is the single most important message?}{Measure the energy of the decision, not only the accuracy. Once you do, you find the saving is large and stable, while the accuracy guarantee is the hard part.}
 
-\qa{What would you do next?}{Two things: a larger sample to settle the five-point bound, and a second hardware class. Both are outside the budget we had.}
+\qa{What would you do next?}{Run the full study plan: ten thousand five hundred and seventy dev questions, the 3080 Ti condition, and the accuracy panel. The open risks are the dev-only power and the five-thousand-question stability subset, not the pipeline.}
 
 \vspace{10pt}
 \begin{checkcard}
@@ -340,8 +348,8 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 \begin{card}{Member 1 \textnormal{\small (slides 1--3)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
   \item We measure energy per correct answer, not energy alone.
-  \item One thousand SQuAD questions, seven depths, seven thousand answers.
-  \item One laptop GPU, one reader model, one retriever.
+  \item Study 1: one thousand questions, seven depths. Full study: ten thousand five hundred and seventy dev questions.
+  \item Primary 3060, secondary 3080 Ti, H200 accuracy-only.
 \end{itemize}
 \end{card}
 

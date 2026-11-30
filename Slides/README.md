@@ -67,22 +67,23 @@ Each member presents **two main slides**. Slide 1 is the introduction, slide 12 
 
 Slide 3 shows the **full study panel**. The Study 1 results on slides 4-11 remain as Study 1 evidence.
 
-| Model | Role | Hardware |
+| Model | What it checks | Hardware |
 |---|---|---|
-| Qwen3-8B AWQ | primary, energy | RTX 3060 12 GB |
-| Llama 3.1 8B AWQ | family check | H200 18 GB |
-| Qwen3-14B, 4-bit | size check | H200 18 GB |
-| Gemma 4 12B QAT | generality | H200 18 GB |
+| Qwen3-8B AWQ | measures energy | RTX 3060 12 GB |
+| Llama 3.1 8B AWQ | checks model family | H200 18 GB |
+| Qwen3-14B, 4-bit | checks model size | H200 18 GB |
+| Gemma 4 12B QAT | checks generality | H200 18 GB |
 
 Slide 3 also lists SQuAD dev 10,570, the 5,000 nested seven-depth subset, SQuAD train 10,500,
-HotpotQA 500 and NQ-open 1,000. Dev is confirmatory; train, HotpotQA and NQ are secondary.
+HotpotQA 500 and NQ-open 1,000. Dev is confirmatory; train, HotpotQA and NQ are secondary. A second
+GPU, the RTX 3080 Ti 12 GB, repeats the energy check on 500 paired questions as a separate condition.
 
 Study 1 used Qwen3.5-4B, Llama-3.2-3B and Qwen2.5-1.5B on a laptop RTX 3060. Its 65.25% result and
 calibration evidence remain on slides 4-11 and are labelled Study 1. Do not read the slide-3 panel as
 the Study 1 panel.
 
-The closing slide carries a clickable GitHub mark and `Atik203/energy-optimal-rag`, linked to
-`https://github.com/Atik203/energy-optimal-rag`. The mark is from Primer Octicons (MIT).
+The closing slide carries a clickable GitHub mark and `Code and data: Atik203/energy-optimal-rag`,
+linked to `https://github.com/Atik203/energy-optimal-rag`. The mark is from Primer Octicons (MIT).
 
 Deck rules that were checked, not assumed:
 
