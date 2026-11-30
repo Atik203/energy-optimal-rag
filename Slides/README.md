@@ -6,7 +6,7 @@ Everything for the presentation lives here, in one place.
 |---|---|
 | `Energy_Methodology_Presentation.pptx` | Study 1 deck (13 slides, original; kept unchanged) |
 | `Energy_Methodology_Presentation.pdf` | Study 1 deck as PDF |
-| `Energy_Methodology_Presentation_v2.pptx` | **Current deck** (15 slides: adds the full study plan and $8 budget) |
+| `Energy_Methodology_Presentation_v2.pptx` | **Current deck** (13 slides: full study plan, no cost content) |
 | `Energy_Methodology_Presentation_v2.pdf` | Current deck as PDF |
 | `Presentation_Script_and_QA.pdf` | Speaker script (5 speakers, 1.5 min each) plus likely questions and answers |
 | `Presentation_Script_and_QA.tex` | Source of the script, in case the wording needs editing |
@@ -42,47 +42,47 @@ pdflatex -interaction=nonstopmode GPU_Server_Guide.tex
 
 ## The deck
 
-15 slides: one title, twelve main slides, one closing slide, one references slide.
+13 slides: one title, ten main slides, one closing slide, one references slide.
 
 | # | Slide | Main slide of | Figure on the slide |
 |---|---|---|---|
 | 1 | Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation (title, team with IDs) | — intro, not counted | — |
 | 2 | How we measure energy per correct answer | Member 1 | `eq_estimand.png` |
-| 3 | The models, dataset and hardware we used (Study 1) | Member 1 | `fig_pipeline.png`, `fig_readers.png` |
-| 4 | A zero-based study on cloud hardware (full study plan) | Member 1 | model table |
-| 5 | The whole study fits under $8 (budget) | Member 1 | cost table |
-| 6 | Why every question is tested at all seven depths | Member 2 | `fig_sweep.png` |
-| 7 | How we measure GPU energy in batches | Member 2 | `fig_block_timeline.png` |
-| 8 | Why every depth is calibrated against a block | Member 3 | `fig_window_vs_block.png` |
-| 9 | Why we report a ratio instead of absolute joules | Member 3 | `fig_drift.png` |
-| 10 | How we decide whether a smaller depth is good enough | Member 4 | `eq_savings.png`, `fig_margin.png` |
-| 11 | How the rules were fixed before results were seen | Member 4 | table |
-| 12 | Three experiments that test the cause | Member 5 | `fig_rq.png`, `fig_dose.png` |
-| 13 | Why energy follows text length, not passage count | Member 5 | `eq_token.png`, `fig_token.png` |
-| 14 | Thank you | — closing | — |
-| 15 | References | — | — |
+| 3 | A zero-based study on cloud hardware (full study plan) | Member 1 | model table |
+| 4 | Why every question is tested at all seven depths | Member 2 | `fig_sweep.png` |
+| 5 | How we measure GPU energy in batches | Member 2 | `fig_block_timeline.png` |
+| 6 | Why every depth is calibrated against a block | Member 3 | `fig_window_vs_block.png` |
+| 7 | Why we report a ratio instead of absolute joules | Member 3 | `fig_drift.png` |
+| 8 | How we decide whether a smaller depth is good enough | Member 4 | `eq_savings.png`, `fig_margin.png` |
+| 9 | How the rules were fixed before results were seen | Member 4 | table |
+| 10 | Three experiments that test the cause | Member 5 | `fig_rq.png`, `fig_dose.png` |
+| 11 | Why energy follows text length, not passage count | Member 5 | `eq_token.png`, `fig_token.png` |
+| 12 | Thank you (with repository link) | — closing | GitHub mark |
+| 13 | References | — | — |
 
-Members 2–5 present **two main slides** each. Member 1 presents **four**, because the two
-programme-update slides (4–5) belong to the setup block. Slide 1 is only the introduction and slide
-14 is only the close, so neither counts as a member's main slide.
+Each member presents **two main slides**. Slide 1 is the introduction, slide 12 is the close and slide
+13 is references; none of those counts as a member's main slide.
 
 ## The models on slide 3
 
-Slide 3 keeps the **Study 1** panel, because the figures and the 65.25% result come from that study.
-Slide 4 states the full-study panel; do not mix the two.
+Slide 3 shows the **full study panel**. The Study 1 results on slides 4-11 remain as Study 1 evidence.
 
-| Model | Role | Depth behaviour |
+| Model | Role | Hardware |
 |---|---|---|
-| Qwen3.5-4B, 4-bit | Study 1 main reader | accuracy keeps rising to k = 32 |
-| Llama-3.2-3B | weaker-reader check | peaks at k = 4, then falls |
-| Qwen2.5-1.5B | replication | flat, no clear gain |
+| Qwen3-8B AWQ | primary, energy | RTX 3060 12 GB |
+| Llama 3.1 8B AWQ | family check | H200 18 GB |
+| Qwen3-14B, 4-bit | size check | H200 18 GB |
+| Gemma 4 12B QAT | generality | H200 18 GB |
 
-Full-study panel on slide 4: **Qwen3-8B AWQ** is the only energy model, on a cloud RTX 3060 12 GB.
-Llama 3.1 8B, Qwen3-14B and Gemma 4 12B are accuracy-only on the free H200 slice.
+Slide 3 also lists SQuAD dev 10,570, the 5,000 nested seven-depth subset, SQuAD train 10,500,
+HotpotQA 500 and NQ-open 1,000. Dev is confirmatory; train, HotpotQA and NQ are secondary.
 
-`fig_readers.png` plots all three curves from their registered `estimates.csv` files. The caption on
-the slide states that the chart is accuracy only: the two replication readers did not pass energy
-calibration, so their joules are not reported.
+Study 1 used Qwen3.5-4B, Llama-3.2-3B and Qwen2.5-1.5B on a laptop RTX 3060. Its 65.25% result and
+calibration evidence remain on slides 4-11 and are labelled Study 1. Do not read the slide-3 panel as
+the Study 1 panel.
+
+The closing slide carries a clickable GitHub mark and `Atik203/energy-optimal-rag`, linked to
+`https://github.com/Atik203/energy-optimal-rag`. The mark is from Primer Octicons (MIT).
 
 Deck rules that were checked, not assumed:
 
@@ -92,6 +92,7 @@ Deck rules that were checked, not assumed:
 - Plain white background, no busy panels.
 - Animations are grouped so a card arrives as a unit, not letter by letter.
 - No presenter names on the slides; names and IDs appear only on the title slide.
+- No cost, budget or price content. This is a methodology deck.
 
 ## Regenerating the figures
 
@@ -122,13 +123,12 @@ one card per speaker. Word counts and speaking time are checked with
 
 | Speaker | Slides | Main slides | Words | Time at 100 wpm |
 |---|---|---:|---:|---:|
-| Member 1 | 1-5 | 4 | TBD | TBD |
-| Member 2 | 6-7 | 2 | TBD | TBD |
-| Member 3 | 8-9 | 2 | TBD | TBD |
-| Member 4 | 10-11 | 2 | TBD | TBD |
-| Member 5 | 12-14 | 2 | TBD | TBD |
-| **Total** | 15 slides | 12 | **TBD** | **TBD** |
+| Member 1 | 1-3 | 2 | TBD | TBD |
+| Member 2 | 4-5 | 2 | TBD | TBD |
+| Member 3 | 6-7 | 2 | TBD | TBD |
+| Member 4 | 8-9 | 2 | TBD | TBD |
+| Member 5 | 10-12 | 2 | TBD | TBD |
+| **Total** | 13 slides | 10 | **TBD** | **TBD** |
 
-The two new slides add about two minutes. Re-time the script with
-`scripts\57_speech_timing.py` after the slide-4 and slide-5 wording is final; do not reuse the old
-7.56-minute figure.
+Re-time the script with `scripts\57_speech_timing.py` after the slide-3 wording is final; do not
+reuse the old 7.56-minute figure.
