@@ -146,8 +146,8 @@ Section C \textperiodcentered\ group of five \textperiodcentered\
 \toprule
 \rowcolor{forest!16} \textbf{Speaker} & \textbf{Slides} & \textbf{Topic} & \textbf{Time} \\
 \midrule
-Member 1 & 1--3 & Opening, the quantity we measure, full study plan & 1.5 min \\
-Member 2 & 4--5 & Study design, measuring in batches & 1.5 min \\
+Member 1 & 1--3 & Opening, the quantity we measure, depth design & 1.5 min \\
+Member 2 & 4--5 & Full study plan, measuring in batches & 1.5 min \\
 Member 3 & 6--7 & Why we replaced the old method, why a ratio & 1.5 min \\
 Member 4 & 8--9 & The decision rule, fixed rules & 1.5 min \\
 Member 5 & 10--12 & The cause, text length, close & 1.5 min \\
@@ -194,20 +194,18 @@ pp (percentage points) & ``percentage points'', never ``percent'' \\
 
 The number we follow is energy per correct answer: all the joules used at one depth, divided by all the correct answers at that depth. We never average per-question ratios, because at low depth most questions are wrong, and the ratio becomes meaningless.
 
-\slideref{slide 3} This is the full study plan. The primary energy model is Qwen3-8B in four-bit AWQ, on a cloud RTX 3060 with twelve gigabytes. We run all ten thousand five hundred and seventy SQuAD dev questions at k equals four and thirty-two, and five thousand of them at all seven depths. That is forty-six thousand primary rows.
+\slideref{slide 3} The best depth is not the same for every reader. Our main model keeps improving up to thirty-two passages. Llama peaks at four and then falls. The 1.5B model stays almost flat. So there is no single best depth.
 
-Three more readers, Llama 3.1 8B, Qwen3-14B and Gemma 4 12B, run accuracy-only on the shared H200 slice. For the second hardware condition we use an RTX 3080 Ti with twelve gigabytes, on five hundred paired questions. It is reported separately and never pooled with the 3060. SQuAD train, HotpotQA and NQ-open are secondary checks; only SQuAD dev is confirmatory. The results you will see next are from Study 1, on the laptop.
+That is why every question is tested at all seven depths. We also shuffle the depth order for each question, so GPU heating is not tied to one depth, and every prompt carries a random ten-character tag, so the reader cannot reuse earlier work.
 \end{scriptbox}
 
-\handover{``Thank you. My teammate will explain the study design.''}
+\handover{``Thank you. My teammate will explain the full study plan and how we measure it.''}
 
 % ===========================================================================
-\section{Member 2 \textnormal{\small --- slides 4 and 5, design and measurement}}
+\section{Member 2 \textnormal{\small --- slides 4 and 5, full study plan and measurement}}
 
 \begin{scriptbox}
-\slideref{slide 4} Thank you. I will explain the study design.
-
-Every question is tested at all seven depths, so we compare the same question with itself. That removes question difficulty from the comparison. We also shuffle the order in which the depths are run for each question, so the GPU heating up is not tied to one particular depth. Finally, every prompt carries a random ten-character tag, so the model cannot reuse work from an earlier call.
+\slideref{slide 4} Thank you. I will explain the full study plan. Qwen3-8B in four-bit AWQ runs on a cloud RTX 3060 with twelve gigabytes. All ten thousand five hundred and seventy dev questions run at k equals four and thirty-two; five thousand also run at all seven depths, for forty-six thousand primary rows. Three more readers run accuracy-only on the shared H200. The second energy condition is an RTX 3080 Ti with twelve gigabytes, on five hundred paired questions, reported separately. SQuAD train, HotpotQA and NQ-open are secondary.
 
 \slideref{slide 5} Now, how do we measure the energy? A single short query finishes too fast for the power sensor, which updates about once per second. So we measure in batches: two hundred questions at one depth, integrated as one window.
 
@@ -348,16 +346,16 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 \begin{card}{Member 1 \textnormal{\small (slides 1--3)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
   \item We measure energy per correct answer, not energy alone.
-  \item Study 1: one thousand questions, seven depths. Full study: ten thousand five hundred and seventy dev questions.
-  \item Primary 3060, secondary 3080 Ti, H200 accuracy-only.
+  \item The best depth changes with the reader: Qwen3.5-4B rises, Llama peaks, Qwen1.5B is flat.
+  \item So every question is tested at all seven depths.
 \end{itemize}
 \end{card}
 
 \begin{card}{Member 2 \textnormal{\small (slides 4--5)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
-  \item Every question at every depth, order shuffled, random tag in each prompt.
-  \item Measure in batches of two hundred, because the sensor is too slow for one query.
-  \item One hundred and twenty seconds of rest before each batch.
+  \item Qwen3-8B on a 3060; ten thousand five hundred and seventy dev questions; 3080 Ti separate.
+  \item H200 readers are accuracy-only; forty-six thousand primary rows.
+  \item Measure in batches of two hundred; one hundred and twenty seconds of rest.
 \end{itemize}
 \end{card}
 

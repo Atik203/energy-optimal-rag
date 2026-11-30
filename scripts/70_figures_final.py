@@ -251,8 +251,11 @@ def fig_readers() -> None:
     ax.tick_params(labelsize=BASE - 1)
     ax.set_ylim(28, 55)
     ax.grid(axis="y", color=GRIDC, linewidth=0.7)
-    ax.legend(frameon=False, fontsize=BASE - 1, loc="lower right", handlelength=1.4)
-    fig.tight_layout(pad=0.4)
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.0),
+               ncol=3, frameon=False, fontsize=BASE - 1, handlelength=1.4,
+               columnspacing=1.0)
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.96, bottom=0.30)
     _save(fig, "fig_readers")
 
 

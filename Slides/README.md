@@ -48,8 +48,8 @@ pdflatex -interaction=nonstopmode GPU_Server_Guide.tex
 |---|---|---|---|
 | 1 | Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation (title, team with IDs) | — intro, not counted | — |
 | 2 | How we measure energy per correct answer | Member 1 | `eq_estimand.png` |
-| 3 | A zero-based study on cloud hardware (full study plan) | Member 1 | model table |
-| 4 | Why every question is tested at all seven depths | Member 2 | `fig_sweep.png` |
+| 3 | Why every question is tested at all seven depths | Member 1 | `fig_readers.png` |
+| 4 | The full study on cloud hardware (full study plan) | Member 2 | model table |
 | 5 | How we measure GPU energy in batches | Member 2 | `fig_block_timeline.png` |
 | 6 | Why every depth is calibrated against a block | Member 3 | `fig_window_vs_block.png` |
 | 7 | Why we report a ratio instead of absolute joules | Member 3 | `fig_drift.png` |
@@ -63,9 +63,9 @@ pdflatex -interaction=nonstopmode GPU_Server_Guide.tex
 Each member presents **two main slides**. Slide 1 is the introduction, slide 12 is the close and slide
 13 is references; none of those counts as a member's main slide.
 
-## The models on slide 3
+## The models on slide 4
 
-Slide 3 shows the **full study panel**. The Study 1 results on slides 4-11 remain as Study 1 evidence.
+Slide 4 shows the **full study panel**. The Study 1 results on slides 5-11 remain as Study 1 evidence.
 
 | Model | What it checks | Hardware |
 |---|---|---|
@@ -74,12 +74,12 @@ Slide 3 shows the **full study panel**. The Study 1 results on slides 4-11 remai
 | Qwen3-14B, 4-bit | checks model size | H200 18 GB |
 | Gemma 4 12B QAT | checks generality | H200 18 GB |
 
-Slide 3 also lists SQuAD dev 10,570, the 5,000 nested seven-depth subset, SQuAD train 10,500,
+Slide 4 also lists SQuAD dev 10,570, the 5,000 nested seven-depth subset, SQuAD train 10,500,
 HotpotQA 500 and NQ-open 1,000. Dev is confirmatory; train, HotpotQA and NQ are secondary. A second
 GPU, the RTX 3080 Ti 12 GB, repeats the energy check on 500 paired questions as a separate condition.
 
 Study 1 used Qwen3.5-4B, Llama-3.2-3B and Qwen2.5-1.5B on a laptop RTX 3060. Its 65.25% result and
-calibration evidence remain on slides 4-11 and are labelled Study 1. Do not read the slide-3 panel as
+calibration evidence remain on slides 5-11 and are labelled Study 1. Do not read the slide-4 panel as
 the Study 1 panel.
 
 The closing slide carries a clickable GitHub mark and `Code and data: Atik203/energy-optimal-rag`,
