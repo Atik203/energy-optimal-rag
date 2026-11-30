@@ -49,23 +49,23 @@ pdflatex -interaction=nonstopmode GPU_Server_Guide.tex
 | 1 | Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation (title, team with IDs) | — intro, not counted | — |
 | 2 | How we measure energy per correct answer | Member 1 | `eq_estimand.png` |
 | 3 | Why every question is tested at all seven depths | Member 1 | `fig_readers.png` |
-| 4 | The full study on cloud hardware (full study plan) | Member 2 | model table |
-| 5 | How we measure GPU energy in batches | Member 2 | `fig_block_timeline.png` |
-| 6 | Why every depth is calibrated against a block | Member 3 | `fig_window_vs_block.png` |
-| 7 | Why we report a ratio instead of absolute joules | Member 3 | `fig_drift.png` |
-| 8 | How we decide whether a smaller depth is good enough | Member 4 | `eq_savings.png`, `fig_margin.png` |
-| 9 | How the rules were fixed before results were seen | Member 4 | table |
-| 10 | Three experiments that test the cause | Member 5 | `fig_rq.png`, `fig_dose.png` |
-| 11 | Why energy follows text length, not passage count | Member 5 | `eq_token.png`, `fig_token.png` |
+| 4 | How we measure GPU energy in batches | Member 2 | `fig_block_timeline.png` |
+| 5 | Why every depth is calibrated against a block | Member 2 | `fig_window_vs_block.png` |
+| 6 | Why we report a ratio instead of absolute joules | Member 3 | `fig_drift.png` |
+| 7 | How we decide whether a smaller depth is good enough | Member 3 | `eq_savings.png`, `fig_margin.png` |
+| 8 | How the rules were fixed before results were seen | Member 4 | table |
+| 9 | Three experiments that test the cause | Member 4 | `fig_rq.png`, `fig_dose.png` |
+| 10 | Why energy follows text length, not passage count | Member 5 | `eq_token.png`, `fig_token.png` |
+| 11 | The full study on cloud hardware (what we will run next) | Member 5 | model table |
 | 12 | Thank you (with repository link) | — closing | GitHub mark |
 | 13 | References | — | — |
 
 Each member presents **two main slides**. Slide 1 is the introduction, slide 12 is the close and slide
 13 is references; none of those counts as a member's main slide.
 
-## The models on slide 4
+## The models on slide 11
 
-Slide 4 shows the **full study panel**. The Study 1 results on slides 5-11 remain as Study 1 evidence.
+Slide 11 shows the **full study panel**. The Study 1 results on slides 4-10 remain as Study 1 evidence.
 
 | Model | What it checks | Hardware |
 |---|---|---|
@@ -74,12 +74,12 @@ Slide 4 shows the **full study panel**. The Study 1 results on slides 5-11 remai
 | Qwen3-14B, 4-bit | checks model size | H200 18 GB |
 | Gemma 4 12B QAT | checks generality | H200 18 GB |
 
-Slide 4 also lists SQuAD dev 10,570, the 5,000 nested seven-depth subset, SQuAD train 10,500,
+Slide 11 also lists SQuAD dev 10,570, the 5,000 nested seven-depth subset, SQuAD train 10,500,
 HotpotQA 500 and NQ-open 1,000. Dev is confirmatory; train, HotpotQA and NQ are secondary. A second
 GPU, the RTX 3080 Ti 12 GB, repeats the energy check on 500 paired questions as a separate condition.
 
 Study 1 used Qwen3.5-4B, Llama-3.2-3B and Qwen2.5-1.5B on a laptop RTX 3060. Its 65.25% result and
-calibration evidence remain on slides 5-11 and are labelled Study 1. Do not read the slide-4 panel as
+calibration evidence remain on slides 4-10 and are labelled Study 1. Do not read the slide-11 panel as
 the Study 1 panel.
 
 The closing slide carries a clickable GitHub mark and `Code and data: Atik203/energy-optimal-rag`,
