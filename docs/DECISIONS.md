@@ -984,13 +984,28 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   fallback is 59241170 at $0.0681/h, 4 cores, 27 GB disk. No host benchmark is
   needed. Do not launch if the live quote projects above the $8 cap.
 - **Hypotheses/gates:** old K3/K5/G1/G2 thresholds are not carried forward. New
-  H1–H6 and G11-R/G12/G13/G14/G16 are defined in `UPDATE_PLAN.md`. Only G11-R is
+  H1–H7 and G11-R/G12/G13/G14/G16 are defined in `UPDATE_PLAN.md`. Only G11-R is
   confirmatory; G13/G14/G16 are descriptive.
 - **Resume policy:** recoverable infrastructure failures may resume only with matching
   config/model/prereg/host, an append-only checkpoint and no duplicate `(question_id,k)` row.
   Idle, calibration, repeat, stability, provenance or terminal-row failures abort and are never
   resumed. A session-resume mode and restore tests are prerequisites; the current session script
   refuses an existing raw CSV.
-- **Prerequisites:** new master preregistration, P12/P16 preregs, D-F NQ-open,
+- **Prerequisites:** new master preregistration, P12/P13/P16 preregs, D-F NQ-open,
   H200 environment record, NQ corpus/index hashes and licence, session checkpoint/resume tests,
   and exact new run IDs are still required before data.
+
+## D-046 - P13 is a paired dense-vs-BM25 accuracy 2×2
+
+- **Status:** accepted, 2026-12-01.
+- **Decision:** P13 is a paired, accuracy-only 2×2 on the H200: BM25 against
+  `BAAI/bge-base-en-v1.5`, k=4/32, on the 1,000 P1 IDs, plus a 200-ID 16k
+  context-budget probe. 4,400 rows. No dense energy claim.
+- **Reason:** D-045 named "dense" but did not define the encoder, index,
+  comparator, row count or prereg, so G13 could not be evaluated. The old
+  2,400-row estimate also did not reconcile with 1,000 IDs × three conditions.
+- **Constraints:** both retrievers use the same passage pool, 70-word chunks and
+  passage IDs; BM25 and dense index SHA-256 values are recorded; the DiD uses a
+  paired bootstrap over questions; G13 stays descriptive; P13 has its own
+  prereg; old dense rows are not reused.
+- **Owner:** Option A approved 2026-12-01.

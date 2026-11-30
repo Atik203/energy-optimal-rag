@@ -90,6 +90,9 @@ Rules:
 Do not use Qwen3.5-9B community “AWQ” as the primary energy model. It is not a true 4-bit model and
 its effective bits-per-weight vary across community repos. Qwen3.5 has no 8B member.
 
+P13 runs the primary Qwen3-8B AWQ on the H200 for an accuracy-only retriever check. This does not
+create an H200 energy claim; the primary energy condition remains the RTX 3060.
+
 ### H200 settings
 
 | Model | Suggested context | Memory rule |
@@ -175,7 +178,7 @@ stratified 21,070 estimate as G11b sensitivity. Scenario B improves stability, n
 | P12b | Seed robustness, accuracy-only | 500 IDs × 2 order-seeds | k=4/32 | ~2,000 | H200 | $0 |
 | P12e | Optional order-seed energy robustness | 500 IDs × 2 order-seeds | k=4/32 | ~2,000 | RTX 3060 | ~$0.14 |
 | P12d | Train contamination k=0 arm | 1,000 train | k=0 | 1,000 | H200 | $0 |
-| P13 | Dense + long-context; embeddings CPU | 1,000 P1 IDs | k=4/32 + 16k/k64 | ~2,400 | H200 | $0 |
+| P13 | Dense-vs-BM25 2×2 + 16k probe | 1,000 P1 IDs + 200 boundary IDs | k=4/32; 16k/k64 | 4,400 | H200 | $0 |
 | P14 | Secondary energy; not original same-family G14 | 500 paired IDs from nested P1 set | k=4/32 + blocks | ~3,980 | **3080 Ti 12 GB** | secondary |
 | P15 | Final paper/artifact/release; DOI pending Zenodo token | — | — | — | CPU | $0 |
 | **P16** | **NQ-open; 1M-passage index, normalized EM + token-F1** | **1,000 NQ** | **7** | **7,000** | H200 | $0 |
@@ -239,6 +242,50 @@ sufficient; the analysis must explicitly estimate:
 
 This is the paper’s mechanism claim and must be in P4, not only described as “mechanism pilot.”
 
+### P13 — dense-vs-BM25 accuracy 2×2
+
+P13 is a **paired, accuracy-only** retriever check on the H200. It measures no joules and makes no
+dense-energy claim.
+
+**Conditions.**
+- Frame: the same 1,000 P1 question IDs used by the nested full grid. Reuse is disclosed; this is not
+  a fresh sample.
+- BM25: the P1/P11 implementation, tokenizer and passage pool, top-32.
+- Dense: `BAAI/bge-base-en-v1.5` (768-d, L2-normalised, cosine top-32), query instruction
+  `Represent this sentence for searching relevant passages: `, passages encoded without an
+  instruction; revision pinned at freeze.
+- Both retrievers use the **same passage pool, the same 70-word chunks and the same passage IDs** as
+  the P1/P11 BM25 index. The Study 1 pool is 45,651 passages; the new index must match its manifest.
+  BM25 and dense index SHA-256 values and passage counts are recorded; a mismatch stops P13.
+- Reader: Qwen3-8B AWQ, vLLM, 4,096 context, greedy, thinking disabled, same chat template and
+  nonce policy as P11. Same engine version and batch size in both arms.
+- Depths: k=4 and k=32. Rows: 1,000 questions × 2 retrievers × 2 depths = **4,000**.
+- Run order randomised within question; both arms run in the same H200 session.
+
+**Long-context probe (diagnostic only).** 200 longest-prompt P1 IDs (selected by prompt-token count
+at k=32, before any outcome), BM25 only, same reader and engine, two conditions: k=32 at 4,096
+context and k=64 at 16,384 context = **400 rows**. Record actual prompt tokens. This is a
+context-budget manipulation check, not a 16k-saturation claim.
+
+**Estimand.** For retriever `r`, question `q` and depth `k`, let `A_r(q,k)` be exact match. The
+retriever DiD is
+
+`Δ = [A_dense(4) − A_dense(32)] − [A_bm25(4) − A_bm25(32)]`.
+
+Resample questions with replacement, both arms together, 10,000 draws, fixed seed; report the 95%
+paired bootstrap CI. Also report `A_r(4)`, `A_r(32)`, each arm's depth contrast, `R(k)`, `Q(k)` and
+the R×Q terms. McNemar is used only within arm; Holm applies only if more than one secondary
+contrast is added.
+
+**Reading.** G13 is descriptive. A CI that includes zero is a null finding, not a failure. A CI that
+excludes zero is reported with its sign and magnitude, without a universal retriever claim. If dense
+recall at k=32 is more than 10 pp below BM25, the arm is labelled a weak-retriever check and a
+negative DiD is not generalised to dense retrieval.
+
+**Prereg.** `prereg/prereg-p13-v1.md` records the encoder revision, BM25/dense index SHA-256 and
+passage counts, chunking, prompt template, engine version, batch size, randomisation, DiD and
+bootstrap seed before any row.
+
 ### Hypotheses for the replacement paper
 
 | ID | Hypothesis | Role |
@@ -249,8 +296,9 @@ This is the paper’s mechanism claim and must be in P4, not only described as �
 | H4 | SQuAD train direction agrees with dev; pooled G11b is a sensitivity, not a confirmatory test | Secondary |
 | H5 | NQ-open reproduces the knee shape or yields pre-frozen heterogeneity | Secondary, descriptive |
 | H6 | RTX 3080 Ti saving has the same sign and does not reverse accuracy | Secondary hardware sensitivity |
+| **H7** | The k=4 vs k=32 accuracy contrast does not reverse under a dense retriever, and the dense-vs-BM25 DiD is reported with a CI | Secondary, descriptive |
 
-Only H1/G11-R is confirmatory. H2–H6 cannot overturn it. The old K3/K5/G1/G2 thresholds are not
+Only H1/G11-R is confirmatory. H2–H7 cannot overturn it. The old K3/K5/G1/G2 thresholds are not
 carried into this study; K3/K5 may be reported only as stability diagnostics on the nested full-grid
 sample.
 
@@ -266,7 +314,7 @@ sample.
 | G4 | conditional no-gain bound within the fitted feature class | P3/P6 CPU; never “impossibility” |
 | G8 | router capture CI vs 2 pp and ≥10% headroom | P8 CPU/H200; null stays documented |
 | G12 | train point estimate same sign as dev + seed DiD interval covers zero | P12 accuracy |
-| G13 | dense-vs-BM25 DiD with CI | descriptive, no shape claim |
+| G13 | paired dense-vs-BM25 DiD with 95% CI, accuracy-only | descriptive, no shape or energy claim |
 | G14 | saving CI lower bound > 0 and accuracy contrast does not reverse | original 3060 condition only |
 | G15 | clean-room repro, secret scan, DOI recorded | CPU/release |
 | G16 | smallest depth within 5 pp of A(32) is ≤4 on both SQuAD and NQ, or pre-frozen heterogeneity | accuracy-only |
@@ -328,7 +376,7 @@ storage/setup/contingency line.
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$4.6–$6.6** |
 
-Wall-clock with H200 parallel: **43–70 h**.
+Wall-clock with H200 parallel: **44–71 h**.
 Acceptance outlook: **~87–90%**, conditional.
 
 ### B. Better stability: 10,570 k=4/32 + 5,000 full grid
@@ -341,7 +389,7 @@ Acceptance outlook: **~87–90%**, conditional.
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$5.2–$6.8** |
 
-Wall-clock: **43–70 h** with the H200 running in parallel; paid 3060 + 3080 Ti time is
+Wall-clock: **44–71 h** with the H200 running in parallel; paid 3060 + 3080 Ti time is
 **38.5–49 h**. Acceptance outlook: **~88–91%**, conditional.
 
 ### B.1 Phase-level paid cost, Scenario B
@@ -354,7 +402,7 @@ Wall-clock: **43–70 h** with the H200 running in parallel; paid 3060 + 3080 Ti
 | P11 metrology | 3,120 | 2–3 h | $0.10–$0.15 |
 | P8 padding energy | 600 | 0.5–1 h | $0.03–$0.05 |
 | **P14 3080 Ti** | **3,980** | **8 h** | **$1.40** |
-| H200 accuracy panel | ~99,820 | 43–70 h | **$0** |
+| H200 accuracy panel | ~101,820 | 44–71 h | **$0** |
 | Transfer/storage/setup/contingency | — | — | **$2.2–$3.3** |
 | **Total** |  |  | **~$5.2–$6.8** |
 
@@ -371,7 +419,7 @@ The optional P12e order-seed energy arm is excluded from this base table. There 
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$5.7–$7.4** |
 
-Wall-clock: **48–70 h**. This is above the soft $5–$7 target.
+Wall-clock: **48–71 h**. This is above the soft $5–$7 target.
 
 ### D. Confirmed hard $8 cap
 
@@ -393,11 +441,11 @@ H200 is free but shared. One job at a time.
 | P12 train | 21,000 | 8–12 h |
 | P12b seed robustness | 2,000 | 1–2 h |
 | P12d train k=0 | 1,000 | 1–2 h |
-| P13 dense/overflow | 2,400 | 2–4 h |
+| P13 dense-vs-BM25 2×2 + 16k probe | 4,400 | 3–5 h |
 | P16 NQ-open, 7 depths | 7,000 | 10–18 h |
-| **Total** | **~99,820 rows** | **43–70 h** |
+| **Total** | **~101,820 rows** | **44–71 h** |
 
-If 43–70 h is too much, reduce P2b to a fixed 5,000-question dev subset. That reduces H200 time
+If 44–71 h is too much, reduce P2b to a fixed 5,000-question dev subset. That reduces H200 time
 without affecting the primary Qwen3-8B confirmatory sample.
 
 P12e is optional and runs on the 3060, not H200: roughly 2,000 rows and about **$0.14**; it is not
@@ -462,7 +510,7 @@ Reuse is allowed only **inside the new study**:
   **6.3–8.1 h** and **$0.32–$0.42** at the current $0.0516/h 3060 rate.
 - P2b model outputs are reused for H3; do not rerun the same model/question/depth.
 - NQ corpus/index is built once and reused by every P16 model.
-- Dense embeddings are computed once and reused across dense arms.
+- Dense embeddings are computed once over the shared passage pool and reused for both depths; P13's BM25 and dense rows run in the same H200 session, not carried over from the 3060.
 - Model weights/tokenizer caches stay on one host or H200 cache; do not re-download per phase.
 - H200 model servers may stay loaded across sequential accuracy-only phases.
 - Checkpointed raw rows are reused after a recoverable infrastructure failure only if the resume
@@ -556,6 +604,7 @@ These are prerequisites, not optional:
       are historical.
 - [ ] P12 prereg: 10,500 train, 1,000 train k=0, seed robustness, contamination kill-gate,
       21,070-pair pooled sensitivity.
+- [ ] P13 prereg: BGE-base revision, BM25/dense index SHA-256 and passage counts, 2×2 design, paired bootstrap, 16k probe, no energy claim.
 - [ ] P16 prereg: NQ-open, fixed 1M-passage Wikipedia snapshot, corpus SHA-256, index SHA-256,
       CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling.
 - [ ] P14 prereg/amendment: 3080 Ti 12 GB as a separate hardware condition, not pooled, or P14
@@ -587,7 +636,7 @@ These are prerequisites, not optional:
 | P12 seed robustness 500 × 2 order-seeds | Yes, P12b H200 accuracy-only; optional 3060 energy order-seed is extra |
 | P2 calibration re-fix | Removed as historical: P2 is accuracy-only here. Add a separate 3060 P2 energy arm only if required. |
 | HotpotQA transport | Yes, P2a H200 |
-| P13 dense + 16k overflow | Yes, H200 accuracy-only; deviation from old 3060-first rule is explicit |
+| P13 dense + 16k overflow | Yes — paired 2×2 and 200-ID probe defined in section 5; accuracy-only |
 | P14 500 paired energy | Yes, but 3080 Ti is a new condition, not original same-family G14 |
 | P16 NQ-open 1,000 | Yes, H200 |
 | P16 1M-passage scoped corpus | Yes, CPU/H200, index requirements listed |
@@ -620,7 +669,7 @@ paper because it has:
 - a 10,500-question train secondary and 21,070-pair pooled sensitivity;
 - a four-model reader panel;
 - a second corpus (NQ-open);
-- dense-retrieval and long-context checks;
+- dense-vs-BM25 and long-context checks (accuracy-only);
 - an R×Q mechanism analysis;
 - a separate hardware-tier sensitivity;
 - explicit metrology gates and immutable abort rules.
