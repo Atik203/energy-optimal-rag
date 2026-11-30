@@ -6,7 +6,7 @@ Everything for the presentation lives here, in one place.
 |---|---|
 | `Energy_Methodology_Presentation.pptx` | Study 1 deck (13 slides, original; kept unchanged) |
 | `Energy_Methodology_Presentation.pdf` | Study 1 deck as PDF |
-| `Energy_Methodology_Presentation_v2.pptx` | **Current deck** (15 slides: adds replacement plan and $8 budget) |
+| `Energy_Methodology_Presentation_v2.pptx` | **Current deck** (15 slides: adds the full study plan and $8 budget) |
 | `Energy_Methodology_Presentation_v2.pdf` | Current deck as PDF |
 | `Presentation_Script_and_QA.pdf` | Speaker script (5 speakers, 1.5 min each) plus likely questions and answers |
 | `Presentation_Script_and_QA.tex` | Source of the script, in case the wording needs editing |
@@ -49,7 +49,7 @@ pdflatex -interaction=nonstopmode GPU_Server_Guide.tex
 | 1 | Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation (title, team with IDs) | — intro, not counted | — |
 | 2 | How we measure energy per correct answer | Member 1 | `eq_estimand.png` |
 | 3 | The models, dataset and hardware we used (Study 1) | Member 1 | `fig_pipeline.png`, `fig_readers.png` |
-| 4 | A zero-based study on cloud hardware (replacement plan) | Member 1 | model table |
+| 4 | A zero-based study on cloud hardware (full study plan) | Member 1 | model table |
 | 5 | The whole study fits under $8 (budget) | Member 1 | cost table |
 | 6 | Why every question is tested at all seven depths | Member 2 | `fig_sweep.png` |
 | 7 | How we measure GPU energy in batches | Member 2 | `fig_block_timeline.png` |
@@ -69,7 +69,7 @@ programme-update slides (4–5) belong to the setup block. Slide 1 is only the i
 ## The models on slide 3
 
 Slide 3 keeps the **Study 1** panel, because the figures and the 65.25% result come from that study.
-Slide 4 states the replacement panel; do not mix the two.
+Slide 4 states the full-study panel; do not mix the two.
 
 | Model | Role | Depth behaviour |
 |---|---|---|
@@ -77,7 +77,7 @@ Slide 4 states the replacement panel; do not mix the two.
 | Llama-3.2-3B | weaker-reader check | peaks at k = 4, then falls |
 | Qwen2.5-1.5B | replication | flat, no clear gain |
 
-Replacement panel on slide 4: **Qwen3-8B AWQ** is the only energy model, on a cloud RTX 3060 12 GB.
+Full-study panel on slide 4: **Qwen3-8B AWQ** is the only energy model, on a cloud RTX 3060 12 GB.
 Llama 3.1 8B, Qwen3-14B and Gemma 4 12B are accuracy-only on the free H200 slice.
 
 `fig_readers.png` plots all three curves from their registered `estimates.csv` files. The caption on
