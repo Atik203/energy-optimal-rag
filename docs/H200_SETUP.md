@@ -68,6 +68,27 @@ P2a was started in tmux session `h200_p2a` on the free H200 with the pinned vLLM
 run is interrupted. Log: `runs/h200_p2a_night.log`. No energy is sampled and no Vast instance is
 involved.
 
+## Known H200 vLLM pitfalls — fixed (do not repeat)
+
+1. **GPU utilisation 0.90 fails.** vLLM requires `0.90 × 17.8 GiB = 16.02 GiB`, but only ~15.36 GiB
+   is free at startup even when the slice looks idle. Use **`gpu_memory_utilization = 0.85`**
+   (15.13 GiB) in `configs/runs/h200_*.toml` and the run script.
+2. **Triton cannot compile without `Python.h`.** `sudo`/apt is not available. Local headers already
+   exist at `/home/mnh/tool-observation/.deps/pyheaders/usr/include`. Start the job with
+   `CPATH=<that dir>:<that dir>/python3.12` so `gcc` finds `Python.h` and `pyconfig.h`. Do not try
+   to install `python3-dev`.
+3. **`enforce_eager=True` alone is not enough** — the Triton failure happens during KV-cache setup,
+   not only `torch.compile`. Keep `CPATH`.
+4. **`--resume` needs an existing `raw.csv`.** On a first run, do not pass `--resume`; use it only
+   after an interruption produced rows.
+5. **Reader import:** `01b_run_h200_accuracy.py` must import `load_run_spec` from `rag_energy.runner`,
+   not `rag_energy.config` (regression test exists).
+6. **Check the slice before starting:** other accounts may be using the 18 GB MIG memory. Never kill
+   or signal their processes; wait until at least 12 GB is free, then start with `CPATH` and 0.85.
+
+A successful start log (`runs/h200_p2a_night7.log`) shows prompts being processed and a growing
+`raw.csv`; that is the stable state to expect.
+
 ## Still required before H200 accuracy work
 
 - New run configs for P2a/P2b/P12/P12b/P12d/P13/P16 with pinned model revisions and batch sizes.
