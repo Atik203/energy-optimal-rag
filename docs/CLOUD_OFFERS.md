@@ -125,6 +125,27 @@ outcome:
 No option is selected. Do not launch a paid instance until the owner chooses one and a D-045
 amendment records it.
 
+## Deep search — cheapest full GPU, no other restrictions (2026-12-02)
+
+Query: `vastai search offers -n 'gpu_ram>=12' -o dph_total --limit 1000 --raw`, filtered only to
+`gpu_frac = 1` and `rentable = true` (123 offers). Total uses the same 35.75 h + 25 h idle + 30 GB
+model. Whole-study total adds P14 $1.40 and the $2.2–$3.3 contingency.
+
+| Offer | GPU | VRAM | Adj $/h | Total primary | Whole study | Cores | RAM | Disk | Net | Display | Fits planned condition? |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **57005164** | RTX 3060 laptop | 12 GB | $0.085 | **$3.15** | **$6.75–$7.85** | 4 | 11.6 GB | 292 GB | 262 Mbps | no | **No** — laptop GPU, different hardware condition |
+| 63556989 | RTX 5060 Ti | 16 GB | $0.086 | $3.56 | $7.16–$8.26 | 32 | 29.1 GB | 1,465 GB | 812 Mbps | no | No — different GPU tier |
+| 56566027 | RTX 3080 Ti | 12 GB | $0.109 | $3.97 | $7.57–$8.67 | 4 | 16.2 GB | 701 GB | 348 Mbps | no | No — that is the P14 condition, not the primary |
+| 62875250 | Tesla V100 | 16 GB | $0.111 | $4.10 | $7.70–$8.80 | 8 | 43.1 GB | 261 GB | 1,899 Mbps | no | No — different GPU architecture |
+| 57723397 | RTX 5060 Ti | 16 GB | $0.116 | $4.37 | $7.97–$9.07 | 12 | 31.3 GB | 689 GB | 316 Mbps | no | No |
+| 60817972 | **RTX 3060** | 12 GB | $0.121 | $4.69 | $8.29–$9.39 | 12 | 15.5 GB | 402 GB | 184 Mbps | no | GPU model yes, price still breaches cap |
+
+**Conclusion:** a full GPU that fits the cap exists only if we change the hardware condition
+(laptop 3060) or GPU tier (5060 Ti). The cheapest *planned-condition* RTX 3060 desktop 12 GB
+offer (`60817972`) still projects $8.29–$9.39 for the whole study. D-055 says keep waiting, so no
+offer has been selected and no instance has been created. Any hardware-condition change requires an
+owner decision and a D-045 amendment before it can be used.
+
 ## Decision state
 
 No host is signed. The owner decided (D-055) to **keep waiting only** for a full-GPU,

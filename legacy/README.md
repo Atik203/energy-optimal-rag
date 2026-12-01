@@ -18,6 +18,7 @@ This is a move, not a deletion: files are preserved verbatim and only their path
 | `configs/runs/`, `configs/grid/`, `configs/taxes/` | `legacy/configs/` | Old run, grid and energy-tax TOMLs |
 | `data/splits/` | `legacy/splits/` | 6 old SQuAD/HotpotQA/P11/P11B/QC split ID lists |
 | `docs/archive/`, `docs/PLANS.md`, `docs/P11B_*.md` | `legacy/docs/` | Historical plans, results, proposals and P11B reports |
+| `docs/DECISIONS.md` (2026-12-02 snapshot) | `legacy/docs/DECISIONS_full_history.md` | Full original decision log (56 entries); live file is a quick index |
 | `paper/main.tex`, `paper/figures/`, `paper/tools/`, `paper/notes/` | `legacy/paper/` | Old manuscript, figures, table generators and writing notes |
 | `scripts/12_*` … `scripts/47_*` (old analyses) and `scripts/49_*` … `scripts/89_*` (one-off patches) | `legacy/scripts/` | 77 old-study scripts; the live pipeline keeps `00`–`11`, `19`, `20`, split/session/smoke scripts and deck figure generators |
 | `Slides/Energy_Methodology_Presentation.pptx`, `Slides/reference/` | `legacy/Slides/` | Superseded deck v1 and external reference deck |

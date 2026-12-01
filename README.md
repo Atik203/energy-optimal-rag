@@ -76,7 +76,7 @@ Read in this order:
 | [`docs/MEASUREMENT.md`](docs/MEASUREMENT.md) | NVML energy, idle, block calibration, saving ratio |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Run order, per-query record, nonce, gates, resume |
 | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Runbook, preflight, reproduction, release |
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | D-045–D-048 current; earlier decisions historical |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Quick decision index; full history in `legacy/` |
 | [`docs/DATA_CARD.md`](docs/DATA_CARD.md) | Datasets, sample sizes, licences, reuse disclosure |
 | [`docs/RISKS.md`](docs/RISKS.md) | Risk register and escalation |
 | [`docs/CLOUD_OFFERS.md`](docs/CLOUD_OFFERS.md) | Total-cost comparison of live GPU offers (not a selection) |
