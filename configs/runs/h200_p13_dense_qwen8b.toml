@@ -9,7 +9,7 @@ study = "replacement-freeze-v1"
 dataset = "squad"
 dataset_version = "v1.1"
 split = "dev"
-id_split = "TBD"
+id_split = "p13_nested_ids"
 n_questions = 1000
 k_grid = [4, 32]
 seed = 20261201
@@ -41,23 +41,23 @@ similarity = "cosine"
 top_k = 32
 query_instruction = "Represent this sentence for searching relevant passages: "
 passage_instruction = ""
-index_sha256 = "TBD"
-n_passages = "TBD"
+index_sha256 = "e102b9a1161a0f17a8f61692aeeaac8beaaa0725db4c2c70eaee45193cbe2b13"
+n_passages = 45651
 
 [energy]
 claim = false
 sampler = "none"
 
 [frame]
-id_split = "TBD"
-digest = "TBD"
+id_split = "p13_nested_ids"
+digest = "a133d10901da645b2325e0840c17864e930e18b9beb07bad1c489e2ba8b04104"
 count = 1000
-source = "TBD: 1,000-ID subset of dev_nested is not frozen in data/splits"
+source = "data/splits/replacement_h200_subsets.json (p13_nested_ids)"
 
 [design]
-status = "TBD"
+status = "frozen"
 paired_with = "h200_p13_bm25_qwen8b_v1"
-open_fields = ["id_split_1000_nested_subset", "dense_index_sha256", "h200_batch_from_pilot"]
+open_fields = []
 
 [provenance]
 prereg = "prereg-p13-v1"

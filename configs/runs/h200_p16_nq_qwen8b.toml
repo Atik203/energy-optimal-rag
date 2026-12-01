@@ -71,5 +71,5 @@ purpose = "H5/G16 second-corpus depth shape; descriptive, not a confirmatory tes
 expected_rows = 7000
 scoring_primary = "normalized_em"
 scoring_secondary = "token_f1"
-open_blocker = "data loader has no nq_open branch; config is pinned but not executable until added"
-open_fields = ["h200_batch_from_pilot", "nq_loader_support"]
+open_blocker = "none; NQ loader is implemented"
+open_fields = []

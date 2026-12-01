@@ -87,8 +87,8 @@ EXPECTED: dict[str, tuple[str, str, str, int, list[int], str, int, int, int, int
         1,
         1000,
     ),
-    "h200_p13_bm25_qwen8b": ("P13", "squad", "TBD", 1000, [4, 32], "primary", 4096, 16, 1, 2000),
-    "h200_p13_dense_qwen8b": ("P13", "squad", "TBD", 1000, [4, 32], "primary", 4096, 16, 1, 2000),
+    "h200_p13_bm25_qwen8b": ("P13", "squad", "p13_nested_ids", 1000, [4, 32], "primary", 4096, 16, 1, 2000),
+    "h200_p13_dense_qwen8b": ("P13", "squad", "p13_nested_ids", 1000, [4, 32], "primary", 4096, 16, 1, 2000),
     "h200_p13_probe_4k_qwen8b": ("P13", "squad", "TBD", 200, [32], "primary", 4096, 1, 1, 200),
     "h200_p13_probe_16k_qwen8b": (
         "P13",
@@ -206,11 +206,13 @@ def test_p16_pins_nq_corpus_and_index() -> None:
     assert data["corpus"]["n_passages"] == pinned["n_passages"]
 
 
-def test_p13_pins_encoder_and_marks_index_tbd() -> None:
+def test_p13_pins_encoder_and_index_hash() -> None:
     pinned = _manifest()["replacement_study"]["models"]["p13_dense"]
     data = resolve_run_config(_config_path("h200_p13_dense_qwen8b")).data
     assert data["retrieval"]["backend"] == "dense"
     assert data["retrieval"]["encoder_repo"] == pinned["repo"]
     assert data["retrieval"]["encoder_revision"] == pinned["revision"]
-    assert data["retrieval"]["index_sha256"] == "TBD"
-    assert data["design"]["status"] == "TBD"
+    assert data["retrieval"]["index_sha256"] == _manifest()["replacement_study"]["frames"][
+        "p13_indexes"
+    ]["dense_index_sha256"]
+    assert data["design"]["status"] == "frozen"
