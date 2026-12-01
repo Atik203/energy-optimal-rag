@@ -1200,3 +1200,42 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   index hashes remain TBD; CPU RAM still unverified. No GPU job has run.
 - **Verification:** 603 tests passed, `ruff check`/`format` clean, `cli validate` OK on 14 configs,
   all six replacement prereg hashes match, all live links resolve.
+
+---
+
+## D-057 - D-045 host amendment: offer 61470168 accepted
+
+- **Status:** accepted by owner, 2026-12-02.
+- **Context:** planned offers `60500163` and `59241170` are dead. D-055 required an adjusted primary
+  rate ≤ $0.080/h. The active watcher found offer `61470168`, the first qualifying full-GPU,
+  display-inactive RTX 3060 12 GB condition.
+- **Decision:** replace the dead default host with **offer `61470168`** for the primary energy arm.
+  Recorded parameters: `gpu_frac=1`, 12,288 MB VRAM, display inactive, `dph_total=$0.0679/h`,
+  `dph_total_adj=$0.0693/h`, Celeron G5905 @3.5 GHz with **2 effective cores**, 23,864 MB CPU RAM,
+  673 GB disk @423 MB/s, 851/491 Mbps network at $1.20/TB, idle storage $0.00119/h, reliability
+  0.9897, CUDA 13.3, driver 610.57.04. Projected whole-study cost **$5.78–$7.61**, inside the hard
+  $8 cap.
+- **Accepted risk:** the 2-core CPU may throttle BM25 retrieval, vLLM tokenization and NVML sampling;
+  the owner accepted it knowingly. A CPU/metrology smoke with a temporary registry must pass before
+  any full paid session; if it fails, stop and report rather than widening a gate.
+- **Limits:** no other D-045 term changes — 5 pp margin, 20 % floor, 120 s cooldown, batch-1 vLLM
+  0.34.0, exact new run IDs and Scenario B remain fixed. No H200 energy claim and no spot market.
+- **Prerequisites still open:** provision the host, pinned model download with the supplied HF_TOKEN,
+  smoke, and the usual two-audit/preflight gates before the 200-question P0 pilot.
+
+---
+
+## D-058 - D-057 superseded: wait for a 6-core qualifying host
+
+- **Status:** owner decision, 2026-12-02. **Supersedes D-057.**
+- **Context:** after D-057 the owner judged 2 effective cores too few for BM25 retrieval, vLLM
+  tokenization and NVML sampling inside the measured system. No full-GPU RTX 3060 12 GB offer with
+  ≥6 effective cores exists at adjusted ≤ $0.080/h with display inactive; the cheapest 6-core
+  alternative (`63081652`, $0.090/h) projects $6.46–$8.51, breaching the hard cap at the upper end.
+- **Decision:** do **not** provision `61470168` or any other host below 6 effective cores. Keep the
+  background watcher active with filters: full GPU (`gpu_frac=1`), rentable, display inactive,
+  adjusted rate ≤ $0.080/h, **≥6 effective cores**. Paid work stays blocked until such an offer is
+  found and a new D-045 amendment is signed.
+- **Consequences:** D-057 is void for execution; no Vast instance has been created and no spend has
+  occurred. Scenario B, the $8 cap, 5 pp margin, 20 % floor, 120 s cooldown and batch-1 vLLM 0.34.0
+  are unchanged. Free H200 preparation continues in parallel.

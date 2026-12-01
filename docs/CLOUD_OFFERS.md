@@ -174,7 +174,8 @@ plus a D-045 host amendment are required before any spend.
 
 ## Decision state
 
-No host is signed. The owner decided (D-055) to **keep waiting only** for a full-GPU,
-display-inactive, rentable on-demand offer with adjusted rate ≤ $0.080/h. No Scenario A, no P14
-cancellation, no spot. A D-045 host amendment and explicit owner confirmation are still required
-before any instance is created. `61769471` has expired; no qualifying replacement is live.
+No host is signed. D-057 (2-core `61470168`) was superseded by D-058: the watcher now requires a
+full-GPU, display-inactive, rentable on-demand RTX 3060 12 GB with adjusted rate ≤ $0.080/h **and
+≥6 effective cores**. No such offer is live. No Scenario A, no P14 cancellation, no spot. No Vast
+instance has been created and no spend has occurred. A D-045 host amendment and owner confirmation
+are required before any launch.
