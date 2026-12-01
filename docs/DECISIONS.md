@@ -1106,8 +1106,9 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   `31c69efc29464b6bb0aee1398b5a7b50a99340c3`; google/gemma-4-12B-it-qat-w4a16-ct
   `1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee` (QAT W4A16 / compressed-tensors, text-only flags).
   vLLM pinned to `0.34.0`.
-- **Still open:** Ollama exact version is recorded at host setup before the pilot; BGE-base revision
-  is pinned before P13 manifest completion. No guide or code change was made from these lookups.
+- **Still open:** Ollama exact version is recorded at host setup before the pilot. BGE-base was
+  subsequently pinned to `a5beb1e3e68b9ab74eb54cfd186867f64f240e1a` from read-only HF metadata and
+  recorded in the manifest. No guide or code change was made from these lookups.
 - **Storage:** `data/manifest.json` → `replacement_study`. Dev/HotpotQA frame digests are recorded;
   train, pilot, NQ corpus/index hashes remain TBD until those sources are prepared.
 

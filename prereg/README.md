@@ -23,7 +23,10 @@ not by editing a prereg.
 `PREREGISTRATION.md`, `analysis_plan.md`, `FREEZE.md`, `measurement_hardening_prereg.md`,
 `prereg-p11-v1.md`, `prereg-p11b-v1.md`, `qc_prereg.md`, `qc_router_prereg.md` and their `.sha256`
 sidecars belong to the closed Study 1. They are frozen audit evidence: **do not edit them directly**
-(`AGENTS.md` §4). Their runs and rows are excluded and preserved in `legacy/`.
+(`AGENTS.md` §4). Their runs and rows are excluded and preserved in `legacy/`. Some historical
+`.sha256` sidecars were computed over CRLF bytes on Windows; they are valid on a Windows checkout
+and must not be rewritten to make a Linux checkout pass. The five replacement-study hashes are
+LF-portable and match on both hosts (see `docs/H200_SETUP.md`).
 
 `amendments.md` is the **live amendment log**: A-001–A-010 are historical, A-011 is the first
 replacement-study amendment. Append new entries there; never rewrite an existing entry.

@@ -115,7 +115,7 @@
       "p13_dense": {
         "role": "P13 dense retriever",
         "repo": "BAAI/bge-base-en-v1.5",
-        "revision": "TBD - pin before P13 prereg manifest completion"
+        "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a"
       }
     },
     "frames": {

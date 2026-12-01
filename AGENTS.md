@@ -21,15 +21,17 @@ the replacement study; this file tells you how to work inside it.
 - Two independent read-only audits completed; HIGH findings fixed.
 
 **Doing:** two post-fix read-only audits returned **code SAFE** and **documentation PASS**; total-cost
-offer comparison written to `docs/CLOUD_OFFERS.md` (best full-GPU candidate `61769471`, $0.051/h,
-~$2.05 total for the primary arm). Vast credit now reads $8.86. Awaiting the owner's host
-signature. No cloud work has started.
+offer comparison written to `docs/CLOUD_OFFERS.md`. That $0.051/h candidate expired; fresh search
+found no cheaper suitable offer (best now `56177975`, ~$5.11 total). Vast credit reads $8.86.
+Awaiting the owner's host
+signature; **no instance is to be created without it**. A 10-minute background offer watcher is
+active. Free H200 environment is set up per `docs/H200_SETUP.md` (repo, venv, data and pinned models).
 
 **Next:** P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
 
 **Blocked:** no Vast instance launched and **no cloud spend** until the owner confirms. Planned
 offers `60500163`/`59241170` are gone; live credit reads **8.86 USD** (top-up now visible).
-Ollama version and BGE-base revision are TBD. P14 awaits the owner's new G14 label.
+Ollama version is TBD (BGE-base is pinned). P14 awaits the owner's new G14 label.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first

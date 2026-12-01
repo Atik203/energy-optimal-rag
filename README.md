@@ -80,6 +80,7 @@ Read in this order:
 | [`docs/DATA_CARD.md`](docs/DATA_CARD.md) | Datasets, sample sizes, licences, reuse disclosure |
 | [`docs/RISKS.md`](docs/RISKS.md) | Risk register and escalation |
 | [`docs/CLOUD_OFFERS.md`](docs/CLOUD_OFFERS.md) | Total-cost comparison of live GPU offers (not a selection) |
+| [`docs/H200_SETUP.md`](docs/H200_SETUP.md) | Free H200 environment, synced data, pinned model downloads |
 | [`prereg/README.md`](prereg/README.md) | Preregistration status |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 

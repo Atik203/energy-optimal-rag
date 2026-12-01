@@ -119,8 +119,8 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [ ] Confirm H200 CPU RAM, disk and 200 GB quota; confirm driver/CUDA/slice in `docs/DECISIONS.md`
       (D-048 records observed values).
 - [ ] Confirm exact vLLM/model revisions and quant formats. Gap: vLLM `0.34.0` and the four panel
-      model revisions are pinned in `data/manifest.json` / D-052; Ollama version and BGE-base
-      revision are still TBD.
+      model revisions and BGE-base `a5beb1e3…` are pinned in `data/manifest.json` / D-052;
+      Ollama version is still TBD.
 - [x] Lock splits: 10,570 dev, 5,000 nested, 10,500 train, 500 HotpotQA, 1,000 NQ, 200 pilot IDs;
       record frame digests. `data/splits/replacement_dev.json`, `replacement_train.json` (pilot
       disjoint from train), `replacement_nq.json` and `replacement_nq_corpus.json`.
