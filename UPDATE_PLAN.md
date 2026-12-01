@@ -608,7 +608,8 @@ These are prerequisites, not optional:
       2×2 design, paired bootstrap, 16k probe, no energy claim — `prereg-p13-v1.md`.
 - [x] P16 prereg: NQ-open, fixed 1M-passage Wikipedia snapshot, corpus SHA-256, index SHA-256,
       CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling —
-      `prereg-p16-v1.md`; corpus/index hashes still TBD before indexing.
+      `prereg-p16-v1.md`; fixed 1M-passage corpus and index digest in
+      `data/splits/replacement_nq_corpus.json`.
 - [ ] P14 prereg/amendment: 3080 Ti 12 GB as a separate hardware condition, not pooled, or P14
       cancelled if same-family 3060 is mandatory. Design frozen in `prereg-p14-v1.md`; new
       descriptive G14 label still needs the owner decision (D-053).

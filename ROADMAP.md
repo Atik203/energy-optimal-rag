@@ -123,7 +123,7 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       revision are still TBD.
 - [x] Lock splits: 10,570 dev, 5,000 nested, 10,500 train, 500 HotpotQA, 1,000 NQ, 200 pilot IDs;
       record frame digests. `data/splits/replacement_dev.json`, `replacement_train.json` (pilot
-      disjoint from train) and `replacement_nq.json`. TBD: NQ 1M-passage corpus/index hashes.
+      disjoint from train), `replacement_nq.json` and `replacement_nq_corpus.json`.
 - [x] Implement and test **session checkpoint/resume**: fsynced raw append, sidecar with last
       `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID, git commit;
       no duplicate nonce; restore drill on a temporary registry. `src/rag_energy/resume.py`,

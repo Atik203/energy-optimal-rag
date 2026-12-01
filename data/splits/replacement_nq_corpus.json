@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "study": "replacement-freeze-v1",
+  "seed": 20261201,
+  "generated_utc": "2026-12-01T18:16:19Z",
+  "source": "facebook/wiki_dpr no_embeddings shards 0 and 1 (local, git-ignored)",
+  "source_shards": {
+    "wiki_dpr_00.parquet": "5336c25ae8602ac38093ffc7051d765728271e80768ee21d1ae399650a973876",
+    "wiki_dpr_01.parquet": "2f6e83fef7ce201106c193dde1405feb1c98d429de36878264903ed55b17013a"
+  },
+  "corpus_sha256": "de9b28e551a33a1f39152936f24c74028369215fc56247b40e0675abbb03accf",
+  "n_passages": 1000000,
+  "storage_bytes": 357772041,
+  "licence": "Wikipedia text CC BY-SA 4.0",
+  "index_sha256": "7f4d5d0992d0f80d739790f7acf44a174b2e6ffb9ff074e021e984d3afbdc750",
+  "note": "fixed sample of 1,000,000 passages; raw text stays in data/processed (git-ignored)",
+  "index_definition": "sha256 of 'corpus:<corpus_sha256>\\ntokenizer:lowercase_alphanumeric\\nrank_bm25:0.2.2\\ntop_k:32\\n'"
+}

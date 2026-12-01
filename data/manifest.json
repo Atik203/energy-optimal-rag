@@ -72,7 +72,7 @@
     }
   ],
   "replacement_study": {
-    "status": "pre-data pins recorded 2026-12-01; dev/HotpotQA frame digests recorded; train, pilot, NQ corpus/index hashes and Ollama/BGE revisions TBD",
+    "status": "pre-data pins recorded 2026-12-02; all question frames and the NQ corpus/index pinned; Ollama version and BGE-base revision TBD",
     "freeze_tag": "replacement-freeze-v1",
     "seed": 20261201,
     "source": "Hugging Face model API metadata and PyPI metadata read 2026-12-01; no weights downloaded",
@@ -139,14 +139,22 @@
         "pilot_200": 200,
         "nq_open": 1000
       },
-      "tbd": [
-        "NQ 1M-passage Wikipedia corpus SHA-256 and sparse index SHA-256 - scope/source not fixed"
-      ],
+      "tbd": [],
       "files": [
         "data/splits/replacement_dev.json",
         "data/splits/replacement_train.json",
-        "data/splits/replacement_nq.json"
-      ]
+        "data/splits/replacement_nq.json",
+        "data/splits/replacement_nq_corpus.json"
+      ],
+      "nq_corpus": {
+        "corpus_sha256": "de9b28e551a33a1f39152936f24c74028369215fc56247b40e0675abbb03accf",
+        "n_passages": 1000000,
+        "storage_bytes": 357772041,
+        "licence": "CC BY-SA 4.0",
+        "index_sha256": "7f4d5d0992d0f80d739790f7acf44a174b2e6ffb9ff074e021e984d3afbdc750",
+        "index_definition": "sha256 of 'corpus:<corpus_sha256>\\ntokenizer:lowercase_alphanumeric\\nrank_bm25:0.2.2\\ntop_k:32\\n'"
+      },
+      "status": "all question frames and the NQ corpus/index are pinned; no replacement data collected"
     }
   }
 }

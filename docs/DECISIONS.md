@@ -1135,7 +1135,9 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Frames:** all question frames are locked under seed 20261201 — dev 10,570, nested 5,000,
   remainder 5,570, HotpotQA 500, SQuAD train 10,500 and pilot 200 (disjoint) from the local full
   train file, and NQ-open 1,000 from the downloaded HF validation parquet. Only qids are committed;
-  raw text stays git-ignored. The NQ 1M-passage corpus and index hashes remain TBD.
+  raw text stays git-ignored. The NQ 1M-passage corpus is fixed from two `facebook/wiki_dpr`
+  shards (corpus SHA-256 `de9b28e5…`); its sparse-index digest is defined from corpus hash +
+  tokenizer + `rank_bm25 0.2.2` + top-k (`7f4d5d09…`). All frames and corpus/index are pinned.
 - **Resume guard extended:** `question_offset`, `limit_questions`, `split_digest` and the idle
   baseline are now in the checkpoint identity; a resume reuses the stored idle baseline. The final
   raw CSV is fsynced before the terminal checkpoint, and the session guard uses the registered run

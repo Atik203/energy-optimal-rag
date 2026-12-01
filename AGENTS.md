@@ -15,21 +15,21 @@ the replacement study; this file tells you how to work inside it.
 - Guarded checkpoint/resume implemented and tested (atomic fsynced sidecar, provenance/window/idle
   guards, no duplicate nonce, interrupted-vs-aborted status, restore drill).
 - All question frames locked with digests: dev 10,570 / nested 5,000 / remainder 5,570,
-  HotpotQA 500, SQuAD train 10,500, pilot 200 (disjoint) and NQ-open 1,000. Four H200 model
-  revisions and vLLM 0.34.0 pinned from read-only metadata.
+  HotpotQA 500, SQuAD train 10,500, pilot 200 (disjoint) and NQ-open 1,000. The fixed 1M-passage
+  NQ corpus and sparse-index digest are pinned. Four H200 model revisions and vLLM 0.34.0 pinned
+  from read-only metadata.
 - Two independent read-only audits completed; HIGH findings fixed.
 
 **Doing:** two post-fix read-only audits returned **code SAFE** and **documentation PASS**; total-cost
 offer comparison written to `docs/CLOUD_OFFERS.md` (best full-GPU candidate `61769471`, $0.051/h,
-~$2.05 total for the primary arm). Vast credit now reads $8.86. Awaiting owner host signature and
-NQ 1M-passage corpus scope decision. No cloud work has started.
+~$2.05 total for the primary arm). Vast credit now reads $8.86. Awaiting the owner's host
+signature. No cloud work has started.
 
 **Next:** P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
 
 **Blocked:** no Vast instance launched and **no cloud spend** until the owner confirms. Planned
 offers `60500163`/`59241170` are gone; live credit reads **8.86 USD** (top-up now visible).
-The NQ 1M-passage corpus/index hashes, Ollama version and BGE-base revision are TBD. P14 awaits the
-owner's new G14 label.
+Ollama version and BGE-base revision are TBD. P14 awaits the owner's new G14 label.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first
