@@ -61,6 +61,19 @@ sampler = "none"
 nonce_hex_chars = 10
 """
 
+DENSE_RETRIEVAL = """\
+backend = "dense"
+encoder_repo = "local/fake-encoder"
+encoder_revision = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+dimensions = 3
+normalize = true
+similarity = "cosine"
+top_k = 32
+query_instruction = "query: "
+passage_instruction = ""
+index_sha256 = "TBD"
+"""
+
 QIDS = ("q1", "q2", "q3")
 QUESTIONS = {
     "q1": "What is alpha?",
@@ -68,6 +81,8 @@ QUESTIONS = {
     "q3": "What is gamma?",
 }
 GOLDS = {"q1": "alpha", "q2": "beta", "q3": "gamma"}
+NQ_QUESTIONS = {"nq1": QUESTIONS["q1"], "nq2": QUESTIONS["q2"], "nq3": QUESTIONS["q3"]}
+NQ_GOLDS = {"nq1": GOLDS["q1"], "nq2": GOLDS["q2"], "nq3": GOLDS["q3"]}
 ANSWERS = {
     "What is alpha?": "alpha",
     "What is beta?": "the beta river",
@@ -94,6 +109,19 @@ class FakeReader:
             prompt_tokens=3,
             output_tokens=1,
         )
+
+
+class FakeEncoder:
+    """A deterministic 3-d encoder; no weights, network or GPU are involved."""
+
+    def __init__(self, vectors: dict[str, list[float]] | None = None) -> None:
+        self.vectors = vectors or {}
+        self.batches: list[list[str]] = []
+
+    def __call__(self, texts) -> list[list[float]]:
+        batch = [str(text) for text in texts]
+        self.batches.append(batch)
+        return [self.vectors.get(text, [1.0, 0.0, 0.0]) for text in batch]
 
 
 def _run_accuracy(*args, **kwargs):
@@ -152,12 +180,15 @@ def _write_run_config(
     energy_sampler: str = "none",
     energy_claim: bool = False,
     qids: list[str] | None = None,
+    retrieval_block: str | None = None,
 ) -> Path:
     _write_base(root)
     source = f"data/splits/{frame_file}"
     frame_pins = ""
     if qids is not None:
         frame_pins = f'digest = "{digest(qids)}"\ncount = {len(qids)}\n'
+    if retrieval_block is None:
+        retrieval_block = 'backend = "bm25"\ntop_k = 32\npassage_words = 70'
     config = f"""\
 schema_version = 1
 kind = "run"
@@ -183,9 +214,7 @@ batch_size = 16
 max_num_seqs = 16
 enable_thinking = false
 [retrieval]
-backend = "bm25"
-top_k = 32
-passage_words = 70
+{retrieval_block}
 [energy]
 claim = {str(energy_claim).lower()}
 sampler = "{energy_sampler}"
@@ -291,6 +320,61 @@ def _setup_squad(tmp_path: Path, *, train: bool = False) -> tuple[Path, Path, Pa
     )
     processed = _write_squad_processed(tmp_path, train=train)
     return config, processed, tmp_path / "runs" / "registry.csv"
+
+
+def _write_nq_processed(
+    root: Path,
+    qids: tuple[str, ...] = ("nq1", "nq2", "nq3"),
+) -> Path:
+    """Tiny NQ-shaped parquet fixtures; the real 1M corpus is never read."""
+    processed = root / "data" / "processed"
+    processed.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        [{"qid": qid, "question": NQ_QUESTIONS[qid], "gold": NQ_GOLDS[qid]} for qid in qids]
+    ).to_parquet(processed / "nq_open_questions.parquet", index=False)
+    pd.DataFrame(
+        [
+            {
+                "id": f"p:{qid}",
+                "text": f"{NQ_GOLDS[qid]} passage",
+                "title": f"Title {qid}",
+            }
+            for qid in qids
+        ]
+    ).to_parquet(processed / "nq_wiki_1m.parquet", index=False)
+    return processed
+
+
+def _setup_nq(tmp_path: Path) -> tuple[Path, Path, Path]:
+    _write_prereg(tmp_path)
+    qids = ["nq1", "nq2", "nq3"]
+    _write_frame(
+        tmp_path,
+        filename="replacement_nq.json",
+        split_name="nq_open",
+        qids=qids,
+    )
+    config = _write_run_config(
+        tmp_path,
+        run_id="h200_test_nq_v1",
+        dataset="nq_open",
+        id_split="nq_open",
+        k_grid=[0, 2],
+        frame_file="replacement_nq.json",
+        n_questions=len(qids),
+        qids=qids,
+    )
+    return config, _write_nq_processed(tmp_path, tuple(qids)), tmp_path / "runs" / "registry.csv"
+
+
+def _setup_dense(tmp_path: Path) -> tuple[Path, Path, Path]:
+    config, processed, registry_path = _setup_squad(tmp_path)
+    text = config.read_text(encoding="utf-8").replace(
+        'backend = "bm25"\ntop_k = 32\npassage_words = 70',
+        DENSE_RETRIEVAL,
+    )
+    config.write_text(text, encoding="utf-8")
+    return config, processed, registry_path
 
 
 def test_accuracy_resume_appends_only_missing_rows(tmp_path: Path) -> None:
@@ -505,32 +589,64 @@ def test_squad_train_uses_replacement_train_frame(tmp_path: Path) -> None:
     assert manifest["frame_source"] == "data/splits/replacement_train.json"
 
 
-def test_nq_open_is_explicitly_tbd(tmp_path: Path) -> None:
-    _write_prereg(tmp_path)
-    _write_frame(
-        tmp_path,
-        filename="replacement_nq.json",
-        split_name="nq_open",
-        qids=["nq1"],
-    )
-    config = _write_run_config(
-        tmp_path,
-        run_id="h200_test_nq_v1",
-        dataset="nq_open",
-        id_split="nq_open",
-        k_grid=[0, 4],
-        frame_file="replacement_nq.json",
-        n_questions=1,
-        qids=["nq1"],
-    )
-    processed = tmp_path / "data" / "processed"
-    processed.mkdir(parents=True)
-    pd.DataFrame([{"qid": "nq1", "question": "Q?", "gold": "A"}]).to_parquet(
-        processed / "nq_open_questions.parquet", index=False
-    )
-    registry_path = tmp_path / "runs" / "registry.csv"
+def test_nq_open_loader_maps_frame_questions_and_wiki_corpus(tmp_path: Path) -> None:
+    from rag_energy.runner_accuracy import _load_split
 
-    with pytest.raises(NotImplementedError, match="not wired"):
+    _config, processed, _registry_path = _setup_nq(tmp_path)
+    ids = ["nq3", "nq1"]  # frame order must win over parquet order
+    split = _load_split(processed, "nq_open", "nq_open", ids)
+
+    assert split.ids == tuple(ids)
+    assert list(split.questions["qid"]) == ids
+    assert list(split.questions["question"]) == [NQ_QUESTIONS[qid] for qid in ids]
+    assert list(split.questions["gold"]) == [NQ_GOLDS[qid] for qid in ids]
+    for column in ("wh_type", "context_id", "title"):
+        assert column in split.questions
+        assert split.questions[column].notna().all()
+    assert set(("passage_id", "context_id", "text")).issubset(set(split.corpus))
+    assert list(split.corpus["passage_id"]) == ["p:nq1", "p:nq2", "p:nq3"]
+    assert list(split.corpus["text"]) == [
+        f"{NQ_GOLDS[qid]} passage" for qid in ("nq1", "nq2", "nq3")
+    ]
+
+
+def test_nq_open_sweep_uses_tiny_fixtures_and_stays_energy_free(tmp_path: Path) -> None:
+    config, processed, registry_path = _setup_nq(tmp_path)
+    reader = FakeReader()
+
+    raw_path = _run_accuracy(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        registry_path=registry_path,
+        reader=reader,
+    )
+    rows = _rows(raw_path)
+    assert len(rows) == 6
+    assert {row["question_id"] for row in rows} == {"nq1", "nq2", "nq3"}
+    assert not (set(rows[0]) & set(FORBIDDEN_FIELDS))
+    assert {row["gold"] for row in rows} == set(NQ_GOLDS.values())
+    full = next(row for row in rows if row["question_id"] == "nq1" and row["k"] == "2")
+    assert full["retrieved_passage_ids"].split("|")[0] == "p:nq1"
+    assert full["gold_contained"] == "1"
+    manifest = json.loads((tmp_path / "runs" / "h200_test_nq_v1" / "manifest.json").read_text())
+    assert manifest["frame_source"] == "data/splits/replacement_nq.json"
+    assert manifest["retrieval_backend"] == "bm25"
+    assert manifest["retrieval_scope"] == "global"
+    assert manifest["energy_claim"] is False
+
+
+def test_nq_open_missing_frame_id_is_refused_before_registry(tmp_path: Path) -> None:
+    config, processed, registry_path = _setup_nq(tmp_path)
+    pd.DataFrame(
+        [
+            {"qid": qid, "question": NQ_QUESTIONS[qid], "gold": NQ_GOLDS[qid]}
+            for qid in ("nq1", "nq2")
+        ]
+    ).to_parquet(processed / "nq_open_questions.parquet", index=False)
+
+    with pytest.raises(ValueError, match="missing"):
         _run_accuracy(
             config,
             root=tmp_path,
@@ -540,7 +656,62 @@ def test_nq_open_is_explicitly_tbd(tmp_path: Path) -> None:
             reader=FakeReader(),
         )
     assert not registry_path.exists()
-    assert not (tmp_path / "runs" / "h200_test_nq_v1").exists()
+
+
+def test_dense_backend_requires_an_injected_local_encoder(tmp_path: Path) -> None:
+    config, processed, registry_path = _setup_dense(tmp_path)
+
+    with pytest.raises(ValueError, match="local/fake-encoder.*eeeeeeee"):
+        _run_accuracy(
+            config,
+            root=tmp_path,
+            processed_dir=processed,
+            out_root=tmp_path / "runs",
+            registry_path=registry_path,
+            reader=FakeReader(),
+        )
+    assert not registry_path.exists()
+    assert not (tmp_path / "runs" / "h200_test_v1").exists()
+
+
+def test_dense_sweep_uses_injected_encoder_and_config_instructions(tmp_path: Path) -> None:
+    config, processed, registry_path = _setup_dense(tmp_path)
+    encoder = FakeEncoder(
+        {
+            "alpha passage": [1.0, 0.0, 0.0],
+            "beta passage": [0.0, 1.0, 0.0],
+            "gamma passage": [0.0, 0.0, 1.0],
+            "query: What is alpha?": [1.0, 0.0, 0.0],
+            "query: What is beta?": [0.0, 1.0, 0.0],
+            "query: What is gamma?": [0.0, 0.0, 1.0],
+        }
+    )
+
+    raw_path = _run_accuracy(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        registry_path=registry_path,
+        reader=FakeReader(),
+        encoder=encoder,
+    )
+    rows = _rows(raw_path)
+    assert len(rows) == 6
+    assert not (set(rows[0]) & set(FORBIDDEN_FIELDS))
+    full = next(row for row in rows if row["question_id"] == "q1" and row["k"] == "2")
+    assert full["retrieved_passage_ids"].split("|")[0] == "p:q1"
+    assert full["gold_contained"] == "1"
+    assert ["alpha passage", "beta passage", "gamma passage"] in encoder.batches
+    assert ["query: What is alpha?"] in encoder.batches
+    assert not any("Represent this sentence" in text for batch in encoder.batches for text in batch)
+    manifest = json.loads((tmp_path / "runs" / "h200_test_v1" / "manifest.json").read_text())
+    assert manifest["retrieval_backend"] == "dense"
+    assert manifest["retrieval_encoder"]["repo"] == "local/fake-encoder"
+    assert manifest["retrieval_encoder"]["revision"] == "e" * 40
+    assert manifest["retrieval_encoder"]["dimensions"] == 3
+    assert manifest["retrieval_encoder"]["similarity"] == "cosine"
+    assert manifest["energy_claim"] is False
 
 
 def test_legacy_split_is_refused(tmp_path: Path) -> None:
@@ -698,15 +869,18 @@ def test_real_h200_configs_pass_accuracy_guards(stem: str, split: str) -> None:
     assert split == spec.data["id_split"]
 
 
-def test_real_p16_config_is_tbd_at_the_loader() -> None:
+def test_real_p16_config_guards_pass_without_reading_the_corpus() -> None:
+    """Check the frozen P16 pins without touching the real 1M-parquet file."""
     from rag_energy import runner_accuracy as accuracy
 
     spec = resolve_run_config(REPO_ROOT / "configs" / "runs" / "h200_p16_nq_qwen8b.toml")
     accuracy._accuracy_config(spec.data)
-    with pytest.raises(NotImplementedError, match="not wired"):
-        accuracy._load_split(
-            REPO_ROOT / "data" / "processed",
-            "nq_open",
-            "nq_open",
-            ["nq_dfd0e6873da9f976"],
-        )
+    ids, source, frame_digest = accuracy._load_frame(REPO_ROOT, spec.data)
+    prereg_hash, _source = accuracy._resolve_prereg(REPO_ROOT, spec.data)
+
+    assert spec.data["dataset"] == "nq_open"
+    assert spec.data["retrieval"]["backend"] == "bm25"
+    assert source == "data/splits/replacement_nq.json"
+    assert len(ids) == spec.data["n_questions"] == 1000
+    assert frame_digest == spec.data["frame"]["digest"]
+    assert len(prereg_hash) == 64

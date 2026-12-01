@@ -22,6 +22,7 @@ import platform
 import random
 import subprocess
 import sys
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,7 @@ from rag_energy.resume import (
     sha256_file,
     write_checkpoint,
 )
-from rag_energy.retrieval.index import RetrievalIndex
+from rag_energy.retrieval.index import build_index_for_config
 from rag_energy.scoring import correctness, lenient_span_match, token_f1
 
 ACCURACY_RAW_FIELDS: tuple[str, ...] = (
@@ -109,6 +110,14 @@ LEGACY_SPLITS: frozenset[str] = frozenset(
     }
 )
 SQUAD_TRAIN_SPLITS: frozenset[str] = frozenset({"train_10500", "pilot_200"})
+
+# NQ-open supplies qid/question/gold and wiki id/text/title only. These local
+# defaults fill the SQuAD-shaped columns the accuracy runner does not consume;
+# no question text, passage text or hash is invented.
+NQ_QUESTION_DEFAULTS: dict[str, str] = {"wh_type": "unknown", "context_id": "", "title": ""}
+NQ_CORPUS_CONTEXT_ID = ""
+NQ_QUESTIONS_FILE = "nq_open_questions.parquet"
+NQ_CORPUS_FILE = "nq_wiki_1m.parquet"
 
 
 def _utc_now() -> str:
@@ -250,6 +259,54 @@ def _resolve_prereg(root: Path, config: dict[str, Any]) -> tuple[str, str]:
     return value, _relative(path, root)
 
 
+def _load_nq_split(processed_dir: Path, split_name: str, ids: list[str]) -> SquadSplit:
+    """Select frozen NQ-open IDs from the prepared questions and wiki corpus.
+
+    ``ids`` comes only from ``data/splits/replacement_nq.json`` via
+    :func:`_load_frame`. Question text and gold come from the questions parquet;
+    passage IDs, text and titles come from the pinned 1M-passage parquet. The
+    corpus is sorted by passage ID so BM25 ties break deterministically.
+    """
+    import pandas as pd
+
+    questions_path = processed_dir / NQ_QUESTIONS_FILE
+    corpus_path = processed_dir / NQ_CORPUS_FILE
+    for path in (questions_path, corpus_path):
+        if not path.is_file():
+            raise FileNotFoundError(f"prepared file not found: {path}")
+
+    questions = pd.read_parquet(questions_path)
+    missing_columns = [column for column in ("qid", "question", "gold") if column not in questions]
+    if missing_columns:
+        raise ValueError(f"{questions_path}: missing columns {missing_columns}")
+    questions = questions.assign(qid=questions["qid"].astype(str))
+    if not questions["qid"].is_unique:
+        raise ValueError(f"{questions_path}: duplicate qids")
+    available = set(questions["qid"])
+    missing = [qid for qid in ids if qid not in available]
+    if missing:
+        raise ValueError(
+            f"{questions_path}: {len(missing)} replacement frame IDs are missing "
+            f"(first: {missing[:5]}); prepare the full frame before this sweep"
+        )
+    ordered = questions.set_index("qid").loc[ids].reset_index()
+    for column, default in NQ_QUESTION_DEFAULTS.items():
+        ordered[column] = ordered[column].fillna(default) if column in ordered else default
+
+    corpus = pd.read_parquet(corpus_path)
+    missing_columns = [column for column in ("id", "text", "title") if column not in corpus]
+    if missing_columns:
+        raise ValueError(f"{corpus_path}: missing columns {missing_columns}")
+    corpus = corpus.assign(
+        passage_id=corpus["id"].astype(str),
+        context_id=NQ_CORPUS_CONTEXT_ID,
+    )
+    if not corpus["passage_id"].is_unique:
+        raise ValueError(f"{corpus_path}: duplicate passage IDs")
+    corpus = corpus.sort_values("passage_id").reset_index(drop=True)
+    return SquadSplit(name=split_name, ids=tuple(ids), questions=ordered, corpus=corpus)
+
+
 def _load_split(
     processed_dir: Path,
     dataset: str,
@@ -258,10 +315,7 @@ def _load_split(
 ) -> SquadSplit:
     """Select the replacement IDs from the matching processed parquet files."""
     if dataset == "nq_open":
-        raise NotImplementedError(
-            "P16 NQ-open accuracy sweep is TBD: the 1M-passage BM25 index path is not wired "
-            "in this runner; no index or corpus path is invented here"
-        )
+        return _load_nq_split(processed_dir, split_name, ids)
     if dataset not in {"squad", "hotpot"}:
         raise ValueError(f"unsupported dataset: {dataset!r}")
 
@@ -370,6 +424,7 @@ def run_accuracy_sweep(
     out_root: Path | None = None,
     registry_path: Path | None = None,
     reader: Reader | None = None,
+    encoder: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None,
     limit_questions: int | None = None,
     question_offset: int = 0,
     resume: bool = False,
@@ -378,8 +433,10 @@ def run_accuracy_sweep(
     """Run one accuracy-only depth sweep and return its raw CSV path.
 
     No energy sample is taken and no power, temperature, latency or joule field
-    is written. The reader must already be loaded by the caller. Invalid reader
-    calls are recorded as rows with ``valid=0`` rather than retried silently.
+    is written. The reader must already be loaded by the caller. For the dense
+    retrieval backend the caller must also inject a locally loaded ``encoder``;
+    no weights are downloaded here. Invalid reader calls are recorded as rows
+    with ``valid=0`` rather than retried silently.
     """
     _assert_no_energy_fields(ACCURACY_RAW_FIELDS)
     if reader is None:
@@ -436,10 +493,12 @@ def run_accuracy_sweep(
         )
         if existing is not None and existing.get("status") in {"completed", "aborted"}:
             raise ValueError(f"{spec.run_id}: terminal run is immutable; use a new run id")
+    # Build before any directory or registry write: a missing local encoder
+    # must leave no run artifacts behind.
+    index = build_index_for_config(split.corpus, config, encoder=encoder)
     run_dir.mkdir(parents=True, exist_ok=True)
 
     started = _utc_now()
-    index = RetrievalIndex.from_corpus(split.corpus)
     if registry_path.is_file() and any(
         row["run_id"] == spec.run_id for row in read_registry(registry_path)
     ):
@@ -593,6 +652,18 @@ def run_accuracy_sweep(
             "platform": platform.platform(),
         },
     }
+    if manifest["retrieval_backend"] == "dense":
+        retrieval = config["retrieval"]
+        manifest["retrieval_encoder"] = {
+            "repo": str(retrieval.get("encoder_repo", "")),
+            "revision": str(retrieval.get("encoder_revision", "")),
+            "dimensions": int(retrieval.get("dimensions", 0)),
+            "normalize": bool(retrieval.get("normalize", False)),
+            "similarity": str(retrieval.get("similarity", "")),
+            "query_instruction": str(retrieval.get("query_instruction", "")),
+            "passage_instruction": str(retrieval.get("passage_instruction", "")),
+            "index_sha256_declared": str(retrieval.get("index_sha256", "TBD")),
+        }
     _write_json_atomic(run_dir / "manifest.json", manifest)
     update_registry_status(
         registry_path,

@@ -8,10 +8,14 @@ per query would contaminate the retrieval-energy accounting.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rag_energy.retrieval.bm25 import BM25Index, RetrievedPassage, build_index
+
+if TYPE_CHECKING:
+    from rag_energy.retrieval.dense import DenseIndex
 
 
 @dataclass
@@ -55,3 +59,25 @@ class RetrievalIndex:
     @property
     def scope(self) -> str:
         return "per_question" if self.grouped else "global"
+
+
+def build_index_for_config(
+    corpus: Any,
+    config: dict[str, Any],
+    *,
+    encoder: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None,
+) -> RetrievalIndex | DenseIndex:
+    """Build the configured retrieval index once, before any sweep row is written.
+
+    ``bm25`` keeps the existing global/per-question dispatch. ``dense`` encodes
+    the fixed passage pool with the injected encoder; no model is loaded here.
+    """
+    retrieval = config.get("retrieval", {})
+    backend = str(retrieval.get("backend", "bm25"))
+    if backend == "bm25":
+        return RetrievalIndex.from_corpus(corpus)
+    if backend == "dense":
+        from rag_energy.retrieval.dense import DenseIndex  # noqa: PLC0415 (deferred numpy import)
+
+        return DenseIndex.from_corpus(corpus, retrieval, encoder=encoder)
+    raise ValueError(f"unsupported retrieval.backend: {backend!r}")
