@@ -46,6 +46,16 @@ HF_TOKEN was supplied through SSH stdin for each download and **not written to d
   `python -m pytest -q --deselect tests/test_prereg_map.py::test_repository_phase_11_prereg_matches_its_witness`.
 - No GPU job is running; `tmux` will be used when accuracy work starts, one job at a time.
 
+## Shared-slice contention observed (2026-12-02)
+
+The advertised `1g.18gb` slice reports 18,432 MiB total, but `nvidia-smi` showed four compute
+processes from another account using ~13–14 GB of that memory. Our account cannot list GPU or
+compute instances (`Insufficient Permissions`) and cannot address the MIG UUID, so it cannot prove
+whether the allocation is misconfigured or deliberately shared. We did not touch those processes.
+Free memory was 1.6–2.7 GB, below the ~12 GB needed for vLLM, so the P2a start watcher remains in
+`WAIT`. The operator/admin must resolve ownership if a dedicated slice is required; our code and
+process state are clean (no tmux session, no GPU job of ours).
+
 ## Still required before H200 accuracy work
 
 - New run configs for P2a/P2b/P12/P12b/P12d/P13/P16 with pinned model revisions and batch sizes.
