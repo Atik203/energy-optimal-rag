@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `prereg/README.md` — status of the frozen historical preregs and the new preregs still required.
 - **Guarded checkpoint/resume (D-051):** `src/rag_energy/resume.py` atomic/fsynced checkpoint
   sidecar and provenance guard; `run_depth_sweep(resume=True)` with duplicate-nonce protection;
-  `scripts/45_run_session.py --resume --downtime-s`; 21 new tests including a restore drill.
+  `scripts/45_run_session.py --resume --downtime-s`; 29 new tests including a restore drill.
 
 ### Removed
 - Nothing was deleted. Paths in the registry, ledger and claims map were relinked only; hashes and

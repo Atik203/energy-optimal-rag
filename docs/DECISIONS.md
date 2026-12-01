@@ -1086,7 +1086,7 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   mismatch. `run_depth_sweep` fsyncs the raw append at a fixed interval, refuses duplicate nonces
   and completed rows, and `scripts/45_run_session.py --resume` allows pre-existing session files
   only with a matching checkpoint.
-- **Evidence:** 21 new tests (`test_session_checkpoint.py`, `test_resume_integration.py`,
+- **Evidence:** 29 new tests (`test_session_checkpoint.py`, `test_resume_integration.py`,
   `test_session_resume.py`), including a restore drill from copied raw+checkpoint into a temporary
   root and registry. Full suite 568 passed; ruff and `cli validate` green.
 - **Consequence:** the earlier note in `UPDATE_PLAN.md` §11.2 and D-045 that the session script
@@ -1141,5 +1141,8 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   registry first, so this is defence-in-depth only. The coverage gate (every window cell has exactly
   one valid row) is not yet a separate gate; analysis still filters `valid=1`, so no double count
   occurs. Both are listed in `docs/RISKS.md` and must be resolved before confirmatory analysis.
-- **No cloud session has started.** Two post-fix read-only audits are required before any paid GPU
-  work; this entry records the fixes, not their re-audit.
+- **No cloud session has started.** The two post-fix read-only audits completed on 2026-12-02:
+  code/data-integrity verdict **SAFE** (576 tests passed, ruff clean, `cli validate` OK, 29 resume
+  tests targeted) and documentation/prereg verdict **PASS** (hashes match, ticks honest, no
+  fabricated values). Pilot remains blocked only on owner host decision, credit top-up, source
+  downloads, Ollama/BGE pins and the P14 label.

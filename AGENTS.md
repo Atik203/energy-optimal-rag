@@ -18,8 +18,9 @@ the replacement study; this file tells you how to work inside it.
   model revisions and vLLM 0.34.0 pinned from read-only metadata.
 - Two independent read-only audits completed; HIGH findings fixed.
 
-**Doing:** re-audit after the fixes; search a cheaper suitable RTX 3060 offer; wait for Vast credit
-top-up; prepare the authorised SQuAD-train and NQ source downloads.
+**Doing:** two post-fix read-only audits returned **code SAFE** and **documentation PASS**; cheapest
+suitable live offer searched (`63262659`, $0.06/h). Awaiting owner host decision, Vast credit top-up
+and the authorised SQuAD-train/NQ source downloads. No cloud work has started.
 
 **Next:** P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
 
@@ -55,7 +56,9 @@ strengthen a claim, add a "certified" result, introduce a universal `k*`, or reu
 - **Primary energy condition:** paid Vast.ai RTX 3060 12 GB, offer `60500163`, `$0.0516/h`,
   12 CPU cores, 31.3 GB CPU RAM, 758 GB disk, reliability 0.9903. Batch size **1**, one model,
   one quant, one engine. Budget fallback `59241170` ($0.0681/h, 4 cores, 27 GB disk) only if the
-  image/model cache does not fit. Hard paid cap **$8.00** (D-045).
+  image/model cache does not fit. Hard paid cap **$8.00** (D-045). Both planned offers are now
+  dead; no host change or paid launch is authorised until the owner signs a D-045 amendment (D-053,
+  §0). Best live suitable offer observed: `63262659` at $0.06/h — candidate only.
 - **Secondary energy condition:** RTX 3080 Ti 12 GB for P14, reported separately. Never pooled
   with the 3060 and not a same-family replication.
 - **Accuracy-only condition:** university H200 `1g.18gb` slice via alias `uiu-h200`, free but

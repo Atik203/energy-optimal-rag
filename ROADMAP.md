@@ -127,7 +127,7 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [x] Implement and test **session checkpoint/resume**: fsynced raw append, sidecar with last
       `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID, git commit;
       no duplicate nonce; restore drill on a temporary registry. `src/rag_energy/resume.py`,
-      `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 21 new tests.
+      `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 29 new tests.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;
       run two read-only audits; smoke with a temporary registry.

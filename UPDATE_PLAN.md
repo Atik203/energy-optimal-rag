@@ -600,25 +600,33 @@ These are prerequisites, not optional:
 - [x] Owner authorises the RTX 3080 Ti P14 condition — D-045, separate hardware condition.
 - [x] Owner accepts the replacement-study decision and removes the old paper claim — D-045.
 - [x] Owner sets the hard paid Vast.ai cap at **$8.00** — D-045.
-- [ ] New master preregistration and phase tags before data. Existing P1/P11/P11B preregistrations
-      are historical.
-- [ ] P12 prereg: 10,500 train, 1,000 train k=0, seed robustness, contamination kill-gate,
-      21,070-pair pooled sensitivity.
-- [ ] P13 prereg: BGE-base revision, BM25/dense index SHA-256 and passage counts, 2×2 design, paired bootstrap, 16k probe, no energy claim.
-- [ ] P16 prereg: NQ-open, fixed 1M-passage Wikipedia snapshot, corpus SHA-256, index SHA-256,
-      CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling.
+- [x] New master preregistration and phase tags before data — `replacement-master-v1`, frozen
+      2026-12-01, hashes in `prereg/FREEZE_REPLACEMENT.md`. Old preregs remain historical.
+- [x] P12 prereg: 10,500 train, 1,000 train k=0, seed robustness, contamination kill-gate,
+      21,070-pair pooled sensitivity — `prereg-p12-v1.md`.
+- [x] P13 prereg: BGE-base revision (TBD in manifest), BM25/dense index SHA-256 and passage counts,
+      2×2 design, paired bootstrap, 16k probe, no energy claim — `prereg-p13-v1.md`.
+- [x] P16 prereg: NQ-open, fixed 1M-passage Wikipedia snapshot, corpus SHA-256, index SHA-256,
+      CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling —
+      `prereg-p16-v1.md`; corpus/index hashes still TBD before indexing.
 - [ ] P14 prereg/amendment: 3080 Ti 12 GB as a separate hardware condition, not pooled, or P14
-      cancelled if same-family 3060 is mandatory.
-- [ ] D-F: fix P16 to NQ-open before indexing.
-- [ ] Confirm H200 CPU RAM, disk and 200 GB quota for the NQ index.
-- [ ] Record the H200 driver/CUDA/slice environment in `docs/DECISIONS.md` before accuracy-only
-      confirmatory use.
+      cancelled if same-family 3060 is mandatory. Design frozen in `prereg-p14-v1.md`; new
+      descriptive G14 label still needs the owner decision (D-053).
+- [x] D-F: fix P16 to NQ-open before indexing — D-050.
+- [ ] Confirm H200 CPU RAM, disk and 200 GB quota for the NQ index. Observed 381 GB free of 839 GB
+      on `/home`; quota confirmation remains open.
+- [x] Record the H200 driver/CUDA/slice environment in `docs/DECISIONS.md` — D-048 (driver
+      `580.178.04`, CUDA `13.5`, MIG `1g.18gb`).
 - [ ] D-A retitle decision and P15 verifier-usable release plan, including per-question outputs,
       lock/manifest, one-command repro, cell→artifact→hash map, secret scan and key rotation.
-- [ ] Confirm exact vLLM/model revisions and quant formats.
-- [ ] Implement and test session checkpoint/resume: atomic raw append, checkpoint sidecar, SHA-256,
-      last `(question_id,k)`, host ID, config/model/prereg match, no duplicate nonce.
-- [ ] Implement local/NAS checkpoint copy and restore drill on a temporary registry.
+      Title signed (D-049); the P15 release plan is still open.
+- [x] Confirm exact vLLM/model revisions and quant formats — D-052 (vLLM `0.34.0`, four model
+      revisions). Ollama version and BGE-base revision remain TBD.
+- [x] Implement and test session checkpoint/resume: fsynced raw append, checkpoint sidecar, SHA-256,
+      last `(question_id,k)`, host ID, config/model/prereg/window/idle match, no duplicate nonce —
+      D-051, 29 tests.
+- [x] Restore drill on a temporary registry in `tests/test_resume_integration.py`; the interval
+      local/NAS copy remains an operator runbook step.
 - [ ] Confirm 200-question pilot and 120 s cooldown.
 - [ ] Registry/manifest rows will use new exact run IDs only; no old-row reuse and no prefix glob
       that can match an aborted run.

@@ -20,11 +20,13 @@ not by editing a prereg.
 
 ## Historical files — read-only
 
-`PREREGISTRATION.md`, `analysis_plan.md`, `FREEZE.md`, `amendments.md`,
-`measurement_hardening_prereg.md`, `prereg-p11-v1.md`, `prereg-p11b-v1.md`, `qc_prereg.md`,
-`qc_router_prereg.md` and their `.sha256` sidecars belong to the closed Study 1. They are frozen
-audit evidence: **do not edit them directly** (`AGENTS.md` §4). Their runs and rows are excluded and
-preserved in `legacy/`.
+`PREREGISTRATION.md`, `analysis_plan.md`, `FREEZE.md`, `measurement_hardening_prereg.md`,
+`prereg-p11-v1.md`, `prereg-p11b-v1.md`, `qc_prereg.md`, `qc_router_prereg.md` and their `.sha256`
+sidecars belong to the closed Study 1. They are frozen audit evidence: **do not edit them directly**
+(`AGENTS.md` §4). Their runs and rows are excluded and preserved in `legacy/`.
+
+`amendments.md` is the **live amendment log**: A-001–A-010 are historical, A-011 is the first
+replacement-study amendment. Append new entries there; never rewrite an existing entry.
 
 Any deviation from a **new** frozen prereg goes into `amendments.md` with date, original text,
 replacement, reason and whether outcome data had been seen, and is mirrored in
