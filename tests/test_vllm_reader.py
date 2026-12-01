@@ -100,6 +100,7 @@ def test_generate_uses_nonce_prompt_and_parses_result(monkeypatch: pytest.Monkey
     assert "SYS\n" in _FakeLLM.last_prompt
     assert _FakeSamplingParams.last_kwargs == {"temperature": 0.0, "max_tokens": 24, "top_k": 1}
     assert _FakeLLM.last_kwargs["enable_prefix_caching"] is False
+    assert _FakeLLM.last_kwargs["enforce_eager"] is True
     assert _FakeLLM.last_kwargs["max_num_seqs"] == 1
     assert _FakeLLM.last_kwargs["max_model_len"] == 4096
     assert _FakeLLM.last_kwargs["revision"] == "a" * 40

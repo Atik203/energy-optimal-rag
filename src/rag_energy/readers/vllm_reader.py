@@ -78,6 +78,7 @@ class VLLMReader:
             "gpu_memory_utilization": self.config.gpu_memory_utilization,
             "tensor_parallel_size": self.config.tensor_parallel_size,
             "enable_prefix_caching": False,
+            "enforce_eager": True,
             "max_num_seqs": self.config.max_num_seqs,
             "dtype": self.config.dtype,
             "seed": self.config.seed,
