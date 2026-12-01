@@ -147,6 +147,31 @@ $8.29; the cheapest *planned-condition* RTX 3060 desktop 12 GB offer (`60817972`
 D-055 says keep waiting, so no offer has been selected and no instance has been created. Any
 hardware-condition change requires an owner decision and a D-045 amendment before it can be used.
 
+## First qualifying offer found by the active watcher (2026-12-02)
+
+The tightened watcher (`adj <= $0.08/h`, full GPU, rentable, display inactive) found:
+
+| Parameter | Value |
+|---|---|
+| Offer | `61470168` |
+| GPU / VRAM | RTX 3060 / 12,288 MB (`gpu_frac = 1`) |
+| Display active | false |
+| Headline / adjusted rate | $0.0679/h / **$0.0693/h** |
+| CPU | Celeron G5905 @ 3.5 GHz, **2 effective cores** |
+| CPU RAM | 23,864 MB |
+| Disk | 673 GB @ 423 MB/s |
+| Network | 851 / 491 Mbps; $1.20/TB both directions (~$0.036 for 30 GB) |
+| Idle storage | $0.00119/h |
+| Reliability / CUDA / driver | 0.9897 / 13.3 / 610.57.04 |
+| Region | Brazil |
+| Projected whole study | **$5.78–$7.61** (inside the $8 cap) |
+
+This is the first offer that meets the adjusted-rate threshold *and* the planned desktop RTX 3060
+condition. The concern is the **2-core Celeron**: BM25 retrieval, vLLM tokenization and NVML
+sampling run on CPU inside the measured system, so throughput and timing stability are uncertain.
+It is a candidate only. D-055 still governs: no instance has been created, and an owner decision
+plus a D-045 host amendment are required before any spend.
+
 ## Decision state
 
 No host is signed. The owner decided (D-055) to **keep waiting only** for a full-GPU,
