@@ -54,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
             temperature=float(reader_config.get("temperature", 0.0)),
             top_k=int(reader_config.get("top_k", 1)),
             max_num_seqs=int(reader_config.get("max_num_seqs", 1)),
+            gpu_memory_utilization=float(reader_config.get("gpu_memory_utilization", 0.80)),
             seed=int(spec.config.get("seed", 20261201)),
             limit_mm_per_prompt=(
                 {"image": 0, "audio": 0}
