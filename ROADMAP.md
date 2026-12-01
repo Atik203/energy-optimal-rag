@@ -157,7 +157,8 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 
 ### 4.4 Stage D — accuracy and secondary work
 
-- [ ] **P2a** HotpotQA 3,000 rows; **P2b** H200 panel 63,420 rows (accuracy only).
+- [x] **P2a** HotpotQA 3,000 rows — complete, 3,000 unique valid rows (`h200_p2a_hotpot_qwen8b_v1`).
+- [ ] **P2b** H200 panel 63,420 rows (accuracy only) — chain running, Llama8B first.
 - [ ] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000; apply the
       contamination kill-gate before any pooling.
 - [ ] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400); accuracy only.
