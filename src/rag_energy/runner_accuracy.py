@@ -32,7 +32,14 @@ from rag_energy.data.loader import SquadSplit
 from rag_energy.energy.nonce import make_nonce
 from rag_energy.readers.base import Reader, ReaderError
 from rag_energy.registry import append_registry_row, read_registry, update_registry_status
-from rag_energy.resume import durable_append
+from rag_energy.resume import (
+    SessionCheckpoint,
+    completed_keys,
+    durable_append,
+    nonce_digest,
+    sha256_file,
+    write_checkpoint,
+)
 from rag_energy.retrieval.index import RetrievalIndex
 from rag_energy.scoring import correctness, lenient_span_match, token_f1
 
@@ -365,6 +372,8 @@ def run_accuracy_sweep(
     reader: Reader | None = None,
     limit_questions: int | None = None,
     question_offset: int = 0,
+    resume: bool = False,
+    mark_completed: bool = True,
 ) -> Path:
     """Run one accuracy-only depth sweep and return its raw CSV path.
 
@@ -410,8 +419,17 @@ def run_accuracy_sweep(
     fsync_every = int(config.get("output", {}).get("fsync_every", 25))
     run_dir = out_root / spec.run_id
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
-    if raw_path.exists():
-        raise FileExistsError(f"{raw_path} already exists; use a new run_id")
+    if raw_path.exists() and not resume:
+        raise FileExistsError(f"{raw_path} already exists; use resume=True or a new run_id")
+    if resume and not raw_path.is_file():
+        raise FileNotFoundError(f"{raw_path} is required for a resumed run")
+    completed = completed_keys(raw_path) if resume else set()
+    prior_nonces: set[str] = set()
+    if resume:
+        with raw_path.open("r", encoding="utf-8", newline="") as handle:
+            prior_nonces = {
+                nonce_digest(row["nonce"]) for row in csv.DictReader(handle) if row.get("nonce")
+            }
     if registry_path.is_file():
         existing = next(
             (row for row in read_registry(registry_path) if row["run_id"] == spec.run_id), None
@@ -432,13 +450,14 @@ def run_accuracy_sweep(
     update_registry_status(registry_path, spec.run_id, "running", started_utc=started)
 
     questions = split.questions.set_index("qid")
-    used_nonces: set[str] = set()
+    used_nonces: set[str] = set(prior_nonces)
     rows_written = 0
     invalid_rows = 0
     try:
-        with raw_path.open("w", encoding="utf-8", newline="") as handle:
+        with raw_path.open("a" if resume else "w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=ACCURACY_RAW_FIELDS, lineterminator="\n")
-            writer.writeheader()
+            if not resume:
+                writer.writeheader()
             for question_order, qid in enumerate(window_ids):
                 question = str(questions.at[qid, "question"])
                 gold = str(questions.at[qid, "gold"])
@@ -446,6 +465,8 @@ def run_accuracy_sweep(
                 depths = list(k_grid)
                 random.Random(seed + question_order).shuffle(depths)
                 for order_in_question, depth in enumerate(depths):
+                    if (qid, depth) in completed:
+                        continue
                     chosen = retrieved[:depth]
                     passages = [passage.text for passage in chosen]
                     passage_ids = "|".join(passage.passage_id for passage in chosen)
@@ -485,6 +506,23 @@ def run_accuracy_sweep(
                     rows_written = durable_append(handle, "", rows_written, fsync_every)
             handle.flush()
             os.fsync(handle.fileno())
+        write_checkpoint(
+            run_dir / "checkpoint.json",
+            SessionCheckpoint(
+                run_id=spec.run_id,
+                config_sha256=spec.config_sha256,
+                model_digest=str(reader_config.get("revision", "")),
+                prereg_sha256=prereg_hash,
+                host_id=platform.node(),
+                git_commit=git_commit,
+                row_count=rows_written + len(completed),
+                raw_sha256=sha256_file(raw_path),
+                resumed=resume,
+                question_offset=question_offset,
+                limit_questions=limit_questions,
+                split_digest=frame_digest,
+            ),
+        )
     except BaseException as exc:
         with contextlib.suppress(Exception):
             update_registry_status(
@@ -530,6 +568,8 @@ def run_accuracy_sweep(
         "population": str(config.get("population", "")),
         "energy_claim": False,
         "energy_sampler": "none",
+        "mark_completed": mark_completed,
+        "resumed": resume,
         "scoring": {
             "primary": "normalized_em",
             "secondary": ("lenient_span", "token_f1"),
@@ -540,7 +580,7 @@ def run_accuracy_sweep(
         "git_commit": git_commit,
         "sources": [_relative(path, root) for path in spec.sources],
         "counts": {
-            "rows": rows_written,
+            "rows": rows_written + len(completed),
             "questions": len(window_ids),
             "depths": len(k_grid),
             "corpus_passages": len(split.corpus),
@@ -557,7 +597,7 @@ def run_accuracy_sweep(
     update_registry_status(
         registry_path,
         spec.run_id,
-        "completed",
-        finished_utc=finished,
+        "completed" if mark_completed else "running",
+        finished_utc=finished if mark_completed else None,
     )
     return raw_path

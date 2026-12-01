@@ -293,6 +293,61 @@ def _setup_squad(tmp_path: Path, *, train: bool = False) -> tuple[Path, Path, Pa
     return config, processed, tmp_path / "runs" / "registry.csv"
 
 
+def test_accuracy_resume_appends_only_missing_rows(tmp_path: Path) -> None:
+    config, processed, registry_path = _setup_squad(tmp_path)
+    first = _run_accuracy(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        registry_path=registry_path,
+        reader=FakeReader(),
+        limit_questions=1,
+        mark_completed=False,
+    )
+    rows = _rows(first)
+    assert len(rows) == 2
+    assert read_registry(registry_path)[0]["status"] == "running"
+
+    resumed = _run_accuracy(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        registry_path=registry_path,
+        reader=FakeReader(),
+        resume=True,
+    )
+    all_rows = _rows(resumed)
+    assert len(all_rows) == 6
+    assert len({(row["question_id"], row["k"]) for row in all_rows}) == 6
+    assert len({row["nonce"] for row in all_rows}) == 6
+    assert (resumed.parent / "checkpoint.json").is_file()
+
+
+def test_accuracy_resume_refuses_a_completed_run(tmp_path: Path) -> None:
+    config, processed, registry_path = _setup_squad(tmp_path)
+    _run_accuracy(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        registry_path=registry_path,
+        reader=FakeReader(),
+    )
+
+    with pytest.raises(ValueError, match="terminal run is immutable"):
+        _run_accuracy(
+            config,
+            root=tmp_path,
+            processed_dir=processed,
+            out_root=tmp_path / "runs",
+            registry_path=registry_path,
+            reader=FakeReader(),
+            resume=True,
+        )
+
+
 def test_squad_dev_sweep_writes_energy_free_raw_and_provenance(tmp_path: Path) -> None:
     config, processed, registry_path = _setup_squad(tmp_path)
     reader = FakeReader()

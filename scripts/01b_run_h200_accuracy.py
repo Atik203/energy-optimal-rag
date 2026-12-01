@@ -28,6 +28,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--out-root", default=None, help="temporary root for smoke runs")
     parser.add_argument("--registry", default=None, help="temporary registry for smoke runs")
+    parser.add_argument("--resume", action="store_true", help="resume from an existing raw CSV")
+    parser.add_argument(
+        "--no-mark-completed",
+        action="store_true",
+        help="leave the registry non-terminal so a later resume is allowed",
+    )
     args = parser.parse_args(argv)
 
     config_path = Path(args.config)
@@ -70,6 +76,8 @@ def main(argv: list[str] | None = None) -> int:
         reader=reader,
         limit_questions=args.limit,
         question_offset=args.offset,
+        resume=args.resume,
+        mark_completed=not args.no_mark_completed,
     )
     print(f"accuracy_rows={raw_path}")
     return 0
