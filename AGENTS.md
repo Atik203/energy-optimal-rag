@@ -1,101 +1,102 @@
 # AGENTS.md — operating instructions for AI agents
 
 This file is for any AI coding agent working in this repository. Read it before editing.
-It is project-specific and overrides generic habits.
+It is project-specific and overrides generic habits. `UPDATE_PLAN.md` is the plan of record for
+the replacement study; this file tells you how to work inside it.
 
 ## 1. Read first
 
 Before changing code or analysis, read:
 
-1. `README.md` — claim boundary and current status.
-2. `ROADMAP.md` — **§4 is the plan of record for Phases 11–16**, one tick per item; §2 is the
-   claim boundary; §10 says how to keep the ticks honest.
-3. `docs/RESULTS.md` — what each phase found and what may not be claimed.
-4. `docs/IMPLEMENTATION_PLAN.md` — the full design.
-5. `docs/MEASUREMENT.md` — how energy is measured.
-6. `prereg/PREREGISTRATION.md` — the analysis intent (frozen 2026-11-15 at
-`prereg-freeze-v1`). `prereg/prereg-p11b-v1.md` is now aborted history: P11B
-session 1 failed idle drift and k=4 repeat gates and the study is closed. P11
-and P11B rows must not be reused; any continuation needs a new study tag,
-preregistration and owner decision.
+1. `README.md` — current status and repository map.
+2. `UPDATE_PLAN.md` — **the zero-based Phase 1–16 replacement plan** (authoritative).
+3. `ROADMAP.md` — **§4 is the live progress tracker**, one tick per item; §1–2 are the claim
+   boundary.
+4. `docs/RESULTS.md` — what is known. For the replacement study every result is `TBD`.
+5. `docs/IMPLEMENTATION_PLAN.md`, `docs/MEASUREMENT.md`, `docs/PROTOCOL.md` — design and methods.
+6. `docs/DECISIONS.md` — D-045/D-046/D-047/D-048 are the current programme decisions.
+7. `prereg/README.md` — preregistration status. The frozen Study 1 preregistrations under
+   `prereg/` are read-only historical evidence; the replacement study needs **new** preregs.
 
-If a request conflicts with the claim boundary, say so before implementing it. Do not
-silently strengthen a claim, add a "certified" result, or introduce a universal `k*`.
+`legacy/` is the quarantined Study 1 material. It is immutable and excluded from the new analysis.
+Read it only to understand where a historical number came from — never to plan new work.
+
+If a request conflicts with the claim boundary, say so before implementing it. Do not silently
+strengthen a claim, add a "certified" result, introduce a universal `k*`, or reuse an old run ID.
 
 ## 2. Environment
 
-- Python 3.12 at `C:\ProgramData\anaconda3\python.exe`.
-- Conda environment: `energy-optimal-rag` (`conda activate energy-optimal-rag`).
-- GPU: local RTX 3060 Laptop 6 GB. Single GPU, batch size 1, no concurrent jobs.
-- Reader: Ollama `qwen3.5:4b` (Q4, 4096 context). Confirmatory replication:
-  `Qwen2.5-1.5B-Instruct`. Exploratory third reader: Ollama `llama3.2:3b`
-  (Q4_K_M, 4096 context; 8k validated ceiling). The 16k context-budget probe
-  uses Qwen3.5-4B Q4 and is diagnostic, not a new `k*`.
+- Python 3.12 at `C:\ProgramData\anaconda3\python.exe`; conda environment `energy-optimal-rag`.
 - OS: Windows. Shell examples use PowerShell; `Makefile` is for POSIX/CI parity.
-- Do not install CUDA toolkits, download model weights, or change the GPU power mode
-  without asking.
+- **Primary energy condition:** paid Vast.ai RTX 3060 12 GB, offer `60500163`, `$0.0516/h`,
+  12 CPU cores, 31.3 GB CPU RAM, 758 GB disk, reliability 0.9903. Batch size **1**, one model,
+  one quant, one engine. Budget fallback `59241170` ($0.0681/h, 4 cores, 27 GB disk) only if the
+  image/model cache does not fit. Hard paid cap **$8.00** (D-045).
+- **Secondary energy condition:** RTX 3080 Ti 12 GB for P14, reported separately. Never pooled
+  with the 3060 and not a same-family replication.
+- **Accuracy-only condition:** university H200 `1g.18gb` slice via alias `uiu-h200`, free but
+  shared. Driver `580.178.04`, CUDA `13.5` (recorded in D-048). One job at a time; `tmux`/`screen`;
+  stop idle jobs; project space only; ≤200 GB; no sudo, driver, clock, power-limit or MIG changes;
+  no energy claim from H200.
+- **Primary reader:** Qwen3-8B official AWQ 4-bit, pinned revision. H200 panel (accuracy only):
+  Llama 3.1 8B Instruct AWQ-INT4, Qwen3-14B Q4/AWQ, Gemma 4 12B QAT W4A16. Thinking disabled.
+  Do not use Qwen3.5-9B community "AWQ" as the primary.
+- Do not install CUDA toolkits, download model weights, change GPU power modes, or launch a paid
+  instance without asking. Stop and report if a command would download data, use a paid API, or
+  write outside `E:\PROJECT\energy-optimal-rag`.
 
 ### Shared university GPU server
 
-Use only for this project. Rules apply to every agent and session. If an action is not
-explicitly allowed here, ask the user for permission first.
-
-- **Access:** SSH via the local alias `uiu-h200` only. Do not expose ports or create another
-  connection method.
-- **GPU:** H200 MIG `1g.18gb`, **18 GB VRAM maximum**. Use only this slice.
-- **Driver / CUDA:** NVIDIA driver `580.178.04`; CUDA `13.5`. Do not change, overwrite,
-  reinstall, or upgrade either; do not replace system libraries.
-- Do not change GPU clocks, power limits, MIG settings, SSH daemon, host keys, account name,
-  login method, or other users' `authorized_keys`.
-- **Storage:** **200 GB maximum**. Check `df -h` and `du -sh`; stay inside the project space;
-  do not change mounts, quotas, or permissions; do not delete other users' files.
-- **Python:** use a project-local `venv` or conda environment only. No system-wide packages
-  or `sudo` without administrator approval.
-- **Jobs:** use `tmux` or `screen`; stop idle GPU jobs. No mining, public services, port
-  scanning, or unrelated workloads.
-- **Secrets:** never commit a server address, hostname, username, account ID, password, SSH
-  key, or host fingerprint. Allowed identifiers: `uiu-h200`, H200 `1g.18gb`, driver
-  `580.178.04`, CUDA `13.5`.
-- Follow the university's monitoring, acceptable-use, and data-handling policies.
-- Shared-server energy results are a separate hardware condition; do not mix them with the
-  local RTX 3060 results.
-- Record approved hardware, driver, CUDA, or environment changes in `docs/DECISIONS.md`
-  before confirmatory work.
+- Access: SSH via alias `uiu-h200` only. Do not expose ports or create another connection method.
+- GPU: H200 MIG `1g.18gb`, **18 GB VRAM maximum**. Use only this slice.
+- Do not change GPU clocks, power limits, MIG settings, SSH daemon, host keys, account name, login
+  method, or other users' `authorized_keys`.
+- Storage: **200 GB maximum**. Check `df -h` and `du -sh`; stay inside the project space; do not
+  change mounts, quotas or permissions; do not delete other users' files.
+- Python: project-local `venv` or conda environment only. No system-wide packages or `sudo` without
+  administrator approval.
+- Secrets: never commit a server address, hostname, username, account ID, password, SSH key or host
+  fingerprint. Allowed identifiers: `uiu-h200`, H200 `1g.18gb`, driver `580.178.04`, CUDA `13.5`.
+- Follow the university's monitoring, acceptable-use and data-handling policies.
+- Record approved hardware, driver, CUDA or environment changes in `docs/DECISIONS.md` before
+  confirmatory work.
 
 ## 3. Never commit
 
-- `data/processed/` or any raw SQuAD/HotpotQA text.
+- `data/processed/` or any raw SQuAD/HotpotQA/NQ text.
 - Model weights (`*.gguf`, `*.safetensors`, `*.bin`, `*.pt`, checkpoints).
-- `.env`, tokens, API keys, credentials, Hugging Face tokens, GitHub tokens.
+- `.env`, tokens, API keys, credentials, Hugging Face / GitHub tokens.
 - Run directories `runs/<run_id>/` (raw CSVs, logs) except the documented registry.
 - Large binary artifacts, parquet files, archives, or notebooks with outputs.
 
 Tracked by design: `data/manifest.json`, `data/README.md`, `runs/registry.csv`,
-`artifacts/ledger.csv`, `artifacts/claims_evidence.csv`. Do not git-ignore these.
+`artifacts/ledger.csv`, `artifacts/claims_evidence.csv`, and the quarantined `legacy/` tree. Do not
+git-ignore these.
 
-Before any commit that touches data or configs, run a secret scan and `git status` to
-confirm no raw data or model files are staged.
+Before any commit that touches data or configs, run a secret scan and `git status` to confirm no
+raw data or model files are staged.
 
 ## 4. Preregistration discipline
 
-- The preregistration is frozen before the P1 confirmatory analysis. After the freeze, do
-  not edit `prereg/PREREGISTRATION.md` or `prereg/analysis_plan.md` directly.
-- Any deviation goes in `prereg/amendments.md` with date, original text, replacement,
-  reason, and whether outcome data had been seen.
-- Mirror the deviation in `docs/DECISIONS.md`.
-- Never re-threshold a gate after seeing the primary outcome. Label exploratory analyses as
-  exploratory.
+- A **new master preregistration** and phase tags must be frozen before any replacement data.
+  The old `prereg/PREREGISTRATION.md`, `analysis_plan.md` and phase preregs are frozen historical
+  records: do not edit them directly.
+- Any deviation goes in `prereg/amendments.md` with date, original text, replacement, reason, and
+  whether outcome data had been seen. Mirror it in `docs/DECISIONS.md`.
+- Never re-threshold a gate after seeing an outcome. Label exploratory analyses as exploratory.
+  The 5 pp margin, 20 % savings floor and 120 s cooldown are fixed (D-045).
 - The analysis script must record the prereg hash and config hash.
 
 ## 5. No fabricated results
 
-Every number in a README, doc, table, figure, or paper must trace to a row in
-`runs/<run_id>/raw.csv` or to a registered analysis output derived from it. If a number is
-from the pilot and not yet reproduced, label it **pilot** and cite
-`artifacts/claims_evidence.csv`.
+Every number in a README, doc, table, figure or paper must trace to a row in a **new**
+`runs/<run_id>/raw.csv` or to a registered analysis output derived from it. The replacement study
+has no results yet: write `TBD` and open an issue. Historical Study 1 numbers may be quoted only
+when explicitly labelled historical and cited through `artifacts/claims_evidence.csv` or
+`legacy/`.
 
-Do not invent confidence intervals, p-values, effect sizes, run IDs, or dataset sizes. If a
-result is missing, write `TBD` and open an issue.
+Do not invent confidence intervals, p-values, effect sizes, run IDs or dataset sizes. Do not treat
+a pilot signal as a confirmatory result.
 
 ## 6. Commands
 
@@ -107,8 +108,8 @@ make test
 .\tasks.ps1 validate
 ```
 
-`validate` parses every TOML config with the standard library and checks required keys. It
-must pass without numpy, pandas, or a GPU. The smoke test has the same constraint.
+`validate` parses every TOML config with the standard library and checks required keys. It must
+pass without numpy, pandas or a GPU. The smoke test has the same constraint.
 
 ## 7. Code conventions
 
@@ -119,7 +120,9 @@ must pass without numpy, pandas, or a GPU. The smoke test has the same constrain
 - Energy values are joules; accuracy is a proportion in `[0,1]`; depths are integers.
 - Prefer pure functions in `stats/` so they can be unit-tested without a GPU.
 - Keep the CLI dependency-light: `cli.py` and `config.py` import stdlib only.
-- Format with `ruff format`; lint with `ruff check`.
+- Format with `ruff format`; lint with `ruff check`. `legacy/` is excluded from both.
+- New run IDs, new splits, new configs and pinned model/engine revisions only. No prefix glob that
+  can match an old or aborted run.
 
 ## 8. Commit conventions
 
@@ -134,11 +137,11 @@ Use Conventional Commits:
 Examples:
 
 ```
-feat: add block-calibrated NVML integrator
+feat: add guarded session resume
 fix: subtract idle baseline before block scaling
-docs: clarify 5pp non-inferiority estimand
-exp: register squad_qwen4b_p1 sweep
-chore: pin pytest in CI
+docs: align the roadmap with the replacement plan
+exp: register squad_qwen8b_p1 sweep
+chore: quarantine historical outputs
 ```
 
 Do not commit generated `runs/<run_id>/` data. Commit the registry row and the config.
@@ -147,105 +150,72 @@ Do not commit generated `runs/<run_id>/` data. Commit the registry row and the c
 
 A task is done only when all four hold:
 
-1. **Code** — implemented, typed where public, and consistent with the config schema.
+1. **Code** — implemented, typed where public, consistent with the config schema.
 2. **Test** — a test that fails before and passes after, or a documented reason a test is
-   impossible (e.g. GPU-only path) plus a manual check.
-3. **Docs** — README/docs updated if behavior, claims, or commands changed.
-4. **Ledger** — if the task produces a result, a row in `runs/registry.csv` and, where
-   applicable, `artifacts/ledger.csv` and `artifacts/claims_evidence.csv`.
+   impossible (GPU-only path) plus a manual check.
+3. **Docs** — README/docs updated if behavior, claims or commands changed.
+4. **Ledger** — if the task produces a result, a row in `runs/registry.csv` and, where applicable,
+   `artifacts/ledger.csv` and `artifacts/claims_evidence.csv`.
 
-A PR that changes analysis code without a prereg/amendment check is not done.
+Tick the matching `ROADMAP.md` §4 item in the **same commit**. A PR that changes analysis code
+without a prereg/amendment check is not done.
 
 ## 10. When in doubt
 
 - Preserve the claim boundary over adding features.
 - Prefer a documented negative result over a tuned positive one.
 - Ask the user for permission before any action not explicitly covered by these instructions.
-- Ask before deleting or rewriting user work, especially under `prereg/`, `runs/`, and
-  `artifacts/`.
+- Ask before deleting or rewriting user work, especially under `prereg/`, `runs/`, `artifacts/`
+  and `legacy/`.
 - Stop and report if a command would download data, use a paid API, or write outside
   `E:\PROJECT\energy-optimal-rag`.
 
-## 11. Branch workflow (dev → main, no feature branches)
+## 11. Branch workflow
 
-- Do all work directly on `dev`. Do not create `exp/*` or other feature branches.
-- **Current exception:** the Phase 11–16 programme runs on `update` (owner request,
-  2026-11-29) because the P11B confirmatory programme needs an isolated,
-  auditable branch and `dev` must stay releasable.
-  Merge `update` → `dev` when the programme reaches a documented boundary, and
-  delete `update` then.
-- Release with a single PR `dev` → `main` (admin merge if `main` is protected).
-  Vercel auto-deploys from `main`.
-- Delete a branch immediately after its PR is merged. The only branches that
-  exist are `dev`, `main`, and at most one active work branch when the owner
-  explicitly asks for isolation (e.g. a running GPU study that must not be
-  disturbed).
+- Work directly on `update`. No feature branches. `dev` and `main` are untouched.
+- **No merge is authorised** (owner instruction, 2026-12-01). Do not merge `update` into `dev` or
+  `main`, and do not open a release PR, without a new explicit owner decision.
+- The historical branches still carry the original layout; `update` carries the quarantined,
+  replacement-study layout. Do not force-push without asking.
 
-## 12. Plan progress (Phases 11–16)
+## 12. Plan progress (Phases 1–16)
 
-`ROADMAP.md` §4 is the plan of record, and its checkboxes are the only progress tracker.
-Every agent session must treat it as live state, not background reading.
+`ROADMAP.md` §4 is the plan of record and its checkboxes are the only progress tracker. Treat it as
+live state, not background reading.
 
 **Before starting work:**
 
-1. Read `ROADMAP.md` §4.0 (progress ledger) and the phase you are about to touch.
-2. If the work you were asked for is not in that phase, say so and ask before adding it.
-3. If the phase is ⏸️ blocked, name the decision it needs (`D-A`, `D-B`, `D-D`, `D-E`,
-   `D-F`) instead of proceeding.
+1. Read `ROADMAP.md` §4.0 and the phase you are about to touch.
+2. If the work is not in that phase, say so and ask before adding it.
+3. If the phase is ⏸️ blocked, name the decision it needs instead of proceeding.
 
 **After finishing work:**
 
-1. Tick the item (`- [ ]` → `- [x]`) **in the same commit as the work**.
+1. Tick the item (`- [ ]` → `- [x]`) in the same commit as the work.
 2. Update the "last updated" line at the top of `ROADMAP.md`.
-3. Update §4.0 if a phase changed status (e.g. 📋 → ⏳, ⏳ → ✅).
+3. Update §4.0 if a phase changed status (📋 → ⏳ → ✅).
 
-**Rules that keep the tracker trustworthy:**
+A tick is a claim held to §5. Tick only what is committed and verified. Do not tick a gate you have
+not evaluated. ⏸️ does not unblock because time passed; only an owner signature does. If work is
+done but evidence is not, leave it unticked and record the gap.
 
-- A tick is a claim, and it is held to §5 (no fabricated results). Tick only what is
-  committed and verified — a test, a registry row, a ledger entry.
-- Do not tick a gate you have not evaluated, and never tick a gate that fired. ❌ is a
-  finding, reported and left alone.
-- ⏸️ does not become 📋 because time passed. Only the owner's signature unblocks it.
-- Do not edit §4 to match what you did; do what §4 says, or file an amendment.
-- If an item is finished but its evidence is not, it stays unticked and the gap goes in
-  the note.
+## 13. Confirmatory GPU preflight
 
-## 13. Confirmatory GPU preflight (P11B and later)
+No paid session may start until every item is satisfied and recorded:
 
-Two P11 attempts were lost before this rule existed. Do not repeat them.
+1. New master and phase preregistrations frozen; hashes recorded; no old prereg reused.
+2. Code committed first — registry/manifest must name the commit that produced the data.
+3. `pytest -q`, `ruff check`, `ruff format --check` and `cli validate` all green.
+4. Two independent read-only subagent audits of the session path and prereg/plan consistency;
+   fix findings and re-audit before spending GPU time.
+5. End-to-end smoke with a **temporary registry** — never write a row into `runs/registry.csv`.
+6. Exact run IDs and frozen question frames confirmed; no glob that matches an old run.
+7. Checkpoint/resume tested: atomic raw append, sidecar with config/model/prereg/host/commit,
+   SHA-256, no duplicate `(question_id, k)` or nonce, restore drill on a temporary registry.
+8. Live Vast.ai quote projects the whole campaign at or below **$8.00**.
+9. H200 environment, CPU RAM, disk and 200 GB quota recorded (D-048) before accuracy-only work.
+10. `ROADMAP.md` §4 and `docs/DECISIONS.md` updated in the same commit as the verified work.
 
-- Attempt 1 was stopped before blocks: the block arm did not randomise depth order
-  and recorded no correctness, so the primary estimand could not be formed.
-- P11 night 1 completed its measurements but aborted: post-idle CV 0.416, idle drift
-  0.114, and k=0 repeat CV 0.336. All gated block factors passed.
-- P11B night 1 completed 13,699 valid rows and all gated block factors, then aborted:
-  idle drift 0.3055 and k=4 repeat CV 1.261399. P11B is closed; session 2/3 were
-  not started. See `docs/P11B_SESSION1_ABORT.md`.
-
-Before **any** confirmatory GPU session, all of the following are mandatory:
-
-1. Read `ROADMAP.md` §4.0 and the phase's own prereg. P11B is closed as aborted;
-   no P11 or P11B session may be resumed, and no future study may reuse those
-   rows without a new tag, preregistration and owner decision.
-2. Commit the code first. The registry/manifest must name the commit that actually
-   produced the data; a dirty tree is not a valid provenance record.
-3. Run `pytest -q`, `ruff check`, `ruff format --check` and
-   `python -m rag_energy.cli validate`, and record the result.
-4. Run at least two independent read-only subagent audits of the session path and
-   the prereg/plan consistency. Fix findings and re-audit before spending GPU time.
-5. Run the end-to-end smoke with a **temporary registry**. A smoke must never write
-   a row into `runs/registry.csv`.
-6. Confirm the frozen window: three sessions tile the frame exactly, with no
-   overlap or gap. P11B uses 1,957 / 1,957 / 1,956 questions.
-7. The operator locks the workstation manually and allows the configured settle time
-   before pre-idle and post-idle. Use `--manual-lock --settle-s 30` for P11B; the runner
-   must not issue an automatic lock command (A-010, D-043). Browser/PDF/video use on
-   the metered laptop is forbidden during a session; display composition is GPU work.
-8. k=0 is measured but **diagnostic-only** for calibration and repeats in P11B.
-   The repeat gate covers k=4 and k=32. Never widen a gate after seeing an outcome.
-9. An aborted session is immutable. A rerun requires a new study tag, a new prereg
-   and an owner decision — never a quiet edit to the ledger or a repeated command.
-10. Update `ROADMAP.md` §4.0 and the phase checklist in the same commit as the
-    verified work.
-11. P11B analysis uses the exact run-id allowlist `squad_qwen4b_p11b_n1`,
-    `_n2`, `_n3`; never glob `squad_qwen4b_p11*`, which also matches aborted P11.
+An aborted session is immutable. A rerun needs a new study tag, a new prereg and an owner decision.
+Never widen a gate after seeing an outcome. Old P11/P11B run IDs and rows are historical and must
+not be resumed or reused.

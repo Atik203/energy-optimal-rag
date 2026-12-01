@@ -1,5 +1,10 @@
 # Artifacts
 
+> **Replacement study (D-045).** Ledger and claim rows whose paths point into `legacy/` are
+> historical Study 1 evidence, immutable and excluded from the new analysis. New rows must trace
+> to a new `runs/<run_id>/raw.csv` or a registered analysis output. Every live results number is
+> `TBD` until then; see `docs/RESULTS.md`.
+
 Tracked, checksummed summaries of the project's evidence. Raw runs stay git-ignored; this
 directory is the auditable index.
 

@@ -1,4 +1,9 @@
-# Energy Observatory — project website
+# Energy Observatory - project website
+
+> **Replacement study (D-045).** The live site content in `lib/project-data.ts` describes the
+> historical Study 1 and is kept as historical evidence. It does **not** describe the zero-based
+> replacement study, which has no results yet. The site will be updated at P15. Do not treat any
+> number on the site as a replacement-study result. See `UPDATE_PLAN.md` and `docs/RESULTS.md`.
 
 A self-contained Next.js site for **Energy-Optimal Retrieval Depth in Retrieval-Augmented
 Generation (G2)**: a measurement instrument for joules per correct answer.

@@ -5,7 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [Replacement study - 2026-12-01] (zero-based, no results)
+
+### Changed
+- **D-045:** the historical laptop study is superseded for the new paper by the zero-based
+  Phase 1–16 plan in `UPDATE_PLAN.md`. Old registry rows are immutable and excluded; no old run ID,
+  split, config or result is reused. Hard paid Vast.ai cap **$8.00**, Scenario B selected.
+- **Documentation reset:** `AGENTS.md`, `ROADMAP.md`, `README.md` and `docs/` now describe the
+  replacement study. Live results are `TBD`; historical numbers are labelled historical.
+- **D-047:** work continues on `update`; no merge into `dev`/`main` is authorised.
+- **D-048:** H200 driver/CUDA/slice environment recorded in `docs/DECISIONS.md`.
+
+### Added
+- `legacy/` — a single quarantine tree holding all Study 1 outputs, docs, scripts, configs, splits,
+  paper draft and superseded decks. Historical copies of the rewritten docs are in `legacy/docs/`.
+- `prereg/README.md` — status of the frozen historical preregs and the new preregs still required.
+
+### Removed
+- Nothing was deleted. Paths in the registry, ledger and claims map were relinked only; hashes and
+  values are unchanged.
+
+## [Unreleased] (historical Study 1 entries below)
 
 ### Added
 - **P11B session-1 to session-2 handoff** (2026-11-30): `scripts/49_advance_p11b.py`

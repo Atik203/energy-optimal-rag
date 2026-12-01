@@ -1,5 +1,11 @@
 # Runs
 
+> **Replacement study (D-045).** The registry contains historical Study 1 rows with
+> `config_path` and artifact paths pointing into `legacy/`. They are immutable and **excluded**
+> from the new analysis. Every new run uses a fresh exact ID, a new config, a new split and the
+> frozen new preregistration. No prefix glob may match an old or aborted run. Checkpoint/resume
+> rules are in `UPDATE_PLAN.md` §11.2 and `docs/PROTOCOL.md`.
+
 Every experiment is a registered run. A run has an ID, a config, a raw CSV, and a registry
 row. The registry is tracked; the run directory is not.
 

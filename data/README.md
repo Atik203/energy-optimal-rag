@@ -1,5 +1,10 @@
 # Data
 
+> **Replacement study (D-045).** Old split lists have been quarantined in
+> [`legacy/splits/`](../legacy/README.md). New splits and frame digests are created at freeze and
+> no old split or run ID may be reused. Dataset roles and sample sizes are in
+> [`docs/DATA_CARD.md`](../docs/DATA_CARD.md) and [`UPDATE_PLAN.md`](../UPDATE_PLAN.md) §4.
+
 This directory holds the **data policy and manifest**, not the data.
 
 ## Policy

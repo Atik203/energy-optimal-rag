@@ -3,6 +3,12 @@
 **Format:** one entry per decision that changes the repository, the experiment, or the claim.
 Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
 
+> **Current programme (2026-12-01):** D-045 (zero-based replacement study, $8 cap, Scenario B),
+> D-046 (P13 paired dense-vs-BM25 2×2), D-047 (documentation reset, `legacy/` quarantine, no merge)
+> and D-048 (H200 environment record). Everything from D-001 to D-044 belongs to the historical
+> Study 1 and remains immutable evidence; those runs, gates and numbers are excluded from the new
+> analysis. `UPDATE_PLAN.md` is the authoritative replacement plan.
+
 ---
 
 ## D-001 — Repository name is `energy-optimal-rag`
@@ -845,7 +851,7 @@ Newest last. Each entry is immutable; a reversal is a new entry, not an edit.
   smaller than earlier drafts assumed: 4,700 of 10,570 IDs are consumed (1,200 by P0/P1,
   3,500 by the Phase-8 frames), leaving **5,870** never-used IDs.
 - **Decision:** Authorise Phase 11-16 as specified in
-  [`docs/archive/plans/2026-11-29-phase11-15.md`](archive/plans/2026-11-29-phase11-15.md).
+  [`legacy/docs/archive/plans/2026-11-29-phase11-15.md`](../legacy/docs/archive/plans/2026-11-29-phase11-15.md).
   This supersedes the ROADMAP section 8 line for this programme only. P11 uses the full
   5,870-ID fresh tail; P12 uses 10,500 train IDs; the pooled sensitivity is 16,370 pairs.
   The margin (5 pp), the savings floor (20%), and the alpha (one-sided 0.05) are unchanged.
@@ -1009,3 +1015,40 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   paired bootstrap over questions; G13 stays descriptive; P13 has its own
   prereg; old dense rows are not reused.
 - **Owner:** Option A approved 2026-12-01.
+
+---
+
+## D-047 - Documentation reset and single legacy quarantine; no merge authorised
+
+- **Status:** accepted, 2026-12-01.
+- **Context:** after D-045 the branch still presented historical Study 1 results as current, and
+  old outputs, scripts, configs, splits and documents were spread across the root tree. `update`
+  is a descendant of `dev`, so a normal merge would propagate any deletion to `dev`/`main`.
+- **Decision:** keep all historical material in one tracked `legacy/` tree (analysis, release
+  tables, configs, splits, docs, paper draft, one-off scripts, superseded decks) with a path map in
+  `legacy/README.md`. Nothing was deleted; only paths changed. Provenance files (`runs/registry.csv`,
+  `artifacts/ledger.csv`, `artifacts/claims_evidence.csv`, `data/manifest.json`, `prereg/`,
+  `ROADMAP.md` history) are preserved, with path pointers relinked so hashes and values stay valid.
+- **Decision:** rewrite `AGENTS.md`, `ROADMAP.md`, `README.md` and the live `docs/` for the
+  replacement study. Historical copies of the rewritten docs are kept in `legacy/docs/`. Live
+  results are `TBD`; no old number may be presented as a replacement result.
+- **Decision:** work stays on `update`. No merge into `dev`/`main` and no release PR is authorised
+  without a new explicit owner decision. No force-push without asking.
+- **Consequences:** old content is still available after any future merge, but under `legacy/`.
+  The live root describes only the zero-based study.
+
+---
+
+## D-048 - H200 environment observed and recorded
+
+- **Status:** recorded, 2026-12-01.
+- **Context:** `UPDATE_PLAN.md` §12 requires the H200 driver/CUDA/slice environment to be recorded
+  before accuracy-only confirmatory use.
+- **Observation:** key-based SSH via the allowed alias `uiu-h200` succeeded. The visible GPU is an
+  H200 MIG `1g.18gb` slice; the reported driver is `580.178.04`; CUDA is `13.5`. `/home` reported
+  384 GB free of 839 GB. These are environment facts, not experimental results.
+- **Decision:** treat this as the recorded H200 condition for accuracy-only work. The 200 GB
+  project quota still applies and must be checked with `df -h` / `du -sh` before any download.
+  Shared-server joules are never pooled with the RTX 3060 or 3080 Ti results.
+- **Limits:** no password login is available for this account; only the key path works. Do not
+  change driver, CUDA, clocks, power limits, MIG settings or SSH configuration.

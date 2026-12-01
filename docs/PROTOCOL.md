@@ -1,196 +1,86 @@
-# Experimental Protocol
+# Experimental protocol — replacement study
 
-**Status:** frozen for P1 (`prereg-freeze-v1`, 2026-11-15) · revised 2026-11-15 for the P0 D-019 protocol · v0.1.1
-**Applies to:** SQuAD primary run, 1.5B replication, exploratory Llama 3B panel, HotpotQA
-distractor run, boundary probe, 16k context-budget probe, and energy-tax conditions.
+**Status:** execution companion to the zero-based plan. **Authoritative plan:** [`UPDATE_PLAN.md`](../UPDATE_PLAN.md).
+The frozen Study 1 protocol is at
+[`legacy/docs/HISTORICAL_PROTOCOL.md`](../legacy/docs/HISTORICAL_PROTOCOL.md). Where the plan and
+this document disagree, the new preregistration wins for analysis and this document wins for
+execution. No session may run before the preregs are frozen and the preflight in `AGENTS.md` §13
+passes.
 
-This protocol is the operational companion to `docs/MEASUREMENT.md` and
-`prereg/PREREGISTRATION.md`. Where they disagree, the preregistration wins for analysis and
-this document wins for execution.
+## 1. Conditions
 
-> **Current confirmatory execution:** none. P11B session 1 is terminal `aborted` and the study is
-> closed. The P1 protocol below remains historical. P11B used per-session run ids and files; the
-> operator locked the desktop manually and the runner settled it before each idle window
-> (`--manual-lock`, A-010/D-043). P11B measured k=0 repeats but gated only k=4/32. No session 2,
-> session 3 or G11-R analysis was started. See `docs/P11B_SESSION1_ABORT.md`.
-
-## 1. Design summary
-
-| Condition | Dataset | n | Depths | Reader | Purpose |
+| Condition | Dataset | Questions | Depths | Reader | Hardware |
 |---|---|---:|---|---|---|
-| Primary | SQuAD v1.1 dev | 1,000 | 0,1,2,4,8,16,32 | qwen3.5:4b | 5 pp non-inferiority |
-| Replication | SQuAD v1.1 dev | 500 | 0,1,2,4,8,16,32 | Qwen2.5-1.5B-Instruct | H7 replication |
-| Exploratory reader | SQuAD v1.1 dev | 500 | 0,1,2,4,8,16,32 | llama3.2:3b Q4 | Reader-family robustness; no gate |
-| Distractor | HotpotQA distractor dev | 500 | 0,1,2,4,8,10 | qwen3.5:4b | Multi-hop/distractor stress |
-| Boundary | SQuAD v1.1 dev | 200 | 32,48,64 | qwen3.5:4b, 8k | Resolve K2 without truncation |
-| Context-budget probe | SQuAD v1.1 dev | 200 | 32,48,64 | qwen3.5:4b, 16k | Truncation/context diagnostic |
-| Context control | SQuAD v1.1 dev | 200 | 32 | qwen3.5:4b, 4k | Paired control for the probe |
-| Fixed tax | SQuAD subset | 150 | full grid | qwen3.5:4b | `k*` increases |
-| Per-passage tax | SQuAD subset | 150 | full grid | qwen3.5:4b | `k*` decreases |
+| Primary | SQuAD dev | 10,570 | `k=4/32` (5,000 nested also 7 depths) | Qwen3-8B AWQ | RTX 3060 12 GB |
+| P0 pilot | SQuAD train | 200 | 7 | Qwen3-8B AWQ | RTX 3060 12 GB |
+| P2a | HotpotQA dev | 500 | 6 | Qwen3-8B AWQ | H200, accuracy only |
+| P2b | SQuAD dev | 10,570 × 3 models | `k=4/32` | Llama8B / Qwen14B / Gemma12B | H200, accuracy only |
+| P12 | SQuAD train | 10,500 | `k=4/32` | Qwen3-8B AWQ | H200, accuracy only |
+| P13 | nested P1 IDs | 1,000 + 200 probe | `k=4/32`, 16k probe | Qwen3-8B AWQ | H200, accuracy only |
+| P14 | nested P1 IDs | 500 | `k=4/32` + blocks | Qwen3-8B AWQ | RTX 3080 Ti 12 GB |
+| P16 | NQ-open | 1,000 | 7 | Qwen3-8B AWQ | H200, accuracy only |
 
-The primary estimand is `E(k) = E[J_k] / E[C_k]`. The primary decision is 5 pp EM
-non-inferiority at `k = 4` versus `k = 32`, with at least 20% energy savings. The 2 pp
-margin is estimation-only.
+Execution order is not numeric order: prerequisites → P0 → P1 → P11/P11m → analysis, with H200 work
+one job at a time and P14 reported separately.
 
 ## 2. Pre-run checklist
 
-1. Confirm no other GPU job is running (`nvidia-smi`; no `DONE_*` flags from another run).
-2. Confirm AC power, screen off, batch size 1, and the fixed power mode.
-3. Record GPU model, driver, CUDA runtime, Ollama version, model digest, Python version, and
-   the hardware class (local RTX 3060 or shared H200).
-4. Record `num_ctx`, `top_k`, and the maximum `k`; confirm `top_k >= max(k_grid)`.
-5. Confirm the model tag, quantization, and context match the run config.
-6. Record the prereg hash and the config hash in `runs/registry.csv`.
-7. Build the BM25 index once and record its build time and passage count.
-8. Run the 5-query smoke test; a failed smoke test aborts the run.
-9. Measure the 60 s pre-run idle baseline.
-10. Run 20 warm-up queries and discard them.
-11. Check temperature and SM clock; if the GPU is already throttled, cool to the idle
-    temperature before starting.
-12. For the 16k probe, confirm `ollama ps` reports 100% GPU and >300 MB headroom; record
-    `prompt_tokens` and reject any row where `prompt_tokens + num_predict > num_ctx`.
-13. For the H200 accuracy check, confirm power telemetry is unavailable and mark energy
-    `not measured`; do not write an energy row.
+- New master and phase preregs frozen; hashes recorded; run IDs and question frames exact.
+- Code committed; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` green.
+- Two read-only audits of the session path and prereg/plan consistency, findings fixed.
+- End-to-end smoke with a **temporary registry**; no row in `runs/registry.csv`.
+- Checkpoint/resume tested: atomic append, sidecar, SHA-256, duplicate guard, restore drill.
+- Live Vast quote projects the whole campaign at or below $8.00.
+- H200 environment, CPU RAM, disk and 200 GB quota recorded (D-048).
 
-## 3. Run order and randomization
+## 3. Per-question record
 
-Questions are processed in a fixed order from the sampled ID list. Within each question, the
-depth order is shuffled with the run seed. This makes thermal drift a within-question
-nuisance rather than a between-depth confound.
-
-Every request carries a unique 10-hex nonce at the start of the user message. The nonce is
-generated per request, not per question. A request without a nonce is a protocol violation and
-the row is marked invalid.
-
-The run is split into two halves of 500 questions for the primary condition, with a forced
-cooldown between halves. The halves are analyzed together; the split is an operational
-break, not a design factor. If the GPU throttles, the block calibration runs at the throttled
-steady state, which is the conservative deployment condition.
-
-## 4. Per-query record
-
-Each row in `runs/<run_id>/raw.csv` contains at minimum:
+Each row of `runs/<run_id>/raw.csv` contains at minimum:
 
 | Field | Meaning |
 |---|---|
-| `run_id` | Registered run identifier |
+| `run_id` | Registered new run identifier |
 | `question_id` | Dataset question ID |
 | `k` | Retrieval depth |
 | `order_in_question` | Position after shuffling |
-| `nonce` | Per-request nonce |
-| `correct_em` | Normalized EM (0/1) |
-| `correct_lenient` | Lenient span match (0/1) |
-| `f1` | Token F1 |
-| `prediction` | Model output |
-| `gold` | Gold answer (git-ignored file only) |
-| `j_gpu_raw` | Raw trapezoidal GPU integral, J |
-| `j_gpu_calibrated` | Block-calibrated GPU integral, J |
-| `j_retrieval_proxy` | CPU BM25 proxy, J |
-| `j_total` | Calibrated GPU + proxy, J |
-| `latency_s` | Wall time of the model call |
-| `prompt_tokens` | Prompt tokens, if reported |
-| `output_tokens` | Output tokens, if reported |
-| `gpu_temp_c` | Temperature at call end |
-| `sm_clock_mhz` | SM clock at call end |
-| `power_mean_w` | Mean power over the call |
-| `valid` | 0 if a protocol violation occurred |
-| `invalid_reason` | Short code when `valid = 0` |
+| `nonce` | Per-request nonce (missing ⇒ invalid) |
+| `correct_em`, `correct_lenient`, `f1` | Score flags |
+| `prediction`, `gold` | Text in git-ignored files only |
+| `j_gpu_raw`, `j_gpu_calibrated` | Raw and block-calibrated GPU joules |
+| `j_retrieval_proxy`, `j_total` | CPU proxy and total joules |
+| `latency_s`, `power_mean_w` | Wall time and mean power |
+| `prompt_tokens`, `output_tokens` | Token counts |
+| `gpu_temp_c`, `sm_clock_mhz`, `throttle_fraction` | Thermal state |
+| `valid`, `invalid_reason` | Protocol violation code |
+| `retrieved_passage_ids`, `gold_contained` | Required for the R×Q decomposition |
 
-Raw predictions and gold answers stay in the git-ignored run directory. Aggregate rows go to
-`artifacts/ledger.csv`.
+## 4. Run order
 
-## 5. Block calibration
+1. Retrieve once at `k=32` and keep the ranked list; depth selects how many passages enter the prompt.
+2. Shuffle the depth order per question; record `order_in_question`.
+3. Build instruction + `k` passages + question + fresh nonce.
+4. Generate with the pinned engine, temperature 0, fixed max tokens; record tokens.
+5. Score normalized EM, lenient span and token F1; keep passage IDs and containment.
+6. Sample NVML power at 100 ms with a 0.3 s tail; integrate, subtract idle, clip.
+7. Cooldown 120 s before the next block; log temperature, clocks and throttling.
+8. Append the row atomically and update the checkpoint sidecar at the configured interval.
 
-After the main sweep, for each depth in ascending order:
+## 5. Gates and aborts
 
-1. Bring the GPU to the sweep's steady thermal state and record temperature and SM clock.
-2. Run 20 back-to-back queries using the first 20 question IDs at that depth, with the same
-   `post_query_tail_s` as the sweep.
-3. Integrate the block as one window and subtract the pre-block idle baseline.
-4. Compute `factor_csv = block_total / sum(j_gpu_raw)` over the sweep rows; also record
-   `factor_block = block_total / sum(block_windows)` and
-   `consistency = factor_block / factor_csv`.
-5. Write `factor_csv`, `factor_block`, `consistency`, block duration/energy, temperature,
-   clock, and idle power to `blocks.json`. Gate on `factor_csv` in [0.8, 1.4].
+| Gate | Rule |
+|---|---|
+| Idle | pre/post CV ≤ 0.05; drift < 0.10 |
+| Calibration | `factor_csv` ∈ [0.8, 1.4] at each gated depth; all-or-nothing |
+| Repeat | max CV ≤ 0.15 at `k=4/32`; `k=0` diagnostic |
+| Session stability | CV ≤ 0.10 across sessions; neighbour invariance |
+| Provenance | config/model/prereg/host/commit match; no duplicate row or nonce |
 
-All seven depths are measured before the gate is evaluated. If every depth passes, the factors
-are applied and the calibrated energy is primary. If any depth fails, no factor is applied
-(all-or-nothing; mixing calibrated and uncalibrated depths would make the ratio depend on which
-depths passed), `j_gpu_calibrated = j_gpu_raw`, and the run continues to analysis. A completed
-sweep is never discarded because a post-sweep block failed; the failure is recorded and the
-absolute-energy claim is withheld (D-022).
+Any failure is terminal `aborted`: no threshold edit, no relabelling, no reuse of the rows in a
+confirmatory analysis. A recoverable infrastructure failure may resume only through the guarded
+path; metrology, protocol, model or provenance failures get zero retries.
 
-The calibrated per-query energy is `j_gpu_raw * factor`. Both raw and calibrated values are
-retained. The analysis reports both; the calibrated value is primary.
+## 6. Reporting
 
-## 6. Repeat and noise block
-
-Three repetitions of 20 identical queries at `k = 8`, with the cooldown at the **start** of
-every block, including the first. The coefficient of variation is computed per query across
-repetitions (median and maximum). The minimum detectable effect is approximated as `2 × CV`;
-if the observed energy effect is smaller, the curve is reported as "not measurable" and K7
-fires.
-
-## 7. Energy-tax conditions
-
-Each tax condition reuses the same questions and depths as the primary run's first 150
-questions.
-
-**Fixed tax.** A calibrated dummy matmul runs before generation, adding 20% of `a = 15.74 J`
-(config: 3.148 J). It touches no prompt token and does not change the answer.
-
-**Per-passage tax.** The same dummy work runs once per retrieved passage, adding 20% of
-`b = 2.283 J` per passage (config: 0.457 J/passage).
-
-Calibration is by repeated timing and energy integration until the target is within ±5%.
-The tax is applied identically at every depth. The predicted direction is recorded before the
-run: fixed tax increases `k*`, per-passage tax decreases it. The test is on the sign, with the
-gated and unconstrained optima both reported.
-
-## 8. Exclusions and invalidity
-
-The unit is a question. A **valid row** requires a non-empty nonce, a completed request, and a
-power window with no sampler error. A failed or empty generation after a completed request is a
-**wrong answer** (`correct = 0`) and is retained, not invalidated; a row is **invalid** only for
-a protocol violation: missing nonce, request/backend failure, or sampler error. Descriptive
-`A(k)`, `J(k)`, and `E(k)` use every sampled question with a valid row at depth `k`, and
-`n_valid(k)` and `n_invalid(k)` are reported at each depth. A question is not dropped from
-depth `k` because it has no row at another depth. The primary paired test uses questions with
-valid rows at both `k = 4` and `k = 32`; the paired `n`, the discordant counts, and the invalid
-counts are reported. There are no outcome-based exclusions: no winsorizing, trimming, or
-imputation, and wrong, slow, and throttled answers stay in.
-
-- Do not exclude a slow or wrong answer. Wrongness is data.
-- Do not exclude a throttled block. Throttling is recorded and analyzed as a covariate.
-- A run aborted before completion is registered with status `aborted`; it is not deleted.
-- A context row with `prompt_tokens + num_predict > num_ctx` is invalid, not a wrong answer.
-- A 16k row that offloads to CPU is invalid for the local arm; report the hardware limit.
-- H200 rows are accuracy-only. Energy = `not measured`; never `0` and never pooled.
-
-## 9. Stop rules
-
-Stop the run and diagnose if:
-
-- more than 2% of rows are invalid,
-- the repeat CV exceeds 20%,
-- the GPU clock drops below 50% of the starting clock and stays there,
-- Ollama reports a prefix-cache hit on a nonce-bearing request,
-- a **pre-run** block check falls outside [0.8, 1.4],
-- the wall meter disagrees with the integrated energy by more than 2×.
-
-A post-sweep `factor_csv` outside [0.8, 1.4] is not a stop rule. All seven depths are recorded,
-no factor is applied, and the run continues under the uncalibrated rule (D-022): the primary
-savings and accuracy contrast are reported, and absolute `J`, `E`, `N*`, and `S(k)` are not
-claimed.
-
-## 10. Post-run checklist
-
-1. Confirm row counts: `n_questions × n_depths` plus repeats.
-2. Confirm every depth has rows for every question, and record any missing rows with their
-   invalidity reason.
-3. Write `blocks.json`, `raw.csv`, and the run manifest.
-4. Add the registry row with the config hash and git commit.
-5. Copy the run directory to an external backup once one exists; the backup is deferred
-   (D-020), so the P1 run is local-only until then.
-6. Verify the checksums in `artifacts/ledger.csv`.
-7. Only then run the analysis script.
+Every claim maps to a run ID, a cell and an artifact hash in `artifacts/claims_evidence.csv`.
+Accuracy-only H200 rows never enter an energy table. Uncalibrated energy is labelled uncalibrated
+and only the ratio is reported. Historical Study 1 rows are excluded.
