@@ -72,6 +72,29 @@ moves the instance to `stopped`, storage still accrues, and a replacement host i
 hardware condition that must abort rather than resume. The saved ~$0.8–1.5 is not worth losing a
 confirmatory session. **Recommendation: on-demand only**, cheapest suitable `45602525`.
 
+## Why the $0.05/h full-GPU offer was rejected
+
+Offer `63555043` shows `dph_total = $0.052/h` but **`dph_total_adj = $0.117/h`** — Vast's adjusted
+rate already accounts for its `gpu_display_active = True` and 4 effective cores. With 30 GB at
+$53.33/TB its transfer is ~$1.60, so its total is not cheaper than the $0.121/h display-inactive
+host.
+
+| Parameter | `63555043` | `45602525` | Why it matters |
+|---|---|---|---|
+| GPU fraction | 1.0 | 1.0 | both full 12 GB RTX 3060 |
+| Display active | **yes** | no | desktop rendering adds GPU work/energy noise; excluded for NVML measurement |
+| Effective cores | **4** (Xeon W-2102 @2.9 GHz) | 12 (Ryzen 5 5600X @3.7 GHz) | BM25 retrieval, tokenization and NVML sampling are CPU work inside the measured system |
+| CPU RAM | 128.6 GB | 32.0 GB | both sufficient |
+| Disk | 1,676 GB @1,810 MB/s | 760 GB @1,772 MB/s | both sufficient |
+| GPU memory bandwidth | 317.5 GB/s | 317.5 GB/s | fixed by RTX 3060 model, not by offer |
+| Network | 763 / 480 Mbps | 934 / 933 Mbps | both fast enough for a one-time 30 GB download |
+| Bandwidth rate | **$53.33/TB** | $9/TB | ~$1.60 vs ~$0.27 for 30 GB |
+| Adjusted rate | **$0.117/h** | $0.132/h | the real comparison price |
+
+Widening the search to 6 effective cores and 16 GB RAM produced no cheaper full-GPU,
+display-inactive offer: the remaining $0.05–0.07/h machines are **fractional GPUs** (`gpu_frac`
+0.12–0.5), which do not provide the full 12 GB VRAM needed by Qwen3-8B AWQ.
+
 ## Decision state
 
 No host is signed. The owner asked to search beyond hourly price; this table is the result. A D-045
