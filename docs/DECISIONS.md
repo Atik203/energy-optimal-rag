@@ -1052,3 +1052,25 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   Shared-server joules are never pooled with the RTX 3060 or 3080 Ti results.
 - **Limits:** no password login is available for this account; only the key path works. Do not
   change driver, CUDA, clocks, power limits, MIG settings or SSH configuration.
+
+---
+
+## D-049 - D-A resolved: keep the current working title
+
+- **Status:** owner decision, 2026-12-01.
+- **Decision:** the replacement paper keeps **Energy-Optimal Retrieval Depth in Retrieval-Augmented
+  Generation** as its preregistration title. Final wording may be revisited at P15/G15; this does
+  not add a certification or universal-depth claim.
+- **Consequence:** the new master preregistration can be frozen with this title. D-A's separate
+  P15 verifier-usable release plan remains an open prerequisite in `ROADMAP.md` §4.1.
+
+---
+
+## D-050 - D-F resolved: P16 uses NQ-open
+
+- **Status:** owner decision, 2026-12-01.
+- **Decision:** P16's second corpus is **NQ-open**, 1,000 questions, over the fixed 1M-passage
+  Wikipedia snapshot. Metric is normalized EM plus token-F1; no magnitude pooling across corpora.
+  The index is built once and reused.
+- **Consequence:** the P16 preregistration can be frozen. HotpotQA stays the P2a transport check,
+  not the second corpus. No plan amendment is needed.

@@ -1,31 +1,31 @@
 # Preregistration status
 
-**Replacement study (D-045):** no new preregistration is frozen yet. **No replacement data may be
-collected, and no confirmatory analysis may run, until the new preregs below exist and their hashes
-are recorded.**
+**Replacement study (D-045):** the master and four phase preregs were frozen on **2026-12-01**
+under tag `replacement-freeze-v1`. Hashes are in [`FREEZE_REPLACEMENT.md`](FREEZE_REPLACEMENT.md)
+and in `.sha256` sidecars. **No replacement data may be collected until the pre-data fields listed
+in each prereg exist in `data/manifest.json` and their manifest hash is written into the run
+sidecar.** Filling those fields is not a preregistration edit; changing a frozen design is.
 
-## Live requirements (all open)
+| File | Tag | Covers | Status |
+|---|---|---|---|
+| `prereg-replacement-master-v1.md` | `replacement-master-v1` | H1–H7, G11-R, frame, model, gates | frozen |
+| `prereg-p12-v1.md` | `p12-v1` | 10,500 train, seeds, `k=0`, G11b/G12 | frozen |
+| `prereg-p13-v1.md` | `p13-v1` | dense-vs-BM25 2×2, 16k probe, G13 | frozen |
+| `prereg-p16-v1.md` | `p16-v1` | NQ-open, 1M index, G16 | frozen |
+| `prereg-p14-v1.md` | `p14-v1` | 3080 Ti separate condition, G14 | frozen design; **new gate label pending owner decision — may not run** |
 
-| File | Must fix before |
-|---|---|
-| new master preregistration + phase tags | any replacement data |
-| `prereg-p12-v1.md` | P12 train work |
-| `prereg-p13-v1.md` | P13 dense-vs-BM25 |
-| `prereg-p16-v1.md` | P16 NQ-open indexing |
-| P14 prereg or amendment | P14 3080 Ti work |
-
-The master must record the plan hash, config hash, exact run IDs, question frames, engine/model
-revisions, the 5 pp margin, the 20 % savings floor, the 120 s cooldown and the gate definitions in
-`UPDATE_PLAN.md` §5–§6. Phase preregs must follow the itemised lists in `UPDATE_PLAN.md` §12.
+Pre-data fields still required before the pilot: exact model/engine revisions and quant formats,
+frame digests and split IDs, index and corpus SHA-256 values. They are recorded in the manifest,
+not by editing a prereg.
 
 ## Historical files — read-only
 
 `PREREGISTRATION.md`, `analysis_plan.md`, `FREEZE.md`, `amendments.md`,
 `measurement_hardening_prereg.md`, `prereg-p11-v1.md`, `prereg-p11b-v1.md`, `qc_prereg.md`,
 `qc_router_prereg.md` and their `.sha256` sidecars belong to the closed Study 1. They are frozen
-audit evidence: **do not edit them directly** (`AGENTS.md` §4). Their runs and rows are excluded.
-Deviations for the new study go into new files; any deviation from a new frozen prereg goes into
-`amendments.md` with date, original text, replacement, reason and whether outcome data had been
-seen, and is mirrored in `docs/DECISIONS.md`.
+audit evidence: **do not edit them directly** (`AGENTS.md` §4). Their runs and rows are excluded and
+preserved in `legacy/`.
 
-Never re-threshold a gate after seeing an outcome.
+Any deviation from a **new** frozen prereg goes into `amendments.md` with date, original text,
+replacement, reason and whether outcome data had been seen, and is mirrored in
+`docs/DECISIONS.md`. Never re-threshold a gate after seeing an outcome.

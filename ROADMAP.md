@@ -89,7 +89,7 @@ Do not run a downstream analysis before its source rows exist.
 
 | Stage | Status | Evidence required to advance |
 |---|---|---|
-| A · freeze rules | ⏸️ blocked | owner signatures on D-A, D-F; new preregs; H200 env record |
+| A · freeze rules | ⏸️ blocked | H200 RAM/disk/quota confirm; exact revisions; frame digests; checkpoint/resume; preflight (D-A title and D-F corpus signed; five preregs frozen) |
 | B · pilot | 📋 | P0 rows + engine choice |
 | C · primary energy | 📋 | P1/P11/P11m rows, gates passed, registry rows |
 | D · accuracy + secondary | 📋 | H200 rows, P14 rows |
@@ -99,18 +99,22 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 
 ### 4.1 Stage A — freeze the rules (no GPU)
 
-- [ ] Sign **new master preregistration** and phase tags; record prereg hashes and config hashes.
-- [ ] **P12 prereg**: 10,500 train, 1,000 train `k=0`, seed robustness, contamination kill-gate,
-      21,070-pair pooled sensitivity.
-- [ ] **P13 prereg**: BGE-base revision, BM25/dense index SHA-256, passage counts, 2×2 design,
-      paired bootstrap, 16k probe, no energy claim.
-- [ ] **P16 prereg**: NQ-open, fixed 1M-passage Wikipedia snapshot, corpus and index SHA-256,
-      CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling.
+- [x] Sign **new master preregistration** and phase tags; record prereg hashes and config hashes.
+      `prereg-replacement-master-v1.md`, tag `replacement-master-v1`, `replacement-freeze-v1`.
+- [x] **P12 prereg**: 10,500 train, 1,000 train `k=0`, seed robustness, contamination kill-gate,
+      21,070-pair pooled sensitivity — `prereg-p12-v1.md`.
+- [x] **P13 prereg**: BGE-base revision, BM25/dense index SHA-256, passage counts, 2×2 design,
+      paired bootstrap, 16k probe, no energy claim — `prereg-p13-v1.md`.
+- [x] **P16 prereg**: NQ-open, fixed 1M-passage Wikipedia snapshot, corpus and index SHA-256,
+      CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling —
+      `prereg-p16-v1.md` (D-050).
 - [ ] **P14 prereg/amendment**: 3080 Ti as a separate hardware condition, not pooled; or cancel P14
-      if same-family 3060 is mandatory.
-- [ ] **D-F**: fix P16 to NQ-open before indexing.
+      if same-family 3060 is mandatory. Gap: `prereg-p14-v1.md` frozen; the new descriptive gate
+      label needs an owner decision before P14 may run.
+- [x] **D-F**: fix P16 to NQ-open before indexing (D-050).
 - [ ] **D-A**: retitle decision and P15 verifier-usable release plan (per-question outputs,
       lock/manifest, one-command repro, cell→artifact→hash map, secret scan, key rotation).
+      Gap: title signed (D-049); the P15 release plan is still open.
 - [ ] Confirm H200 CPU RAM, disk and 200 GB quota; confirm driver/CUDA/slice in `docs/DECISIONS.md`
       (D-048 records observed values).
 - [ ] Confirm exact vLLM/model revisions and quant formats.
