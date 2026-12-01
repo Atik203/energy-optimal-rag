@@ -129,8 +129,10 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       no duplicate nonce; restore drill on a temporary registry. `src/rag_energy/resume.py`,
       `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 29 new tests.
 - [ ] Sign a D-045 amendment for the replacement RTX 3060 host. Planned offers are dead; no host is
-      selected. Live candidate `63262659` at $0.06/h (9 cores, 32.2 GB RAM, 320 GB disk); cheaper
-      `59689174` at $0.05/h has only 16.1 GB RAM. No launch before owner signature and visible credit.
+      selected. `docs/CLOUD_OFFERS.md` compares total cost (GPU + idle storage + bandwidth + speed):
+      best full-GPU candidate `61769471` at $0.051/h (adjusted $0.055/h), 24 cores, 31.3 GB RAM,
+      793 GB disk, ~$2.05 total for the primary arm. Credit now reads $8.86. No launch before
+      owner signature.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;
       run two read-only audits; smoke with a temporary registry.

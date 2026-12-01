@@ -19,14 +19,15 @@ the replacement study; this file tells you how to work inside it.
   revisions and vLLM 0.34.0 pinned from read-only metadata.
 - Two independent read-only audits completed; HIGH findings fixed.
 
-**Doing:** two post-fix read-only audits returned **code SAFE** and **documentation PASS**; cheapest
-suitable live offer searched (`63262659`, $0.06/h). Awaiting owner host decision, Vast credit top-up
-and the NQ 1M-passage corpus scope decision. No cloud work has started.
+**Doing:** two post-fix read-only audits returned **code SAFE** and **documentation PASS**; total-cost
+offer comparison written to `docs/CLOUD_OFFERS.md` (best full-GPU candidate `61769471`, $0.051/h,
+~$2.05 total for the primary arm). Vast credit now reads $8.86. Awaiting owner host signature and
+NQ 1M-passage corpus scope decision. No cloud work has started.
 
 **Next:** P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
 
 **Blocked:** no Vast instance launched and **no cloud spend** until the owner confirms. Planned
-offers `60500163`/`59241170` are gone; live credit still reads 1.86 USD (top-up not visible yet).
+offers `60500163`/`59241170` are gone; live credit reads **8.86 USD** (top-up now visible).
 The NQ 1M-passage corpus/index hashes, Ollama version and BGE-base revision are TBD. P14 awaits the
 owner's new G14 label.
 No merge into `dev`/`main` is authorised.
@@ -60,7 +61,8 @@ strengthen a claim, add a "certified" result, introduce a universal `k*`, or reu
   one quant, one engine. Budget fallback `59241170` ($0.0681/h, 4 cores, 27 GB disk) only if the
   image/model cache does not fit. Hard paid cap **$8.00** (D-045). Both planned offers are now
   dead; no host change or paid launch is authorised until the owner signs a D-045 amendment (D-053,
-  §0). Best live suitable offer observed: `63262659` at $0.06/h — candidate only.
+  §0). Best live full-GPU candidate: `61769471` at $0.051/h (adjusted $0.055/h), 24 cores,
+  31.3 GB RAM, 793 GB disk — see `docs/CLOUD_OFFERS.md` for total-cost comparison. Not selected.
 - **Secondary energy condition:** RTX 3080 Ti 12 GB for P14, reported separately. Never pooled
   with the 3060 and not a same-family replication.
 - **Accuracy-only condition:** university H200 `1g.18gb` slice via alias `uiu-h200`, free but

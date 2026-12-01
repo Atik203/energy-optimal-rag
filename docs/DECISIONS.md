@@ -1128,9 +1128,10 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Hosts/credit (observation):** the planned offers `60500163` and `59241170` are no longer live;
   live Vast credit is 1.86 USD with credit-only billing. Search for a cheaper suitable offer is
   authorised; no instance has been launched. A host change needs an owner decision and a D-045
-  amendment before any spend. Search below $0.06 found only `59689174` ($0.05/h, 9 cores, 16.1 GB
-  RAM, 138 GB disk), which is below the planned 31.3 GB RAM; no host selected. The reported credit
-  still reads 1.86 USD, so the reported top-up is not yet visible on the account.
+  amendment before any spend. A total-cost comparison (GPU, idle storage, bandwidth, network speed)
+  is recorded in `docs/CLOUD_OFFERS.md`; the best full-GPU rentable candidate is `61769471` at
+  $0.051/h (adjusted $0.055/h), 24 cores, 31.3 GB RAM, 793 GB disk, ~$2.05 for the primary arm.
+  Credit now reads 8.86 USD. No host has been selected.
 - **Frames:** all question frames are locked under seed 20261201 — dev 10,570, nested 5,000,
   remainder 5,570, HotpotQA 500, SQuAD train 10,500 and pilot 200 (disjoint) from the local full
   train file, and NQ-open 1,000 from the downloaded HF validation parquet. Only qids are committed;

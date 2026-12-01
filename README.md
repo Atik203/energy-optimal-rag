@@ -79,6 +79,7 @@ Read in this order:
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | D-045–D-048 current; earlier decisions historical |
 | [`docs/DATA_CARD.md`](docs/DATA_CARD.md) | Datasets, sample sizes, licences, reuse disclosure |
 | [`docs/RISKS.md`](docs/RISKS.md) | Risk register and escalation |
+| [`docs/CLOUD_OFFERS.md`](docs/CLOUD_OFFERS.md) | Total-cost comparison of live GPU offers (not a selection) |
 | [`prereg/README.md`](prereg/README.md) | Preregistration status |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 

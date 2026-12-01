@@ -1,0 +1,62 @@
+# Cloud offer cost comparison — replacement study
+
+**Snapshot:** 2026-12-02 · **Source:** `vastai search offers -n 'gpu_name=RTX_3060 gpu_ram>=12' -o dph_total --limit 500 --raw`.
+**Account:** `vastai show user --raw` → credit **$8.86**, credit-only billing. No instance has been
+launched and no GPU spend has occurred.
+
+This file compares **total expected cost**, not just `$/h`. Offers are filtered to be usable for the
+primary condition: full GPU (`gpu_frac = 1`), `rentable = true`, ≥12 GB VRAM, ≥8 effective CPU
+cores, ≥24 GB CPU RAM, ≥100 GB disk, display inactive.
+
+## Cost model
+
+| Component | Assumption |
+|---|---|
+| GPU-active hours | 35.75 h (midpoint of the Scenario B 30.5–41 h estimate) |
+| Stopped/inactive hours | 25 h (between measurement blocks; GPU uncharged, disk charged) |
+| Hourly rate | `dph_total_adj` (reliability-adjusted, conservative; `dph_total` shown too) |
+| Storage when stopped | `storage_total_cost` × inactive hours |
+| Download into instance | 30 GB (image ~12–20 GB + Qwen3-8B AWQ ~5.7 GB + data) |
+| Upload from instance | 1 GB (raw/checkpoints) |
+| Bandwidth | `internet_down_cost_per_tb` / `internet_up_cost_per_tb` at $/TB |
+| P14 3080 Ti | separate condition, ~$1.40 GPU + ~$0.06 transfer, not in this table |
+
+`TOTAL = adjusted_dph × 35.75 + storage_per_h × 25 + 30/1000 × down_rate + 1/1000 × up_rate`.
+`eff /active h = TOTAL / 35.75`. Speeds are the offer's measured `inet_down` / `inet_up` in Mbps.
+
+## Suitable full-GPU RTX 3060 12 GB offers, cheapest first
+
+| Offer | $/h | adj $/h | RAM | Cores | Disk | Net down/up | BW $/TB | Transfer | Storage | GPU cost | **Total** | Eff $/active h | Rel. | CUDA | Region |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| **61769471** | 0.051 | 0.055 | 31.3 GB | 24 | 793 GB | 95 / 94 Mbps | 2.67 | $0.084 | $0.016 | $1.95 | **$2.05** | 0.0574 | 0.986 | 13.2 | VN |
+| 60936292 | 0.101 | 0.105 | 62.7 GB | 72 | 243 GB | 920 / 300 Mbps | 2.67 | $0.084 | $0.035 | $3.74 | $3.86 | 0.1080 | 0.98 | 13.0 | VN |
+| 63207445 | 0.148 | 0.151 | 62.7 GB | 28 | 706 GB | 913 / 40 Mbps | 2.67 | $0.084 | $0.035 | $5.41 | $5.53 | 0.1546 | 1.00 | 13.2 | US |
+| 62509143 | 0.188 | 0.191 | 30.7 GB | 16 | 352 GB | 90 / 56 Mbps | 2.67 | $0.084 | $0.035 | $6.84 | $6.96 | 0.1946 | 0.96 | 13.0 | AR |
+| 63027162 | 0.465 | 0.468 | 125.7 GB | 24 | 1,657 GB | 805 / 857 Mbps | 2.67 | $0.084 | $0.023 | $16.74 | $16.84 | 0.4712 | 0.99 | 13.0 | JP |
+| 63472610 | 0.601 | 0.610 | 141.5 GB | 56 | 1,529 GB | 474 / 890 Mbps | 6.67 | $0.207 | $0.035 | $21.79 | $22.03 | 0.6163 | 0.79 | 13.4 | CA |
+| 63126786 | 0.535 | 0.584 | 125.8 GB | 64 | 1,301 GB | 720 / 154 Mbps | 40.00 | $1.240 | $0.035 | $20.86 | $22.14 | 0.6192 | 1.00 | 13.0 | US |
+| 54669148 | 0.961 | 0.967 | 125.7 GB | 80 | 1,254 GB | 1,082 / 970 Mbps | 5.33 | $0.165 | $0.023 | $34.59 | $34.77 | 0.9727 | 0.99 | 13.0 | CN |
+| 63449571 | 1.866 | 1.866 | 755.4 GB | 384 | 6,602 GB | 888 / 917 Mbps | 0.00 | $0.000 | $0.058 | $66.72 | $66.78 | 1.8679 | 0.98 | 13.2 | VN |
+
+Only full, rentable, display-inactive offers are listed. Cheaper offers such as `20610589`
+($0.035/h) are **0.25-GPU fractions** or not rentable and are excluded. `59689174` ($0.05/h) has
+only 16.1 GB RAM, below the planned 31.3 GB, so it is excluded. `63262659` ($0.06/h) does not
+appear in this filtered set as rentable+full.
+
+## Interpretation
+
+- **61769471 is the clear best value**: slightly below the planned $0.0516/h, full 24-core /
+  31.3 GB / 793 GB machine, reliability 0.986, CUDA 13.2. Its 95 Mbps network moves 30 GB in
+  roughly 45 minutes — acceptable for a one-time download.
+- Faster-network offers (60936292 at 920 Mbps) cost ~1.9× more in total; the saving does not
+  justify it for a 30 GB transfer.
+- Stopped-instance storage is small ($0.00065/h for the best offer), so it is better to **stop the
+  instance between blocks** rather than pay GPU idle time.
+- Bandwidth is minor at $2.67/TB but matters for high-rate hosts: 63126786 charges $40/TB, adding
+  $1.24 for the same 30 GB.
+
+## Decision state
+
+No host is signed. The owner asked to search beyond hourly price; this table is the result. A D-045
+host amendment and explicit owner confirmation are still required before any instance is created.
+If 61769471 is selected, the Scenario B paid total remains inside the **$8.00** cap.
