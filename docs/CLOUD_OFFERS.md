@@ -95,6 +95,36 @@ Widening the search to 6 effective cores and 16 GB RAM produced no cheaper full-
 display-inactive offer: the remaining $0.05–0.07/h machines are **fractional GPUs** (`gpu_frac`
 0.12–0.5), which do not provide the full 12 GB VRAM needed by Qwen3-8B AWQ.
 
+## Budget sensitivity — hard $8 cap
+
+Scenario B budget from `UPDATE_PLAN.md` §8: primary 30.5–41 h, P14 $1.40, transfer/contingency
+$2.2–3.3. Only the primary rate changes:
+
+| Adjusted primary rate | Primary cost | P14 | Transfer | **Scenario B total** | Under $8? |
+|---:|---:|---:|---:|---:|---|
+| $0.0516/h (planned) | $1.57–$2.12 | $1.40 | $2.2–$3.3 | **$5.17–$6.82** | yes |
+| $0.080/h | $2.44–$3.28 | $1.40 | $2.2–$3.3 | $6.04–$7.98 | just |
+| $0.096/h | $2.93–$3.94 | $1.40 | $2.2–$3.3 | $6.53–$8.64 | no at upper end |
+| $0.117/h (display-active 4-core) | $3.57–$4.80 | $1.40 | $2.2–$3.3 | $7.17–$9.50 | no |
+| **$0.132/h (cheapest suitable now)** | $4.03–$5.41 | $1.40 | $2.2–$3.3 | **$7.63–$10.11** | no |
+
+**Threshold:** with P14 and the full contingency, Scenario B needs an adjusted primary rate
+**≤ $0.080/h** to stay under $8 at the upper end. The live full-GPU, display-inactive market is
+~$0.12–$0.13/h, so the cap cannot be met by renting now.
+
+Options that stay under $8 without a ≤$0.08/h offer, each requiring an owner decision before any
+outcome:
+
+1. **Wait** for a full-GPU $0.05–0.06/h offer (background watcher active) — preserves the plan.
+2. **Scenario A** (20–29 primary hours) at $0.132/h → $6.24–$8.53; still above $8 at the upper end
+   unless the transfer/contingency is reduced.
+3. **Scenario A + cancel P14** → ~$4.84–$7.13, under $8, but removes the hardware-tier sensitivity.
+4. **Spot** at ~$0.096/h floor → ~$6.5–$8.6, and forbidden by `UPDATE_PLAN.md` §11(8) for
+   confirmatory energy; interruption would abort the session.
+
+No option is selected. Do not launch a paid instance until the owner chooses one and a D-045
+amendment records it.
+
 ## Decision state
 
 No host is signed. The owner asked to search beyond hourly price; this table is the result. A D-045

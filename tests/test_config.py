@@ -139,8 +139,14 @@ def test_run_accepts_llama_panel_shape(tmp_path: Path) -> None:
     assert validate_config(path, root=tmp_path) == []
 
 
-def test_run_rejects_unknown_reader_backend(tmp_path: Path) -> None:
+def test_run_accepts_vllm_reader_backend(tmp_path: Path) -> None:
+    """vLLM 0.34.0 is the single engine for the replacement study (D-054/A-012)."""
     path = _write_run_config(tmp_path, backend="vllm")
+    assert validate_config(path, root=tmp_path) == []
+
+
+def test_run_rejects_unknown_reader_backend(tmp_path: Path) -> None:
+    path = _write_run_config(tmp_path, backend="mystery_engine")
     errors = validate_config(path, root=tmp_path)
     assert any("reader.backend" in error for error in errors), errors
 
