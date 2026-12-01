@@ -13,8 +13,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from rag_energy.config import load_run_spec
 from rag_energy.readers.vllm_reader import VLLMConfig, VLLMReader
+from rag_energy.runner import load_run_spec
 from rag_energy.runner_accuracy import run_accuracy_sweep
 
 ROOT = Path(__file__).resolve().parents[1]
