@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_router_frame_disjoint():
-    path = ROOT / "data" / "splits" / "qc_frames.json"
+    path = ROOT / "legacy" / "splits" / "qc_frames.json"
     assert path.is_file(), "qc_frames.json missing"
     frames = json.loads(path.read_text(encoding="utf-8"))["frames"]
     assert "qc_router_eval" in frames, "qc_router_eval not yet generated"

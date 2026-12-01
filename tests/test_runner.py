@@ -8,7 +8,7 @@ from rag_energy.runner import _default_reader, _model_digest, load_run_spec
 
 
 def test_load_run_spec_resolves_p0_grid() -> None:
-    spec = load_run_spec(REPO_ROOT / "configs" / "runs" / "squad_qwen4b_p0.toml")
+    spec = load_run_spec(REPO_ROOT / "legacy" / "configs" / "runs" / "squad_qwen4b_p0.toml")
 
     assert spec.run_id == "golden_squad_qwen4b_p0"
     assert spec.config["kind"] == "run"

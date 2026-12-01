@@ -19,5 +19,6 @@ def test_version() -> None:
 def test_configs_exist_and_parse() -> None:
     root = Path(__file__).resolve().parents[1]
     report = validate_all(root)
-    assert report.n_files >= 10, "expected the full config tree to be present"
+    # Only the live schema is at configs/; old run configs are in legacy/configs/.
+    assert report.n_files >= 2, "expected the live config schema to be present"
     assert report.ok, f"config validation errors: {report.errors}"

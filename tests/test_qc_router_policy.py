@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load(name: str, filename: str):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    spec = importlib.util.spec_from_file_location(name, ROOT / "legacy" / "scripts" / filename)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
@@ -23,7 +23,7 @@ def test_router_uses_fixed_costs():
     mod = _load("qc_router_policy", "40_qc_router_policy.py")
     assert set(mod.K_PAIR) == {1, 4}
     assert mod.STATIC_DEPTH == 4
-    source = (ROOT / "scripts" / "40_qc_router_policy.py").read_text(encoding="utf-8")
+    source = (ROOT / "legacy" / "scripts" / "40_qc_router_policy.py").read_text(encoding="utf-8")
     # fixed-cost helper must average block energies per question
     assert "energy_j" in source
     # select output, once generated, must record fixed costs (not per-query windows)

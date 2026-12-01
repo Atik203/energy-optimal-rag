@@ -11,7 +11,7 @@ energy, while accuracy rises and then plateaus. This repository measures that tr
 **joules per correct answer**, then asks the decision question: can an interior depth replace the
 retriever's ceiling at an accuracy cost we are willing to accept?
 
-The answer is a preregistered **negative**. At a 5 pp margin, `k=4` loses **4.30 pp** against
+The historical Study 1 answer was a preregistered **negative**. At a 5 pp margin, `k=4` loses **4.30 pp** against
 `k=32` (one-sided lower bound **-6.17 pp**), so the accuracy guarantee is not established, even
 though the same contrast saves **58.17%** of GPU energy per correct answer on the window
 estimator and **65.25%** on the block estimator that supersedes it. Depth reduction has a real
@@ -32,12 +32,13 @@ k=4/32 plus a 5,000-question nested full-grid. See [`UPDATE_PLAN.md`](UPDATE_PLA
 | `src/rag_energy/` | Installable package: data prep, BM25 retrieval, readers, NVML energy, ratio estimands, power, identity, policy |
 | `scripts/` | Numbered pipeline: prepare → smoke → sweep → calibrate → analyse → figures |
 | `tests/` | 547 tests; the smoke test and `validate` run without numpy, pandas, or a GPU |
-| `configs/` | TOML configs for base, runs, grids, energy taxes, prereg parameters |
-| `prereg/` | Frozen preregistration, analysis plan, amendment log |
-| `paper/` | Manuscript (`main.tex`, 30 pages) and publication figures |
+| `configs/` | Live schema: base config and frozen analysis parameters; new run configs go here |
+| `prereg/` | Frozen preregistration, analysis plan, amendment log (immutable audit trail) |
+| `paper/` | Fresh manuscript area; reusable LaTeX class and bibliography; old draft is in `legacy/` |
 | `Slides/` | Presentation deck, speaker script, and GPU-server guide |
 | `docs/` | Results, measurement, protocol, decisions, operations, data card, risks |
-| `analysis/`, `runs/`, `artifacts/` | Registered outputs, run registry, energy ledger, claim-evidence map |
+| `runs/registry.csv`, `artifacts/` | Run registry, energy ledger, claim-evidence map (tracked by design) |
+| `legacy/` | **All** Study 1 outputs, docs, scripts and results, quarantined and excluded from the replacement study — see [`legacy/README.md`](legacy/README.md) |
 | `web/` | Public research site (Next.js) |
 
 Raw dataset text and model weights are never committed; see [Data policy](#data-policy).
@@ -71,6 +72,7 @@ Read in this order:
 
 | Document | What it answers |
 |---|---|
+| [`UPDATE_PLAN.md`](UPDATE_PLAN.md) | The zero-based Phase 1–16 replacement study; read this first for new work |
 | [`docs/RESULTS.md`](docs/RESULTS.md) | What was found, phase by phase, and what may not be claimed |
 | [`docs/MEASUREMENT.md`](docs/MEASUREMENT.md) | How GPU energy is measured, calibrated, and audited |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Design, run order, per-query record, pre-run checklist |
@@ -85,7 +87,7 @@ Read in this order:
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 
 Detailed per-phase write-ups, the supervisor proposal, and the earlier presentation script live in
-[`docs/archive/`](docs/archive/); they are kept for provenance, not for reading first.
+[`legacy/docs/archive/`](legacy/docs/archive/); they are kept for provenance, not for reading first.
 
 ## Reproducing a result
 
@@ -97,11 +99,13 @@ python -m rag_energy.cli validate          # configs are well formed
 pytest -q                                  # 487 tests
 python scripts/00_prepare_data.py          # build splits and manifest (needs data)
 python scripts/01_smoke_test.py            # GPU and reader check
-python scripts/02_run_sweep.py --config configs/runs/squad_qwen4b.toml
-python scripts/05_analyze.py --run-id <run_id>
+python scripts/02_run_sweep.py --config configs/runs/<new-run-id>.toml
+python scripts/05_analyze.py --run-id <new-run-id>
 ```
 
-Exact commands, gates, and stop rules are in [`docs/OPERATIONS.md`](docs/OPERATIONS.md) and
+Use only new run IDs, new configs and a new frozen preregistration. Old run IDs, configs and splits
+are in [`legacy/`](legacy/README.md) and must not be reused. Exact commands, gates, and stop rules
+are in [`docs/OPERATIONS.md`](docs/OPERATIONS.md), [`UPDATE_PLAN.md`](UPDATE_PLAN.md) and
 [`ROADMAP.md`](ROADMAP.md). Run directories are local-only; the registry and ledger are tracked.
 
 ## Data policy

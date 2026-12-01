@@ -217,6 +217,15 @@ def _model_digest(reader: Reader, config: dict[str, Any]) -> str:
     return "unknown"
 
 
+def _split_path(root: Path, split_name: str) -> Path:
+    """Locate a split list, preferring the live tree over the legacy quarantine."""
+    name = f"{split_name}.json"
+    live = Path(root) / "data" / "splits" / name
+    if live.is_file():
+        return live
+    return Path(root) / "legacy" / "splits" / name
+
+
 def _split_digest(root: Path, split_name: str) -> str:
     """The ID-list digest cited by the prereg, not the JSON-file checksum.
 
@@ -224,7 +233,7 @@ def _split_digest(root: Path, split_name: str) -> str:
     reformatted without changing the frame, so hashing its bytes would give a
     different number from the one frozen in the protocol.
     """
-    path = Path(root) / "data" / "splits" / f"{split_name}.json"
+    path = _split_path(root, split_name)
     if not path.is_file():
         return ""
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -236,7 +245,7 @@ def _split_digest(root: Path, split_name: str) -> str:
 
 
 def _split_file_sha256(root: Path, split_name: str) -> str:
-    path = Path(root) / "data" / "splits" / f"{split_name}.json"
+    path = _split_path(root, split_name)
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
 
 

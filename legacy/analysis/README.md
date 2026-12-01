@@ -1,6 +1,10 @@
 # Analysis
 
-Generated analysis outputs live here. They are derived from registered raw runs. Small
+> **Quarantined 2026-12-01 (D-045).** The generated outputs described below have been moved to
+> [`legacy/analysis/`](../legacy/README.md). This README is kept as a path pointer so historical
+> citations still resolve. Nothing here is reused by the replacement study in `UPDATE_PLAN.md`.
+
+Generated analysis outputs used to live here. They are derived from registered raw runs. Small
 tabular and report outputs may be tracked; large figures are git-ignored. The tracked
 evidence index is `artifacts/ledger.csv`, and claims are indexed in
 `artifacts/claims_evidence.csv`.

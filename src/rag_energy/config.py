@@ -251,6 +251,11 @@ def resolve_run_config(
             raise ConfigError(f"{config_path}: grid_id must be a simple non-empty name")
         grid_path = root / CONFIG_DIRNAME / "grid" / f"{grid_id}.toml"
         if not grid_path.is_file():
+            # Old study grids live in the quarantine; live grids take precedence.
+            legacy_grid = root / "legacy" / CONFIG_DIRNAME / "grid" / f"{grid_id}.toml"
+            if legacy_grid.is_file():
+                grid_path = legacy_grid
+        if not grid_path.is_file():
             raise ConfigError(f"{config_path}: grid {grid_id!r} not found at {grid_path}")
         grid = _normalise_sections(load_toml(grid_path))
         if grid.get("base_run") != run.get("run_id"):

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _load():
     spec = importlib.util.spec_from_file_location(
-        "phase6_inference", ROOT / "scripts" / "21_phase6_inference.py"
+        "phase6_inference", ROOT / "legacy" / "scripts" / "21_phase6_inference.py"
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load():
-    path = ROOT / "scripts" / "49_advance_p11b.py"
+    path = ROOT / "legacy" / "scripts" / "49_advance_p11b.py"
     spec = importlib.util.spec_from_file_location("p11b_handoff", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

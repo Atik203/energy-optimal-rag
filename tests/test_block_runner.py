@@ -25,7 +25,7 @@ class _Sample:
 
 def _load():
     spec = importlib.util.spec_from_file_location(
-        "blocks_design", ROOT / "scripts" / "22_run_blocks_design.py"
+        "blocks_design", ROOT / "legacy" / "scripts" / "22_run_blocks_design.py"
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

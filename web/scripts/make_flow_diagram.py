@@ -142,7 +142,15 @@ def arrow(x0: float, y0: float, x1: float, y1: float, color: str) -> None:
 # ---------------------------------------------------------------------------
 
 ax.text(0.08, 6.22, "EXPERIMENT PIPELINE", fontsize=21, fontweight="bold", color=TEAL, ha="left")
-ax.text(0.08, 5.86, "primary and stress runs", fontsize=14.5, fontweight="semibold", color=INK_SOFT, ha="left")
+ax.text(
+    0.08,
+    5.86,
+    "primary and stress runs",
+    fontsize=14.5,
+    fontweight="semibold",
+    color=INK_SOFT,
+    ha="left",
+)
 
 top = [
     ("01", "PREPARE", "SQuAD +\nHotpotQA", TEAL),
@@ -159,7 +167,9 @@ for i, (num, title, sub, color) in enumerate(top):
     x = top_x0 + i * (top_w + top_gap)
     rounded_box(x, top_y, top_w, top_h, num, title, sub, color, 20.0, 14.5)
     if i < len(top) - 1:
-        arrow(x + top_w + 0.02, top_y + top_h / 2, x + top_w + top_gap - 0.02, top_y + top_h / 2, TEAL)
+        arrow(
+            x + top_w + 0.02, top_y + top_h / 2, x + top_w + top_gap - 0.02, top_y + top_h / 2, TEAL
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -167,7 +177,15 @@ for i, (num, title, sub, color) in enumerate(top):
 # ---------------------------------------------------------------------------
 
 ax.text(0.08, 2.98, "DECISION FLOW", fontsize=21, fontweight="bold", color=AMBER, ha="left")
-ax.text(0.08, 2.62, "pre-registered gates", fontsize=14.5, fontweight="semibold", color=INK_SOFT, ha="left")
+ax.text(
+    0.08,
+    2.62,
+    "pre-registered gates",
+    fontsize=14.5,
+    fontweight="semibold",
+    color=INK_SOFT,
+    ha="left",
+)
 
 bottom = [
     ("1", "SMALL CHECK", "P0 · 200\nquestions", DEEP),
@@ -183,7 +201,13 @@ for i, (num, title, sub, color) in enumerate(bottom):
     x = bot_x0 + i * (bot_w + bot_gap)
     rounded_box(x, bot_y, bot_w, bot_h, num, title, sub, color, 19.0, 14.0)
     if i < len(bottom) - 1:
-        arrow(x + bot_w + 0.02, bot_y + bot_h / 2, x + bot_w + bot_gap - 0.02, bot_y + bot_h / 2, AMBER)
+        arrow(
+            x + bot_w + 0.02,
+            bot_y + bot_h / 2,
+            x + bot_w + bot_gap - 0.02,
+            bot_y + bot_h / 2,
+            AMBER,
+        )
 
 
 # ---------------------------------------------------------------------------
