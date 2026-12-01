@@ -147,3 +147,30 @@ def test_verify_rejects_wrong_row_count_for_raw(tmp_path) -> None:
 
     with pytest.raises(resume.ResumeGuardError, match="row_count"):
         resume.verify_checkpoint(cp, _identity(), raw)
+
+
+def test_verify_guards_window_and_idle_baseline() -> None:
+    cp = _checkpoint(
+        question_offset=7,
+        limit_questions=11,
+        split_digest="e" * 64,
+        idle_power_w=12.5,
+    )
+    identity = _identity(
+        question_offset="7",
+        limit_questions="11",
+        split_digest="e" * 64,
+        idle_power_w="12.5",
+    )
+
+    assert resume.verify_checkpoint(cp, identity) is None
+
+    for field, value in (
+        ("question_offset", "8"),
+        ("limit_questions", "12"),
+        ("split_digest", "f" * 64),
+        ("idle_power_w", "99.0"),
+    ):
+        changed = _identity(**{field: value})
+        with pytest.raises(resume.ResumeGuardError, match=field):
+            resume.verify_checkpoint(cp, changed)

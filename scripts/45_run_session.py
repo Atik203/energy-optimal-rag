@@ -157,11 +157,19 @@ def _gate_ledger(
     return reasons
 
 
+def _interruption_status(checkpoint_path: Path) -> str:
+    """A durable checkpoint with rows means a recoverable interruption, not a gate abort."""
+    if not checkpoint_path.is_file():
+        return "aborted"
+    return "interrupted" if read_checkpoint(checkpoint_path).row_count > 0 else "aborted"
+
+
 def _guard_resume_paths(
     session_dir: Path,
     session_run_dir: Path,
     config_path: Path,
     args: argparse.Namespace,
+    run_id: str | None = None,
 ) -> None:
     """Allow pre-existing session files only for a guarded, matching resume."""
     session_json = session_dir / "session.json"
@@ -177,7 +185,7 @@ def _guard_resume_paths(
     if not checkpoint_path.is_file():
         raise SystemExit(f"{checkpoint_path} missing; a resume requires a durable checkpoint")
     checkpoint = read_checkpoint(checkpoint_path)
-    expected_run = f"{config_path.stem}_n{args.night}"
+    expected_run = run_id or f"{config_path.stem}_n{args.night}"
     if checkpoint.run_id != expected_run:
         raise SystemExit(f"checkpoint run_id {checkpoint.run_id!r} does not match {expected_run!r}")
     config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
@@ -233,7 +241,13 @@ def main(argv: list[str] | None = None) -> int:
     session_dir = out_root / f"{run_id}_n{args.night}" / "sessions" / f"night-{args.night}"
     session_run_dir = out_root / f"{run_id}_n{args.night}"
     if not args.dry_run:
-        _guard_resume_paths(session_dir, session_run_dir, config_path, args)
+        _guard_resume_paths(
+            session_dir,
+            session_run_dir,
+            config_path,
+            args,
+            run_id=f"{run_id}_n{args.night}",
+        )
     session_dir.mkdir(parents=True, exist_ok=True)
 
     interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
@@ -397,15 +411,20 @@ def main(argv: list[str] | None = None) -> int:
 
     except BaseException as exc:
         reason = f"session exception: {type(exc).__name__}: {exc}"
+        status = _interruption_status(session_run_dir / "checkpoint.json")
         ledger = {
-            "status": "aborted",
+            "status": status,
             "stopped_reason": reason,
             "gates_evaluated": False,
         }
         _write(session_dir / "session.json", ledger, started, config_path, args, run_id)
         if not args.dry_run:
             update_registry_status(
-                registry_path, run_id, "aborted", notes=reason, finished_utc=_now()
+                registry_path,
+                run_id,
+                "running" if status == "interrupted" else "aborted",
+                notes=reason,
+                finished_utc=None if status == "interrupted" else _now(),
             )
         raise
     blocks_payload = json.loads(blocks.read_text(encoding="utf-8"))

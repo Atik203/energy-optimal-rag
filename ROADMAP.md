@@ -89,7 +89,7 @@ Do not run a downstream analysis before its source rows exist.
 
 | Stage | Status | Evidence required to advance |
 |---|---|---|
-| A · freeze rules | ⏸️ blocked | H200 RAM/disk/quota confirm; exact revisions; frame digests; checkpoint/resume; preflight (D-A title and D-F corpus signed; five preregs frozen) |
+| A · freeze rules | ⏸️ blocked | cheaper offer + credit top-up; train/NQ/pilot frames; Ollama + BGE pins; two post-fix audits (D-A/D-F signed; five preregs frozen with P14 label pending; resume implemented) |
 | B · pilot | 📋 | P0 rows + engine choice |
 | C · primary energy | 📋 | P1/P11/P11m rows, gates passed, registry rows |
 | D · accuracy + secondary | 📋 | H200 rows, P14 rows |
@@ -99,7 +99,8 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 
 ### 4.1 Stage A — freeze the rules (no GPU)
 
-- [x] Sign **new master preregistration** and phase tags; record prereg hashes and config hashes.
+- [x] Sign **new master preregistration** and phase tags; record prereg hashes. Config hash is
+      recorded by the run sidecar and analysis script at run time, not at freeze.
       `prereg-replacement-master-v1.md`, tag `replacement-master-v1`, `replacement-freeze-v1`.
 - [x] **P12 prereg**: 10,500 train, 1,000 train `k=0`, seed robustness, contamination kill-gate,
       21,070-pair pooled sensitivity — `prereg-p12-v1.md`.
@@ -117,9 +118,12 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       Gap: title signed (D-049); the P15 release plan is still open.
 - [ ] Confirm H200 CPU RAM, disk and 200 GB quota; confirm driver/CUDA/slice in `docs/DECISIONS.md`
       (D-048 records observed values).
-- [ ] Confirm exact vLLM/model revisions and quant formats.
+- [ ] Confirm exact vLLM/model revisions and quant formats. Gap: vLLM `0.34.0` and the four panel
+      model revisions are pinned in `data/manifest.json` / D-052; Ollama version and BGE-base
+      revision are still TBD.
 - [ ] Lock splits: 10,570 dev, 5,000 nested, 10,500 train, 500 HotpotQA, 1,000 NQ, 200 pilot IDs;
-      record frame digests.
+      record frame digests. Done: dev/nested/remainder/HotpotQA in `data/splits/replacement_dev.json`.
+      TBD: train 10,500, NQ 1,000 and pilot 200 IDs (source downloads authorised, not yet done).
 - [x] Implement and test **session checkpoint/resume**: fsynced raw append, sidecar with last
       `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID, git commit;
       no duplicate nonce; restore drill on a temporary registry. `src/rag_energy/resume.py`,
@@ -173,7 +177,8 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [ ] **G8** · router capture CI vs 2 pp and ≥10 % headroom · null documented · **TBD**
 - [ ] **G12** · train same sign as dev and seed DiD covers zero · **TBD**
 - [ ] **G13** · paired dense-vs-BM25 DiD with 95 % CI · descriptive · **TBD**
-- [ ] **G14** · saving CI lower bound > 0 and no accuracy reversal · 3060 condition · **TBD**
+- [ ] **G14** · saving CI lower bound > 0 and no accuracy reversal · new descriptive label,
+      3080 Ti, owner decision pending · **TBD**
 - [ ] **G15** · clean-room repro, secret scan, DOI recorded · **TBD**
 - [ ] **G16** · smallest depth within 5 pp ≤ 4 on SQuAD and NQ, or pre-frozen heterogeneity · **TBD**
 

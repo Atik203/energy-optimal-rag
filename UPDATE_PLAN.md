@@ -315,7 +315,7 @@ sample.
 | G8 | router capture CI vs 2 pp and ≥10% headroom | P8 CPU/H200; null stays documented |
 | G12 | train point estimate same sign as dev + seed DiD interval covers zero | P12 accuracy |
 | G13 | paired dense-vs-BM25 DiD with 95% CI, accuracy-only | descriptive, no shape or energy claim |
-| G14 | saving CI lower bound > 0 and accuracy contrast does not reverse | original 3060 condition only |
+| G14 | saving CI lower bound > 0 and accuracy contrast does not reverse | new descriptive label, 3080 Ti, owner decision pending (D-053) |
 | G15 | clean-room repro, secret scan, DOI recorded | CPU/release |
 | G16 | smallest depth within 5 pp of A(32) is ≤4 on both SQuAD and NQ, or pre-frozen heterogeneity | accuracy-only |
 

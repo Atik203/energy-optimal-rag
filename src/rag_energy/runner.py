@@ -17,6 +17,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import platform
 import random
 import statistics
@@ -379,7 +380,9 @@ def _write_sweep_checkpoint(
     last_key: dict[str, Any] | None,
 ) -> None:
     """Persist durable sweep state; atomic write and fsync live in ``resume``."""
-    checkpoint.row_count = row_count
+    # Verification compares against the physical CSV, which may include invalid rows that a
+    # resume will retry. The valid-only completed set must not be used as the row count.
+    checkpoint.row_count = len(_read_raw_rows(raw_path))
     checkpoint.raw_sha256 = sha256_file(raw_path)
     checkpoint.last_completed = last_key
     write_checkpoint(path, checkpoint)
@@ -504,6 +507,12 @@ def run_depth_sweep(
     prereg_hash = _prereg_sha256(root, str(config.get("phase", "")))
     git_commit = _git_commit(root)
     registry_row = _registry_row(spec, split, raw_path, root, git_commit, prereg_hash, digest)
+    checkpoint: SessionCheckpoint
+    if resume:
+        checkpoint = read_checkpoint(checkpoint_path)
+        # One sweep uses one idle baseline: reuse the stored value instead of a fresh estimate.
+        if checkpoint.idle_power_w is not None:
+            idle_power_w = checkpoint.idle_power_w
     identity = ResumeIdentity(
         run_id=spec.run_id,
         config_sha256=spec.config_sha256,
@@ -511,10 +520,12 @@ def run_depth_sweep(
         prereg_sha256=prereg_hash,
         host_id=host_id,
         git_commit=git_commit,
+        question_offset=str(question_offset),
+        limit_questions="" if limit_questions is None else str(limit_questions),
+        split_digest=_split_digest(root, split_name),
+        idle_power_w="" if idle_power_w is None else str(idle_power_w),
     )
-    checkpoint: SessionCheckpoint
     if resume:
-        checkpoint = read_checkpoint(checkpoint_path)
         verify_checkpoint(checkpoint, identity, raw_path)
         checkpoint.resumed = True
         checkpoint.downtime_s = downtime_s
@@ -530,6 +541,10 @@ def run_depth_sweep(
             prereg_sha256=prereg_hash,
             host_id=host_id,
             git_commit=git_commit,
+            question_offset=question_offset,
+            limit_questions=limit_questions,
+            split_digest=_split_digest(root, split_name),
+            idle_power_w=idle_power_w,
         )
     last_key = checkpoint.last_completed
     existing_row = None
@@ -578,6 +593,7 @@ def run_depth_sweep(
             idle_power_w = idle_stats.mean_w
         if idle_power_w < 0:
             raise ValueError("idle_power_w must be non-negative")
+        checkpoint.idle_power_w = idle_power_w
 
         first = split.questions.iloc[0]
         first_qid = str(first["qid"])
@@ -690,6 +706,8 @@ def run_depth_sweep(
                             rows_written + len(completed),
                             last_key,
                         )
+            handle.flush()
+            os.fsync(handle.fileno())
 
         _write_sweep_checkpoint(
             checkpoint_path,
@@ -753,13 +771,23 @@ def run_depth_sweep(
             finished_utc=finished if mark_completed else None,
         )
     except BaseException as exc:
+        # An infrastructure interruption AFTER a durable checkpoint is recoverable: keep the
+        # registry non-terminal so --resume is allowed. Gate/provenance failures happen before
+        # any checkpoint exists and remain terminal aborts.
+        resumable = (
+            checkpoint_path.is_file() and raw_path.is_file() and bool(_read_raw_rows(raw_path))
+        )
         with contextlib.suppress(Exception):
             update_registry_status(
                 registry_path,
                 spec.run_id,
-                "aborted",
-                notes=str(exc),
-                finished_utc=_utc_now(),
+                "running" if resumable else "aborted",
+                notes=(
+                    "interrupted after durable checkpoint; resume with --resume"
+                    if resumable
+                    else str(exc)
+                ),
+                finished_utc=None if resumable else _utc_now(),
             )
         raise
 

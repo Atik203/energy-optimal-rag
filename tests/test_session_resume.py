@@ -74,6 +74,40 @@ def test_resume_guard_rejects_wrong_config_hash(tmp_path: Path) -> None:
         mod._guard_resume_paths(session_dir, session_run_dir, config, _args())
 
 
+def test_guard_uses_registered_run_id_not_config_filename(tmp_path: Path) -> None:
+    mod = _load()
+    session_run_dir = tmp_path / "other_n1"
+    session_dir = session_run_dir / "sessions" / "night-1"
+    session_dir.mkdir(parents=True)
+    (session_run_dir / "raw.csv").write_text("question_id,k\nq1,4\n", encoding="utf-8")
+    config = tmp_path / "run.toml"
+    config.write_text('run_id = "other"\n', encoding="utf-8")
+    write_checkpoint(
+        session_run_dir / "checkpoint.json",
+        SessionCheckpoint(
+            run_id="other_n1",
+            config_sha256=hashlib.sha256(config.read_bytes()).hexdigest(),
+        ),
+    )
+
+    assert (
+        mod._guard_resume_paths(session_dir, session_run_dir, config, _args(), run_id="other_n1")
+        is None
+    )
+
+
+def test_interruption_with_durable_rows_is_not_terminal(tmp_path: Path) -> None:
+    mod = _load()
+    checkpoint_path = tmp_path / "checkpoint.json"
+    write_checkpoint(
+        checkpoint_path,
+        SessionCheckpoint(run_id="run_n1", row_count=3),
+    )
+
+    assert mod._interruption_status(checkpoint_path) == "interrupted"
+    assert mod._interruption_status(tmp_path / "missing.json") == "aborted"
+
+
 def test_ledger_records_resumed_marker_and_downtime(tmp_path: Path) -> None:
     mod = _load()
     path = tmp_path / "session.json"

@@ -4,6 +4,30 @@ This file is for any AI coding agent working in this repository. Read it before 
 It is project-specific and overrides generic habits. `UPDATE_PLAN.md` is the plan of record for
 the replacement study; this file tells you how to work inside it.
 
+## 0. Programme state — live (2026-12-01)
+
+**Done:**
+- Documentation reset for the zero-based study; all Study 1 material quarantined in `legacy/`.
+- D-045–D-053 recorded. D-049 keeps the title; D-050 confirms P16 NQ-open; A-011 fixes the G11b
+  kill-gate wording without editing the frozen prereg.
+- Five preregs frozen under `replacement-freeze-v1`, hashes verified (P14 design frozen but blocked
+  on the new G14 label).
+- Guarded checkpoint/resume implemented and tested (atomic fsynced sidecar, provenance/window/idle
+  guards, no duplicate nonce, interrupted-vs-aborted status, restore drill).
+- Dev 10,570 / nested 5,000 / remainder 5,570 / HotpotQA 500 frames locked with digests; four H200
+  model revisions and vLLM 0.34.0 pinned from read-only metadata.
+- Two independent read-only audits completed; HIGH findings fixed.
+
+**Doing:** re-audit after the fixes; search a cheaper suitable RTX 3060 offer; wait for Vast credit
+top-up; prepare the authorised SQuAD-train and NQ source downloads.
+
+**Next:** P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
+
+**Blocked:** no Vast instance launched and **no cloud spend** until the owner confirms. Planned
+offers `60500163`/`59241170` are gone; live credit is 1.86 USD. Full train, pilot IDs, NQ corpus and
+index hashes, Ollama version and BGE-base revision are TBD. P14 awaits the owner's new G14 label.
+No merge into `dev`/`main` is authorised.
+
 ## 1. Read first
 
 Before changing code or analysis, read:

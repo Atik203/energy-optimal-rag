@@ -19,5 +19,7 @@ Historical register: [`legacy/docs/HISTORICAL_RISKS.md`](../legacy/docs/HISTORIC
 | R12 | P13 dense retriever is weak or index mismatched | Same pool/chunks/IDs; index hashes and passage count gated; weak-retriever label if recall >10 pp below BM25 | — |
 | R13 | Release blocked by Zenodo token | DOI TBD; owner action; no release claim until G15 passes | Owner |
 | R14 | No merge authorised but work continues on `update` | Keep `dev`/`main` untouched; no PR or force-push without a new owner decision (D-047) | Owner |
+| R15 | Block/repeat nonterminal guard reads the default registry, not a redirected `--registry` | `run_depth_sweep` checks the redirected registry first; thread `registry_path` through the guard before confirmatory analysis | Owner before P11 |
+| R16 | No explicit coverage gate over the frozen window | Add a gate that every `(qid,k)` has exactly one valid row and bounded retries; analysis currently filters `valid=1`, so no double count | Owner before P11 |
 
 Every escalation is recorded in `docs/DECISIONS.md`. Gate failures are findings, not tuning targets.

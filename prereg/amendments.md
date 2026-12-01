@@ -284,3 +284,29 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **approved_by:** Owner, 2026-11-30 ("dont start with lock screen again i will do
   that").
 - **decision_log:** `docs/DECISIONS.md` D-043.
+
+---
+
+### A-011 - G11b is void when the P12 contamination kill-gate fires
+
+- **amendment_id:** A-011
+- **date_utc:** 2026-12-01
+- **prereg_version:** `replacement-master-v1`
+- **section:** Section 4, "Sensitivity only" paragraph.
+- **original_text:** "G11b is an estimate with CI, no pass/fail threshold, no
+  contamination gate failure, and cannot overturn G11-R."
+- **replacement:** "G11b is void if the P12 contamination kill-gate fires; otherwise
+  it is a dev+train stratified estimate with CI, no pass/fail threshold, and it
+  cannot overturn G11-R. The kill-gate is `A_train(k=0) - A_dev(k=0) > +3 pp` or
+  train `A(32)` above dev `A(32)` by more than `+10 pp`."
+- **reason:** The original wording omitted the kill-gate that `prereg-p12-v1.md` and
+  `UPDATE_PLAN.md` §4/§5 pre-specify, so an analyst could report a pooled estimate
+  that the phase prereg voids. This amendment restores consistency without changing
+  any threshold.
+- **outcome_data_seen:** no. No replacement data exists; the amendment is an
+  audit correction before any P12 row.
+- **impact:** Analysis wording only. Sample sizes, depths, 5 pp margin, 20% saving
+  floor, 120 s cooldown, gates and hardware are unchanged. The frozen master file
+  is not edited; this amendment governs.
+- **approved_by:** Owner-requested documentation alignment, 2026-12-01.
+- **decision_log:** `docs/DECISIONS.md` D-053.

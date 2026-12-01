@@ -94,6 +94,49 @@ def test_resume_skips_completed_rows_and_writes_checkpoint(tmp_path: Path, monke
     assert read_registry(registry)[0]["status"] in {"running", "completed"}
 
 
+def test_completion_fsyncs_raw_csv(tmp_path: Path, monkeypatch) -> None:
+    calls: list[int] = []
+    monkeypatch.setattr(runner.os, "fsync", lambda fd: calls.append(fd))
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+    out = tmp_path / "runs"
+    args = _sweep_args(config, processed, out, out / "registry.csv")
+    args["mark_completed"] = False
+    args["checkpoint_interval"] = 25
+
+    run_depth_sweep(config, **args)
+
+    # one fsync for the atomic checkpoint, one for the raw CSV before it is trusted
+    assert len(calls) >= 2
+
+
+def test_resume_reuses_stored_idle_baseline(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(runner, "_git_commit", lambda _root: "abc1234")
+    monkeypatch.setattr(runner, "_prereg_sha256", lambda _root, _phase: "d" * 64)
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+    out = tmp_path / "runs"
+    registry = out / "registry.csv"
+    first = _sweep_args(config, processed, out, registry)
+    first["checkpoint_interval"] = 1
+    first["mark_completed"] = False
+    raw_path = run_depth_sweep(config, **first)
+
+    checkpoint = read_checkpoint(raw_path.parent / "checkpoint.json")
+    assert checkpoint.idle_power_w == 15.0
+    assert checkpoint.question_offset == 0
+    assert checkpoint.limit_questions is None
+
+    resumed = _sweep_args(config, processed, out, registry)
+    resumed["idle_power_w"] = 99.0
+    resumed["checkpoint_interval"] = 1
+    resumed["mark_completed"] = False
+    resumed["resume"] = True
+    run_depth_sweep(config, **resumed)
+
+    assert read_checkpoint(raw_path.parent / "checkpoint.json").idle_power_w == 15.0
+
+
 def test_restore_drill_resumes_from_copied_artifacts(tmp_path: Path, monkeypatch) -> None:
     """A lost host is simulated by copying raw+checkpoint into a fresh temp root."""
     monkeypatch.setattr(runner, "_git_commit", lambda _root: "abc1234")
@@ -127,3 +170,80 @@ def test_restore_drill_resumes_from_copied_artifacts(tmp_path: Path, monkeypatch
     assert len(rows) == 6
     assert len({(row["question_id"], row["k"]) for row in rows}) == 6
     assert read_checkpoint(restored_run / "checkpoint.json").resumed is True
+
+
+class FailingReader(FakeReader):
+    """Simulates a lost host after a durable checkpoint exists."""
+
+    def __init__(self, fail_after: int) -> None:
+        super().__init__()
+        self.fail_after = fail_after
+        self.calls = 0
+
+    def generate(self, question: str, passages: list[str], nonce: str):
+        self.calls += 1
+        if self.calls == self.fail_after:
+            raise RuntimeError("host lost")
+        return super().generate(question, passages, nonce)
+
+
+def test_sweep_exception_with_durable_checkpoint_stays_resumable(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(runner, "_git_commit", lambda _root: "abc1234")
+    monkeypatch.setattr(runner, "_prereg_sha256", lambda _root, _phase: "d" * 64)
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+    out = tmp_path / "runs"
+    registry = out / "registry.csv"
+    interrupted = _sweep_args(config, processed, out, registry)
+    interrupted["reader"] = FailingReader(3)
+    interrupted["checkpoint_interval"] = 1
+    interrupted["mark_completed"] = False
+
+    with pytest.raises(RuntimeError, match="host lost"):
+        run_depth_sweep(config, **interrupted)
+
+    assert read_registry(registry)[0]["status"] == "running"
+    assert (out / "test_run" / "checkpoint.json").is_file()
+
+    resumed = _sweep_args(config, processed, out, registry)
+    resumed["checkpoint_interval"] = 1
+    resumed["mark_completed"] = False
+    resumed["resume"] = True
+    raw_path = run_depth_sweep(config, **resumed)
+
+    with raw_path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 6
+    assert len({(row["question_id"], row["k"]) for row in rows}) == 6
+
+
+def test_checkpoint_row_count_counts_invalid_retry_rows(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(runner, "_git_commit", lambda _root: "abc1234")
+    monkeypatch.setattr(runner, "_prereg_sha256", lambda _root, _phase: "d" * 64)
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+    out = tmp_path / "runs"
+    registry = out / "registry.csv"
+    first = _sweep_args(config, processed, out, registry)
+    first["reader"] = FakeReader(fail_on="When is two?")
+    first["checkpoint_interval"] = 1
+    first["mark_completed"] = False
+    raw_path = run_depth_sweep(config, **first)
+
+    resumed = _sweep_args(config, processed, out, registry)
+    resumed["checkpoint_interval"] = 1
+    resumed["mark_completed"] = False
+    resumed["resume"] = True
+    run_depth_sweep(config, **resumed)
+
+    with raw_path.open(encoding="utf-8", newline="") as handle:
+        physical_rows = sum(1 for _ in csv.DictReader(handle))
+    assert read_checkpoint(raw_path.parent / "checkpoint.json").row_count == physical_rows
+
+    resumed_again = _sweep_args(config, processed, out, registry)
+    resumed_again["checkpoint_interval"] = 1
+    resumed_again["mark_completed"] = False
+    resumed_again["resume"] = True
+    run_depth_sweep(config, **resumed_again)

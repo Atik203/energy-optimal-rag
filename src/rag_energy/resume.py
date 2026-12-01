@@ -32,6 +32,10 @@ class ResumeIdentity:
     prereg_sha256: str
     host_id: str
     git_commit: str
+    question_offset: str = ""
+    limit_questions: str = ""
+    split_digest: str = ""
+    idle_power_w: str = ""
 
 
 @dataclass
@@ -52,6 +56,10 @@ class SessionCheckpoint:
     nonce_digests: list[str] = field(default_factory=list)
     resumed: bool = False
     downtime_s: float | None = None
+    question_offset: int | None = None
+    limit_questions: int | None = None
+    split_digest: str = ""
+    idle_power_w: float | None = None
 
 
 def sha256_file(path: Path) -> str:
@@ -105,6 +113,14 @@ def verify_checkpoint(
         expected = getattr(identity, field_name)
         actual = getattr(checkpoint, field_name)
         if not expected or not actual or expected != actual:
+            mismatches.append(field_name)
+
+    for field_name in ("question_offset", "limit_questions", "split_digest", "idle_power_w"):
+        expected = getattr(identity, field_name)
+        if expected in (None, ""):
+            continue
+        actual = getattr(checkpoint, field_name)
+        if actual is None or str(actual) != str(expected):
             mismatches.append(field_name)
 
     if raw_path is not None:

@@ -1093,3 +1093,53 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   refuses an existing raw CSV is superseded for guarded resumes. Metrology, protocol, model and
   provenance failures still abort with zero retries; the local/NAS copy per checkpoint interval is
   an operator runbook step, not a code feature.
+
+---
+
+## D-052 - Model and engine revisions pinned from read-only metadata
+
+- **Status:** recorded, 2026-12-01.
+- **Source:** Hugging Face model API and PyPI metadata read-only; **no weights downloaded**.
+- **Pins:** Qwen/Qwen3-8B-AWQ `4da05a8edb55c6046cce958586c33b61da07bb79` (AWQ 4-bit, primary);
+  hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4
+  `db1f81ad4b8c7e39777509fac66c652eb0a52f91`; Qwen/Qwen3-14B-AWQ
+  `31c69efc29464b6bb0aee1398b5a7b50a99340c3`; google/gemma-4-12B-it-qat-w4a16-ct
+  `1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee` (QAT W4A16 / compressed-tensors, text-only flags).
+  vLLM pinned to `0.34.0`.
+- **Still open:** Ollama exact version is recorded at host setup before the pilot; BGE-base revision
+  is pinned before P13 manifest completion. No guide or code change was made from these lookups.
+- **Storage:** `data/manifest.json` → `replacement_study`. Dev/HotpotQA frame digests are recorded;
+  train, pilot, NQ corpus/index hashes remain TBD until those sources are prepared.
+
+---
+
+## D-053 - Audit fixes: kill-gate wording, resume interruption status and G14 label
+
+- **Status:** recorded, 2026-12-01. **Authority:** two independent read-only audits of the resume
+  session path and prereg/plan consistency, both completed before any paid session.
+- **A-011:** the master prereg's G11b sentence omitted the P12 contamination kill-gate. Amendment
+  A-011 in `prereg/amendments.md` governs; the frozen file is not edited. Outcome data seen: **no**.
+- **Resume:** an infrastructure interruption after a durable checkpoint keeps the registry status
+  `running` and writes ledger status `interrupted`, so a guarded resume is possible. Gate,
+  metrology and provenance failures before any checkpoint remain terminal `aborted`. The checkpoint
+  `row_count` now counts physical CSV rows, so invalid-row retries do not break a second resume.
+- **G14:** the 3080 Ti arm uses a **new descriptive G14 label**, pending owner decision. It is not
+  the original 3060-condition G14 and cannot be reported as that gate. P14 stays blocked.
+- **Hosts/credit (observation):** the planned offers `60500163` and `59241170` are no longer live;
+  live Vast credit is 1.86 USD with credit-only billing. Search for a cheaper suitable offer is
+  authorised; no instance has been launched. A host change needs an owner decision and a D-045
+  amendment before any spend.
+- **Frames:** dev 10,570, nested 5,000, remainder 5,570 and HotpotQA 500 are locked from local
+  processed data under seed 20261201. Full train, pilot IDs and NQ require source downloads, which
+  are authorised but not yet performed; those digests stay TBD.
+- **Resume guard extended:** `question_offset`, `limit_questions`, `split_digest` and the idle
+  baseline are now in the checkpoint identity; a resume reuses the stored idle baseline. The final
+  raw CSV is fsynced before the terminal checkpoint, and the session guard uses the registered run
+  ID rather than the config filename.
+- **Residual, accepted for this stage:** the block/repeat nonterminal guard still reads the default
+  registry path instead of a redirected `--registry`; `run_depth_sweep` checks the redirected
+  registry first, so this is defence-in-depth only. The coverage gate (every window cell has exactly
+  one valid row) is not yet a separate gate; analysis still filters `valid=1`, so no double count
+  occurs. Both are listed in `docs/RISKS.md` and must be resolved before confirmatory analysis.
+- **No cloud session has started.** Two post-fix read-only audits are required before any paid GPU
+  work; this entry records the fixes, not their re-audit.

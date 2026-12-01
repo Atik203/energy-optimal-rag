@@ -70,5 +70,74 @@
       "status": "verified",
       "notes": "500 dev questions with exactly 10 provided paragraphs, stratified by question type (bridge/comparison: 402/98). Sixty dev questions with fewer than 10 paragraphs were excluded before sampling (frame 7,345 of 7,405). The split ID list is tracked in data/splits/hotpot_splits.json. BM25 indexes each question's 10 paragraphs separately; no cross-question pooling. Checksums re-verified after preparation."
     }
-  ]
+  ],
+  "replacement_study": {
+    "status": "pre-data pins recorded 2026-12-01; dev/HotpotQA frame digests recorded; train, pilot, NQ corpus/index hashes and Ollama/BGE revisions TBD",
+    "freeze_tag": "replacement-freeze-v1",
+    "seed": 20261201,
+    "source": "Hugging Face model API metadata and PyPI metadata read 2026-12-01; no weights downloaded",
+    "engine": {
+      "vllm": "0.34.0",
+      "ollama": "TBD - record exact version at host setup before the pilot"
+    },
+    "models": {
+      "primary": {
+        "role": "primary energy, RTX 3060 12 GB",
+        "repo": "Qwen/Qwen3-8B-AWQ",
+        "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+        "quant": "AWQ 4-bit",
+        "base_model": "Qwen/Qwen3-8B"
+      },
+      "llama8b": {
+        "role": "H200 accuracy panel",
+        "repo": "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+        "revision": "db1f81ad4b8c7e39777509fac66c652eb0a52f91",
+        "quant": "AWQ-INT4"
+      },
+      "qwen14b": {
+        "role": "H200 accuracy panel",
+        "repo": "Qwen/Qwen3-14B-AWQ",
+        "revision": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+        "quant": "AWQ 4-bit",
+        "base_model": "Qwen/Qwen3-14B"
+      },
+      "gemma12b": {
+        "role": "H200 accuracy panel",
+        "repo": "google/gemma-4-12B-it-qat-w4a16-ct",
+        "revision": "1d2c2d7f2466070e69d6fb3fd5ce9a7d75f2f6ee",
+        "quant": "QAT W4A16 (compressed-tensors)",
+        "flags": [
+          "--max-model-len 4096",
+          "--gpu-memory-utilization 0.90",
+          "--limit-mm-per-prompt {\"image\":0,\"audio\":0}"
+        ]
+      },
+      "p13_dense": {
+        "role": "P13 dense retriever",
+        "repo": "BAAI/bge-base-en-v1.5",
+        "revision": "TBD - pin before P13 prereg manifest completion"
+      }
+    },
+    "frames": {
+      "file": "data/splits/replacement_dev.json",
+      "seed": 20261201,
+      "digests": {
+        "dev_all": "3fdb9bf5e1a187ca5f02c2bcbb252ae1198cc49832c888d608623b5c24bc24c1",
+        "dev_nested": "1c6d325856927e726bac091be4dab4498722dbe9f800e0424c1ec2c13dfecdf3",
+        "dev_remainder": "22060056eb2d7f95ddf0579de977467e8f3577c687d88e7771ed8292412a7b0b",
+        "hotpot_transport": "7492f2c1d69883ed8a8818ccf87d9e5efb7784dab2483ac626c19a767709cba4"
+      },
+      "counts": {
+        "dev_all": 10570,
+        "dev_nested": 5000,
+        "dev_remainder": 5570,
+        "hotpot_transport": 500
+      },
+      "tbd": [
+        "squad train 10,500 sample from 87,599 - full train source not present locally",
+        "NQ-open 1,000 and 1M-passage snapshot - source not present locally",
+        "pilot 200 train IDs - disjoint from dev but needs the full train source"
+      ]
+    }
+  }
 }
