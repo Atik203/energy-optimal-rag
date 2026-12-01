@@ -127,6 +127,7 @@ amendment records it.
 
 ## Decision state
 
-No host is signed. The owner asked to search beyond hourly price; this table is the result. A D-045
-host amendment and explicit owner confirmation are still required before any instance is created.
-If 61769471 is selected, the Scenario B paid total remains inside the **$8.00** cap.
+No host is signed. The owner decided (D-055) to **keep waiting only** for a full-GPU,
+display-inactive, rentable on-demand offer with adjusted rate ≤ $0.080/h. No Scenario A, no P14
+cancellation, no spot. A D-045 host amendment and explicit owner confirmation are still required
+before any instance is created. `61769471` has expired; no qualifying replacement is live.

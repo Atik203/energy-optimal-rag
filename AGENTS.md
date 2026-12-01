@@ -21,11 +21,13 @@ the replacement study; this file tells you how to work inside it.
 - Two independent read-only audits completed; HIGH findings fixed.
 
 **Doing:** two post-fix read-only audits returned **code SAFE** and **documentation PASS**; total-cost
-offer comparison written to `docs/CLOUD_OFFERS.md`. That $0.051/h candidate expired; fresh search
-found no cheaper suitable offer (best now `56177975`, ~$5.11 total). Vast credit reads $8.86.
+offer comparison written to `docs/CLOUD_OFFERS.md`. That $0.051/h candidate expired; no suitable
+full-GPU on-demand offer meets the ≤$0.080/h adjusted threshold (cheapest now `45602525` at
+$0.132/h adjusted, ~$5.02 primary total but $7.63–$10.11 whole study). Vast credit reads $8.86.
 Awaiting the owner's host
-signature; **no instance is to be created without it**. A 10-minute background offer watcher is
-active. Free H200 environment is set up per `docs/H200_SETUP.md` (repo, venv, data and pinned models).
+signature; **no instance is to be created without it**. Owner chose to keep waiting only (D-055):
+no Scenario A, no P14 cancellation, no spot. A 10-minute background offer watcher is active. Free
+H200 environment is set up per `docs/H200_SETUP.md` (repo, venv, data and pinned models).
 
 **Next:** P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
 

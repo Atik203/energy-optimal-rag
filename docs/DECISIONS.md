@@ -1168,3 +1168,18 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   instance has been launched. The primary 3060 image must use the same pinned version.
 - **Consequence:** the Ollama-version pin is no longer an open prerequisite. BGE-base revision
   `a5beb1e3…` is pinned in the manifest.
+
+---
+
+## D-055 - Keep waiting for a qualifying on-demand host; no fallback selected
+
+- **Status:** owner decision, 2026-12-02.
+- **Context:** Scenario B requires an adjusted primary rate ≤ $0.080/h to stay under the hard $8 cap
+  with P14 and the full contingency (`docs/CLOUD_OFFERS.md`). The live full-GPU, display-inactive
+  market is $0.12–$0.13/h, so renting now would project $7.63–$10.11.
+- **Decision:** **keep waiting only**. Do not rent a host above the threshold, do not switch to
+  Scenario A, do not cancel P14, and do not use spot. A 10-minute background offer watcher remains
+  active. No paid instance has been created and no cloud spend has occurred.
+- **Consequence:** paid work stays blocked until a full-GPU, display-inactive, rentable on-demand
+  offer with adjusted rate ≤ $0.080/h is observed and the owner signs a D-045 host amendment.
+  Free H200 setup and CPU-only preparation continue in parallel.

@@ -130,9 +130,9 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 29 new tests.
 - [ ] Sign a D-045 amendment for the replacement RTX 3060 host. Planned offers are dead; no host is
       selected. `docs/CLOUD_OFFERS.md` compares total cost (GPU + idle storage + bandwidth + speed):
-      best full-GPU candidate `61769471` at $0.051/h (adjusted $0.055/h), 24 cores, 31.3 GB RAM,
-      793 GB disk, ~$2.05 total for the primary arm. Credit now reads $8.86. No launch before
-      owner signature.
+      requires adjusted rate ≤ $0.080/h to keep Scenario B under $8 (D-055). No such offer is live;
+      cheapest suitable is `45602525` at $0.132/h adjusted. Owner chose to keep waiting only — no
+      Scenario A, P14 cancellation or spot. Credit reads $8.86. No launch before owner signature.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;
       run two read-only audits; smoke with a temporary registry.
