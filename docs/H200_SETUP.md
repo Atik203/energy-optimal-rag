@@ -56,6 +56,18 @@ Free memory was 1.6–2.7 GB, below the ~12 GB needed for vLLM, so the P2a start
 `WAIT`. The operator/admin must resolve ownership if a dedicated slice is required; our code and
 process state are clean (no tmux session, no GPU job of ours).
 
+## P2a overnight run started (2026-12-02)
+
+The other account's `v28_train.py` jobs ended on their own; the MIG slice then showed 1 MiB used /
+15,928 MiB free. With the owner's confirmation that those jobs were misplaced, no process was
+killed. Login-origin evidence for the admin: sessions from `103.101.98.226` (current) and earlier
+`10.15.27.39`. No project files of the other account were read.
+
+P2a was started in tmux session `h200_p2a` on the free H200 with the pinned vLLM reader and
+`--no-mark-completed`, so the registry stays non-terminal and `--resume` remains available if the
+run is interrupted. Log: `runs/h200_p2a_night.log`. No energy is sampled and no Vast instance is
+involved.
+
 ## Still required before H200 accuracy work
 
 - New run configs for P2a/P2b/P12/P12b/P12d/P13/P16 with pinned model revisions and batch sizes.
