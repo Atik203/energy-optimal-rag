@@ -128,23 +128,24 @@ amendment records it.
 ## Deep search — cheapest full GPU, no other restrictions (2026-12-02)
 
 Query: `vastai search offers -n 'gpu_ram>=12' -o dph_total --limit 1000 --raw`, filtered only to
-`gpu_frac = 1` and `rentable = true` (123 offers). Total uses the same 35.75 h + 25 h idle + 30 GB
-model. Whole-study total adds P14 $1.40 and the $2.2–$3.3 contingency.
+`gpu_frac = 1` and `rentable = true` (123 offers). "Total primary" shows the 30.5 h / 41 h range
+plus 25 h idle storage and a 30 GB model transfer. Whole-study total adds P14 $1.40 and the
+$2.2–$3.3 contingency at the corresponding end of the range.
 
 | Offer | GPU | VRAM | Adj $/h | Total primary | Whole study | Cores | RAM | Disk | Net | Display | Fits planned condition? |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **57005164** | RTX 3060 laptop | 12 GB | $0.085 | **$3.15** | **$6.75–$7.85** | 4 | 11.6 GB | 292 GB | 262 Mbps | no | **No** — laptop GPU, different hardware condition |
-| 63556989 | RTX 5060 Ti | 16 GB | $0.086 | $3.56 | $7.16–$8.26 | 32 | 29.1 GB | 1,465 GB | 812 Mbps | no | No — different GPU tier |
-| 56566027 | RTX 3080 Ti | 12 GB | $0.109 | $3.97 | $7.57–$8.67 | 4 | 16.2 GB | 701 GB | 348 Mbps | no | No — that is the P14 condition, not the primary |
-| 62875250 | Tesla V100 | 16 GB | $0.111 | $4.10 | $7.70–$8.80 | 8 | 43.1 GB | 261 GB | 1,899 Mbps | no | No — different GPU architecture |
-| 57723397 | RTX 5060 Ti | 16 GB | $0.116 | $4.37 | $7.97–$9.07 | 12 | 31.3 GB | 689 GB | 316 Mbps | no | No |
-| 60817972 | **RTX 3060** | 12 GB | $0.121 | $4.69 | $8.29–$9.39 | 12 | 15.5 GB | 402 GB | 184 Mbps | no | GPU model yes, price still breaches cap |
+| **57005164** | RTX 3060 laptop | 12 GB | $0.085 | $2.71–$3.59 | **$6.31–$8.29** | 4 | 11.6 GB | 292 GB | 262 Mbps | no | **No** — laptop GPU, different hardware condition |
+| 63556989 | RTX 5060 Ti | 16 GB | $0.086 | $3.11–$4.01 | $6.71–$8.71 | 32 | 29.1 GB | 1,465 GB | 812 Mbps | no | No — different GPU tier |
+| 56566027 | RTX 3080 Ti | 12 GB | $0.109 | $3.40–$4.54 | $7.00–$9.24 | 4 | 16.2 GB | 701 GB | 348 Mbps | no | No — that is the P14 condition, not the primary |
+| 62875250 | Tesla V100 | 16 GB | $0.111 | $3.51–$4.68 | $7.11–$9.38 | 8 | 43.1 GB | 261 GB | 1,899 Mbps | no | No — different GPU architecture |
+| 57723397 | RTX 5060 Ti | 16 GB | $0.116 | $3.76–$4.97 | $7.36–$9.67 | 12 | 31.3 GB | 689 GB | 316 Mbps | no | No |
+| 60817972 | **RTX 3060** | 12 GB | $0.121 | $4.06–$5.33 | $7.66–$10.03 | 12 | 15.5 GB | 402 GB | 184 Mbps | no | GPU model yes, price still breaches cap |
 
-**Conclusion:** a full GPU that fits the cap exists only if we change the hardware condition
-(laptop 3060) or GPU tier (5060 Ti). The cheapest *planned-condition* RTX 3060 desktop 12 GB
-offer (`60817972`) still projects $8.29–$9.39 for the whole study. D-055 says keep waiting, so no
-offer has been selected and no instance has been created. Any hardware-condition change requires an
-owner decision and a D-045 amendment before it can be used.
+**Conclusion:** even the cheapest full GPU breaches $8 at the upper end of the 30.5–41 h range.
+The laptop 3060 (`57005164`) is closest but needs a hardware-condition amendment and still reaches
+$8.29; the cheapest *planned-condition* RTX 3060 desktop 12 GB offer (`60817972`) reaches $10.03.
+D-055 says keep waiting, so no offer has been selected and no instance has been created. Any
+hardware-condition change requires an owner decision and a D-045 amendment before it can be used.
 
 ## Decision state
 
