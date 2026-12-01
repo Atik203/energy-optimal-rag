@@ -136,8 +136,8 @@ def _check_reader(data: dict[str, Any], path: Path, errors: list[str]) -> None:
         errors.append(f"{path}: reader must be a table")
         return
     backend = reader.get("backend")
-    if backend is not None and backend not in {"ollama", "hf"}:
-        errors.append(f"{path}: reader.backend must be 'ollama' or 'hf'")
+    if backend is not None and backend not in {"ollama", "hf", "vllm"}:
+        errors.append(f"{path}: reader.backend must be 'ollama', 'hf', or 'vllm'")
     model = reader.get("model")
     if model is not None and (not isinstance(model, str) or not model.strip()):
         errors.append(f"{path}: reader.model must be a non-empty string")

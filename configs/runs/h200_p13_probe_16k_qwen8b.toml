@@ -1,0 +1,69 @@
+# P13 - long-context probe at 16,384 context, H200 accuracy only.
+# 200 longest-prompt nested IDs x k=64 = 200 rows. Diagnostic context-budget
+# check, not a new k* and not a 16k-saturation claim. The 200-ID frame is TBD.
+schema_version = 1
+kind = "run"
+run_id = "h200_p13_probe_16k_qwen8b_v1"
+phase = "P13"
+study = "replacement-freeze-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "dev"
+id_split = "TBD"
+n_questions = 200
+k_grid = [64]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "dev"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 16384
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 1
+max_num_seqs = 1
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+implementation = "rank_bm25.BM25Okapi"
+top_k = 64
+passage_words = 70
+tokenizer = "lowercase_alnum"
+index_sha256 = "TBD"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "TBD"
+digest = "TBD"
+count = 200
+source = "TBD: 200 longest-prompt nested IDs selected at k=32 are not frozen"
+
+[design]
+status = "TBD"
+paired_with = "h200_p13_probe_4k_qwen8b_v1"
+open_fields = ["id_split_200_longest_prompt", "bm25_index_sha256", "h200_16k_oom_check"]
+
+[provenance]
+prereg = "prereg-p13-v1"
+freeze_tag = "replacement-freeze-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "Context-budget manipulation check; record actual prompt tokens."
+expected_rows = 200
+memory_note = "16k context on the 18 GB slice may OOM; batch is pinned at 1"

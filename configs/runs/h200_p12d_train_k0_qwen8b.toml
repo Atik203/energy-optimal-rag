@@ -1,0 +1,65 @@
+# P12d - train contamination k=0 arm, H200 accuracy only.
+# 1,000 train questions x k=0 = 1,000 rows. Supplies A_train(0) for the
+# G11b contamination kill-gate. The 1,000-ID subset is NOT frozen.
+schema_version = 1
+kind = "run"
+run_id = "h200_p12d_train_k0_qwen8b_v1"
+phase = "P12d"
+study = "replacement-freeze-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "train"
+id_split = "TBD"
+n_questions = 1000
+k_grid = [0]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "train"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 16
+max_num_seqs = 16
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "TBD"
+digest = "TBD"
+count = 1000
+source = "TBD: no 1,000-ID train subset is frozen in data/splits"
+
+[design]
+status = "TBD"
+open_fields = ["id_split_1000_train_subset", "h200_batch_from_pilot"]
+
+[provenance]
+prereg = "prereg-p12-v1"
+freeze_tag = "replacement-freeze-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "Contamination kill-gate: void G11b if A_train(0) - A_dev(0) > +3 pp."
+expected_rows = 1000

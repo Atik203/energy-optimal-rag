@@ -1,7 +1,7 @@
 """Fixed prompts.
 
 The prompt is frozen across depths. The only per-request variable is the nonce,
-which is required to defeat Ollama's prefix cache: without it, a ``k = 32``
+which is required to defeat any engine's prefix cache: without it, a ``k = 32``
 request following ``k = 16`` reuses the first 16 passages and cuts prefill time,
 confounding depth with request order.
 """

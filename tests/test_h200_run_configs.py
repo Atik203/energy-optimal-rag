@@ -22,8 +22,9 @@ def _manifest() -> dict:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
-# stem -> (phase, dataset, frame key or "TBD", n, k_grid, model key, context, batch)
-EXPECTED: dict[str, tuple[str, str, str, int, list[int], str, int, int]] = {
+# stem -> (phase, dataset, frame key or "TBD", n per seed, k_grid, model key,
+#          context, batch, order seeds, planned rows)
+EXPECTED: dict[str, tuple[str, str, str, int, list[int], str, int, int, int, int]] = {
     "h200_p2a_hotpot_qwen8b": (
         "P2a",
         "hotpot",
@@ -33,17 +34,74 @@ EXPECTED: dict[str, tuple[str, str, str, int, list[int], str, int, int]] = {
         "primary",
         4096,
         16,
+        1,
+        3000,
     ),
-    "h200_p2b_llama8b": ("P2b", "squad", "dev_all", 10570, [4, 32], "llama8b", 4096, 16),
-    "h200_p2b_qwen14b": ("P2b", "squad", "dev_all", 10570, [4, 32], "qwen14b", 4096, 8),
-    "h200_p2b_gemma12b": ("P2b", "squad", "dev_all", 10570, [4, 32], "gemma12b", 4096, 8),
-    "h200_p12_train_qwen8b": ("P12", "squad", "train_10500", 10500, [4, 32], "primary", 4096, 16),
-    "h200_p12b_seeds_qwen8b": ("P12b", "squad", "TBD", 500, [4, 32], "primary", 4096, 16),
-    "h200_p12d_train_k0_qwen8b": ("P12d", "squad", "TBD", 1000, [0], "primary", 4096, 16),
-    "h200_p13_bm25_qwen8b": ("P13", "squad", "TBD", 1000, [4, 32], "primary", 4096, 16),
-    "h200_p13_dense_qwen8b": ("P13", "squad", "TBD", 1000, [4, 32], "primary", 4096, 16),
-    "h200_p13_probe_4k_qwen8b": ("P13", "squad", "TBD", 200, [32], "primary", 4096, 1),
-    "h200_p13_probe_16k_qwen8b": ("P13", "squad", "TBD", 200, [64], "primary", 16384, 1),
+    "h200_p2b_llama8b": ("P2b", "squad", "dev_all", 10570, [4, 32], "llama8b", 4096, 16, 1, 21140),
+    "h200_p2b_qwen14b": ("P2b", "squad", "dev_all", 10570, [4, 32], "qwen14b", 4096, 8, 1, 21140),
+    "h200_p2b_gemma12b": (
+        "P2b",
+        "squad",
+        "dev_all",
+        10570,
+        [4, 32],
+        "gemma12b",
+        4096,
+        8,
+        1,
+        21140,
+    ),
+    "h200_p12_train_qwen8b": (
+        "P12",
+        "squad",
+        "train_10500",
+        10500,
+        [4, 32],
+        "primary",
+        4096,
+        16,
+        1,
+        21000,
+    ),
+    "h200_p12b_seeds_qwen8b": (
+        "P12b",
+        "squad",
+        "TBD",
+        500,
+        [4, 32],
+        "primary",
+        4096,
+        16,
+        2,
+        2000,
+    ),
+    "h200_p12d_train_k0_qwen8b": (
+        "P12d",
+        "squad",
+        "TBD",
+        1000,
+        [0],
+        "primary",
+        4096,
+        16,
+        1,
+        1000,
+    ),
+    "h200_p13_bm25_qwen8b": ("P13", "squad", "TBD", 1000, [4, 32], "primary", 4096, 16, 1, 2000),
+    "h200_p13_dense_qwen8b": ("P13", "squad", "TBD", 1000, [4, 32], "primary", 4096, 16, 1, 2000),
+    "h200_p13_probe_4k_qwen8b": ("P13", "squad", "TBD", 200, [32], "primary", 4096, 1, 1, 200),
+    "h200_p13_probe_16k_qwen8b": (
+        "P13",
+        "squad",
+        "TBD",
+        200,
+        [64],
+        "primary",
+        16384,
+        1,
+        1,
+        200,
+    ),
     "h200_p16_nq_qwen8b": (
         "P16",
         "nq_open",
@@ -53,6 +111,8 @@ EXPECTED: dict[str, tuple[str, str, str, int, list[int], str, int, int]] = {
         "primary",
         4096,
         16,
+        1,
+        7000,
     ),
 }
 
@@ -72,7 +132,9 @@ def test_all_h200_configs_validate() -> None:
 
 @pytest.mark.parametrize("stem", sorted(EXPECTED))
 def test_h200_config_pins_manifest_values(stem: str) -> None:
-    phase, dataset, frame, n_questions, k_grid, model_key, num_ctx, batch = EXPECTED[stem]
+    phase, dataset, frame, n_questions, k_grid, model_key, num_ctx, batch, n_seeds, rows = EXPECTED[
+        stem
+    ]
     pinned = _manifest()["replacement_study"]
     resolved = resolve_run_config(_config_path(stem))
     data = resolved.data
@@ -83,6 +145,9 @@ def test_h200_config_pins_manifest_values(stem: str) -> None:
     assert data["n_questions"] == n_questions
     assert data["k_grid"] == k_grid
     assert data["seed"] == pinned["seed"]
+    assert rows == n_questions * len(k_grid) * n_seeds
+    if n_seeds > 1:
+        assert data["design"]["n_order_seeds"] == n_seeds
 
     reader = data["reader"]
     assert reader["backend"] == "vllm"
@@ -109,13 +174,12 @@ def test_h200_config_pins_manifest_values(stem: str) -> None:
 
 
 def test_h200_configs_sum_to_planned_rows() -> None:
-    total = sum(n * len(depths) for _, _, _, n, depths, _, _, _ in EXPECTED.values())
-    assert total == PLANNED_TOTAL_ROWS
+    assert sum(item[-1] for item in EXPECTED.values()) == PLANNED_TOTAL_ROWS
 
 
 def test_h200_configs_do_not_reuse_legacy_identity() -> None:
     legacy_splits = {"p1_primary", "p11_fresh", "p0_golden", "hotpot", "p12_train"}
-    for stem, (_, _, frame, _, _, _, _, _) in EXPECTED.items():
+    for stem, (_, _, frame, _, _, _, _, _, _, _) in EXPECTED.items():
         data = resolve_run_config(_config_path(stem)).data
         assert data["run_id"].startswith("h200_")
         assert data["study"] == "replacement-freeze-v1"
@@ -142,7 +206,7 @@ def test_p16_pins_nq_corpus_and_index() -> None:
     assert data["corpus"]["n_passages"] == pinned["n_passages"]
 
 
-def test_p13_pins_encoder_and_index_or_marks_tbd() -> None:
+def test_p13_pins_encoder_and_marks_index_tbd() -> None:
     pinned = _manifest()["replacement_study"]["models"]["p13_dense"]
     data = resolve_run_config(_config_path("h200_p13_dense_qwen8b")).data
     assert data["retrieval"]["backend"] == "dense"

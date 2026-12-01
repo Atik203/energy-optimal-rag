@@ -1183,3 +1183,20 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Consequence:** paid work stays blocked until a full-GPU, display-inactive, rentable on-demand
   offer with adjusted rate ≤ $0.080/h is observed and the owner signs a D-045 host amendment.
   Free H200 setup and CPU-only preparation continue in parallel.
+
+---
+
+## D-056 - H200 readiness fixes and P2 prereg coverage
+
+- **Status:** recorded, 2026-12-02.
+- **Evidence:** a read-only H200 audit confirmed the MIG `1g.18gb` slice, driver `580.178.04`, CUDA
+  toolkit 13.5 (driver-visible runtime 13.0), vLLM 0.34.0, all five pinned model revisions, synced
+  data and 394 GB free / 83.5 GB of 200 GB user quota used. Hardware and storage are ready.
+- **Fixes:** `VLLMReader` now requires a pinned 40-hex revision, asserts vLLM 0.34.0 at load, disables
+  thinking in the chat template, and `runner._default_reader` dispatches `backend="vllm"`. Base
+  config and the stale plan wording were updated to D-054. Added `prereg-p2-v1.md` (frozen, hashed)
+  for P2a/P2b and 12 H200 accuracy-only run configs totalling 101,820 rows.
+- **Open before H200 rows:** P0 must fix H200 batch values; P12b/P12d/P13 subset IDs and P13 BM25/dense
+  index hashes remain TBD; CPU RAM still unverified. No GPU job has run.
+- **Verification:** 603 tests passed, `ruff check`/`format` clean, `cli validate` OK on 14 configs,
+  all six replacement prereg hashes match, all live links resolve.

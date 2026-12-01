@@ -1,0 +1,66 @@
+# P12 - SQuAD train secondary, free H200 accuracy-only slice.
+# 10,500 train questions x k=4/32 = 21,000 rows. No energy claim.
+# G11b pooling is a sensitivity estimate only and needs the contamination gate.
+schema_version = 1
+kind = "run"
+run_id = "h200_p12_train_qwen8b_v1"
+phase = "P12"
+study = "replacement-freeze-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "train"
+id_split = "train_10500"
+n_questions = 10500
+k_grid = [4, 32]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "train"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 16
+max_num_seqs = 16
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "train_10500"
+digest = "8008dd3898ddbe6c3e183275196a529b4e463f460e2a2a122784f5c87c9377e4"
+count = 10500
+source = "data/splits/replacement_train.json"
+
+[design]
+status = "frozen"
+
+[provenance]
+prereg = "prereg-p12-v1"
+freeze_tag = "replacement-freeze-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "H4/G12 train secondary; cannot overturn the dev-only G11-R."
+expected_rows = 21000
+batch_status = "TBD: 200-question pilot has not run; 16 is the planned H200 batch"
+open_fields = ["h200_batch_from_pilot"]

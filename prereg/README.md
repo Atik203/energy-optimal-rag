@@ -12,6 +12,7 @@ sidecar.** Filling those fields is not a preregistration edit; changing a frozen
 | `prereg-p12-v1.md` | `p12-v1` | 10,500 train, seeds, `k=0`, G11b/G12 | frozen |
 | `prereg-p13-v1.md` | `p13-v1` | dense-vs-BM25 2×2, 16k probe, G13 | frozen |
 | `prereg-p16-v1.md` | `p16-v1` | NQ-open, 1M index, G16 | frozen |
+| `prereg-p2-v1.md` | `p2-v1` | P2a HotpotQA transport + P2b H200 panel | frozen 2026-12-02 (audit gap) |
 | `prereg-p14-v1.md` | `p14-v1` | 3080 Ti separate condition, G14 | frozen design; **new gate label pending owner decision — may not run** |
 
 Pre-data fields still required before the pilot: exact model/engine revisions and quant formats,

@@ -460,8 +460,8 @@ included in the base cost.
 - Batch size 1.
 - `--max-num-seqs 1`.
 - No prefix caching, no speculative decoding.
-- vLLM or Ollama chosen once after a 200-question benchmark; do not mix engines in one energy
-  dataset.
+- Engine fixed to vLLM 0.34.0 by owner decision D-054/A-012; Ollama is not used. The
+  200-question pilot verifies metrology and batch size, not the engine. Never mix engines.
 - 120 s cooldown, 4k context, temperature 0.
 - 200-question pilot uses SQuAD train IDs and is excluded from analysis.
 
@@ -495,9 +495,9 @@ batch-1 primary.
 10. **No A5000** if the 3080 Ti is acceptable; the 3080 Ti is cheaper for the approximately 8-hour arm.
 11. **No host benchmark is needed.** Use 60500163 directly: 12 cores, 758 GB disk, display inactive,
     $0.0516/h. The 4-core 59241170 is only a fallback for disk/price reasons.
-12. **Optional: benchmark vLLM batch 1 vs Ollama** for the primary. Use vLLM only if it is faster and
-    passes the same metrology gates; otherwise use Ollama for energy and vLLM only for H200 accuracy.
-    This benchmark is excluded from P0 and is not a host comparison.
+12. **vLLM 0.34.0 is the single engine for both arms** (D-054/A-012); the Ollama-vs-vLLM benchmark is
+    withdrawn. The 200-question pilot still verifies metrology and fixes H200 batch size. Host
+    `60500163` is dead; no replacement is selected under D-055.
 13. **Do not rent a second paid host for CPU work.** Data prep, index work, analysis and paper are
     local CPU tasks.
 
@@ -622,7 +622,7 @@ These are prerequisites, not optional:
       lock/manifest, one-command repro, cell→artifact→hash map, secret scan and key rotation.
       Title signed (D-049); the P15 release plan is still open.
 - [x] Confirm exact vLLM/model revisions and quant formats — D-052 (vLLM `0.34.0`, four model
-      revisions). Ollama version and BGE-base revision remain TBD.
+      revisions and BGE-base `a5beb1e3…`). vLLM 0.34.0 is the single engine (D-054); no Ollama pin.
 - [x] Implement and test session checkpoint/resume: fsynced raw append, checkpoint sidecar, SHA-256,
       last `(question_id,k)`, host ID, config/model/prereg/window/idle match, no duplicate nonce —
       D-051, 29 tests.

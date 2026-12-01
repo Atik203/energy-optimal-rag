@@ -17,5 +17,9 @@ and hashed into the run sidecar; filling them is not a preregistration edit.
 | `prereg-p16-v1.md` | `p16-v1` | `6cbb70e2aaa7f09f897c52a45f8a634ae9753e2e3ded23153ba1d22c57487039` |
 | `prereg-p14-v1.md` | `p14-v1` | `99773ef9b18c26f25fa502ad0c595ec28cc14fac228962026777852143336914` |
 
-P14 remains blocked until the owner signs the new descriptive gate label. No paid session
-may start until `AGENTS.md` §13 is complete, including the 200-question pilot.
+| `prereg-p2-v1.md` | `p2-v1` | `c410b68e317bbf8383a6f698f30fb69eb598ca5bc3be58eef9f9269e3d075b54` |
+
+`prereg-p2-v1.md` was added on **2026-12-02** to close the P2a/P2b coverage gap found in the H200
+readiness audit; its hash was recorded before any P2 row and its frozen batch size is fixed by the
+200-question pilot. P14 remains blocked until the owner signs the new descriptive gate label. No
+paid session may start until `AGENTS.md` §13 is complete, including the 200-question pilot.

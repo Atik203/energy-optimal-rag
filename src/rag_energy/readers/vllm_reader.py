@@ -7,6 +7,7 @@ larger batch. The import is deferred so this module can be loaded without vLLM.
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -14,6 +15,9 @@ from typing import Any
 
 from rag_energy.readers.base import ReaderError, ReaderResult
 from rag_energy.readers.prompts import SYSTEM_PROMPT, build_user_prompt
+
+_REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
+ENGINE_VERSION = "0.34.0"
 
 
 @dataclass(frozen=True)
@@ -54,10 +58,17 @@ class VLLMReader:
             raise ReaderError("max_model_len must exceed max_tokens")
         if self.config.max_num_seqs < 1:
             raise ReaderError("max_num_seqs must be at least 1")
+        if not _REVISION_RE.fullmatch(self.config.revision):
+            raise ReaderError("revision must be a pinned 40-hex commit, not a branch or tag")
         try:
             import vllm
         except ImportError as exc:  # pragma: no cover - depends on environment
-            raise ReaderError("the vLLM reader requires vllm 0.34.0") from exc
+            raise ReaderError(f"the vLLM reader requires vllm {ENGINE_VERSION}") from exc
+        found_version = str(getattr(vllm, "__version__", ""))
+        if found_version != ENGINE_VERSION:
+            raise ReaderError(
+                f"vLLM version mismatch: require {ENGINE_VERSION}, found {found_version!r}"
+            )
 
         started = time.perf_counter()
         kwargs: dict[str, Any] = {
@@ -97,6 +108,7 @@ class VLLMReader:
             ],
             tokenize=False,
             add_generation_prompt=True,
+            chat_template_kwargs={"enable_thinking": False},
         )
         started = time.perf_counter()
         try:

@@ -13,11 +13,19 @@ from rag_energy.readers.vllm_reader import VLLMConfig, VLLMReader
 
 
 class _FakeTokenizer:
+    last_kwargs: dict[str, Any] = {}
+
     def apply_chat_template(
-        self, messages: list[dict[str, str]], *, tokenize: bool, add_generation_prompt: bool
+        self,
+        messages: list[dict[str, str]],
+        *,
+        tokenize: bool,
+        add_generation_prompt: bool,
+        chat_template_kwargs: dict[str, Any] | None = None,
     ) -> str:
         assert tokenize is False and add_generation_prompt is True
         assert messages[0]["role"] == "system"
+        type(self).last_kwargs = chat_template_kwargs or {}
         return f"SYS\n{messages[1]['content']}\nAnswer:"
 
 
@@ -53,8 +61,11 @@ class _FakeSamplingParams:
         type(self).last_kwargs = kwargs
 
 
-def _install_fake_vllm(monkeypatch: pytest.MonkeyPatch, fail: bool = False) -> None:
+def _install_fake_vllm(
+    monkeypatch: pytest.MonkeyPatch, fail: bool = False, version: str = "0.34.0"
+) -> None:
     module = ModuleType("vllm")
+    module.__version__ = version  # type: ignore[attr-defined]
     module.LLM = _FakeLLM  # type: ignore[attr-defined]
     module.SamplingParams = _FakeSamplingParams  # type: ignore[attr-defined]
     if fail:
@@ -76,7 +87,7 @@ def test_config_rejects_nonzero_temperature() -> None:
 def test_generate_uses_nonce_prompt_and_parses_result(monkeypatch: pytest.MonkeyPatch) -> None:
     _install_fake_vllm(monkeypatch)
     reader = VLLMReader(
-        VLLMConfig(model="/models/qwen8b-awq", revision="a" * 64, max_model_len=4096)
+        VLLMConfig(model="/models/qwen8b-awq", revision="a" * 40, max_model_len=4096)
     )
 
     reader.load()
@@ -91,12 +102,12 @@ def test_generate_uses_nonce_prompt_and_parses_result(monkeypatch: pytest.Monkey
     assert _FakeLLM.last_kwargs["enable_prefix_caching"] is False
     assert _FakeLLM.last_kwargs["max_num_seqs"] == 1
     assert _FakeLLM.last_kwargs["max_model_len"] == 4096
-    assert _FakeLLM.last_kwargs["revision"] == "a" * 64
+    assert _FakeLLM.last_kwargs["revision"] == "a" * 40
 
 
 def test_load_failure_becomes_reader_error(monkeypatch: pytest.MonkeyPatch) -> None:
     _install_fake_vllm(monkeypatch, fail=True)
-    reader = VLLMReader(VLLMConfig(model="/models/qwen8b-awq"))
+    reader = VLLMReader(VLLMConfig(model="/models/qwen8b-awq", revision="a" * 40))
 
     with pytest.raises(ReaderError, match="failed to load"):
         reader.load()
@@ -107,3 +118,28 @@ def test_generate_requires_load() -> None:
 
     with pytest.raises(ReaderError, match="not loaded"):
         reader.generate("q", ["p"], "nonce")
+
+
+def test_revision_must_be_a_pinned_40_hex_commit() -> None:
+    reader = VLLMReader(VLLMConfig(model="/models/qwen8b-awq", revision="main"))
+
+    with pytest.raises(ReaderError, match="revision"):
+        reader.load()
+
+
+def test_engine_version_is_enforced(monkeypatch: pytest.MonkeyPatch) -> None:
+    _install_fake_vllm(monkeypatch, version="0.33.0")
+    reader = VLLMReader(VLLMConfig(model="/models/qwen8b-awq", revision="a" * 40))
+
+    with pytest.raises(ReaderError, match="0.34.0"):
+        reader.load()
+
+
+def test_thinking_is_disabled_in_chat_template(monkeypatch: pytest.MonkeyPatch) -> None:
+    _install_fake_vllm(monkeypatch)
+    reader = VLLMReader(VLLMConfig(model="/models/qwen8b-awq", revision="a" * 40))
+    reader.load()
+
+    reader.generate("q", ["p"], "nonce")
+
+    assert _FakeTokenizer.last_kwargs == {"enable_thinking": False}

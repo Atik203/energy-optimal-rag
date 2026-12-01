@@ -1,0 +1,68 @@
+# P12b - SQuAD train order-seed robustness, H200 accuracy only.
+# 500 train IDs x 2 order-seeds x k=4/32 = 2,000 rows. One config describes
+# both seeds; the 500-ID frame and the second order-seed value are NOT frozen.
+schema_version = 1
+kind = "run"
+run_id = "h200_p12b_seeds_qwen8b_v1"
+phase = "P12b"
+study = "replacement-freeze-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "train"
+id_split = "TBD"
+n_questions = 500
+k_grid = [4, 32]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "train"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 16
+max_num_seqs = 16
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "TBD"
+digest = "TBD"
+count = 500
+source = "TBD: no 500-ID train subset is frozen in data/splits"
+
+[design]
+status = "TBD"
+n_order_seeds = 2
+order_seeds = "TBD"
+open_fields = ["id_split_500_train_subset", "order_seed_2", "h200_batch_from_pilot"]
+
+[provenance]
+prereg = "prereg-p12-v1"
+freeze_tag = "replacement-freeze-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "G12 seed DiD: train point estimate sign must agree with dev."
+expected_rows = 2000
+rows_per_seed = 1000

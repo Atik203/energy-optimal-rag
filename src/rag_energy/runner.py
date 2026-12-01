@@ -175,6 +175,24 @@ def _default_reader(config: dict[str, Any]) -> Reader:
                 seed=int(reader.get("seed", 42)),
             )
         )
+    if backend == "vllm":
+        from rag_energy.readers.vllm_reader import VLLMConfig, VLLMReader
+
+        return VLLMReader(
+            VLLMConfig(
+                model=str(reader.get("model", "")),
+                revision=str(reader.get("revision", "")),
+                max_model_len=int(reader.get("num_ctx", 4096)),
+                max_tokens=int(reader.get("max_tokens", 24)),
+                temperature=float(reader.get("temperature", 0.0)),
+                top_k=int(reader.get("top_k", 1)),
+                max_num_seqs=int(reader.get("max_num_seqs", reader.get("batch_size", 1))),
+                seed=int(reader.get("seed", 20261201)),
+                limit_mm_per_prompt=(
+                    {"image": 0, "audio": 0} if reader.get("text_only", False) else None
+                ),
+            )
+        )
     if backend != "ollama":
         raise NotImplementedError(f"unsupported reader backend: {backend!r}")
     from rag_energy.readers.ollama_reader import OllamaConfig, OllamaReader
