@@ -121,13 +121,16 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [ ] Confirm exact vLLM/model revisions and quant formats. Gap: vLLM `0.34.0` and the four panel
       model revisions are pinned in `data/manifest.json` / D-052; Ollama version and BGE-base
       revision are still TBD.
-- [ ] Lock splits: 10,570 dev, 5,000 nested, 10,500 train, 500 HotpotQA, 1,000 NQ, 200 pilot IDs;
-      record frame digests. Done: dev/nested/remainder/HotpotQA in `data/splits/replacement_dev.json`.
-      TBD: train 10,500, NQ 1,000 and pilot 200 IDs (source downloads authorised, not yet done).
+- [x] Lock splits: 10,570 dev, 5,000 nested, 10,500 train, 500 HotpotQA, 1,000 NQ, 200 pilot IDs;
+      record frame digests. `data/splits/replacement_dev.json`, `replacement_train.json` (pilot
+      disjoint from train) and `replacement_nq.json`. TBD: NQ 1M-passage corpus/index hashes.
 - [x] Implement and test **session checkpoint/resume**: fsynced raw append, sidecar with last
       `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID, git commit;
       no duplicate nonce; restore drill on a temporary registry. `src/rag_energy/resume.py`,
       `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 29 new tests.
+- [ ] Sign a D-045 amendment for the replacement RTX 3060 host. Planned offers are dead; no host is
+      selected. Live candidate `63262659` at $0.06/h (9 cores, 32.2 GB RAM, 320 GB disk); cheaper
+      `59689174` at $0.05/h has only 16.1 GB RAM. No launch before owner signature and visible credit.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;
       run two read-only audits; smoke with a temporary registry.

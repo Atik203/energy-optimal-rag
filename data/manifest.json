@@ -125,18 +125,27 @@
         "dev_all": "3fdb9bf5e1a187ca5f02c2bcbb252ae1198cc49832c888d608623b5c24bc24c1",
         "dev_nested": "1c6d325856927e726bac091be4dab4498722dbe9f800e0424c1ec2c13dfecdf3",
         "dev_remainder": "22060056eb2d7f95ddf0579de977467e8f3577c687d88e7771ed8292412a7b0b",
-        "hotpot_transport": "7492f2c1d69883ed8a8818ccf87d9e5efb7784dab2483ac626c19a767709cba4"
+        "hotpot_transport": "7492f2c1d69883ed8a8818ccf87d9e5efb7784dab2483ac626c19a767709cba4",
+        "train_10500": "8008dd3898ddbe6c3e183275196a529b4e463f460e2a2a122784f5c87c9377e4",
+        "pilot_200": "301e815eb96c28f0b5277839c2e2505f00186af44a077239f6897ff091db374d",
+        "nq_open": "1abad557f95f6c7db1fa056761b9ce8828e44e50b676461182a50ab25dbfb18e"
       },
       "counts": {
         "dev_all": 10570,
         "dev_nested": 5000,
         "dev_remainder": 5570,
-        "hotpot_transport": 500
+        "hotpot_transport": 500,
+        "train_10500": 10500,
+        "pilot_200": 200,
+        "nq_open": 1000
       },
       "tbd": [
-        "squad train 10,500 sample from 87,599 - full train source not present locally",
-        "NQ-open 1,000 and 1M-passage snapshot - source not present locally",
-        "pilot 200 train IDs - disjoint from dev but needs the full train source"
+        "NQ 1M-passage Wikipedia corpus SHA-256 and sparse index SHA-256 - scope/source not fixed"
+      ],
+      "files": [
+        "data/splits/replacement_dev.json",
+        "data/splits/replacement_train.json",
+        "data/splits/replacement_nq.json"
       ]
     }
   }

@@ -1128,10 +1128,13 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Hosts/credit (observation):** the planned offers `60500163` and `59241170` are no longer live;
   live Vast credit is 1.86 USD with credit-only billing. Search for a cheaper suitable offer is
   authorised; no instance has been launched. A host change needs an owner decision and a D-045
-  amendment before any spend.
-- **Frames:** dev 10,570, nested 5,000, remainder 5,570 and HotpotQA 500 are locked from local
-  processed data under seed 20261201. Full train, pilot IDs and NQ require source downloads, which
-  are authorised but not yet performed; those digests stay TBD.
+  amendment before any spend. Search below $0.06 found only `59689174` ($0.05/h, 9 cores, 16.1 GB
+  RAM, 138 GB disk), which is below the planned 31.3 GB RAM; no host selected. The reported credit
+  still reads 1.86 USD, so the reported top-up is not yet visible on the account.
+- **Frames:** all question frames are locked under seed 20261201 — dev 10,570, nested 5,000,
+  remainder 5,570, HotpotQA 500, SQuAD train 10,500 and pilot 200 (disjoint) from the local full
+  train file, and NQ-open 1,000 from the downloaded HF validation parquet. Only qids are committed;
+  raw text stays git-ignored. The NQ 1M-passage corpus and index hashes remain TBD.
 - **Resume guard extended:** `question_offset`, `limit_questions`, `split_digest` and the idle
   baseline are now in the checkpoint identity; a resume reuses the stored idle baseline. The final
   raw CSV is fsynced before the terminal checkpoint, and the session guard uses the registered run
