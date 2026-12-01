@@ -1253,3 +1253,17 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   was `63559320` (RTX 3060, but display-active, 4 cores, adjusted $0.1185/h, effective $0.1657/h).
 - **Consequence:** paid work remains blocked. No instance created, no spend. Scenario B, $8 cap,
   5 pp, 20 %, 120 s cooldown and vLLM 0.34.0 are unchanged.
+
+---
+
+## D-060 - H200 batch sizes fixed before data; P2 prereg tag corrected
+
+- **Status:** recorded, 2026-12-02. **Authority:** owner instruction to continue free H200 work.
+- **Decision:** H200 batch sizes are fixed from `UPDATE_PLAN.md` §3 before any H200 row (A-013):
+  P2a 16, P2b Llama8B 16 / Qwen14B 8 / Gemma12B 8, Qwen8B primary 16, P13 probes 1. A free
+  H200 200-question smoke verifies throughput and memory but cannot reopen the choice. The paid
+  P0 pilot still verifies primary metrology.
+- **Decision:** P2a/P2b run configs now declare `prereg-p2-v1` rather than the master prereg, so the
+  witness check matches the phase prereg that actually governs them.
+- **Consequence:** free H200 overnight accuracy work may proceed after the smoke and the usual
+  provenance checks. No energy claim from H200; no change to the primary host search under D-059.

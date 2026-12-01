@@ -1,0 +1,79 @@
+"""Run one free H200 accuracy-only sweep with the pinned vLLM reader.
+
+No energy is sampled and no power/temperature/latency/joule field is written. The model must
+already be present in a local git-ignored directory; this script never downloads weights.
+
+Usage:
+  python scripts/01b_run_h200_accuracy.py --config configs/runs/h200_p2a_hotpot_qwen8b.toml \
+      --model-dir /home/mnh/energy-optimal-rag/models/Qwen3-8B-AWQ
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from rag_energy.config import load_run_spec
+from rag_energy.readers.vllm_reader import VLLMConfig, VLLMReader
+from rag_energy.runner_accuracy import run_accuracy_sweep
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--model-dir", required=True)
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--out-root", default=None, help="temporary root for smoke runs")
+    parser.add_argument("--registry", default=None, help="temporary registry for smoke runs")
+    args = parser.parse_args(argv)
+
+    config_path = Path(args.config)
+    if not config_path.is_absolute():
+        config_path = ROOT / config_path
+    spec = load_run_spec(config_path, root=ROOT)
+    reader_config = spec.config.get("reader", {})
+    model_dir = Path(args.model_dir).resolve()
+    if not model_dir.is_dir():
+        raise SystemExit(f"model directory not found: {model_dir}")
+
+    reader = VLLMReader(
+        VLLMConfig(
+            model=str(model_dir),
+            revision=str(reader_config.get("revision", "")),
+            max_model_len=int(reader_config.get("num_ctx", 4096)),
+            max_tokens=int(reader_config.get("max_tokens", 24)),
+            temperature=float(reader_config.get("temperature", 0.0)),
+            top_k=int(reader_config.get("top_k", 1)),
+            max_num_seqs=int(reader_config.get("max_num_seqs", 1)),
+            seed=int(spec.config.get("seed", 20261201)),
+            limit_mm_per_prompt=(
+                {"image": 0, "audio": 0}
+                if "gemma" in str(reader_config.get("model", "")).lower()
+                else None
+            ),
+        )
+    )
+    reader.load()
+    out_root = Path(args.out_root).resolve() if args.out_root else ROOT / "runs"
+    registry_path = (
+        Path(args.registry).resolve() if args.registry else ROOT / "runs" / "registry.csv"
+    )
+    raw_path = run_accuracy_sweep(
+        config_path,
+        root=ROOT,
+        processed_dir=ROOT / "data" / "processed",
+        out_root=out_root,
+        registry_path=registry_path,
+        reader=reader,
+        limit_questions=args.limit,
+        question_offset=args.offset,
+    )
+    print(f"accuracy_rows={raw_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

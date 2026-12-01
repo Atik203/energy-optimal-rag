@@ -51,7 +51,7 @@ source = "data/splits/replacement_dev.json"
 status = "frozen"
 
 [provenance]
-prereg = "prereg-replacement-master-v1"
+prereg = "prereg-p2-v1"
 freeze_tag = "replacement-freeze-v1"
 engine = "vllm"
 engine_version = "0.34.0"
@@ -63,5 +63,5 @@ raw_csv = "raw.csv"
 [notes]
 purpose = "HotpotQA transport check of the depth curve; accuracy only, no joules."
 expected_rows = 3000
-batch_status = "TBD: 200-question pilot has not run; 16 is the planned H200 batch"
+batch_status = "fixed by A-013/D-060 before data: 16"
 open_fields = ["h200_batch_from_pilot", "hotpot_split_loader_for_replacement_frame"]

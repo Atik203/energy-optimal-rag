@@ -330,3 +330,26 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   gates, depths and hardware conditions are unchanged. Batch-1 primary and no engine mixing remain.
 - **approved_by:** Owner, 2026-12-02 ("we will vllm as it is faster than ollama").
 - **decision_log:** `docs/DECISIONS.md` D-054.
+
+---
+
+### A-013 - H200 batch sizes fixed before data
+
+- **amendment_id:** A-013
+- **date_utc:** 2026-12-02
+- **prereg_version:** `replacement-master-v1`, `prereg-p2-v1`
+- **section:** Section 6 of the master and Section 2 of P2: "batch size is fixed by the
+  200-question pilot before the first P2b row".
+- **replacement:** H200 batch sizes are fixed **before any H200 row** from `UPDATE_PLAN.md` §3:
+  P2a 16, P2b Llama8B 16, Qwen14B 8, Gemma12B 8, Qwen8B primary 16, P13 probes 1. A free
+  H200 200-question smoke verifies throughput and memory but does not reopen the choice. The
+  paid 200-question P0 pilot still verifies primary metrology; it no longer selects the engine
+  or H200 batch size (A-012).
+- **reason:** vLLM is now the single engine (D-054) and the paid primary host is still blocked by
+  D-058/D-059, so waiting for P0 would prevent all free accuracy work. This fixes values before
+  data, not after an outcome.
+- **outcome_data_seen:** no. No replacement data exists; the H200 smoke has not run.
+- **impact:** batch/vLLM scheduling only. Frames, revisions, 5 pp margin, 20% floor, 120 s
+  cooldown, gates and hardware conditions are unchanged. No energy claim from H200.
+- **approved_by:** owner instruction 2026-12-02 to continue H200 overnight work under the plan.
+- **decision_log:** `docs/DECISIONS.md` D-060.

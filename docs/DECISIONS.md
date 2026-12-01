@@ -71,6 +71,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Decision:** **keep waiting only**. Do not rent a host above the threshold, do not switch to Scenario A, do not cancel P14, and do not use spot. A 10-minute background offer watcher remains active. No paid instance has been created and no cloud spend has occurred.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-055)
 
+### D-060 - H200 batch sizes fixed before data; P2 prereg tag corrected
+- **Date:** 2026-12-02 · **Status:** recorded.
+- **Decision:** batch sizes fixed from plan §3 before any H200 row (A-013); free 200-question smoke verifies only. P2 configs now declare `prereg-p2-v1`. No H200 energy claim.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-060)
+
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
 - **Decision:** watcher requires adjusted <= $0.070/h AND overall effective <= $0.070/h, plus full GPU, display-inactive and >=6 cores. $0.080/h remains absolute ceiling. First run found zero qualifying offers; no instance or spend.
