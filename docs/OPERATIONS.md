@@ -69,12 +69,14 @@ Replace `<new-run-id>` with an exact registered ID. Never reuse an ID from `lega
 
 ## 6. Checkpoint, resume and failure
 
-- Append raw rows atomically; `fsync` every 25–50 rows; sidecar holds last `(question_id,k)`, row
-  count, raw SHA-256, config/model/prereg hash, host ID and git commit.
-- Copy raw + checkpoint + ledger to local/NAS each interval; run a restore drill on a temporary
-  registry before relying on it.
-- Resume only for recoverable infrastructure failures with matching hashes; reject mismatches,
-  never rewrite a completed row, never duplicate a nonce; mark resumed downtime.
+- The sweep fsyncs raw rows every 25 rows by default and writes `checkpoint.json` atomically with
+  last `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID and git commit.
+- Copy raw + checkpoint + ledger to local/NAS each checkpoint interval; a restore drill from copied
+  artifacts into a temporary root/registry is tested in `tests/test_resume_integration.py`.
+- Resume only for recoverable infrastructure failures: `run_depth_sweep(resume=True, host_id=...,
+  downtime_s=...)` or `scripts/45_run_session.py --resume --downtime-s N`. Mismatched config, model,
+  prereg, host, raw hash or row count are refused; completed rows and nonces are never duplicated;
+  the ledger records `resumed` and `downtime_s`.
 - Idle, calibration, repeat, session-stability, provenance or terminal-row failure: terminal
   `aborted`, zero retries, immutable evidence. A rerun needs a new study tag, prereg and owner
   decision.

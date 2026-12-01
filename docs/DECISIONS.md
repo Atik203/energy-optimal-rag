@@ -1074,3 +1074,22 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   The index is built once and reused.
 - **Consequence:** the P16 preregistration can be frozen. HotpotQA stays the P2a transport check,
   not the second corpus. No plan amendment is needed.
+
+---
+
+## D-051 - Guarded checkpoint/resume implemented and tested
+
+- **Status:** recorded, 2026-12-01.
+- **Implementation:** `src/rag_energy/resume.py` writes an atomic, fsynced `checkpoint.json`
+  sidecar (last `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID, git
+  commit, nonce digests, resumed marker and disclosed downtime) and refuses a resume on any
+  mismatch. `run_depth_sweep` fsyncs the raw append at a fixed interval, refuses duplicate nonces
+  and completed rows, and `scripts/45_run_session.py --resume` allows pre-existing session files
+  only with a matching checkpoint.
+- **Evidence:** 21 new tests (`test_session_checkpoint.py`, `test_resume_integration.py`,
+  `test_session_resume.py`), including a restore drill from copied raw+checkpoint into a temporary
+  root and registry. Full suite 568 passed; ruff and `cli validate` green.
+- **Consequence:** the earlier note in `UPDATE_PLAN.md` §11.2 and D-045 that the session script
+  refuses an existing raw CSV is superseded for guarded resumes. Metrology, protocol, model and
+  provenance failures still abort with zero retries; the local/NAS copy per checkpoint interval is
+  an operator runbook step, not a code feature.

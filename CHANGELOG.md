@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `legacy/` — a single quarantine tree holding all Study 1 outputs, docs, scripts, configs, splits,
   paper draft and superseded decks. Historical copies of the rewritten docs are in `legacy/docs/`.
 - `prereg/README.md` — status of the frozen historical preregs and the new preregs still required.
+- **Guarded checkpoint/resume (D-051):** `src/rag_energy/resume.py` atomic/fsynced checkpoint
+  sidecar and provenance guard; `run_depth_sweep(resume=True)` with duplicate-nonce protection;
+  `scripts/45_run_session.py --resume --downtime-s`; 21 new tests including a restore drill.
 
 ### Removed
 - Nothing was deleted. Paths in the registry, ledger and claims map were relinked only; hashes and

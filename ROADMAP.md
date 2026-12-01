@@ -120,9 +120,10 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [ ] Confirm exact vLLM/model revisions and quant formats.
 - [ ] Lock splits: 10,570 dev, 5,000 nested, 10,500 train, 500 HotpotQA, 1,000 NQ, 200 pilot IDs;
       record frame digests.
-- [ ] Implement and test **session checkpoint/resume**: atomic raw append, sidecar with last
+- [x] Implement and test **session checkpoint/resume**: fsynced raw append, sidecar with last
       `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID, git commit;
-      no duplicate nonce; restore drill on a temporary registry.
+      no duplicate nonce; restore drill on a temporary registry. `src/rag_energy/resume.py`,
+      `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 21 new tests.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;
       run two read-only audits; smoke with a temporary registry.

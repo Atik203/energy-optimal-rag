@@ -43,6 +43,16 @@ from rag_energy.registry import (
     read_registry,
     update_registry_status,
 )
+from rag_energy.resume import (
+    ResumeIdentity,
+    SessionCheckpoint,
+    durable_append,
+    read_checkpoint,
+    register_nonce,
+    sha256_file,
+    verify_checkpoint,
+    write_checkpoint,
+)
 from rag_energy.retrieval.index import RetrievalIndex
 from rag_energy.retrieval.proxy_energy import cpu_retrieval_joules
 from rag_energy.scoring import correctness, token_f1
@@ -361,6 +371,20 @@ def _effective_run_id(spec: RunSpec, session: str | None) -> str:
     return f"{spec.run_id}_{session}" if session else spec.run_id
 
 
+def _write_sweep_checkpoint(
+    path: Path,
+    checkpoint: SessionCheckpoint,
+    raw_path: Path,
+    row_count: int,
+    last_key: dict[str, Any] | None,
+) -> None:
+    """Persist durable sweep state; atomic write and fsync live in ``resume``."""
+    checkpoint.row_count = row_count
+    checkpoint.raw_sha256 = sha256_file(raw_path)
+    checkpoint.last_completed = last_key
+    write_checkpoint(path, checkpoint)
+
+
 def _registry_row(
     spec: RunSpec,
     split: SquadSplit,
@@ -413,9 +437,17 @@ def run_depth_sweep(
     resume: bool = False,
     session: str | None = None,
     mark_completed: bool = True,
+    host_id: str | None = None,
+    checkpoint_interval: int = 25,
+    downtime_s: float | None = None,
 ) -> Path:
-    """Execute one depth sweep and return the raw CSV path."""
+    """Execute one depth sweep and return the raw CSV path.
+
+    ``host_id`` pins the hardware condition for a guarded resume; it defaults to the local node
+    name. Nonces and completed ``(question_id, k)`` pairs are never duplicated on resume.
+    """
     root = (root or REPO_ROOT).resolve()
+    host_id = host_id or platform.node()
     spec = load_run_spec(config_path, root=root)
     config = spec.config
     processed_dir = Path(processed_dir or root / "data" / "processed")
@@ -447,6 +479,7 @@ def run_depth_sweep(
     run_dir = out_root / spec.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     raw_path = run_dir / str(config.get("output", {}).get("raw_csv", "raw.csv"))
+    checkpoint_path = run_dir / "checkpoint.json"
     if raw_path.exists() and not resume:
         raise FileExistsError(f"{raw_path} already exists; use resume=True or a new run_id")
     if registry_path.is_file():
@@ -471,6 +504,34 @@ def run_depth_sweep(
     prereg_hash = _prereg_sha256(root, str(config.get("phase", "")))
     git_commit = _git_commit(root)
     registry_row = _registry_row(spec, split, raw_path, root, git_commit, prereg_hash, digest)
+    identity = ResumeIdentity(
+        run_id=spec.run_id,
+        config_sha256=spec.config_sha256,
+        model_digest=digest,
+        prereg_sha256=prereg_hash,
+        host_id=host_id,
+        git_commit=git_commit,
+    )
+    checkpoint: SessionCheckpoint
+    if resume:
+        checkpoint = read_checkpoint(checkpoint_path)
+        verify_checkpoint(checkpoint, identity, raw_path)
+        checkpoint.resumed = True
+        checkpoint.downtime_s = downtime_s
+        for prior in _read_raw_rows(raw_path):
+            if prior.get("nonce"):
+                register_nonce(checkpoint, prior["nonce"])
+    else:
+        checkpoint = SessionCheckpoint(
+            run_id=spec.run_id,
+            session=session,
+            config_sha256=spec.config_sha256,
+            model_digest=digest,
+            prereg_sha256=prereg_hash,
+            host_id=host_id,
+            git_commit=git_commit,
+        )
+    last_key = checkpoint.last_completed
     existing_row = None
     if resume:
         existing_row = next(
@@ -544,6 +605,8 @@ def run_depth_sweep(
                     if (qid, depth) in completed:
                         continue
                     nonce = make_nonce(nonce_hex_chars)
+                    while not register_nonce(checkpoint, nonce):
+                        nonce = make_nonce(nonce_hex_chars)
                     retrieval_started = time.perf_counter()
                     retrieved = index.search(qid, question, depth)
                     retrieval_s = time.perf_counter() - retrieval_started
@@ -615,9 +678,26 @@ def run_depth_sweep(
                         "invalid_reason": invalid_reason,
                     }
                     writer.writerow(row)
-                    handle.flush()
-                    rows_written += 1
+                    rows_written = durable_append(
+                        handle, "", rows_written, fsync_every=checkpoint_interval
+                    )
+                    last_key = {"question_id": qid, "k": depth}
+                    if checkpoint_interval > 0 and rows_written % checkpoint_interval == 0:
+                        _write_sweep_checkpoint(
+                            checkpoint_path,
+                            checkpoint,
+                            raw_path,
+                            rows_written + len(completed),
+                            last_key,
+                        )
 
+        _write_sweep_checkpoint(
+            checkpoint_path,
+            checkpoint,
+            raw_path,
+            rows_written + len(completed),
+            last_key,
+        )
         finished = _utc_now()
         manifest = {
             "run_id": spec.run_id,

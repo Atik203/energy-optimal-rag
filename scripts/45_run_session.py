@@ -39,6 +39,7 @@ from rag_energy.data.frames import digest
 from rag_energy.data.loader import load_prepared_split
 from rag_energy.energy.nvml_sampler import NvmlSampler
 from rag_energy.registry import update_registry_status
+from rag_energy.resume import read_checkpoint
 from rag_energy.runner import (
     _measure_idle,
     run_block_calibration,
@@ -156,6 +157,34 @@ def _gate_ledger(
     return reasons
 
 
+def _guard_resume_paths(
+    session_dir: Path,
+    session_run_dir: Path,
+    config_path: Path,
+    args: argparse.Namespace,
+) -> None:
+    """Allow pre-existing session files only for a guarded, matching resume."""
+    session_json = session_dir / "session.json"
+    raw_csv = session_run_dir / "raw.csv"
+    if not session_json.exists() and not raw_csv.exists():
+        return
+    if not getattr(args, "resume", False):
+        raise SystemExit(
+            f"{session_json if session_json.exists() else raw_csv} already exists; "
+            "aborted/terminal sessions are immutable — use --resume with a checkpoint"
+        )
+    checkpoint_path = session_run_dir / "checkpoint.json"
+    if not checkpoint_path.is_file():
+        raise SystemExit(f"{checkpoint_path} missing; a resume requires a durable checkpoint")
+    checkpoint = read_checkpoint(checkpoint_path)
+    expected_run = f"{config_path.stem}_n{args.night}"
+    if checkpoint.run_id != expected_run:
+        raise SystemExit(f"checkpoint run_id {checkpoint.run_id!r} does not match {expected_run!r}")
+    config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    if checkpoint.config_sha256 != config_hash:
+        raise SystemExit("config hash changed since the checkpoint; a resumed run must keep it")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/runs/squad_qwen4b.toml")
@@ -166,6 +195,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-root", default=None)
     parser.add_argument("--registry", default=None, help="registry CSV (default: repo runs/)")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--resume", action="store_true", help="resume from a matching checkpoint")
+    parser.add_argument(
+        "--downtime-s",
+        type=float,
+        default=None,
+        help="disclosed downtime before a resumed session",
+    )
     parser.add_argument(
         "--smoke", action="store_true", help="tiny isolated plumbing run; skips full-frame guards"
     )
@@ -195,13 +231,9 @@ def main(argv: list[str] | None = None) -> int:
     if (args.dry_run or args.smoke) and args.out_root is None:
         out_root = Path(tempfile.mkdtemp(prefix="p11_dry_"))
     session_dir = out_root / f"{run_id}_n{args.night}" / "sessions" / f"night-{args.night}"
-    if not args.dry_run and (session_dir / "session.json").exists():
-        raise SystemExit(
-            f"{session_dir / 'session.json'} already exists; aborted/terminal sessions are immutable"
-        )
     session_run_dir = out_root / f"{run_id}_n{args.night}"
-    if not args.dry_run and (session_run_dir / "raw.csv").exists():
-        raise SystemExit(f"{session_run_dir / 'raw.csv'} already exists; use a new study/run id")
+    if not args.dry_run:
+        _guard_resume_paths(session_dir, session_run_dir, config_path, args)
     session_dir.mkdir(parents=True, exist_ok=True)
 
     interval_ms = int(config.get("energy", {}).get("sample_interval_ms", 100))
@@ -321,6 +353,8 @@ def main(argv: list[str] | None = None) -> int:
             registry_path=registry_path,
             session=session,
             mark_completed=args.dry_run,
+            resume=args.resume,
+            downtime_s=args.downtime_s,
         )
         blocks = run_block_calibration(
             config_path,
@@ -445,6 +479,8 @@ def _write(
         "started_utc": started,
         "finished_utc": _now(),
         "dry_run": bool(args.dry_run),
+        "resumed": bool(getattr(args, "resume", False)),
+        "downtime_s": getattr(args, "downtime_s", None),
         "cooldown_s": args.cooldown,
         "quiet": {
             "screen_locked": bool((args.lock_screen or args.manual_lock) and not args.dry_run),
