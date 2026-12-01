@@ -22,7 +22,8 @@ the replacement study; this file tells you how to work inside it.
 
 **Doing:** two post-fix read-only audits returned **code SAFE** and **documentation PASS**; total-cost
 offer comparison written to `docs/CLOUD_OFFERS.md`. D-057 (2-core host) was superseded by D-058:
-wait for a full RTX 3060 12 GB with **≥6 effective cores**, display inactive, adjusted ≤ $0.080/h.
+wait for a full RTX 3060 12 GB with **≥6 effective cores**, display inactive, adjusted **≤ $0.070/h**
+and overall effective ≤ $0.070/h (D-059; $0.080/h remains the absolute ceiling).
 No instance created and no spend; Vast credit reads $8.86. No Scenario A, no P14 cancellation,
 no spot. Watcher runs with the 6-core filter; free H200 setup is per `docs/H200_SETUP.md`.
 

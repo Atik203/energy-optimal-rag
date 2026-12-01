@@ -71,6 +71,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Decision:** **keep waiting only**. Do not rent a host above the threshold, do not switch to Scenario A, do not cancel P14, and do not use spot. A 10-minute background offer watcher remains active. No paid instance has been created and no cloud spend has occurred.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-055)
 
+### D-059 - Tighten watcher ceiling to $0.07/h overall
+- **Date:** 2026-12-02 · **Status:** owner instruction.
+- **Decision:** watcher requires adjusted <= $0.070/h AND overall effective <= $0.070/h, plus full GPU, display-inactive and >=6 cores. $0.080/h remains absolute ceiling. First run found zero qualifying offers; no instance or spend.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-059)
+
 ### D-058 - D-057 superseded: wait for a 6-core qualifying host
 - **Date:** 2026-12-02 · **Status:** owner decision, supersedes D-057.
 - **Decision:** do not provision 61470168 (2 cores). Watcher now requires full GPU, display-inactive, adjusted <= $0.080/h and >=6 effective cores. No 6-core offer currently qualifies. No instance created and no spend.

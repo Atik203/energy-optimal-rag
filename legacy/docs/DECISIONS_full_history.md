@@ -1239,3 +1239,17 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
 - **Consequences:** D-057 is void for execution; no Vast instance has been created and no spend has
   occurred. Scenario B, the $8 cap, 5 pp margin, 20 % floor, 120 s cooldown and batch-1 vLLM 0.34.0
   are unchanged. Free H200 preparation continues in parallel.
+
+---
+
+## D-059 - Tighten the watcher ceiling to $0.07/h overall
+
+- **Status:** owner instruction, 2026-12-02.
+- **Decision:** the active watcher now requires adjusted rate **≤ $0.070/h** *and* overall effective
+  rate (adjusted rate plus storage/bandwidth spread over 35.75 active hours) **≤ $0.070/h**, in
+  addition to D-058's full-GPU, display-inactive, rentable and ≥6-effective-core filters. $0.080/h
+  remains the absolute hard ceiling; $0.070/h is the new search target.
+- **Observation:** the first run with the tightened filter found **zero qualifying offers**. Closest
+  was `63559320` (RTX 3060, but display-active, 4 cores, adjusted $0.1185/h, effective $0.1657/h).
+- **Consequence:** paid work remains blocked. No instance created, no spend. Scenario B, $8 cap,
+  5 pp, 20 %, 120 s cooldown and vLLM 0.34.0 are unchanged.

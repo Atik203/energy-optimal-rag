@@ -174,8 +174,9 @@ plus a D-045 host amendment are required before any spend.
 
 ## Decision state
 
-No host is signed. D-057 (2-core `61470168`) was superseded by D-058: the watcher now requires a
-full-GPU, display-inactive, rentable on-demand RTX 3060 12 GB with adjusted rate ≤ $0.080/h **and
-≥6 effective cores**. No such offer is live. No Scenario A, no P14 cancellation, no spot. No Vast
+No host is signed. D-057 (2-core `61470168`) was superseded by D-058; D-059 tightened the watcher
+target to adjusted **≤ $0.070/h and overall effective ≤ $0.070/h**, with full GPU,
+display-inactive, rentable and ≥6 effective cores ($0.080/h remains the absolute ceiling). No such
+offer is live. No Scenario A, no P14 cancellation, no spot. No Vast
 instance has been created and no spend has occurred. A D-045 host amendment and owner confirmation
 are required before any launch.

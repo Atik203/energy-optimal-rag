@@ -130,7 +130,10 @@
         "hotpot_transport": "7492f2c1d69883ed8a8818ccf87d9e5efb7784dab2483ac626c19a767709cba4",
         "train_10500": "8008dd3898ddbe6c3e183275196a529b4e463f460e2a2a122784f5c87c9377e4",
         "pilot_200": "301e815eb96c28f0b5277839c2e2505f00186af44a077239f6897ff091db374d",
-        "nq_open": "1abad557f95f6c7db1fa056761b9ce8828e44e50b676461182a50ab25dbfb18e"
+        "nq_open": "1abad557f95f6c7db1fa056761b9ce8828e44e50b676461182a50ab25dbfb18e",
+        "p12b_train_ids": "461f08c7273c90640cf37d50611a5cd5ed448afd0b93472dfe175c2b059a4148",
+        "p12d_train_k0_ids": "a87279173ee2ff2effb223d9d87a906b769d71883d1df1ea3b60e7c1b59e214c",
+        "p13_nested_ids": "a133d10901da645b2325e0840c17864e930e18b9beb07bad1c489e2ba8b04104"
       },
       "counts": {
         "dev_all": 10570,
@@ -139,14 +142,18 @@
         "hotpot_transport": 500,
         "train_10500": 10500,
         "pilot_200": 200,
-        "nq_open": 1000
+        "nq_open": 1000,
+        "p12b_train_ids": 500,
+        "p12d_train_k0_ids": 1000,
+        "p13_nested_ids": 1000
       },
       "tbd": [],
       "files": [
         "data/splits/replacement_dev.json",
         "data/splits/replacement_train.json",
         "data/splits/replacement_nq.json",
-        "data/splits/replacement_nq_corpus.json"
+        "data/splits/replacement_nq_corpus.json",
+        "data/splits/replacement_h200_subsets.json"
       ],
       "nq_corpus": {
         "corpus_sha256": "de9b28e551a33a1f39152936f24c74028369215fc56247b40e0675abbb03accf",
@@ -156,7 +163,12 @@
         "index_sha256": "7f4d5d0992d0f80d739790f7acf44a174b2e6ffb9ff074e021e984d3afbdc750",
         "index_definition": "sha256 of 'corpus:<corpus_sha256>\\ntokenizer:lowercase_alphanumeric\\nrank_bm25:0.2.2\\ntop_k:32\\n'"
       },
-      "status": "all question frames and the NQ corpus/index are pinned; no replacement data collected"
+      "status": "all question frames and the NQ corpus/index are pinned; no replacement data collected",
+      "p13_indexes": {
+        "bm25_index_sha256": "ccd73c894e073d18d004d85062f0ccc0341603e18ee8b0888701f85649da3a0d",
+        "dense_index_sha256": "e102b9a1161a0f17a8f61692aeeaac8beaaa0725db4c2c70eaee45193cbe2b13",
+        "definition": "SHA-256 over the deterministic index inputs (corpus/encoder, tokenizer, library/revision, similarity, top-k)"
+      }
     }
   }
 }
