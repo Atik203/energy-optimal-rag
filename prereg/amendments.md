@@ -310,3 +310,23 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   is not edited; this amendment governs.
 - **approved_by:** Owner-requested documentation alignment, 2026-12-01.
 - **decision_log:** `docs/DECISIONS.md` D-053.
+
+---
+
+### A-012 - Engine fixed to vLLM before the pilot
+
+- **amendment_id:** A-012
+- **date_utc:** 2026-12-02
+- **prereg_version:** `replacement-master-v1`
+- **section:** Section 6, model and measurement, primary reader bullet.
+- **original_text:** "engine chosen once by the 200-question pilot (vLLM batch 1 or Ollama)."
+- **replacement:** "Engine fixed to **vLLM 0.34.0** for both the primary batch-1 energy arm and the
+  H200 accuracy-only panel. The 200-question pilot still verifies metrology and fixes the H200 batch
+  size; it does not reopen the engine choice. Ollama is not used in the replacement study."
+- **reason:** Owner decision 2026-12-02: vLLM is faster and better suited to both arms. This fixes
+  an engine choice before data rather than changing a gate after an outcome.
+- **outcome_data_seen:** no. No replacement data exists; the pilot has not run.
+- **impact:** Engine selection only. Frame, model revisions, 5 pp margin, 20% floor, 120 s cooldown,
+  gates, depths and hardware conditions are unchanged. Batch-1 primary and no engine mixing remain.
+- **approved_by:** Owner, 2026-12-02 ("we will vllm as it is faster than ollama").
+- **decision_log:** `docs/DECISIONS.md` D-054.

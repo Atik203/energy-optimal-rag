@@ -55,6 +55,23 @@ appear in this filtered set as rentable+full.
 - Bandwidth is minor at $2.67/TB but matters for high-rate hosts: 63126786 charges $40/TB, adding
   $1.24 for the same 30 GB.
 
+## Spot vs on-demand recheck (2026-12-02)
+
+| Market | Offer | Price | Adj $/h | RAM | Cores | Disk | Net | Reliability |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| on-demand | **45602525** | $0.121/h | $0.132 | 31.3 GB | 12 | 760 GB | 934 Mbps | 1.00 |
+| on-demand | 52384153 | $0.127/h | $0.176 | 62.7 GB | 24 | 732 GB | 686 Mbps | 0.97 |
+| on-demand | 55563660 | $0.134/h | $0.138 | 62.7 GB | 12 | 514 GB | 404 Mbps | 0.99 |
+| spot (bid floor) | 52384153 | $0.096/h | — | 62.7 GB | 24 | 732 GB | 686 Mbps | 0.97 |
+| spot (bid floor) | 55563660 | $0.107/h | — | 62.7 GB | 12 | 514 GB | 404 Mbps | 0.99 |
+| spot (bid floor) | 45602525 | $0.115/h | — | 31.3 GB | 12 | 760 GB | 934 Mbps | 1.00 |
+
+No suitable **on-demand** offer at $0.05–0.06/h remains; the old $0.051/h candidate expired. Spot
+saves roughly 10–20 %, but `UPDATE_PLAN.md` §11(8) forbids spot for confirmatory energy: an outbid
+moves the instance to `stopped`, storage still accrues, and a replacement host is a different
+hardware condition that must abort rather than resume. The saved ~$0.8–1.5 is not worth losing a
+confirmatory session. **Recommendation: on-demand only**, cheapest suitable `45602525`.
+
 ## Decision state
 
 No host is signed. The owner asked to search beyond hourly price; this table is the result. A D-045

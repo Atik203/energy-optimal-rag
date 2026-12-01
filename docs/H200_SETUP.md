@@ -12,7 +12,7 @@ Vast.ai instance has been created and no cloud spend has occurred.
 | OS | Linux, Python 3.12.3, `git`, `tmux` available |
 | Disk | `/home` 839 GB total; 416 GB free at setup (200 GB project cap still applies) |
 | Project | `/home/mnh/energy-optimal-rag`, branch `update`, commit `7cbfd13` |
-| venv | `/home/mnh/energy-optimal-rag/.venv`, installed with `.[dev]` plus `huggingface_hub 2.5.0` |
+| venv | `/home/mnh/energy-optimal-rag/.venv`, installed with `.[dev]`, `huggingface_hub 2.5.0` and `vllm 0.34.0` (verified by import) |
 
 ## Data synced (git-ignored on both sides)
 
@@ -49,5 +49,6 @@ HF_TOKEN was supplied through SSH stdin for each download and **not written to d
 ## Still required before H200 accuracy work
 
 - New run configs for P2a/P2b/P12/P12b/P12d/P13/P16 with pinned model revisions and batch sizes.
-- Ollama version pin and P14 G14 label are owner decisions, not H200 blockers.
+- vLLM 0.34.0 is the selected engine (D-054); Ollama is not used. P14 G14 label remains an owner
+  decision, not an H200 blocker.
 - H200 CPU RAM/disk/quota confirmation is recorded above; recheck `df -h` before large downloads.

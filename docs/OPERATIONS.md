@@ -38,7 +38,8 @@ Work through `AGENTS.md` §13 and `ROADMAP.md` §4.1. In short:
 - Default offer `60500163` at $0.0516/h; fallback `59241170` only for disk/price reasons.
 - One host for the whole campaign; download image and Qwen3-8B AWQ weights once; no re-download
   per phase. No spot market.
-- Pin vLLM/Ollama version, model revision, tokenizer, chat template and quant in the manifest.
+- Pin vLLM 0.34.0 (the single engine, D-054), model revision, tokenizer, chat template and quant in
+  the manifest. Ollama is not used.
 - Batch size 1, `--max-num-seqs 1`, no prefix cache, no speculative decoding, 4,096 context,
   temperature 0, 120 s cooldown.
 

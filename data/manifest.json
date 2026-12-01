@@ -72,13 +72,15 @@
     }
   ],
   "replacement_study": {
-    "status": "pre-data pins recorded 2026-12-02; all question frames and the NQ corpus/index pinned; Ollama version and BGE-base revision TBD",
+    "status": "pre-data pins recorded 2026-12-02; all question frames, NQ corpus/index and BGE-base pinned; vLLM 0.34.0 selected; no replacement data collected",
     "freeze_tag": "replacement-freeze-v1",
     "seed": 20261201,
     "source": "Hugging Face model API metadata and PyPI metadata read 2026-12-01; no weights downloaded",
     "engine": {
+      "selected": "vllm",
       "vllm": "0.34.0",
-      "ollama": "TBD - record exact version at host setup before the pilot"
+      "ollama": "not used (D-054 / A-012)",
+      "decision": "vLLM fixed before the pilot; pilot only verifies metrology and H200 batch size"
     },
     "models": {
       "primary": {

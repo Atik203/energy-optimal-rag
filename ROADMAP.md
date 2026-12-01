@@ -89,7 +89,7 @@ Do not run a downstream analysis before its source rows exist.
 
 | Stage | Status | Evidence required to advance |
 |---|---|---|
-| A · freeze rules | ⏸️ blocked | cheaper offer + credit top-up; train/NQ/pilot frames; Ollama + BGE pins; two post-fix audits (D-A/D-F signed; five preregs frozen with P14 label pending; resume implemented) |
+| A · freeze rules | ⏸️ blocked | cheaper offer + owner host signature; P14 label; two post-fix audits done (D-A/D-F signed; five preregs frozen with P14 label pending; resume implemented; all frames and BGE pinned; vLLM fixed by D-054) |
 | B · pilot | 📋 | P0 rows + engine choice |
 | C · primary energy | 📋 | P1/P11/P11m rows, gates passed, registry rows |
 | D · accuracy + secondary | 📋 | H200 rows, P14 rows |
@@ -120,7 +120,7 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       (D-048 records observed values).
 - [ ] Confirm exact vLLM/model revisions and quant formats. Gap: vLLM `0.34.0` and the four panel
       model revisions and BGE-base `a5beb1e3…` are pinned in `data/manifest.json` / D-052;
-      Ollama version is still TBD.
+      vLLM 0.34.0 fixed as the single engine by D-054/A-012.
 - [x] Lock splits: 10,570 dev, 5,000 nested, 10,500 train, 500 HotpotQA, 1,000 NQ, 200 pilot IDs;
       record frame digests. `data/splits/replacement_dev.json`, `replacement_train.json` (pilot
       disjoint from train), `replacement_nq.json` and `replacement_nq_corpus.json`.
@@ -140,7 +140,7 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 ### 4.2 Stage B — pilot (paid, small)
 
 - [ ] **P0** 200 SQuAD train IDs × 7 depths on the live 3060 offer; record engine decision
-      (vLLM batch 1 or Ollama) and exclude pilot rows from analysis.
+      with vLLM batch 1 (engine fixed by D-054/A-012) and exclude pilot rows from analysis.
 - [ ] Confirm vLLM batch size for H200 models; drop any model that OOMs or fails the pilot.
 
 ### 4.3 Stage C — primary energy (the only confirmatory arm)

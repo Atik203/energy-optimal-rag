@@ -1152,4 +1152,19 @@ uns/squad_qwen4b_p11/aborted/night-1-attempt-1/ with a
   code/data-integrity verdict **SAFE** (576 tests passed, ruff clean, `cli validate` OK, 29 resume
   tests targeted) and documentation/prereg verdict **PASS** (hashes match, ticks honest, no
   fabricated values). Pilot remains blocked only on owner host decision, credit top-up, source
-  downloads, Ollama/BGE pins and the P14 label.
+  downloads, BGE pin (now done) and the P14 label.
+
+---
+
+## D-054 - vLLM selected as the single engine; Ollama dropped
+
+- **Status:** owner decision, 2026-12-02.
+- **Decision:** the replacement study uses **vLLM 0.34.0** for both the primary batch-1 energy arm
+  and the H200 accuracy-only panel. Ollama is not used. The 200-question pilot still verifies
+  metrology and fixes the H200 batch size, but no longer selects the engine (A-012).
+- **Reason:** owner judged vLLM faster and better suited to both arms. No gate threshold or
+  estimand changed; no outcome data had been seen.
+- **Setup:** vLLM 0.34.0 is being installed into the project-local venv on the free H200; no paid
+  instance has been launched. The primary 3060 image must use the same pinned version.
+- **Consequence:** the Ollama-version pin is no longer an open prerequisite. BGE-base revision
+  `a5beb1e3…` is pinned in the manifest.

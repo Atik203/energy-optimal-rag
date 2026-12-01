@@ -31,7 +31,7 @@ active. Free H200 environment is set up per `docs/H200_SETUP.md` (repo, venv, da
 
 **Blocked:** no Vast instance launched and **no cloud spend** until the owner confirms. Planned
 offers `60500163`/`59241170` are gone; live credit reads **8.86 USD** (top-up now visible).
-Ollama version is TBD (BGE-base is pinned). P14 awaits the owner's new G14 label.
+BGE-base is pinned; Ollama is not used (D-054). P14 awaits the owner's new G14 label.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first
@@ -60,11 +60,13 @@ strengthen a claim, add a "certified" result, introduce a universal `k*`, or reu
 - OS: Windows. Shell examples use PowerShell; `Makefile` is for POSIX/CI parity.
 - **Primary energy condition:** paid Vast.ai RTX 3060 12 GB, offer `60500163`, `$0.0516/h`,
   12 CPU cores, 31.3 GB CPU RAM, 758 GB disk, reliability 0.9903. Batch size **1**, one model,
-  one quant, one engine. Budget fallback `59241170` ($0.0681/h, 4 cores, 27 GB disk) only if the
+  one quant, one engine: **vLLM 0.34.0**, selected by the owner (D-054/A-012); Ollama is not used.
+  Budget fallback `59241170` ($0.0681/h, 4 cores, 27 GB disk) only if the
   image/model cache does not fit. Hard paid cap **$8.00** (D-045). Both planned offers are now
   dead; no host change or paid launch is authorised until the owner signs a D-045 amendment (D-053,
-  §0). Best live full-GPU candidate: `61769471` at $0.051/h (adjusted $0.055/h), 24 cores,
-  31.3 GB RAM, 793 GB disk — see `docs/CLOUD_OFFERS.md` for total-cost comparison. Not selected.
+  §0). The $0.051/h candidate expired; cheapest suitable on-demand is now `45602525` at
+  $0.121/h (adjusted $0.132/h). Spot is forbidden for confirmatory energy by `UPDATE_PLAN.md` §11(8).
+  See `docs/CLOUD_OFFERS.md` and the background watcher log. Not selected.
 - **Secondary energy condition:** RTX 3080 Ti 12 GB for P14, reported separately. Never pooled
   with the 3060 and not a same-family replication.
 - **Accuracy-only condition:** university H200 `1g.18gb` slice via alias `uiu-h200`, free but

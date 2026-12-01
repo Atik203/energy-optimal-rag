@@ -34,7 +34,8 @@ retrieval changes the CPU proxy and timing and is forbidden on the primary energ
 ## 3. Engine and run control
 
 - One model, one quantization, one engine per energy dataset. vLLM batch 1 with
-  `--max-num-seqs 1`, or Ollama; the 200-question pilot chooses once. Never mix engines.
+  `--max-num-seqs 1`. The engine is fixed to vLLM 0.34.0 by owner decision D-054/A-012; the
+  200-question pilot verifies metrology but does not choose an engine. Never mix engines.
 - No prefix caching, no speculative decoding, temperature 0, 4,096 context, fixed max tokens.
 - **120 s cooldown** before every block; record temperature, clocks and throttling.
 - Fresh nonce per request; shuffled depth order within each question; retrieve once at `k=32`.
