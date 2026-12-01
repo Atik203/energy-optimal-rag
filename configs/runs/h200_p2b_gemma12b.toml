@@ -28,7 +28,7 @@ batch_size = 8
 max_num_seqs = 8
 enable_thinking = false
 seed = 20261201
-gpu_memory_utilization = 0.90
+gpu_memory_utilization = 0.85
 limit_mm_per_prompt = { image = 0, audio = 0 }
 
 [retrieval]
