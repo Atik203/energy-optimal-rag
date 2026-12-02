@@ -137,7 +137,9 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       No Scenario A, P14 cancellation or spot. Credit reads $8.86. No launch before owner signature.
       D-062 records the owner-requested acceptance criteria (SSD, network, bandwidth, full GPU);
       D-063 grants standing authority to create the first offer meeting them, then stop it, with no
-      further signature for that launch. Section 13 preflight was re-run green on 2026-12-02
+      further signature for that launch; D-064 destroyed the first rented host (`63728659`) because
+      `--disk 120` broke the $0.080/h rate and the $8 cap, and corrected the recipe to use the
+      offer's bundled disk. Section 13 preflight was re-run green on 2026-12-02
       (630 tests, ruff check/format, cli validate) and the format fix is committed with this note.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;

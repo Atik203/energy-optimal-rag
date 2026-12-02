@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-063)
+## Current programme — replacement study (D-045 to D-064)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -90,6 +90,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-02 · **Status:** owner instruction, supersedes D-062's "no launch until signature" clause.
 - **Decision:** when an offer satisfies every D-062 acceptance check (full RTX 3060 12 GB, display-inactive, >=6 effective cores, adjusted and overall effective <= $0.080/h, SSD disk_bw >= 400 MB/s, net >= 300/100 Mbps, bandwidth <= $5/TB, whole study <= $8.00), create **one on-demand instance immediately** so the offer is not lost, then stop it ("make inactive") as the owner requested. Launch recipe: `vastai create instance <offer_id> --template_hash b9d6062ea27883a92a4c395ac368c4f4 --disk 120 --ssh --label energy-optimal-rag-primary --cancel-unavail` (NVIDIA CUDA/CuDNN dev base, no bid/spot). Immediately run `vastai stop instance <instance_id>` and report the instance ID, specs and projected total. The owner will direct all subsequent work. Stopping does **not** make the host free: creation is billed and stopped storage accrues; a stopped host may also be reallocated. No other D-045 term, gate, cap or prereg changes. No instance has been created yet because no offer currently qualifies.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-063)
+
+### D-064 - First rented host destroyed; D-063 launch recipe corrected
+- **Date:** 2026-12-02 · **Status:** owner decision, recorded; supersedes the `--disk 120` part of D-063.
+- **Decision:** instance `63728659` (offer `51072719`) was created under D-063 and stopped immediately, but its actual `dph_total` was **$0.1089/h**, not the qualified $0.0717/h: `--disk 120` created a separate 120 GB volume at $0.0422/h instead of using the offer's bundled 619 GB disk at $0.0018/h. The whole-study projection rose to **$6.92–$9.16**, above the $8.00 hard cap. The owner chose to destroy it; `vastai destroy instance 63728659 -y` completed and `vastai show instances --raw` now returns 0. The host was aborted before any GPU job, install, weight download or raw row; no run ID and no registry row were created. Any small creation/storage charge is disclosed as a negative result, not a claim. **Corrected launch recipe:** do not pass `--disk`; use the offer's bundled disk so the quoted rate applies. Every future launch must re-qualify at quote time with the corrected command.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-064)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
