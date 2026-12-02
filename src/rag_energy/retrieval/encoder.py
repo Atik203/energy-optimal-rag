@@ -12,6 +12,18 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
+#: BGE-base CLS encoding is CPU-only. A single batch over the whole passage pool
+#: would allocate an attention matrix per passage and get OOM-killed; keep the
+#: batch small and deterministic instead.
+ENCODE_BATCH_SIZE = 32
+
+
+def chunked[T](items: Sequence[T], batch_size: int = ENCODE_BATCH_SIZE) -> list[Sequence[T]]:
+    """Split a sequence into ordered, non-overlapping batches."""
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
+    return [items[start : start + batch_size] for start in range(0, len(items), batch_size)]
+
 
 def load_bge_encoder(model_dir: Path, expected_revision: str) -> object:
     """Load BGE-base from a local directory and return an encoder callable.
@@ -41,10 +53,13 @@ def load_bge_encoder(model_dir: Path, expected_revision: str) -> object:
     model.to("cpu")
 
     def encode(texts: Sequence[str]) -> list[list[float]]:
-        batch = tokenizer(list(texts), padding=True, truncation=True, return_tensors="pt")
-        with torch.inference_mode():
-            hidden = model(**batch).last_hidden_state
-        return hidden[:, 0, :].float().tolist()
+        vectors: list[list[float]] = []
+        for batch_texts in chunked(texts):
+            batch = tokenizer(list(batch_texts), padding=True, truncation=True, return_tensors="pt")
+            with torch.inference_mode():
+                hidden = model(**batch).last_hidden_state
+            vectors.extend(hidden[:, 0, :].float().tolist())
+        return vectors
 
     encode.__p13_revision__ = expected_revision  # type: ignore[attr-defined]
     return encode

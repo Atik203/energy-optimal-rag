@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-070)
+## Current programme — replacement study (D-045 to D-071)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -125,6 +125,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 · **Status:** recorded, pre-data.
 - **Decision:** `tests/test_h200_chain_preflight.py` now starts every queued phase (P12b both seeds, P12d, P13 BM25/dense/probes) with a two-question fake-reader sweep into temporary registry/out roots, and statically checks P16's frame, corpus and passage count. This catches frame-source, train/dev dispatch, pin, prereg and manifest failures before the chain reaches a phase. The index-pin gate is scoped to `phase="P13"` only: P16's index digest uses the documented NQ definition and must not be verified with the P13 canonical form. All 648 tests pass, ruff is clean, and `cli validate` is OK. No frame, gate, margin, hypothesis or hardware condition changed.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-070)
+
+### D-071 - P13 dense: bounded encoder batches and CPU index before GPU load
+- **Date:** 2026-12-03 · **Status:** recorded, pre-data.
+- **Decision:** four P13 dense launches died before any row and without a Python traceback. Root cause: `DenseIndex.from_corpus` called the BGE encoder with all 45,651 passages in one batch; the CPU attention allocation was OOM-killed. `retrieval/encoder.py` now encodes in deterministic 32-text chunks (`ENCODE_BATCH_SIZE`, `chunked()`), and `runner_accuracy.build_accuracy_index()` builds the CPU index before `scripts/01b_run_h200_accuracy.py` loads vLLM, so the shared slice never holds an idle GPU engine during the build. `run_accuracy_sweep` accepts an injected prebuilt `index`. `retrieval/dense.py` was also synced to the H200 (it had never been copied). Regression tests cover chunking order/size and prebuilt-index injection; 652 tests pass, ruff is clean. No frame, gate, margin, hypothesis, pin or hardware condition changed. No failed launch produced a row or registry row; none was resumed.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-071)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.

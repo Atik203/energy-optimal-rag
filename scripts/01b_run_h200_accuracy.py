@@ -15,7 +15,7 @@ from pathlib import Path
 
 from rag_energy.readers.vllm_reader import VLLMConfig, VLLMReader
 from rag_energy.runner import load_run_spec
-from rag_energy.runner_accuracy import run_accuracy_sweep
+from rag_energy.runner_accuracy import build_accuracy_index, run_accuracy_sweep
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,6 +50,30 @@ def main(argv: list[str] | None = None) -> int:
     if not model_dir.is_dir():
         raise SystemExit(f"model directory not found: {model_dir}")
 
+    # A dense index is encoded on CPU and can take minutes. Build it before the
+    # vLLM engine is loaded so the shared slice never holds an idle GPU job.
+    encoder = None
+    prebuilt_index = None
+    retrieval = spec.config.get("retrieval", {})
+    if str(retrieval.get("backend", "bm25")) == "dense":
+        if not args.encoder_dir:
+            raise SystemExit(
+                "dense retrieval requires --encoder-dir pointing at a pre-staged BGE-base model"
+            )
+        from rag_energy.retrieval.encoder import load_bge_encoder
+
+        encoder = load_bge_encoder(
+            Path(args.encoder_dir),
+            str(retrieval.get("encoder_revision", "")),
+        )
+        prebuilt_index = build_accuracy_index(
+            config_path,
+            root=ROOT,
+            encoder=encoder,
+            limit_questions=args.limit,
+            question_offset=args.offset,
+        )
+
     reader = VLLMReader(
         VLLMConfig(
             model=str(model_dir),
@@ -70,20 +94,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     reader.load()
 
-    encoder = None
-    retrieval = spec.config.get("retrieval", {})
-    if str(retrieval.get("backend", "bm25")) == "dense":
-        if not args.encoder_dir:
-            raise SystemExit(
-                "dense retrieval requires --encoder-dir pointing at a pre-staged BGE-base model"
-            )
-        from rag_energy.retrieval.encoder import load_bge_encoder
-
-        encoder = load_bge_encoder(
-            Path(args.encoder_dir),
-            str(retrieval.get("encoder_revision", "")),
-        )
-
     out_root = Path(args.out_root).resolve() if args.out_root else ROOT / "runs"
     registry_path = (
         Path(args.registry).resolve() if args.registry else ROOT / "runs" / "registry.csv"
@@ -96,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         registry_path=registry_path,
         reader=reader,
         encoder=encoder,
+        index=prebuilt_index,
         limit_questions=args.limit,
         question_offset=args.offset,
         resume=args.resume,
