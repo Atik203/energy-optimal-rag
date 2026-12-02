@@ -371,39 +371,6 @@ def _load_split(
     return SquadSplit(name=split_name, ids=tuple(ids), questions=ordered, corpus=corpus)
 
 
-def build_accuracy_index(
-    config_path: Path,
-    *,
-    root: Path | None = None,
-    processed_dir: Path | None = None,
-    encoder: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None,
-    limit_questions: int | None = None,
-    question_offset: int = 0,
-) -> object:
-    """Build a run's retrieval index before any GPU reader is loaded.
-
-    The dense encoder runs on CPU and can take minutes over the fixed passage
-    pool. Building it first avoids holding an idle vLLM engine on the shared H200
-    slice while the host's idle-job policy is active. No weights are downloaded
-    here: the caller injects the locally loaded encoder.
-    """
-    base = (root or REPO_ROOT).resolve()
-    proc = Path(processed_dir or base / "data" / "processed")
-    spec = resolve_run_config(config_path, root=base)
-    config = spec.data
-    ids, _, _ = _load_frame(base, config)
-    stop = None if limit_questions is None else question_offset + limit_questions
-    split = _load_split(
-        proc,
-        str(config.get("dataset", "")),
-        str(config.get("id_split", "")),
-        ids[question_offset:stop],
-    )
-    if str(config.get("phase", "")) == "P13":
-        verify_index_pins(split.corpus, config)
-    return build_index_for_config(split.corpus, config, encoder=encoder)
-
-
 def _fresh_nonce(used: set[str], hex_chars: int) -> str:
     for _ in range(100):
         nonce = make_nonce(hex_chars)
@@ -461,7 +428,6 @@ def run_accuracy_sweep(
     registry_path: Path | None = None,
     reader: Reader | None = None,
     encoder: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None,
-    index: object | None = None,
     limit_questions: int | None = None,
     question_offset: int = 0,
     resume: bool = False,
@@ -534,8 +500,7 @@ def run_accuracy_sweep(
     # mismatched index pin must leave no run artifacts behind.
     if str(config.get("phase", "")) == "P13":
         verify_index_pins(split.corpus, config)
-    if index is None:
-        index = build_index_for_config(split.corpus, config, encoder=encoder)
+    index = build_index_for_config(split.corpus, config, encoder=encoder)
     run_dir.mkdir(parents=True, exist_ok=True)
 
     started = _utc_now()
