@@ -48,7 +48,7 @@ sampler = "none"
 id_split = "p13_longest_prompt_ids"
 digest = "e8fafac25507b73f8cafd89c3625ccf042ec0cf4cccdaac7b1e2a76069a12e76"
 count = 200
-source = "data/splits/replacement_h200_subsets.json (p13_longest_prompt_ids)"
+source = "data/splits/replacement_h200_subsets.json"
 
 [design]
 status = "frozen"

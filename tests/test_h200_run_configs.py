@@ -90,7 +90,7 @@ EXPECTED: dict[str, tuple[str, str, str, int, list[int], str, int, int, int, int
     "h200_p12d_train_k0_qwen8b": (
         "P12d",
         "squad",
-        "TBD",
+        "p12d_train_k0_ids",
         1000,
         [0],
         "primary",
@@ -173,6 +173,15 @@ def test_all_h200_configs_validate() -> None:
     assert report.ok, report.errors
     for stem in EXPECTED:
         assert _config_path(stem) in report.files
+
+
+def test_all_h200_frame_sources_are_plain_json_paths() -> None:
+    """_load_frame requires a replacement_*.json path, not a path with a split suffix."""
+    for stem in EXPECTED:
+        data = resolve_run_config(_config_path(stem)).data
+        source = str(data["frame"]["source"])
+        assert source.startswith("data/splits/replacement_"), (stem, source)
+        assert source.endswith(".json"), (stem, source)
 
 
 @pytest.mark.parametrize("stem", sorted(EXPECTED))

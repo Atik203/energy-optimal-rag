@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-067)
+## Current programme — replacement study (D-045 to D-068)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -110,6 +110,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 · **Status:** recorded, pre-data.
 - **Decision:** P12b now uses the frozen `p12b_train_ids` frame (500 IDs, digest `461f08…`) and two pre-fixed order seeds, `20261201` and `20261202`, each in its own config with 1,000 rows (`h200_p12b_seeds_qwen8b_v1`, `h200_p12b_seeds2_qwen8b_v1`), preserving the preregistered 2,000 rows. A-015 records the amendment with `outcome_data_seen=no`. The first P12b launch failed before any row because the H200 copy of `retrieval/index.py` was stale and the config still declared `TBD` frame/seed; both were corrected and the phase restarted from zero rows with no registry row and no raw CSV from the failed attempt. No gate, margin, frame or hardware condition changed.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-067)
+
+### D-068 - Frozen frames made loadable: plain JSON sources and P12d pin
+- **Date:** 2026-12-03 · **Status:** recorded, pre-data.
+- **Decision:** `frame.source` in six H200 configs (`p12b` ×2, `p13` bm25/dense, `p13` probes ×2) carried a `(split)` suffix; `runner_accuracy._load_frame` requires a plain `data/splits/replacement_*.json` path, so those phases aborted before any row. All six now use the plain path. P12d's already-frozen `p12d_train_k0_ids` frame (1,000 IDs, digest `a8727917…`) is pinned in its config, replacing TBD. A regression test now asserts every H200 config source is a plain replacement JSON path. Three failed P12b launch attempts left no rows and no registry row; none was resumed. No frame, gate, margin, hypothesis or hardware condition changed.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-068)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.

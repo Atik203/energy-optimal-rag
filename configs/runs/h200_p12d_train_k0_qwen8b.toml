@@ -9,7 +9,7 @@ study = "replacement-freeze-v1"
 dataset = "squad"
 dataset_version = "v1.1"
 split = "train"
-id_split = "TBD"
+id_split = "p12d_train_k0_ids"
 n_questions = 1000
 k_grid = [0]
 seed = 20261201
@@ -42,14 +42,14 @@ claim = false
 sampler = "none"
 
 [frame]
-id_split = "TBD"
-digest = "TBD"
+id_split = "p12d_train_k0_ids"
+digest = "a87279173ee2ff2effb223d9d87a906b769d71883d1df1ea3b60e7c1b59e214c"
 count = 1000
-source = "TBD: no 1,000-ID train subset is frozen in data/splits"
+source = "data/splits/replacement_h200_subsets.json"
 
 [design]
-status = "TBD"
-open_fields = ["id_split_1000_train_subset", "h200_batch_from_pilot"]
+status = "frozen"
+open_fields = []
 
 [provenance]
 prereg = "prereg-p12-v1"

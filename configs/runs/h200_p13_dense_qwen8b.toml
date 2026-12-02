@@ -52,7 +52,7 @@ sampler = "none"
 id_split = "p13_nested_ids"
 digest = "a133d10901da645b2325e0840c17864e930e18b9beb07bad1c489e2ba8b04104"
 count = 1000
-source = "data/splits/replacement_h200_subsets.json (p13_nested_ids)"
+source = "data/splits/replacement_h200_subsets.json"
 
 [design]
 status = "frozen"

@@ -45,7 +45,7 @@ sampler = "none"
 id_split = "p12b_train_ids"
 digest = "461f08c7273c90640cf37d50611a5cd5ed448afd0b93472dfe175c2b059a4148"
 count = 500
-source = "data/splits/replacement_h200_subsets.json (p12b_train_ids)"
+source = "data/splits/replacement_h200_subsets.json"
 
 [design]
 status = "frozen"
