@@ -175,6 +175,15 @@ def test_all_h200_configs_validate() -> None:
         assert _config_path(stem) in report.files
 
 
+def test_train_population_configs_dispatch_to_train_parquet() -> None:
+    from rag_energy.runner_accuracy import SQUAD_TRAIN_SPLITS
+
+    for stem in EXPECTED:
+        data = resolve_run_config(_config_path(stem)).data
+        if data.get("population") == "train":
+            assert data["id_split"] in SQUAD_TRAIN_SPLITS, stem
+
+
 def test_all_h200_frame_sources_are_plain_json_paths() -> None:
     """_load_frame requires a replacement_*.json path, not a path with a split suffix."""
     for stem in EXPECTED:

@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-068)
+## Current programme — replacement study (D-045 to D-069)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -115,6 +115,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 · **Status:** recorded, pre-data.
 - **Decision:** `frame.source` in six H200 configs (`p12b` ×2, `p13` bm25/dense, `p13` probes ×2) carried a `(split)` suffix; `runner_accuracy._load_frame` requires a plain `data/splits/replacement_*.json` path, so those phases aborted before any row. All six now use the plain path. P12d's already-frozen `p12d_train_k0_ids` frame (1,000 IDs, digest `a8727917…`) is pinned in its config, replacing TBD. A regression test now asserts every H200 config source is a plain replacement JSON path. Three failed P12b launch attempts left no rows and no registry row; none was resumed. No frame, gate, margin, hypothesis or hardware condition changed.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-068)
+
+### D-069 - Train-frame dispatch fixed for P12b/P12d
+- **Date:** 2026-12-03 · **Status:** recorded, pre-data.
+- **Decision:** `SQUAD_TRAIN_SPLITS` now includes `p12b_train_ids` and `p12d_train_k0_ids`, so those frozen train frames load `squad_train_questions.parquet` rather than the dev parquet. Three earlier P12b launches aborted before any row (stale H200 `index.py`, unsplit order-seed config, then non-plain frame source, then dev/train dispatch); none produced a row or registry row, and none was resumed. A regression test asserts every `population="train"` config uses a dispatch-listed `id_split`. P12b is now running from zero rows with registry status `running` and no traceback. No frame, gate, margin, hypothesis or hardware condition changed.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-069)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.

@@ -110,7 +110,9 @@ LEGACY_SPLITS: frozenset[str] = frozenset(
         "p12_train",
     }
 )
-SQUAD_TRAIN_SPLITS: frozenset[str] = frozenset({"train_10500", "pilot_200"})
+SQUAD_TRAIN_SPLITS: frozenset[str] = frozenset(
+    {"train_10500", "pilot_200", "p12b_train_ids", "p12d_train_k0_ids"}
+)
 
 # NQ-open supplies qid/question/gold and wiki id/text/title only. These local
 # defaults fill the SQuAD-shaped columns the accuracy runner does not consume;
