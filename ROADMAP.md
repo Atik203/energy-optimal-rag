@@ -139,7 +139,9 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       D-063 grants standing authority to create the first offer meeting them, then stop it, with no
       further signature for that launch; D-064 destroyed the first rented host (`63728659`) because
       `--disk 120` broke the $0.080/h rate and the $8 cap, and corrected the recipe to use the
-      offer's bundled disk. Section 13 preflight was re-run green on 2026-12-02
+      offer's bundled disk; D-065 confirms the ceiling applies to the instance's actual
+      `dph_total <= $0.080/h` (not the quoted rate) and requires immediate destroy if exceeded.
+      Section 13 preflight was re-run green on 2026-12-02
       (630 tests, ruff check/format, cli validate) and the format fix is committed with this note.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;

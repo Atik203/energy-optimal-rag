@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-064)
+## Current programme — replacement study (D-045 to D-065)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -95,6 +95,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-02 · **Status:** owner decision, recorded; supersedes the `--disk 120` part of D-063.
 - **Decision:** instance `63728659` (offer `51072719`) was created under D-063 and stopped immediately, but its actual `dph_total` was **$0.1089/h**, not the qualified $0.0717/h: `--disk 120` created a separate 120 GB volume at $0.0422/h instead of using the offer's bundled 619 GB disk at $0.0018/h. The whole-study projection rose to **$6.92–$9.16**, above the $8.00 hard cap. The owner chose to destroy it; `vastai destroy instance 63728659 -y` completed and `vastai show instances --raw` now returns 0. The host was aborted before any GPU job, install, weight download or raw row; no run ID and no registry row were created. Any small creation/storage charge is disclosed as a negative result, not a claim. **Corrected launch recipe:** do not pass `--disk`; use the offer's bundled disk so the quoted rate applies. Every future launch must re-qualify at quote time with the corrected command.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-064)
+
+### D-065 - Actual hourly rate ceiling confirmed at $0.080/h
+- **Date:** 2026-12-02 · **Status:** owner decision, recorded.
+- **Decision:** the ceiling applies to the **actual `dph_total` of the created instance**, not only the offer's quoted adjusted rate. Launch rule: actual `dph_total <= $0.080/h`, which keeps Scenario B within the D-045 $8.00 hard cap (30.5–41 h → $6.04–$7.98). The owner's $0.090/h "absolute maximum" is **not** adopted, because at 41 h it projects $6.35–$8.39 and breaks the $8 cap. After every `create instance`, read back `dph_total`; if it exceeds $0.080/h for any reason (disk override, storage, fees), destroy the instance immediately with `vastai destroy instance <id> -y --raw` and report it as a failed launch. Never keep an over-ceiling instance. No other D-045 term, gate, cap or prereg changes.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-065)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
