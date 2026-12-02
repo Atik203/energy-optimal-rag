@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-061)
+## Current programme — replacement study (D-045 to D-062)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -80,6 +80,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-02 · **Status:** owner instruction; supersedes D-059's $0.070/h watcher target.
 - **Decision:** because no offer has qualified under the $0.070/h filter, the watcher now accepts adjusted <= $0.080/h AND overall effective <= $0.080/h, while retaining full GPU, display-inactive and >=6 effective cores. $0.080/h is the absolute ceiling from D-058, not a new hard cap. The $8.00 hard cap (D-045), all gates, Scenario B, no-spot and no-P14-cancellation decisions are unchanged. No host is selected and no instance is launched by this decision; an owner-signed D-045 amendment is still required before any paid session.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-061)
+
+### D-062 - Prepared D-045 host amendment criteria (NOT signed; no launch authorised)
+- **Date:** 2026-12-02 · **Status:** prepared at owner request, **unsigned**. Owner chose "prepare amendment + preflight, ask before launch"; this entry does **not** authorise any spend.
+- **Decision (proposed):** the replacement RTX 3060 primary host must satisfy, both at quote time and at launch: full GPU (`gpu_frac=1`), RTX 3060 12 GB, display-inactive, >=6 effective cores, adjusted <= $0.080/h **and** overall effective <= $0.080/h, SSD-backed disk (`disk_bw >= 400 MB/s`, no HDD), download bandwidth >= 300 Mbps and upload >= 100 Mbps, bandwidth cost <= $5/TB, and a whole-study projection inside the D-045 $8.00 hard cap. No specific offer is named and no instance may be created until the owner signs an amendment naming that offer and the cost. Stopping a rented instance does not make it free (storage continues to accrue) and must not be used as a cost-saving device.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-062)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
