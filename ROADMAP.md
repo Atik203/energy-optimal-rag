@@ -131,7 +131,8 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [ ] Sign a D-045 amendment for the replacement RTX 3060 host. Planned offers are dead; no host is
       selected. `docs/CLOUD_OFFERS.md` compares total cost (GPU + idle storage + bandwidth + speed):
       requires adjusted rate ≤ $0.080/h **and ≥6 effective cores** to keep Scenario B under $8
-      (D-055, D-058); watcher target tightened to ≤ $0.070/h adjusted and overall (D-059). The
+      (D-055, D-058); watcher target raised to ≤ $0.080/h adjusted and overall (D-061, superseding
+      D-059's $0.070/h; $0.080/h remains the absolute ceiling). The
       2-core `61470168` was rejected; no 6-core offer currently qualifies.
       No Scenario A, P14 cancellation or spot. Credit reads $8.86. No launch before owner signature.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.

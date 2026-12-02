@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-056)
+## Current programme — replacement study (D-045 to D-061)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -75,6 +75,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-02 · **Status:** recorded.
 - **Decision:** batch sizes fixed from plan §3 before any H200 row (A-013); free 200-question smoke verifies only. P2 configs now declare `prereg-p2-v1`. No H200 energy claim.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-060)
+
+### D-061 - Watcher threshold raised to $0.080/h adjusted and overall
+- **Date:** 2026-12-02 · **Status:** owner instruction; supersedes D-059's $0.070/h watcher target.
+- **Decision:** because no offer has qualified under the $0.070/h filter, the watcher now accepts adjusted <= $0.080/h AND overall effective <= $0.080/h, while retaining full GPU, display-inactive and >=6 effective cores. $0.080/h is the absolute ceiling from D-058, not a new hard cap. The $8.00 hard cap (D-045), all gates, Scenario B, no-spot and no-P14-cancellation decisions are unchanged. No host is selected and no instance is launched by this decision; an owner-signed D-045 amendment is still required before any paid session.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-061)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
