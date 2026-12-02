@@ -171,6 +171,8 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [ ] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000; apply the
       contamination kill-gate before any pooling.
 - [ ] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400); accuracy only.
+      Prerequisites frozen before data under A-014/D-066: recomputable index pins, 200 longest-prompt
+      IDs, dense encoder wiring; all four arms are back in the H200 queue. No P13 row exists yet.
 - [ ] **P16** NQ-open 7,000 rows; index built once, hashes recorded.
 - [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, ~3,980 rows; separate condition, never pooled.
 - [ ] Optional **P12e** order-seed energy arm only if the live quote leaves headroom (~$0.14).

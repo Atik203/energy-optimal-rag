@@ -24,6 +24,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--model-dir", required=True)
+    parser.add_argument(
+        "--encoder-dir",
+        default=None,
+        help="pre-staged BGE-base directory; required for retrieval.backend='dense'",
+    )
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--out-root", default=None, help="temporary root for smoke runs")
@@ -64,6 +69,21 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     reader.load()
+
+    encoder = None
+    retrieval = spec.config.get("retrieval", {})
+    if str(retrieval.get("backend", "bm25")) == "dense":
+        if not args.encoder_dir:
+            raise SystemExit(
+                "dense retrieval requires --encoder-dir pointing at a pre-staged BGE-base model"
+            )
+        from rag_energy.retrieval.encoder import load_bge_encoder
+
+        encoder = load_bge_encoder(
+            Path(args.encoder_dir),
+            str(retrieval.get("encoder_revision", "")),
+        )
+
     out_root = Path(args.out_root).resolve() if args.out_root else ROOT / "runs"
     registry_path = (
         Path(args.registry).resolve() if args.registry else ROOT / "runs" / "registry.csv"
@@ -75,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         out_root=out_root,
         registry_path=registry_path,
         reader=reader,
+        encoder=encoder,
         limit_questions=args.limit,
         question_offset=args.offset,
         resume=args.resume,

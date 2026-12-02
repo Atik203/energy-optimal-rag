@@ -37,7 +37,7 @@ implementation = "rank_bm25.BM25Okapi"
 top_k = 32
 passage_words = 70
 tokenizer = "lowercase_alnum"
-index_sha256 = "ccd73c894e073d18d004d85062f0ccc0341603e18ee8b0888701f85649da3a0d"
+index_sha256 = "f34de1d02581c2b315f11ca8015e90ac9f5ef4cfa54e0730adc2abdc43b69cb8"
 n_passages = 45651
 
 [energy]

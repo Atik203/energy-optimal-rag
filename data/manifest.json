@@ -133,7 +133,8 @@
         "nq_open": "1abad557f95f6c7db1fa056761b9ce8828e44e50b676461182a50ab25dbfb18e",
         "p12b_train_ids": "461f08c7273c90640cf37d50611a5cd5ed448afd0b93472dfe175c2b059a4148",
         "p12d_train_k0_ids": "a87279173ee2ff2effb223d9d87a906b769d71883d1df1ea3b60e7c1b59e214c",
-        "p13_nested_ids": "a133d10901da645b2325e0840c17864e930e18b9beb07bad1c489e2ba8b04104"
+        "p13_nested_ids": "a133d10901da645b2325e0840c17864e930e18b9beb07bad1c489e2ba8b04104",
+        "p13_longest_prompt_ids": "e8fafac25507b73f8cafd89c3625ccf042ec0cf4cccdaac7b1e2a76069a12e76"
       },
       "counts": {
         "dev_all": 10570,
@@ -145,7 +146,8 @@
         "nq_open": 1000,
         "p12b_train_ids": 500,
         "p12d_train_k0_ids": 1000,
-        "p13_nested_ids": 1000
+        "p13_nested_ids": 1000,
+        "p13_longest_prompt_ids": 200
       },
       "tbd": [],
       "files": [
@@ -165,9 +167,9 @@
       },
       "status": "all question frames and the NQ corpus/index are pinned; no replacement data collected",
       "p13_indexes": {
-        "bm25_index_sha256": "ccd73c894e073d18d004d85062f0ccc0341603e18ee8b0888701f85649da3a0d",
-        "dense_index_sha256": "e102b9a1161a0f17a8f61692aeeaac8beaaa0725db4c2c70eaee45193cbe2b13",
-        "definition": "SHA-256 over the deterministic index inputs (corpus/encoder, tokenizer, library/revision, similarity, top-k)"
+        "bm25_index_sha256": "f34de1d02581c2b315f11ca8015e90ac9f5ef4cfa54e0730adc2abdc43b69cb8",
+        "dense_index_sha256": "1a6bb098ffa0ab15f12125b90ea4d6c61e5bda4d79852c1fe9c035c8236f68e6",
+        "definition": "SHA-256 over canonical newline-joined lines: index:v1; backend; corpus:<sha256 of passage_id\\ttext sorted by passage_id>; n_passages; then backend fields (bm25: tokenizer, implementation, top_k, passage_words; dense: encoder_repo, encoder_revision, dimensions, normalize, similarity, query_instruction, passage_instruction, top_k), with a trailing newline. Pins are re-computed from the frozen corpus before any P13 row (A-014)."
       }
     }
   }

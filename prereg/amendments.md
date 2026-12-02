@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 11 amendments (A-001 to A-011); A-001–A-010 historical, A-011 first replacement-study amendment · opened 2026-11-09
+**Status:** 14 amendments (A-001 to A-014); A-001–A-010 historical, A-011–A-014 replacement-study amendments · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -353,3 +353,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   cooldown, gates and hardware conditions are unchanged. No energy claim from H200.
 - **approved_by:** owner instruction 2026-12-02 to continue H200 overnight work under the plan.
 - **decision_log:** `docs/DECISIONS.md` D-060.
+
+---
+
+### A-014 - P13 index pins made recomputable; 200 longest-prompt IDs frozen
+
+- **amendment_id:** A-014
+- **date_utc:** 2026-12-03
+- **prereg_version:** `prereg-p13-v1`, `replacement-master-v1`
+- **section:** P13 §2: "BM25 and dense index SHA-256 values and passage counts are recorded; a mismatch stops P13"; P13 §3: "The 200 longest-prompt P1 IDs, selected by prompt-token count at `k=32` **before any outcome**".
+- **replacement:** The index SHA-256 is defined as SHA-256 over canonical newline-joined fields `index:v1`, backend, `corpus:<sha256 of passage_id+tab+text sorted by passage_id>`, `n_passages`, then backend fields (BM25: tokenizer, implementation, top_k, passage_words; dense: encoder_repo, encoder_revision, dimensions, normalize, similarity, query_instruction, passage_instruction, top_k) with a trailing newline (`src/rag_energy/retrieval/digest.py`). The four P13 pins are re-computed from the frozen 45,651-passage corpus: BM25 `f34de1d02581c2b315f11ca8015e90ac9f5ef4cfa54e0730adc2abdc43b69cb8`, dense `1a6bb098ffa0ab15f12125b90ea4d6c61e5bda4d79852c1fe9c035c8236f68e6`, both probes `f3456a393b65ab500bd9c89c79b14ed11c2c880b0df1536018be918c12cc7dea`. The 200-ID probe frame `p13_longest_prompt_ids` is frozen in `data/splits/replacement_h200_subsets.json` with digest `e8fafac25507b73f8cafd89c3625ccf042ec0cf4cccdaac7b1e2a76069a12e76`, selected by prompt-token count at k=32 with fixed nonce `0000000000`, the frozen BM25 index, the Qwen3-8B chat template, and ties broken by frozen `p13_nested_ids` order (`scripts/freeze_p13_longest_prompts.py`). `verify_index_pins` runs before any row; the dense arm requires a locally staged BGE-base encoder (`--encoder-dir`), never a download.
+- **reason:** The original P13 hashes recorded values but not the byte-level digest definition, so the preregistered "mismatch stops P13" gate could not be recomputed. Fixing the definition and the 200-ID rule now makes the gate executable; nothing is chosen after an outcome.
+- **outcome_data_seen:** no. P13 has zero rows; the H200 chain is still on P12 train. No accuracy, energy or gate result was consulted.
+- **impact:** P13 BM25, dense and both long-context probes only. No hypothesis, gate threshold, margin, sample size, frame of 1,000 P1 IDs, reader/revision, hardware condition or energy claim changes.
+- **approved_by:** owner instruction 2026-12-03 to unblock P13 and perform the necessary pre-data work.
+- **decision_log:** `docs/DECISIONS.md` D-066.

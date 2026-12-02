@@ -41,7 +41,7 @@ similarity = "cosine"
 top_k = 32
 query_instruction = "Represent this sentence for searching relevant passages: "
 passage_instruction = ""
-index_sha256 = "e102b9a1161a0f17a8f61692aeeaac8beaaa0725db4c2c70eaee45193cbe2b13"
+index_sha256 = "1a6bb098ffa0ab15f12125b90ea4d6c61e5bda4d79852c1fe9c035c8236f68e6"
 n_passages = 45651
 
 [energy]

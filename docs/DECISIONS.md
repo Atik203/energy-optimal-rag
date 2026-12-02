@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-065)
+## Current programme — replacement study (D-045 to D-066)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -100,6 +100,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-02 · **Status:** owner decision, recorded.
 - **Decision:** the ceiling applies to the **actual `dph_total` of the created instance**, not only the offer's quoted adjusted rate. Launch rule: actual `dph_total <= $0.080/h`, which keeps Scenario B within the D-045 $8.00 hard cap (30.5–41 h → $6.04–$7.98). The owner's $0.090/h "absolute maximum" is **not** adopted, because at 41 h it projects $6.35–$8.39 and breaks the $8 cap. After every `create instance`, read back `dph_total`; if it exceeds $0.080/h for any reason (disk override, storage, fees), destroy the instance immediately with `vastai destroy instance <id> -y --raw` and report it as a failed launch. Never keep an over-ceiling instance. No other D-045 term, gate, cap or prereg changes.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-065)
+
+### D-066 - P13 prerequisites frozen before data (A-014)
+- **Date:** 2026-12-03 · **Status:** recorded, pre-data.
+- **Decision:** P13's index-pins gate is made verifiable and its probe frame is frozen before any P13 row. `src/rag_energy/retrieval/digest.py` defines the canonical SHA-256 over deterministic index inputs; `verify_index_pins` runs in the accuracy runner before any run directory or registry write. The BM25/dense/probe config pins and `data/manifest.json` are re-computed from the frozen 45,651-passage corpus. The 200 longest-prompt P1 IDs are frozen in `data/splits/replacement_h200_subsets.json` as `p13_longest_prompt_ids` (digest `e8fafac2…`), selected by k=32 prompt-token count with a fixed nonce, the frozen BM25 index and the Qwen3-8B chat template; the two probe configs are frozen and re-added to the H200 queue, as is the dense arm with a locally staged BGE-base encoder (`--encoder-dir`, CLS pooling, no download). A-014 records the amendment with `outcome_data_seen=no`. No P13 row, hypothesis, gate threshold, margin, sample size or energy claim changed.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-066)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.

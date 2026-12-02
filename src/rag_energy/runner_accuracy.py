@@ -41,6 +41,7 @@ from rag_energy.resume import (
     sha256_file,
     write_checkpoint,
 )
+from rag_energy.retrieval.digest import verify_index_pins
 from rag_energy.retrieval.index import build_index_for_config
 from rag_energy.scoring import correctness, lenient_span_match, token_f1
 
@@ -493,8 +494,9 @@ def run_accuracy_sweep(
         )
         if existing is not None and existing.get("status") in {"completed", "aborted"}:
             raise ValueError(f"{spec.run_id}: terminal run is immutable; use a new run id")
-    # Build before any directory or registry write: a missing local encoder
-    # must leave no run artifacts behind.
+    # Build before any directory or registry write: a missing local encoder or a
+    # mismatched index pin must leave no run artifacts behind.
+    verify_index_pins(split.corpus, config)
     index = build_index_for_config(split.corpus, config, encoder=encoder)
     run_dir.mkdir(parents=True, exist_ok=True)
 

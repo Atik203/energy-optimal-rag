@@ -1,0 +1,50 @@
+"""Locally loaded BGE-base encoder for the P13 dense arm.
+
+No weights are downloaded: both tokenizer and model are read with
+``local_files_only=True`` from a pre-staged directory. Pooling follows the
+model's own ``1_Pooling/config.json`` (``pooling_mode_cls_token=true``), so the
+first token embedding is used. The returned callable matches the ``Encoder``
+protocol expected by :mod:`rag_energy.retrieval.dense`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from pathlib import Path
+
+
+def load_bge_encoder(model_dir: Path, expected_revision: str) -> object:
+    """Load BGE-base from a local directory and return an encoder callable.
+
+    Args:
+        model_dir: Pre-staged model directory (never fetched from a hub).
+        expected_revision: Pinned revision from the frozen run config, recorded
+            in the returned callable's ``__p13_revision__`` attribute for the
+            manifest and for audit.
+
+    Returns:
+        A callable mapping a sequence of strings to a sequence of 768-d vectors.
+    """
+    import torch
+    from transformers import AutoModel, AutoTokenizer
+
+    directory = Path(model_dir).resolve()
+    if not directory.is_dir():
+        raise FileNotFoundError(f"BGE encoder directory not found: {directory}")
+    for required in ("config.json", "tokenizer.json"):
+        if not (directory / required).is_file():
+            raise FileNotFoundError(f"BGE encoder is missing {required}: {directory}")
+
+    tokenizer = AutoTokenizer.from_pretrained(str(directory), local_files_only=True)
+    model = AutoModel.from_pretrained(str(directory), local_files_only=True)
+    model.eval()
+    model.to("cpu")
+
+    def encode(texts: Sequence[str]) -> list[list[float]]:
+        batch = tokenizer(list(texts), padding=True, truncation=True, return_tensors="pt")
+        with torch.inference_mode():
+            hidden = model(**batch).last_hidden_state
+        return hidden[:, 0, :].float().tolist()
+
+    encode.__p13_revision__ = expected_revision  # type: ignore[attr-defined]
+    return encode
