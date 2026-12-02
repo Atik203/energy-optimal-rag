@@ -135,9 +135,10 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       D-059's $0.070/h; $0.080/h remains the absolute ceiling). The
       2-core `61470168` was rejected; no 6-core offer currently qualifies.
       No Scenario A, P14 cancellation or spot. Credit reads $8.86. No launch before owner signature.
-      D-062 records the owner-requested acceptance criteria (SSD, network, bandwidth, full GPU) as
-      prepared but unsigned; section 13 preflight was re-run green on 2026-12-02 (630 tests, ruff
-      check/format, cli validate) and the format fix is committed with this note.
+      D-062 records the owner-requested acceptance criteria (SSD, network, bandwidth, full GPU);
+      D-063 grants standing authority to create the first offer meeting them, then stop it, with no
+      further signature for that launch. Section 13 preflight was re-run green on 2026-12-02
+      (630 tests, ruff check/format, cli validate) and the format fix is committed with this note.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;
       run two read-only audits; smoke with a temporary registry.

@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-062)
+## Current programme — replacement study (D-045 to D-063)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -85,6 +85,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-02 · **Status:** prepared at owner request, **unsigned**. Owner chose "prepare amendment + preflight, ask before launch"; this entry does **not** authorise any spend.
 - **Decision (proposed):** the replacement RTX 3060 primary host must satisfy, both at quote time and at launch: full GPU (`gpu_frac=1`), RTX 3060 12 GB, display-inactive, >=6 effective cores, adjusted <= $0.080/h **and** overall effective <= $0.080/h, SSD-backed disk (`disk_bw >= 400 MB/s`, no HDD), download bandwidth >= 300 Mbps and upload >= 100 Mbps, bandwidth cost <= $5/TB, and a whole-study projection inside the D-045 $8.00 hard cap. No specific offer is named and no instance may be created until the owner signs an amendment naming that offer and the cost. Stopping a rented instance does not make it free (storage continues to accrue) and must not be used as a cost-saving device.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-062)
+
+### D-063 - Owner standing authority to rent the first qualifying host
+- **Date:** 2026-12-02 · **Status:** owner instruction, supersedes D-062's "no launch until signature" clause.
+- **Decision:** when an offer satisfies every D-062 acceptance check (full RTX 3060 12 GB, display-inactive, >=6 effective cores, adjusted and overall effective <= $0.080/h, SSD disk_bw >= 400 MB/s, net >= 300/100 Mbps, bandwidth <= $5/TB, whole study <= $8.00), create **one on-demand instance immediately** so the offer is not lost, then stop it ("make inactive") as the owner requested. Launch recipe: `vastai create instance <offer_id> --template_hash b9d6062ea27883a92a4c395ac368c4f4 --disk 120 --ssh --label energy-optimal-rag-primary --cancel-unavail` (NVIDIA CUDA/CuDNN dev base, no bid/spot). Immediately run `vastai stop instance <instance_id>` and report the instance ID, specs and projected total. The owner will direct all subsequent work. Stopping does **not** make the host free: creation is billed and stopped storage accrues; a stopped host may also be reallocated. No other D-045 term, gate, cap or prereg changes. No instance has been created yet because no offer currently qualifies.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-063)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
