@@ -66,14 +66,26 @@ EXPECTED: dict[str, tuple[str, str, str, int, list[int], str, int, int, int, int
     "h200_p12b_seeds_qwen8b": (
         "P12b",
         "squad",
-        "TBD",
+        "p12b_train_ids",
         500,
         [4, 32],
         "primary",
         4096,
         16,
-        2,
-        2000,
+        1,
+        1000,
+    ),
+    "h200_p12b_seeds2_qwen8b": (
+        "P12b",
+        "squad",
+        "p12b_train_ids",
+        500,
+        [4, 32],
+        "primary",
+        4096,
+        16,
+        1,
+        1000,
     ),
     "h200_p12d_train_k0_qwen8b": (
         "P12d",
@@ -177,7 +189,8 @@ def test_h200_config_pins_manifest_values(stem: str) -> None:
     assert data["dataset"] == dataset
     assert data["n_questions"] == n_questions
     assert data["k_grid"] == k_grid
-    assert data["seed"] == pinned["seed"]
+    expected_seed = pinned["seed"] + (1 if stem == "h200_p12b_seeds2_qwen8b" else 0)
+    assert data["seed"] == expected_seed
     assert rows == n_questions * len(k_grid) * n_seeds
     if n_seeds > 1:
         assert data["design"]["n_order_seeds"] == n_seeds

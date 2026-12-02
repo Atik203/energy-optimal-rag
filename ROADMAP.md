@@ -169,7 +169,8 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 - [x] **P2a** HotpotQA 3,000 rows — complete, 3,000 unique valid rows (`h200_p2a_hotpot_qwen8b_v1`).
 - [ ] **P2b** H200 panel 63,420 rows (accuracy only) — chain running, Llama8B first.
 - [ ] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000; apply the
-      contamination kill-gate before any pooling.
+      contamination kill-gate before any pooling. P12 train complete (21,000 rows); P12b frame and
+      both order seeds frozen before data under A-015/D-067 and now running.
 - [ ] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400); accuracy only.
       Prerequisites frozen before data under A-014/D-066: recomputable index pins, 200 longest-prompt
       IDs, dense encoder wiring; all four arms are back in the H200 queue. No P13 row exists yet.

@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 14 amendments (A-001 to A-014); A-001–A-010 historical, A-011–A-014 replacement-study amendments · opened 2026-11-09
+**Status:** 15 amendments (A-001 to A-015); A-001–A-010 historical, A-011–A-015 replacement-study amendments · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -368,3 +368,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** P13 BM25, dense and both long-context probes only. No hypothesis, gate threshold, margin, sample size, frame of 1,000 P1 IDs, reader/revision, hardware condition or energy claim changes.
 - **approved_by:** owner instruction 2026-12-03 to unblock P13 and perform the necessary pre-data work.
 - **decision_log:** `docs/DECISIONS.md` D-066.
+
+---
+
+### A-015 - P12b 500-ID frame and second order seed frozen before data
+
+- **amendment_id:** A-015
+- **date_utc:** 2026-12-03
+- **prereg_version:** `prereg-p12-v1`
+- **section:** Section 1: "P12b: seed robustness, 500 IDs × 2 order-seeds at `k=4/32` ≈ **2,000** rows, accuracy only".
+- **replacement:** P12b uses the already-frozen `p12b_train_ids` frame (500 train IDs, digest `461f08c7273c90640cf37d50611a5cd5ed448afd0b93472dfe175c2b059a4148`). The two order seeds are fixed before any P12b row as `20261201` and `20261202`, each in its own config (`h200_p12b_seeds_qwen8b.toml` and `h200_p12b_seeds2_qwen8b.toml`) producing 1,000 rows each; together they give the preregistered 2,000 rows. No other P12b field changes.
+- **reason:** the frame existed in `data/splits/replacement_h200_subsets.json` but the run config still declared `TBD`, and the runner supports one seed per config. Freezing the second seed value and splitting the arm makes the preregistered 2,000 rows executable without changing the design.
+- **outcome_data_seen:** no. P12b has zero rows; this was fixed when the chain reached P12b and its first launch failed on the unfrozen config. No P12b accuracy or gate result was consulted.
+- **impact:** P12b only. P12, G11b, all gates, frames, margins and hardware conditions unchanged.
+- **approved_by:** owner instruction 2026-12-03 to monitor the H200 chain and start the next phase.
+- **decision_log:** `docs/DECISIONS.md` D-067.

@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-066)
+## Current programme — replacement study (D-045 to D-067)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -105,6 +105,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 · **Status:** recorded, pre-data.
 - **Decision:** P13's index-pins gate is made verifiable and its probe frame is frozen before any P13 row. `src/rag_energy/retrieval/digest.py` defines the canonical SHA-256 over deterministic index inputs; `verify_index_pins` runs in the accuracy runner before any run directory or registry write. The BM25/dense/probe config pins and `data/manifest.json` are re-computed from the frozen 45,651-passage corpus. The 200 longest-prompt P1 IDs are frozen in `data/splits/replacement_h200_subsets.json` as `p13_longest_prompt_ids` (digest `e8fafac2…`), selected by k=32 prompt-token count with a fixed nonce, the frozen BM25 index and the Qwen3-8B chat template; the two probe configs are frozen and re-added to the H200 queue, as is the dense arm with a locally staged BGE-base encoder (`--encoder-dir`, CLS pooling, no download). A-014 records the amendment with `outcome_data_seen=no`. No P13 row, hypothesis, gate threshold, margin, sample size or energy claim changed.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-066)
+
+### D-067 - P12b unblocked: frozen frame and two order seeds
+- **Date:** 2026-12-03 · **Status:** recorded, pre-data.
+- **Decision:** P12b now uses the frozen `p12b_train_ids` frame (500 IDs, digest `461f08…`) and two pre-fixed order seeds, `20261201` and `20261202`, each in its own config with 1,000 rows (`h200_p12b_seeds_qwen8b_v1`, `h200_p12b_seeds2_qwen8b_v1`), preserving the preregistered 2,000 rows. A-015 records the amendment with `outcome_data_seen=no`. The first P12b launch failed before any row because the H200 copy of `retrieval/index.py` was stale and the config still declared `TBD` frame/seed; both were corrected and the phase restarted from zero rows with no registry row and no raw CSV from the failed attempt. No gate, margin, frame or hardware condition changed.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-067)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.

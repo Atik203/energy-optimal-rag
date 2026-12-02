@@ -1,6 +1,6 @@
-# P12b - SQuAD train order-seed robustness, H200 accuracy only.
-# 500 train IDs x 2 order-seeds x k=4/32 = 2,000 rows. One config describes
-# both seeds; the 500-ID frame and the second order-seed value are NOT frozen.
+# P12b - SQuAD train order-seed robustness, H200 accuracy only, seed 1 of 2.
+# 500 frozen train IDs x k=4/32 = 1,000 rows. The paired seed-2 arm is
+# h200_p12b_seeds2_qwen8b.toml; together they give the preregistered 2,000 rows.
 schema_version = 1
 kind = "run"
 run_id = "h200_p12b_seeds_qwen8b_v1"
@@ -9,7 +9,7 @@ study = "replacement-freeze-v1"
 dataset = "squad"
 dataset_version = "v1.1"
 split = "train"
-id_split = "TBD"
+id_split = "p12b_train_ids"
 n_questions = 500
 k_grid = [4, 32]
 seed = 20261201
@@ -42,16 +42,17 @@ claim = false
 sampler = "none"
 
 [frame]
-id_split = "TBD"
-digest = "TBD"
+id_split = "p12b_train_ids"
+digest = "461f08c7273c90640cf37d50611a5cd5ed448afd0b93472dfe175c2b059a4148"
 count = 500
-source = "TBD: no 500-ID train subset is frozen in data/splits"
+source = "data/splits/replacement_h200_subsets.json (p12b_train_ids)"
 
 [design]
-status = "TBD"
+status = "frozen"
 n_order_seeds = 2
-order_seeds = "TBD"
-open_fields = ["id_split_500_train_subset", "order_seed_2", "h200_batch_from_pilot"]
+order_seeds = [20261201, 20261202]
+paired_with = "h200_p12b_seeds2_qwen8b_v1"
+open_fields = []
 
 [provenance]
 prereg = "prereg-p12-v1"
@@ -64,6 +65,6 @@ decision = "D-054/A-012"
 raw_csv = "raw.csv"
 
 [notes]
-purpose = "G12 seed DiD: train point estimate sign must agree with dev."
-expected_rows = 2000
+purpose = "G12 seed DiD: train point estimate sign must agree with dev; seed 1 of 2."
+expected_rows = 1000
 rows_per_seed = 1000
