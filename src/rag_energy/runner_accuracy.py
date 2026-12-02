@@ -498,7 +498,8 @@ def run_accuracy_sweep(
             raise ValueError(f"{spec.run_id}: terminal run is immutable; use a new run id")
     # Build before any directory or registry write: a missing local encoder or a
     # mismatched index pin must leave no run artifacts behind.
-    verify_index_pins(split.corpus, config)
+    if str(config.get("phase", "")) == "P13":
+        verify_index_pins(split.corpus, config)
     index = build_index_for_config(split.corpus, config, encoder=encoder)
     run_dir.mkdir(parents=True, exist_ok=True)
 
