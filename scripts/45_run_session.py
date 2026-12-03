@@ -41,6 +41,7 @@ from rag_energy.energy.nvml_sampler import NvmlSampler
 from rag_energy.registry import update_registry_status
 from rag_energy.resume import read_checkpoint
 from rag_energy.runner import (
+    _default_reader,
     _measure_idle,
     run_block_calibration,
     run_depth_sweep,
@@ -259,7 +260,11 @@ def main(argv: list[str] | None = None) -> int:
         limit = args.limit or 2
     else:
         sampler_factory = NvmlSampler
-        reader = None
+        # One session owns one reader: the sweep, blocks and repeats must reuse
+        # the same engine, whose lazy load happens on the sweep's first generate.
+        # A fresh reader in each stage makes the first repeat call look like a
+        # model reload (D-081/A-027).
+        reader = _default_reader(config)
         limit = args.limit
 
     if args.offset is None:

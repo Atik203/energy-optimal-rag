@@ -564,3 +564,26 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **approved_by:** owner instruction 2026-12-04 ("Continue ... permission to do as you consider best")
   for the fix; a rerun still needs a new study tag, new prereg and an explicit owner decision.
 - **decision_log:** `docs/DECISIONS.md` D-081.
+
+---
+
+### A-027 - One reader per session, shared across sweep, blocks and repeats
+
+- **amendment_id:** A-027
+- **date_utc:** 2026-12-04 (after the A-026 smoke reached the repeat stage; before any rerun row)
+- **prereg_version:** `replacement-master-v1`
+- **section:** `scripts/45_run_session.py` stage orchestration.
+- **replacement:** the non-dry session builds one reader with `_default_reader(config)` before the
+  pre-idle window and passes that same instance to `run_depth_sweep`, `run_block_calibration` and
+  `run_repeat_cv`. No stage creates its own reader. The lazy load still happens on the sweep's first
+  generate, after the idle baseline.
+- **reason:** with A-026 alone, the 28-row smoke had all rows `valid=1`, but the repeat stage built a
+  fresh reader whose first generate reported `load_s > 1.0` and raised
+  `model reloaded inside the repeat block`. The expected first load of a fresh stage reader was
+  misread as a mid-block reload. Sharing one session reader removes the false positive while keeping
+  the genuine reload check intact.
+- **outcome_data_seen:** no new outcome; the smoke is a temporary-registry preflight with no claim.
+- **impact:** one orchestration line and a source-invariant guard. No gate, threshold, margin or
+  scoring change.
+- **approved_by:** owner instruction 2026-12-04 ("Do that will best").
+- **decision_log:** `docs/DECISIONS.md` D-082.

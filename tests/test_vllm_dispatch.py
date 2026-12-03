@@ -56,6 +56,21 @@ def test_generate_reports_load_s_only_on_the_loading_call(monkeypatch) -> None:
     assert second.load_s is None
 
 
+def test_session_uses_one_reader_across_sweep_blocks_and_repeats() -> None:
+    """D-081/A-027: a fresh reader per stage makes the first repeat look like a reload.
+
+    The behavioural check is the P11m smoke on the GPU; this guard pins the
+    source invariant so a later refactor cannot reintroduce three readers.
+    """
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "45_run_session.py"
+    text = path.read_text(encoding="utf-8")
+    assert "reader = _default_reader(config)" in text
+    assert "reader = reader or _default_reader(config)" not in text
+    assert text.count("reader=reader,") >= 3
+
+
 def test_load_default_reader_loads_vllm(monkeypatch) -> None:
     """The sweep script must load its reader before the first row."""
     loaded: list[bool] = []

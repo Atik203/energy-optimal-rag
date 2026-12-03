@@ -1,0 +1,78 @@
+# Scenario A P11: remaining 5,570 dev-tail IDs x k=4/32 = 11,140 new rows.
+# Disjoint from P1's 1,000 nested IDs. P1 rows are not rerun.
+schema_version = 1
+kind = "run"
+run_id = "p11_scenario_a_qwen8b_v2"
+phase = "P11"
+study = "replacement-rerun-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "dev"
+id_split = "dev_remainder"
+n_questions = 5570
+k_grid = [4, 32]
+seed = 20261201
+hardware_condition = "vast-rtx3060-12gb"
+population = "squad_dev_remainder"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 1
+max_num_seqs = 1
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+chunking = "word"
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = true
+sampler = "nvml"
+sample_interval_ms = 100
+idle_baseline_s = 60
+block_size = 20
+warmup_queries = 20
+nonce_hex_chars = 10
+cpu_retrieval_proxy_watts = 20.0
+
+[scoring]
+primary = "normalized_em"
+secondary = ["lenient_span", "token_f1_ge_0.5"]
+
+[frame]
+id_split = "dev_remainder"
+digest = "22060056eb2d7f95ddf0579de977467e8f3577c687d88e7771ed8292412a7b0b"
+count = 5570
+source = "data/splits/replacement_dev.json"
+
+[design]
+status = "frozen"
+
+[provenance]
+prereg = "prereg-rerun-v1"
+freeze_tag = "replacement-rerun-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-082/A-026/A-027; D-077/A-019; A-021"
+
+[output]
+dir = "runs"
+raw_csv = "raw.csv"
+blocks_json = "blocks.json"
+
+[notes]
+purpose = "Scenario A second sweep on the frozen dev tail at the claimed depths only."
+expected_rows = 11140
+# Rerun under replacement-rerun-v1 (D-082); v1 rows immutable and invalid (D-081).
