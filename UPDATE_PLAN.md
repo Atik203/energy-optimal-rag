@@ -1,7 +1,16 @@
 # UPDATE_PLAN — zero-based Phase 1–16 replan
 
-**Status:** owner-confirmed replacement plan, 2026-12-01. Hard Vast.ai cap **$8**. Not a
-preregistration, not a result, and not a claim.
+**Status:** owner-confirmed replacement plan, 2026-12-01; implementation note 2026-12-03. Hard
+Vast.ai cap **$8**. Not a preregistration, not a result, and not a claim.
+
+**Implementation note (2026-12-03):** all 13 queued H200 accuracy runs completed and were
+downloaded locally (101,820 rows across 13 run IDs). The downloaded files are byte-identical to the
+host and pass row-count, registry, raw-hash and provenance checks
+(`writing-support/H200_VERIFICATION.md`). The runs are **not analyzable**: Qwen3-8B-AWQ and
+Qwen3-14B-AWQ emitted an unclosed `<think>` block within the 24-token cap, giving `correct_em=0`
+under the frozen scoring rule; P16 also contains 998 `reader_error` rows. No gate is evaluated and
+no accuracy or energy result is claimed. A fix requires a new prereg/amendment, new run IDs and an
+owner decision (`AGENTS.md` §4 and §13); post-hoc tag stripping or re-scoring is not permitted.
 **Purpose:** define a complete Phase 1–16 experiment from a zero-data starting point, keep paid
 Vast.ai cost at or below **$8**, and use the free-but-shared H200 18 GB slice for accuracy-only work.
 

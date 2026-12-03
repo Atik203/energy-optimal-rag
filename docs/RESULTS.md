@@ -1,8 +1,13 @@
 # Results — replacement study
 
-**Status:** no replacement data, no results. Every value is `TBD`. This file is the live results
-index for the zero-based Phase 1–16 study in [`UPDATE_PLAN.md`](../UPDATE_PLAN.md). Nothing here
-supports a claim until a new registered run produces it.
+**Status (2026-12-03): H200 accuracy data collected but invalid for the Qwen3-8B reader; no results.**
+Every value below remains `TBD`. This file is the live results index for the zero-based Phase 1–16
+study in [`UPDATE_PLAN.md`](../UPDATE_PLAN.md). The 13 H200 run directories were downloaded locally;
+all 40 downloaded files were byte-identical to the host and passed row-count, registry, raw-hash and
+provenance checks. Verification found 58,540 predictions with an unclosed `<think>` block (all
+Qwen3-8B and Qwen3-14B rows, `correct_em=0`) and 998 `reader_error` rows in P16. Full finding:
+[`writing-support/H200_VERIFICATION.md`](../writing-support/H200_VERIFICATION.md). No number from
+these rows supports a claim.
 
 Historical Study 1 results are quarantined in
 [`legacy/analysis/`](../legacy/analysis/) and [`legacy/docs/archive/results/`](../legacy/docs/archive/results/).
@@ -33,6 +38,9 @@ evidence map.
 - No “5 pp established”, no “5 pp falsified”, no universal `k*`, no 2 pp optimum.
 - No absolute joules, `E(0)`, `N*`, `S(k)` or intercept as results without passing calibration.
 - No energy claim from H200 or the 16k context probe.
+- No accuracy claim from the completed Qwen3-8B-AWQ or Qwen3-14B-AWQ H200 rows: the reader emitted
+  an unclosed `<think>` block within `max_tokens=24`, so `correct_em=0` for those rows under the
+  frozen scoring rule. This is a measurement defect, not a result.
 - No pooled cloud/laptop/3080 Ti joules, and no pooled dev+train confirmatory claim.
 - No policy gain, no coverage-theory prediction, no dense-retriever energy claim.
 

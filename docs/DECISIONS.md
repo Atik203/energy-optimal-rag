@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-071)
+## Current programme — replacement study (D-045 to D-072)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -130,6 +130,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 · **Status:** recorded, pre-data.
 - **Decision:** four P13 dense launches died before any row and without a Python traceback. Root cause: `DenseIndex.from_corpus` called the BGE encoder with all 45,651 passages in one batch; the CPU attention allocation was OOM-killed. `retrieval/encoder.py` now encodes in deterministic 32-text chunks (`ENCODE_BATCH_SIZE`, `chunked()`). `retrieval/dense.py` was also synced to the H200 (it had never been copied). A first attempt also moved the CPU index build ahead of vLLM; that was reverted because importing torch/transformers before vLLM initialises CUDA in the parent and the vLLM engine core then fails with `cudaErrorInitializationError`. The original load order is restored. Regression tests cover chunking order and size; 651 tests pass, ruff is clean. No frame, gate, margin, hypothesis, pin or hardware condition changed. No failed launch produced a row or registry row; none was resumed.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-071)
+
+### D-072 - Downloaded H200 results fail correctness verification; no paper result
+- **Date:** 2026-12-03 · **Status:** recorded, post-data; negative finding.
+- **Decision:** all 13 H200 run directories and the authoritative registry were downloaded locally. All 40 downloaded files are byte-identical to the host, and row counts, registry rows, raw/checkpoint hashes, config hashes at the producing commit, prereg hashes and duplicate keys verify. The results are nevertheless **not analyzable**: 58,540 Qwen3-8B-AWQ/Qwen3-14B-AWQ predictions contain an unclosed `<think>` block with no `</think>` and score `correct_em=0` under the frozen scoring rule; `max_tokens=24` truncated before an answer. P16 additionally has 998 `reader_error` rows (empty prediction); three other runs have one each. No post-hoc tag stripping or re-scoring is permitted after outcomes were seen. A fix requires a new amendment/prereg, new run IDs and an owner decision. The premature roadmap ticks for P2b/P12/P13/P16 are withdrawn and no analysis or paper result is claimed from these rows. Evidence: `writing-support/H200_VERIFICATION.md`.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-072)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
