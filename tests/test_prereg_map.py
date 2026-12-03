@@ -77,6 +77,18 @@ def test_edited_prereg_fails_its_witness(tmp_path: Path) -> None:
         verify_sidecar(tmp_path, "P11")
 
 
+def test_sidecar_accepts_the_doubled_md_suffix(tmp_path: Path) -> None:
+    path = tmp_path / "prereg" / "prereg-p12-v1.md"
+    path.parent.mkdir(parents=True)
+    path.write_text("frozen text\n", encoding="utf-8")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    (tmp_path / "prereg" / "prereg-p12-v1.md.sha256").write_text(
+        f"{digest}  prereg-p12-v1.md\n", encoding="utf-8"
+    )
+
+    assert verify_sidecar(tmp_path, "P12") == digest
+
+
 def test_sidecar_is_only_defined_for_later_phases(tmp_path: Path) -> None:
     assert sidecar_path(tmp_path, "P1") is None
     assert sidecar_path(tmp_path, "P11") == tmp_path / "prereg" / "prereg-p11-v1.sha256"

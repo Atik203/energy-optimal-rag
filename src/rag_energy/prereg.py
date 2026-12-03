@@ -92,11 +92,20 @@ def prereg_sha256(root: Path, phase: str) -> str:
 
 
 def sidecar_path(root: Path, phase: str) -> Path | None:
-    """The ``.sha256`` witness committed next to a phase prereg, if any."""
+    """The ``.sha256`` witness committed next to a phase prereg, if any.
+
+    The repository has both ``prereg-x.sha256`` and ``prereg-x.md.sha256``
+    naming styles; prefer an existing witness, then fall back to the older
+    name so the historical files keep verifying.
+    """
     files = prereg_files(phase)
     if not files or is_legacy(phase):
         return None
-    return Path(root) / Path(files[0]).with_suffix(".sha256")
+    base = Path(root) / files[0]
+    doubled = Path(f"{base}.sha256")
+    if doubled.is_file():
+        return doubled
+    return base.with_suffix(".sha256")
 
 
 def verify_sidecar(root: Path, phase: str) -> str:
