@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme — replacement study (D-045 to D-083)
+## Current programme — replacement study (D-045 to D-084)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -27,12 +27,13 @@ full original text for every ID is in
 | 16 | D-081 | Settled smoke passed the idle gate but failed block calibration (`k=1: no valid raw row`). Root cause found: the lazy-load fix left `load_s` set on every generate, so **all 1,400 P0 + 7,000 P1 + 11,140 P11 rows are `valid=0`, `invalid_reason=model_reload`** and unusable. Fixed in `VLLMReader.generate` (A-026) to report `load_s` only on the loading call; regression test added, 667 tests pass, ruff clean. No existing row is edited or re-scored. Any rerun requires a **new study tag, new prereg and an explicit owner decision**; none has been launched. |
 | 17 | D-082 | A-026 smoke: 28/28 sweep rows `valid=1`, but the repeat stage raised `model reloaded inside the repeat block` because each stage built a fresh reader. Fixed in A-027 by creating one reader per session and sharing it across sweep/blocks/repeats (668 tests, ruff clean). Owner authorised the rerun under a **new study tag `replacement-rerun-v1`** with new `_v2` run IDs and a frozen prereg, before any rerun row. All gates, margins, frames and digests unchanged; old rows remain immutable and invalid. Chain runs P0, P1, P11, P11m, 1,000 expansion, P8 on instance `63891410`, then stop (not destroy) after verification. |
 | 18 | D-083 | Pre-data correction: P11m `raw.csv` is **1,400** sweep rows (200 × 7), not the nominal 3,200 that also counted block/repeat artefacts. The queue gate was corrected before launch so a completed P11m would not abort. No P11m row existed; no gate or design change. The frozen rerun prereg is re-hashed before data and recorded in A-028. |
+| 19 | D-084 | Queue hardening before launch (A-029): every smoke and full stage must have **all** raw rows `valid=1` as well as the expected count and `completed` status; the chain refuses to start over an existing run dir or registry row and never deletes a real run directory; the script is versioned at `scripts/rerun_chain.sh`. No statistical gate changed. |
 
 ## Historical Study 1 - immutable, excluded
 
 | Group | IDs | Decision |
 |---|---|---|
-| 19 | D-001-D-044 | Closed laptop study: repository name, E: storage, 5 pp non-inferiority, 2 pp claim dead, prereg freezes, P0–P11B outcomes, bounds, mechanism, release and router-null work. Superseded by D-045 and quarantined under `legacy/`. Do not reuse its rows, thresholds or results. |
+| 20 | D-001-D-044 | Closed laptop study: repository name, E: storage, 5 pp non-inferiority, 2 pp claim dead, prereg freezes, P0–P11B outcomes, bounds, mechanism, release and router-null work. Superseded by D-045 and quarantined under `legacy/`. Do not reuse its rows, thresholds or results. |
 
 Current standing limits: 5 pp margin, 20 % savings floor, 120 s cooldown, $8 hard cap, no spot, no
 merge into `dev`/`main`. No confirmatory result is claimed from the invalid H200 rows.

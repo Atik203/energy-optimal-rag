@@ -606,3 +606,24 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   threshold, margin, frame or scoring change. The prereg sidecar is re-frozen before data.
 - **approved_by:** owner instruction 2026-12-04 ("Do that will best").
 - **decision_log:** `docs/DECISIONS.md` D-083.
+
+---
+
+### A-029 - Queue validity gate and no-delete guard
+
+- **amendment_id:** A-029
+- **date_utc:** 2026-12-04 (before any `_v2` row)
+- **prereg_version:** `replacement-rerun-v1`
+- **section:** execution harness `scripts/rerun_chain.sh`.
+- **replacement:** every stage's smoke and full gate now requires **all raw rows to be `valid=1`**, in
+  addition to the expected row count and `status = completed`. The chain refuses to start a stage if
+  its run directory or registry row already exists, and never runs `rm -rf` on a real run directory.
+  The chain script is versioned at `scripts/rerun_chain.sh`.
+- **reason:** D-081 showed that row count plus `completed` status can pass while every row is
+  invalid. The P11m full gate also had a nominal 3,200 versus the actual 1,400 sweep rows (A-028).
+  Deleting an existing run directory would destroy immutable evidence.
+- **outcome_data_seen:** no.
+- **impact:** execution guard only; no statistical gate, threshold, margin, frame or scoring change.
+  A real gate failure still stops the chain with no retry.
+- **approved_by:** owner instruction 2026-12-04 ("Do that will best").
+- **decision_log:** `docs/DECISIONS.md` D-084.
