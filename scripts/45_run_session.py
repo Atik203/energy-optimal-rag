@@ -42,6 +42,7 @@ from rag_energy.registry import update_registry_status
 from rag_energy.resume import read_checkpoint
 from rag_energy.runner import (
     _measure_idle,
+    load_default_reader,
     run_block_calibration,
     run_depth_sweep,
     run_repeat_cv,
@@ -259,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
         limit = args.limit or 2
     else:
         sampler_factory = NvmlSampler
-        reader = None
+        reader = load_default_reader(config)
         limit = args.limit
 
     if args.offset is None:

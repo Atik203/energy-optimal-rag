@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from rag_energy.runner import run_depth_sweep  # noqa: E402
+from rag_energy.runner import load_default_reader, load_run_spec, run_depth_sweep  # noqa: E402
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,12 +31,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    spec = load_run_spec(Path(args.config), root=Path(args.root))
+    reader = load_default_reader(spec.config)
     path = run_depth_sweep(
         Path(args.config),
         root=Path(args.root),
         processed_dir=Path(args.processed) if args.processed else None,
         out_root=Path(args.out) if args.out else None,
         registry_path=Path(args.registry) if args.registry else None,
+        reader=reader,
         limit_questions=args.limit,
         resume=args.resume,
     )

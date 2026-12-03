@@ -187,6 +187,7 @@ def _default_reader(config: dict[str, Any]) -> Reader:
                 temperature=float(reader.get("temperature", 0.0)),
                 top_k=int(reader.get("top_k", 1)),
                 max_num_seqs=int(reader.get("max_num_seqs", reader.get("batch_size", 1))),
+                gpu_memory_utilization=float(reader.get("gpu_memory_utilization", 0.90)),
                 seed=int(reader.get("seed", 20261201)),
                 limit_mm_per_prompt=(
                     {"image": 0, "audio": 0} if reader.get("text_only", False) else None
@@ -211,6 +212,19 @@ def _default_reader(config: dict[str, Any]) -> Reader:
             timeout_s=float(reader.get("timeout_s", 120.0)),
         )
     )
+
+
+def load_default_reader(config: dict[str, Any]) -> Reader:
+    """Build the configured reader and load its model once before any row.
+
+    Scripts that call :func:`run_depth_sweep` without an explicit reader must use
+    this helper; the runner itself does not load a reader it did not create.
+    """
+    reader = _default_reader(config)
+    load = getattr(reader, "load", None)
+    if load is not None:
+        load()
+    return reader
 
 
 def _model_digest(reader: Reader, config: dict[str, Any]) -> str:
