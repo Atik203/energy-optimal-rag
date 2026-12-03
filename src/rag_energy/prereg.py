@@ -33,6 +33,8 @@ PHASE_PREREGS: dict[str, tuple[str, ...]] = {
     "P13": ("prereg/prereg-p13-v1.md",),
     "P14": ("prereg/prereg-p14-v1.md",),
     "P16": ("prereg/prereg-p16-v1.md",),
+    # The whole `_v2` rerun is governed by one frozen replacement-rerun prereg.
+    "RERUN": ("prereg/prereg-rerun-v1.md",),
 }
 
 # Exact allowlist: a prefix glob would also match the aborted P11 runs.

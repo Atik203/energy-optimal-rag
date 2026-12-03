@@ -10,8 +10,10 @@ energy while accuracy rises and then plateaus. This repository measures the trad
 **joules per correct answer** and asks the decision question: can an interior depth replace `k=32`
 at an accuracy cost we are willing to accept?
 
-**Current status (2026-12-03): zero-based replacement study; H200 accuracy rows collected but
-found unusable for the Qwen3-8B reader; no confirmatory result.** The 13 run directories and their
+**Current status (2026-12-04): zero-based replacement study; H200 accuracy rows collected but
+found unusable for the Qwen3-8B reader; the 3060 P0/P1/P11 `_v1` rows are also invalid
+(`model_reload`, D-081); no confirmatory result. The `_v2` rerun under `replacement-rerun-v1`
+is authorised (D-082) and staged, not yet launched.** The 13 run directories and their
 registry rows are downloaded locally and verified against the H200 host
 ([`writing-support/H200_VERIFICATION.md`](writing-support/H200_VERIFICATION.md)). The primary
 Qwen3-8B-AWQ predictions contain an unclosed `<think>` block and score `correct_em=0`; P16 also has
@@ -19,8 +21,8 @@ Qwen3-8B-AWQ predictions contain an unclosed `<think>` block and score `correct_
 study is superseded for the new paper by D-045 and quarantined under [`legacy/`](legacy/README.md).
 The replacement runs Qwen3-8B AWQ on a paid RTX 3060 12 GB as the only confirmatory energy
 condition, with an H200 accuracy-only panel and a separate RTX 3080 Ti P14 condition. Selected
-execution is Scenario B: 10,570 SQuAD dev questions at `k=4/32` plus a 5,000-question nested
-seven-depth subset. Hard paid cap **$8.00**; planned $5.2–$6.8. See [`UPDATE_PLAN.md`](UPDATE_PLAN.md),
+execution is Scenario A under D-077/A-019: 1,000 nested seven-depth questions, then the 1,000-ID
+expansion (2,000 nested total), with P14 deferred. Hard paid cap **$8.00**. See [`UPDATE_PLAN.md`](UPDATE_PLAN.md),
 [`ROADMAP.md`](ROADMAP.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md) D-045–D-048.
 
 A corrected rerun is prepared but **not launched**: the reader now passes `enable_thinking=False`

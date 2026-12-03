@@ -539,7 +539,12 @@ def run_depth_sweep(
 
     reader = reader or _default_reader(config)
     digest = model_digest if model_digest is not None else _model_digest(reader, config)
-    prereg_hash = _prereg_sha256(root, str(config.get("phase", "")))
+    # The replacement rerun is governed by one frozen prereg, not the historical
+    # per-phase file that the phase label happens to match (D-081/D-082).
+    prereg_phase = (
+        "RERUN" if str(config.get("study", "")) == "replacement-rerun-v1" else ""
+    ) or str(config.get("phase", ""))
+    prereg_hash = _prereg_sha256(root, prereg_phase)
     git_commit = _git_commit(root)
     registry_row = _registry_row(spec, split, raw_path, root, git_commit, prereg_hash, digest)
     checkpoint: SessionCheckpoint

@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 18 amendments (A-001 to A-018); A-001–A-010 historical, A-011–A-018 replacement-study amendments · opened 2026-11-09
+**Status:** 27 amendments (A-001 to A-027); A-001–A-010 historical, A-011–A-027 replacement-study amendments · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 

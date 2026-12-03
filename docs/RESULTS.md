@@ -1,7 +1,8 @@
 # Results — replacement study
 
-**Status (2026-12-03): P0 metrology pilot complete (harness check, not a claim); Scenario A P1 running;
-H200 accuracy data collected but invalid for the Qwen3-8B reader; no results.**
+**Status (2026-12-04): P0/P1/P11 `_v1` rows are immutable but invalid (`model_reload`, D-081);
+H200 accuracy data collected but invalid for the Qwen3-8B reader; no results. The `_v2` rerun under
+`replacement-rerun-v1` is authorised (D-082) and staged, not yet launched.**
 Every value below remains `TBD`. This file is the live results index for the zero-based Phase 1–16
 study in [`UPDATE_PLAN.md`](../UPDATE_PLAN.md). The 13 H200 run directories were downloaded locally;
 all 40 downloaded files were byte-identical to the host and passed row-count, registry, raw-hash and
@@ -20,7 +21,7 @@ evidence map.
 
 | Phase | Question | Verdict |
 |---|---|---|
-| P0 | Does the chosen engine pass the 200-question pilot and metrology gates? | Pilot complete: 1,400 rows, 0 `<think>`, idle CV 0.0116. Gates not yet evaluated — TBD |
+| P0 | Does the chosen engine pass the 200-question pilot and metrology gates? | TBD — `_v1` 1,400 rows are all `valid=0`, `model_reload` (D-081); `_v2` rerun not yet run |
 | P1 | Does the 5,000-question nested grid retain R and Q for the mechanism? | TBD |
 | P11 / G11-R | Is Qwen3-8B at `k=4` non-inferior at 5 pp with ≥20 % block saving? | TBD |
 | P11m | Do idle, calibration, repeat and stability gates pass? | TBD |

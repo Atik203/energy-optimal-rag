@@ -34,6 +34,7 @@ def test_phase_11_hashes_its_own_prereg() -> None:
 
 
 def test_unknown_phase_falls_back_to_the_legacy_pair() -> None:
+    assert prereg_files("RERUN") == ("prereg/prereg-rerun-v1.md",)
     assert prereg_files("P99") == LEGACY_FILES
 
 
