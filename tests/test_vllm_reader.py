@@ -22,10 +22,14 @@ class _FakeTokenizer:
         tokenize: bool,
         add_generation_prompt: bool,
         chat_template_kwargs: dict[str, Any] | None = None,
+        enable_thinking: bool | None = None,
     ) -> str:
         assert tokenize is False and add_generation_prompt is True
         assert messages[0]["role"] == "system"
-        type(self).last_kwargs = chat_template_kwargs or {}
+        type(self).last_kwargs = {
+            "enable_thinking": enable_thinking,
+            "chat_template_kwargs": chat_template_kwargs,
+        }
         return f"SYS\n{messages[1]['content']}\nAnswer:"
 
 
@@ -143,4 +147,4 @@ def test_thinking_is_disabled_in_chat_template(monkeypatch: pytest.MonkeyPatch) 
 
     reader.generate("q", ["p"], "nonce")
 
-    assert _FakeTokenizer.last_kwargs == {"enable_thinking": False}
+    assert _FakeTokenizer.last_kwargs == {"enable_thinking": False, "chat_template_kwargs": None}

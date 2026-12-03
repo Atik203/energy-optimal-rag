@@ -80,9 +80,7 @@ def main() -> None:
         raw_hash = sha256(d / "raw.csv")
         cfg = ROOT / manifest["config_path"]
         pre = ROOT / manifest["prereg_source"]
-        current_hash = (
-            resolve_run_config(cfg, root=ROOT).config_sha256 if cfg.is_file() else None
-        )
+        current_hash = resolve_run_config(cfg, root=ROOT).config_sha256 if cfg.is_file() else None
         cfg_ok = current_hash == manifest["config_sha256"]
         at_commit = None
         if not cfg_ok:
@@ -96,10 +94,7 @@ def main() -> None:
         think = sum("<think>" in r["prediction"] for r in rows)
         closed = sum("</think>" in r["prediction"] for r in rows)
         em = sum(int(r["correct_em"]) for r in rows)
-        reg_ok = (
-            reg.get("status") == "completed"
-            and reg.get("raw_csv") == f"runs/{d.name}/raw.csv"
-        )
+        reg_ok = reg.get("status") == "completed" and reg.get("raw_csv") == f"runs/{d.name}/raw.csv"
         hash_ok = raw_hash == checkpoint["raw_sha256"]
         bad_header = [c for c in header if c.startswith(FORBIDDEN)]
         lines.append(
@@ -129,9 +124,7 @@ def main() -> None:
                 )
             )
         if invalid:
-            findings.append(
-                ("HIGH", d.name, f"{len(invalid)} invalid rows: {dict(reasons)}")
-            )
+            findings.append(("HIGH", d.name, f"{len(invalid)} invalid rows: {dict(reasons)}"))
         if think and not closed:
             findings.append(
                 (
@@ -170,7 +163,9 @@ def main() -> None:
     ]
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote={OUT}")
-    print(f"rows={totals['rows']} invalid={totals['invalid']} think={totals['think']} em={totals['em']}")
+    print(
+        f"rows={totals['rows']} invalid={totals['invalid']} think={totals['think']} em={totals['em']}"
+    )
 
 
 if __name__ == "__main__":

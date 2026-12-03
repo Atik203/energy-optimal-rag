@@ -11,6 +11,9 @@ Qwen3-14B-AWQ emitted an unclosed `<think>` block within the 24-token cap, givin
 under the frozen scoring rule; P16 also contains 998 `reader_error` rows. No gate is evaluated and
 no accuracy or energy result is claimed. A fix requires a new prereg/amendment, new run IDs and an
 owner decision (`AGENTS.md` §4 and §13); post-hoc tag stripping or re-scoring is not permitted.
+That fix is now **prepared but not launched** (A-016/D-073): direct `enable_thinking=False`, 11 new
+`h200r_..._v1` configs and the frozen `h200-rerun-v1` preregistration cover 59,540 new rows, with
+42,280 Llama/Gemma P2b rows retained. No GPU job has been started under the new tag.
 **Purpose:** define a complete Phase 1–16 experiment from a zero-data starting point, keep paid
 Vast.ai cost at or below **$8**, and use the free-but-shared H200 18 GB slice for accuracy-only work.
 

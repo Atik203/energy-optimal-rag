@@ -1,0 +1,71 @@
+# corrected H200 rerun (A-016/D-073): direct enable_thinking=False.
+# P12b - SQuAD train order-seed robustness, H200 accuracy only, seed 2 of 2.
+# 500 frozen train IDs x k=4/32 = 1,000 rows. Paired with
+# h200_p12b_seeds_qwen8b.toml; together they give the preregistered 2,000 rows.
+schema_version = 1
+kind = "run"
+run_id = "h200r_p12b_seeds2_qwen8b_v1"
+phase = "P12b"
+study = "h200-rerun-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "train"
+id_split = "p12b_train_ids"
+n_questions = 500
+k_grid = [4, 32]
+seed = 20261202
+hardware_condition = "h200-1g.18gb"
+population = "train"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 16
+max_num_seqs = 16
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261202
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "p12b_train_ids"
+digest = "461f08c7273c90640cf37d50611a5cd5ed448afd0b93472dfe175c2b059a4148"
+count = 500
+source = "data/splits/replacement_h200_subsets.json"
+
+[design]
+status = "frozen"
+n_order_seeds = 2
+order_seeds = [20261201, 20261202]
+paired_with = "h200r_p12b_seeds_qwen8b_v1"
+open_fields = []
+
+[provenance]
+prereg = "prereg-h200-rerun-v1"  # original: prereg-p12-v1
+freeze_tag = "h200-rerun-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012; rerun D-073/A-016"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "G12 seed DiD: train point estimate sign must agree with dev; seed 2 of 2."
+expected_rows = 1000
+rows_per_seed = 1000

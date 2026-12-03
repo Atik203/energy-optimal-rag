@@ -109,7 +109,11 @@ class VLLMReader:
             ],
             tokenize=False,
             add_generation_prompt=True,
-            chat_template_kwargs={"enable_thinking": False},
+            # The pinned tokenizer ignores ``chat_template_kwargs`` in this
+            # transformers version; the direct keyword is the one its Jinja
+            # template reads. Without it the model emits an unclosed ``<think>``
+            # block and no answer within the 24-token budget.
+            enable_thinking=False,
         )
         started = time.perf_counter()
         try:

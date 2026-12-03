@@ -1,0 +1,72 @@
+# corrected H200 rerun (A-016/D-073): direct enable_thinking=False.
+# P13 - long-context probe at 16,384 context, H200 accuracy only.
+# 200 longest-prompt nested IDs x k=64 = 200 rows. Diagnostic context-budget
+# check, not a new k* and not a 16k-saturation claim. The 200-ID frame is frozen before any P13 outcome.
+schema_version = 1
+kind = "run"
+run_id = "h200r_p13_probe_16k_qwen8b_v1"
+phase = "P13"
+study = "h200-rerun-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "dev"
+id_split = "p13_longest_prompt_ids"
+n_questions = 200
+k_grid = [64]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "dev"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 16384
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 1
+max_num_seqs = 1
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+implementation = "rank_bm25.BM25Okapi"
+top_k = 64
+passage_words = 70
+tokenizer = "lowercase_alnum"
+index_sha256 = "f3456a393b65ab500bd9c89c79b14ed11c2c880b0df1536018be918c12cc7dea"
+n_passages = 45651
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "p13_longest_prompt_ids"
+digest = "e8fafac25507b73f8cafd89c3625ccf042ec0cf4cccdaac7b1e2a76069a12e76"
+count = 200
+source = "data/splits/replacement_h200_subsets.json"
+
+[design]
+status = "frozen"
+paired_with = "h200r_p13_probe_4k_qwen8b_v1"
+open_fields = []
+
+[provenance]
+prereg = "prereg-h200-rerun-v1"  # original: prereg-p13-v1
+freeze_tag = "h200-rerun-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012; rerun D-073/A-016"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "Context-budget manipulation check; record actual prompt tokens."
+expected_rows = 200
+memory_note = "16k context on the 18 GB slice may OOM; batch is pinned at 1"

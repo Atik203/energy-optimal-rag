@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 15 amendments (A-001 to A-015); A-001–A-010 historical, A-011–A-015 replacement-study amendments · opened 2026-11-09
+**Status:** 16 amendments (A-001 to A-016); A-001–A-010 historical, A-011–A-016 replacement-study amendments · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -383,3 +383,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** P12b only. P12, G11b, all gates, frames, margins and hardware conditions unchanged.
 - **approved_by:** owner instruction 2026-12-03 to monitor the H200 chain and start the next phase.
 - **decision_log:** `docs/DECISIONS.md` D-067.
+
+---
+
+### A-016 - Correct direct disable-thinking keyword for the H200 Qwen rerun
+
+- **amendment_id:** A-016
+- **date_utc:** 2026-12-03
+- **prereg_version:** `replacement-master-v1` / phase preregs P2, P12, P13, P16
+- **section:** P2 §2: "Engine vLLM 0.34.0 (D-054/A-012), thinking disabled, 4,096 context, greedy, fresh nonce"; P12 §1, P13 §1 and P16 §1: "thinking disabled" with the same chat template and nonce policy.
+- **replacement:** `VLLMReader.generate` passes `enable_thinking=False` directly to `tokenizer.apply_chat_template`. The previous call used `chat_template_kwargs={"enable_thinking": False}`, which the pinned Qwen3 tokenizer silently ignores; read-only tokenizer checks on 2026-12-03 showed identical prompts with and without that keyword and the empty `<think>\n\n</think>\n\n` block only with the direct keyword. All other reader settings, frames, k grids, seeds, scoring rules, gates, margins, hardware conditions and row totals are unchanged. The 11 affected Qwen runs move to new `h200r_..._v1` IDs under the new `h200-rerun-v1` preregistration; the invalid `h200_...` rows are never reused or re-scored.
+- **reason:** the completed H200 rows contain 58,540 unclosed `<think>` predictions and `correct_em=0` for the Qwen3-8B and Qwen3-14B arms; the protocol said thinking was disabled but the implementation did not disable it (D-072).
+- **outcome_data_seen:** yes. The full H200 outcome CSVs were downloaded and inspected before this amendment. No gate threshold, margin, sample size, frame or hypothesis is changed; this is a reader-implementation correction plus new run IDs, not a re-threshold after an outcome.
+- **impact:** all Qwen3-8B-AWQ H200 phases (P2a, P12, P12b, P12d, P13, P16) and Qwen3-14B P2b. Llama8B/Gemma12B rows are retained. G11-R, G11b, G12, G13, G15, G16 and all cloud conditions are unchanged.
+- **approved_by:** owner instruction 2026-12-03 to prepare a corrected rerun; launch still requires a separate owner decision.
+- **decision_log:** `docs/DECISIONS.md` D-073.

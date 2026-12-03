@@ -92,7 +92,7 @@ Do not run a downstream analysis before its source rows exist.
 | A · freeze rules | ⏸️ blocked | cheaper offer + owner host signature; P14 label; two post-fix audits done (D-A/D-F signed; five preregs frozen with P14 label pending; resume implemented; all frames and BGE pinned; vLLM fixed by D-054) |
 | B · pilot | 📋 | P0 rows + engine choice |
 | C · primary energy | 📋 | P1/P11/P11m rows, gates passed, registry rows |
-| D · accuracy + secondary | ⏸️ blocked | 101,820 H200 rows downloaded but Qwen3-8B/14B predictions unusable (new prereg + run IDs + owner decision needed); P14 rows also pending owner's G14 label/D-A |
+| D · accuracy + secondary | ⏸️ blocked | 101,820 H200 rows downloaded but Qwen3-8B/14B predictions unusable; corrected rerun prepared under A-016/D-073 but not launched — owner decision needed. P14 rows also pending owner's G14 label/D-A |
 | E · analysis + release | 📋 | frozen outputs, claim map, paper |
 
 No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.

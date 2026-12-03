@@ -1,0 +1,73 @@
+# corrected H200 rerun (A-016/D-073): direct enable_thinking=False.
+# P13 - BM25 arm of the paired dense-vs-BM25 2x2, H200 accuracy only.
+# 1,000 nested P1 IDs x 2 depths (k=4/32) = 2,000 rows. The 1,000-ID subset of
+# dev_nested and the BM25 index SHA-256 are frozen under A-014/D-066.
+schema_version = 1
+kind = "run"
+run_id = "h200r_p13_bm25_qwen8b_v1"
+phase = "P13"
+study = "h200-rerun-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "dev"
+id_split = "p13_nested_ids"
+n_questions = 1000
+k_grid = [4, 32]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "dev"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 16
+max_num_seqs = 16
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+implementation = "rank_bm25.BM25Okapi"
+top_k = 32
+passage_words = 70
+tokenizer = "lowercase_alnum"
+index_sha256 = "f34de1d02581c2b315f11ca8015e90ac9f5ef4cfa54e0730adc2abdc43b69cb8"
+n_passages = 45651
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "p13_nested_ids"
+digest = "a133d10901da645b2325e0840c17864e930e18b9beb07bad1c489e2ba8b04104"
+count = 1000
+source = "data/splits/replacement_h200_subsets.json"
+
+[design]
+status = "frozen"
+paired_with = "h200r_p13_dense_qwen8b_v1"
+open_fields = []
+
+[provenance]
+prereg = "prereg-h200-rerun-v1"  # original: prereg-p13-v1
+freeze_tag = "h200-rerun-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012; rerun D-073/A-016"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "H7/G13 paired depth contrast; no energy claim, no universal retriever claim."
+expected_rows = 2000
+passage_pool = "same 70-word chunks and passage IDs as the P1/P11 BM25 index"
+stop_rule = "a BM25/dense index hash or passage-count mismatch stops P13"

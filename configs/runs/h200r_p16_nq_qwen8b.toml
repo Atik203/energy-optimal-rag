@@ -1,0 +1,76 @@
+# corrected H200 rerun (A-016/D-073): direct enable_thinking=False.
+# P16 - NQ-open second corpus, fixed 1M-passage index, H200 accuracy only.
+# 1,000 questions x 7 depths = 7,000 rows. No energy claim, no magnitude pooling.
+schema_version = 1
+kind = "run"
+run_id = "h200r_p16_nq_qwen8b_v1"
+phase = "P16"
+study = "h200-rerun-v1"
+dataset = "nq_open"
+dataset_version = "validation"
+split = "validation"
+id_split = "nq_open"
+n_questions = 1000
+k_grid = [0, 1, 2, 4, 8, 16, 32]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "nq_open"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 16
+max_num_seqs = 16
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+tokenizer = "lowercase_alphanumeric"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "nq_open"
+digest = "1abad557f95f6c7db1fa056761b9ce8828e44e50b676461182a50ab25dbfb18e"
+count = 1000
+source = "data/splits/replacement_nq.json"
+
+[corpus]
+sha256 = "de9b28e551a33a1f39152936f24c74028369215fc56247b40e0675abbb03accf"
+index_sha256 = "7f4d5d0992d0f80d739790f7acf44a174b2e6ffb9ff074e021e984d3afbdc750"
+n_passages = 1000000
+storage_bytes = 357772041
+licence = "CC BY-SA 4.0"
+index_definition = "sha256 of corpus/tokenizer/rank_bm25/top_k record; see manifest"
+
+[design]
+status = "frozen"
+
+[provenance]
+prereg = "prereg-h200-rerun-v1"  # original: prereg-p16-v1
+freeze_tag = "h200-rerun-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-054/A-012; rerun D-073/A-016"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "H5/G16 second-corpus depth shape; descriptive, not a confirmatory test."
+expected_rows = 7000
+scoring_primary = "normalized_em"
+scoring_secondary = "token_f1"
+open_blocker = "none; NQ loader is implemented"
+open_fields = []

@@ -23,8 +23,11 @@ execution is Scenario B: 10,570 SQuAD dev questions at `k=4/32` plus a 5,000-que
 seven-depth subset. Hard paid cap **$8.00**; planned $5.2–$6.8. See [`UPDATE_PLAN.md`](UPDATE_PLAN.md),
 [`ROADMAP.md`](ROADMAP.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md) D-045–D-048.
 
-No confirmatory number exists yet. Every result field in the live docs stays `TBD` until a valid new
-run produces it. Historical Study 1 numbers are cited only as historical evidence from `legacy/`.
+A corrected rerun is prepared but **not launched**: the reader now passes `enable_thinking=False`
+directly, 11 new `h200r_..._v1` configs and the `h200-rerun-v1` preregistration are frozen under
+A-016/D-073, and an owner decision is required before any GPU work. No confirmatory number exists
+yet; every result field stays `TBD` until a valid new run produces it. Historical Study 1 numbers
+are cited only as historical evidence from `legacy/`.
 
 ## What the repository contains
 

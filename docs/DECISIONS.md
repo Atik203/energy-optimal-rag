@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-072)
+## Current programme — replacement study (D-045 to D-073)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -135,6 +135,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 · **Status:** recorded, post-data; negative finding.
 - **Decision:** all 13 H200 run directories and the authoritative registry were downloaded locally. All 40 downloaded files are byte-identical to the host, and row counts, registry rows, raw/checkpoint hashes, config hashes at the producing commit, prereg hashes and duplicate keys verify. The results are nevertheless **not analyzable**: 58,540 Qwen3-8B-AWQ/Qwen3-14B-AWQ predictions contain an unclosed `<think>` block with no `</think>` and score `correct_em=0` under the frozen scoring rule; `max_tokens=24` truncated before an answer. P16 additionally has 998 `reader_error` rows (empty prediction); three other runs have one each. No post-hoc tag stripping or re-scoring is permitted after outcomes were seen. A fix requires a new amendment/prereg, new run IDs and an owner decision. The premature roadmap ticks for P2b/P12/P13/P16 are withdrawn and no analysis or paper result is claimed from these rows. Evidence: `writing-support/H200_VERIFICATION.md`.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-072)
+
+### D-073 - Corrected H200 Qwen rerun prepared, not launched
+- **Date:** 2026-12-03 · **Status:** recorded, post-data; owner launch decision pending.
+- **Decision:** a read-only tokenizer check on the H200 host showed that `chat_template_kwargs={"enable_thinking": False}` is ignored by the pinned Qwen3 tokenizer, while passing `enable_thinking=False` directly produces the template's empty `<think>` block before the answer. `VLLMReader.generate` now uses the direct keyword; a regression test failed before and passes after. Under A-016 and the new `h200-rerun-v1` preregistration (SHA-256 `85c54767…`), 11 new configs/run IDs are prepared for the affected Qwen3-8B and Qwen3-14B phases (59,540 rows); the two unaffected Llama/Gemma P2b runs (42,280 rows) are retained. Frames, digests, k grids, seeds, scoring, gates, margins and hardware are unchanged. The invalid `h200_...` rows are not reused or re-scored. Full suite is green and `cli validate` passes. No GPU job has been started, no H200 data have been collected under the new tag, and no cloud instance exists. Owner must approve or narrow this rerun before launch.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-073)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
