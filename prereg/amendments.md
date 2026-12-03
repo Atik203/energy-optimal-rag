@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 16 amendments (A-001 to A-016); A-001–A-010 historical, A-011–A-016 replacement-study amendments · opened 2026-11-09
+**Status:** 17 amendments (A-001 to A-017); A-001–A-010 historical, A-011–A-017 replacement-study amendments · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -398,3 +398,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** all Qwen3-8B-AWQ H200 phases (P2a, P12, P12b, P12d, P13, P16) and Qwen3-14B P2b. Llama8B/Gemma12B rows are retained. G11-R, G11b, G12, G13, G15, G16 and all cloud conditions are unchanged.
 - **approved_by:** owner instruction 2026-12-03 to prepare a corrected rerun; launch still requires a separate owner decision.
 - **decision_log:** `docs/DECISIONS.md` D-073.
+
+---
+
+### A-017 - Single-instance override of the Vast price ceiling for offer 63551599
+
+- **amendment_id:** A-017
+- **date_utc:** 2026-12-03 17:29 BD
+- **prereg_version:** `replacement-master-v1` / programme decisions D-045, D-061, D-062, D-065
+- **section:** D-061/D-062: "adjusted and overall effective <= $0.080/h"; D-065: "if dph_total > $0.080/h for ANY reason, immediately destroy it"; D-045: "hard paid cap $8".
+- **replacement:** For offer `63551599` only, the owner suspends those ceilings and the automatic-destroy rule for one instance created with the D-064 recipe (no `--disk`). The instance's actual `dph_total` is read back and reported; the instance is stopped after verification. The watcher filter and the standing ceilings remain unchanged for every future offer.
+- **reason:** owner explicitly instructed "rent it" after the offer was shown to fail all three standing price criteria.
+- **outcome_data_seen:** no accuracy or energy outcome; only the read-only price quote was seen before this override.
+- **impact:** one Vast instance and programme cost ledger only. No hypothesis, gate, frame, margin, scoring rule or hardware condition changes.
+- **approved_by:** owner instruction 2026-12-03 17:29 BD.
+- **decision_log:** `docs/DECISIONS.md` D-074.

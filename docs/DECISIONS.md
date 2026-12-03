@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-073)
+## Current programme — replacement study (D-045 to D-074)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -140,6 +140,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 · **Status:** recorded, post-data; owner launch decision pending.
 - **Decision:** a read-only tokenizer check on the H200 host showed that `chat_template_kwargs={"enable_thinking": False}` is ignored by the pinned Qwen3 tokenizer, while passing `enable_thinking=False` directly produces the template's empty `<think>` block before the answer. `VLLMReader.generate` now uses the direct keyword; a regression test failed before and passes after. Under A-016 and the new `h200-rerun-v1` preregistration (SHA-256 `85c54767…`), 11 new configs/run IDs are prepared for the affected Qwen3-8B and Qwen3-14B phases (59,540 rows); the two unaffected Llama/Gemma P2b runs (42,280 rows) are retained. Frames, digests, k grids, seeds, scoring, gates, margins and hardware are unchanged. The invalid `h200_...` rows are not reused or re-scored. Full suite is green and `cli validate` passes. No GPU job has been started, no H200 data have been collected under the new tag, and no cloud instance exists. Owner must approve or narrow this rerun before launch.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-073)
+
+### D-074 - Owner override rents offer 63551599 above the frozen ceiling
+- **Date:** 2026-12-03 17:29 BD · **Status:** owner instruction, single-instance scope.
+- **Decision:** the owner explicitly overrode the adjusted/effective $0.080/h ceiling (D-061/D-062/D-065) and the $8 whole-study cap (D-045) for **offer 63551599 only**. The quoted record is `dph_total=$0.09472/h`, `dph_total_adj=$0.09635/h`, effective `$0.0986/h`, upload `$5.33/TB`, and whole-study projection `$6.62–$8.73`; it therefore fails the standing filter. The override authorises one `create instance` using the D-064 corrected recipe (no `--disk`) and a read-back of actual `dph_total`. D-065's automatic-destroy rule is suspended for this instance only because the owner accepted the above-ceiling quote. No GPU job, install, download or restart is authorised; the instance is to be stopped after verification unless the owner directs otherwise. This is not a change to the watcher filter or to the standing cap for any future offer.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-074)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
