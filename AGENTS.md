@@ -24,13 +24,16 @@ the replacement study; this file tells you how to work inside it.
 offer comparison written to `docs/CLOUD_OFFERS.md`. D-057 (2-core host) was superseded by D-058:
 wait for a full RTX 3060 12 GB with **≥6 effective cores**, display inactive; the watcher
 adjusted/effective ceiling is now **$0.100/h** (D-076). The $8 hard cap is unchanged.
-No instance created and no spend; Vast credit reads $8.86. No Scenario A, no P14 cancellation,
-no spot. Watcher runs with the 6-core filter; free H200 setup is per `docs/H200_SETUP.md`.
+Owner override D-077/A-019 rents offer `60800112` with `--disk 80`; instance `63891410` is active
+at actual `$0.13926/h`. Scenario A first, P14 and the 5,000 expansion deferred. The watcher ceiling
+is unchanged and this host is not precedent. H200 is still held by another user; the real-work
+chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`.
 
-**Next:** P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
+**Next:** finish P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
 
-**Blocked:** no Vast instance launched and **no cloud spend** until the owner confirms. Planned
-offers `60500163`/`59241170` are gone; live credit reads **8.86 USD** (top-up now visible).
+**Blocked:** P14 awaits the owner's new G14 label; no P14 or 5,000-expansion spend until a new
+decision. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
+this rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 awaits the owner's new G14 label.
 No merge into `dev`/`main` is authorised.
 

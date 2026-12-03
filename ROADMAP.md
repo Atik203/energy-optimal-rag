@@ -1,6 +1,6 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
-**Status:** no replacement energy data or results; all queued H200 accuracy rows complete. No gates evaluated.
+**Status:** no replacement energy data or results yet; P0 pilot launched on the owner-overridden Vast host. All queued H200 accuracy rows complete; Qwen arms await the corrected rerun. No gates evaluated.
 **Last updated:** 2026-12-03 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
@@ -89,13 +89,13 @@ Do not run a downstream analysis before its source rows exist.
 
 | Stage | Status | Evidence required to advance |
 |---|---|---|
-| A · freeze rules | ⏸️ blocked | cheaper offer + owner host signature; P14 label; two post-fix audits done (D-A/D-F signed; five preregs frozen with P14 label pending; resume implemented; all frames and BGE pinned; vLLM fixed by D-054) |
-| B · pilot | 📋 | P0 rows + engine choice |
+| A · freeze rules | ✅ | owner host signature D-077/A-019 (one-off override of offer `60800112`); two post-fix audits done; five preregs frozen; resume implemented; all frames and BGE pinned; vLLM fixed by D-054. P14 label still pending. |
+| B · pilot | ⏳ | P0 rows on host `63891410`; engine fixed by D-054/A-012 |
 | C · primary energy | 📋 | P1/P11/P11m rows, gates passed, registry rows |
 | D · accuracy + secondary | ⏸️ blocked | 101,820 H200 rows downloaded but Qwen3-8B/14B predictions unusable; corrected rerun prepared under A-016/D-073 but not launched — owner decision needed. P14 rows also pending owner's G14 label/D-A |
 | E · analysis + release | 📋 | frozen outputs, claim map, paper |
 
-No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
+Stage A is ✅ and Stage B is ⏳. No gate has been evaluated in the replacement study.
 
 ### 4.1 Stage A — freeze the rules (no GPU)
 
@@ -128,16 +128,12 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       `(question_id,k)`, row count, raw SHA-256, config/model/prereg hash, host ID, git commit;
       no duplicate nonce; restore drill on a temporary registry. `src/rag_energy/resume.py`,
       `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 29 new tests.
-- [ ] Sign a D-045 amendment for the replacement RTX 3060 host. Planned offers are dead; no host is
-      selected. `docs/CLOUD_OFFERS.md` compares total cost (GPU + idle storage + bandwidth + speed):
-      requires ≥6 effective cores, full RTX 3060 12 GB, display inactive, SSD/network/bandwidth
-      checks and a whole-study projection inside $8 (D-062). Watcher adjusted/effective ceiling is
-      now $0.100/h (D-076, superseding $0.080/h). D-063 grants standing authority to rent the first
-      qualifying offer then stop it; D-064 destroyed host `63728659` because `--disk 120` broke the
-      rate; D-065 requires the ceiling to hold on the instance's actual `dph_total`. D-074/D-075
-      were one-off owner overrides for offer `63551599`; no host is active and no spend is recorded.
-      Section 13 preflight was re-run green on 2026-12-02
-      (630 tests, ruff check/format, cli validate) and the format fix is committed with this note.
+- [x] Sign a D-045 amendment for the replacement RTX 3060 host. Owner override D-077/A-019 rents
+      offer `60800112` (full 3060 12 GB, 12 cores, display off) with `--disk 80`; instance
+      `63891410` created and started, actual `dph_total = $0.13926/h`. Scenario A (1,000 nested)
+      first, P14 and the 5,000 expansion deferred. Whole-study projection $4.99–$7.34, inside $8.
+      Watcher ceiling remains $0.100/h (D-076); this host is a non-precedential one-off. Section 13
+      preflight re-run green 2026-12-03 (663 tests, cli validate). Code pushed to `origin/update`.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
 - [ ] Commit the code; `pytest -q`, `ruff check`, `ruff format --check`, `cli validate` all green;
       run two read-only audits; smoke with a temporary registry.
