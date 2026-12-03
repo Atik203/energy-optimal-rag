@@ -443,3 +443,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** one Vast instance and cost ledger. No hypothesis, gate, frame, margin, scoring rule or hardware condition changes.
 - **approved_by:** owner instruction 2026-12-03.
 - **decision_log:** `docs/DECISIONS.md` D-077.
+
+---
+
+### A-020 - P1 Scenario A frame derived from frozen dev_nested
+
+- **amendment_id:** A-020
+- **date_utc:** 2026-12-03 (before any P1 row)
+- **prereg_version:** `replacement-master-v1` / D-077 / A-019
+- **section:** §5 frames: 1,000-question nested subset not separately named at freeze.
+- **replacement:** P1 under D-077 uses the first 1,000 IDs of the frozen, sorted `dev_nested` frame from `data/splits/replacement_dev.json`; digest `18a08ae64eacae80e6e3a5d65997ad1078eaee5b0bb03c4d3e5a975c99a89163`, count 1,000, run ID `p1_scenario_a_qwen8b_v1`. Verified disjoint from the 200-question train pilot. The 5,000-question nested frame remains unchanged for the later expansion.
+- **reason:** D-077 authorises Scenario A (1,000 nested) and the paid host is already running; the derived frame is deterministic and frozen here before data, not re-thresholded after an outcome.
+- **outcome_data_seen:** no P1 accuracy or energy outcome; P0 rows had completed but are a separate harness check.
+- **impact:** one frame definition and one run config. No hypothesis, gate, margin or scoring change.
+- **approved_by:** operator implementation under owner instruction 2026-12-03 to keep the paid host busy.
+- **decision_log:** `docs/DECISIONS.md` D-077.

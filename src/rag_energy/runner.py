@@ -228,6 +228,9 @@ def load_default_reader(config: dict[str, Any]) -> Reader:
 
 
 def _model_digest(reader: Reader, config: dict[str, Any]) -> str:
+    if str(config.get("reader", {}).get("backend", "ollama")) == "vllm":
+        # The pinned revision is the model identity; there is no local server to query.
+        return str(config.get("reader", {}).get("revision", "") or "unknown")
     if str(config.get("reader", {}).get("backend", "ollama")) == "hf":
         revision = getattr(reader, "revision", None)
         if revision:

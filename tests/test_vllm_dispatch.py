@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from rag_energy.readers.vllm_reader import VLLMConfig, VLLMReader
-from rag_energy.runner import _default_reader, load_default_reader
+from rag_energy.runner import _default_reader, _model_digest, load_default_reader
 
 
 def test_generate_loads_reader_on_first_use(monkeypatch) -> None:
@@ -43,6 +43,12 @@ def test_load_default_reader_loads_vllm(monkeypatch) -> None:
     assert isinstance(reader, VLLMReader)
     assert loaded == [True]
     assert reader.config.gpu_memory_utilization == 0.85
+
+
+def test_vllm_model_digest_is_the_pinned_revision() -> None:
+    revision = "a" * 40
+    config = {"reader": {"backend": "vllm", "revision": revision}}
+    assert _model_digest(None, config) == revision  # type: ignore[arg-type]
 
 
 def test_default_reader_dispatches_vllm_config() -> None:
