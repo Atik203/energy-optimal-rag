@@ -458,3 +458,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** one frame definition and one run config. No hypothesis, gate, margin or scoring change.
 - **approved_by:** operator implementation under owner instruction 2026-12-03 to keep the paid host busy.
 - **decision_log:** `docs/DECISIONS.md` D-077.
+
+---
+
+### A-021 - P11 tail sweep and P11m metrology frame under D-077
+
+- **amendment_id:** A-021
+- **date_utc:** 2026-12-03 (before any P11 or P11m row)
+- **prereg_version:** `replacement-master-v1` / D-077 / A-019
+- **section:** §5 frames; P11 tail and P11m metrology window were not separately named at freeze.
+- **replacement:** P11 uses the frozen `dev_remainder` frame (5,570 IDs, digest `22060056eb2d7f95ddf0579de977467e8f3577c687d88e7771ed8292412a7b0b`) at `k=4/32`, run `p11_scenario_a_qwen8b_v1`. P11m uses the first 200 sorted IDs of that tail, digest `3650cf04541c32ba22dc2ce79c858e4055d7c494864a4a843ba6477e7bb5992e`, run `p11m_scenario_a_qwen8b_v1`, with the frozen 120 s cooldown, idle CV ≤ 0.05, repeat gate k=4/32 and calibration k=1..32. Both frames are disjoint from P1 and the train pilot; P11m reuses 200 P11 questions as additional metrology rows.
+- **reason:** D-077 authorises the Scenario A primary; the paid host is active and the queue must be defined before those rows exist. No gate, margin or threshold changes.
+- **outcome_data_seen:** no P11 or P11m accuracy or energy outcome.
+- **impact:** two run configs, one derived metrology frame and one queue definition. No hypothesis or scoring change.
+- **approved_by:** operator implementation under owner instruction 2026-12-03 to keep the paid host busy.
+- **decision_log:** `docs/DECISIONS.md` D-077.
