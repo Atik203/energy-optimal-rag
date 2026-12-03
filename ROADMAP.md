@@ -151,11 +151,15 @@ Stages A and B are ✅; Stage C is ⏳. No gate has been evaluated in the replac
 - [ ] **P1** Scenario A first: 1,000 nested dev IDs × 7 depths = 7,000 rows under A-020/D-077
       (run `p1_scenario_a_qwen8b_v1`, launched 2026-12-03T14:22:20Z); retain retrieved passage IDs and
       gold containment for the R×Q decomposition. The 5,000 × 7 expansion is deferred.
-- [ ] **P11** remaining 5,570 × `k=4/32` = 11,140 new rows; reuse P1 rows, do not rerun them;
-      unique sweep total 46,140.
+- [ ] **P11** remaining 5,570 × `k=4/32` = 11,140 new rows; reuse P1 rows, do not rerun them
+      (run `p11_scenario_a_qwen8b_v1`, frame A-021). Queued behind P1.
 - [ ] **P11m** warmed blocks, repeats at `k=0/4/32`, per-depth calibration at `k=1,2,4,8,16,32`,
       pre/post idle, session stability, neighbour invariance, saving bootstrap over 10-query
-      segments.
+      segments (run `p11m_scenario_a_qwen8b_v1_n1`, frame A-021). Queued after P11.
+      Host queue `/root/vast_queue.sh` armed 2026-12-03T14:43:43Z in tmux `vast_queue`: waits for
+      P1 to finish, then runs a 2-question P11 smoke, P11, a tiny P11m smoke, then the P11m session
+      with the frozen 120 s cooldown. Each stage has an abort gate; a failed stage is never relaunched
+      automatically. `bash -n` passed; 666 tests pass; P11m dry-run completed.
 - [ ] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
 
 ### 4.4 Stage D — accuracy and secondary work
