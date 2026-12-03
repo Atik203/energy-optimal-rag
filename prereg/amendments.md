@@ -473,3 +473,33 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** two run configs, one derived metrology frame and one queue definition. No hypothesis or scoring change.
 - **approved_by:** operator implementation under owner instruction 2026-12-03 to keep the paid host busy.
 - **decision_log:** `docs/DECISIONS.md` D-077.
+
+---
+
+### A-022 - 4,000-question nested expansion after the queued runs
+
+- **amendment_id:** A-022
+- **date_utc:** 2026-12-03 (before any expansion row)
+- **prereg_version:** `replacement-master-v1` / D-077 / A-020
+- **section:** §5 frame size: Scenario A's 1,000 nested subset is expanded to the frozen 5,000 nested frame.
+- **replacement:** After P11 and P11m complete on instance `63891410`, if credit remains, run `p1b_expansion_qwen8b_v1` on IDs 1,001–5,000 of the sorted frozen `dev_nested` frame (4,000 IDs, digest `431fcee6c0153212367841ca0db0711996b9fd120e070f2d433c54c09c8d53f1`, k=0/1/2/4/8/16/32, 28,000 rows). Disjoint from P1's first 1,000 and from the train pilot. P1's verdict is unchanged; the expansion is additive and frozen here before data.
+- **reason:** owner instructed "if credits remains then run the 5000 questions expansion, 4000 more"; credit read $8.21 before arming. No threshold, gate or scoring change.
+- **outcome_data_seen:** no expansion accuracy or energy outcome.
+- **impact:** one run config, one derived frame and one follow-on queue. No hypothesis or scoring change.
+- **approved_by:** owner instruction 2026-12-03.
+- **decision_log:** `docs/DECISIONS.md` D-078.
+
+---
+
+### A-023 - P8 descriptive padding-energy arm on the 3060
+
+- **amendment_id:** A-023
+- **date_utc:** 2026-12-03 (before any P8 padding row)
+- **prereg_version:** `replacement-master-v1` / D-078
+- **section:** §4 P8 and §5 reuse disclosure; the padding frame was not named at freeze.
+- **replacement:** After the 4,000-question expansion, run `p8_padding_qwen8b_v1` on the first 120 sorted IDs of frozen `dev_all` (digest `c0920cf69d04fec512cb64e6d6d4b19adef6609ac0893966d7bb15b817549af1`, k=2/3/4/5/6, 600 rows). 62 of the 120 overlap P1; reuse is disclosed under `UPDATE_PLAN.md:142`. Energy is descriptive (`claim=false`) because full calibration and repeat gates are not part of this arm; the frozen 120 s cooldown applies if any result enters an energy table.
+- **reason:** owner instructed "then P14 and P8 padding if credit allows"; credit read $8.21 before arming. No threshold, gate or scoring change.
+- **outcome_data_seen:** no P8 accuracy or energy outcome.
+- **impact:** one run config and one reused frame. No hypothesis or scoring change.
+- **approved_by:** owner instruction 2026-12-03.
+- **decision_log:** `docs/DECISIONS.md` D-078.
