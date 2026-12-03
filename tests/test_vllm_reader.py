@@ -118,10 +118,12 @@ def test_load_failure_becomes_reader_error(monkeypatch: pytest.MonkeyPatch) -> N
         reader.load()
 
 
-def test_generate_requires_load() -> None:
+def test_generate_triggers_lazy_load() -> None:
+    # The runner measures idle power before warm-up; the engine must load on
+    # first generate, not eagerly in the calling script.
     reader = VLLMReader(VLLMConfig(model="/models/qwen8b-awq"))
 
-    with pytest.raises(ReaderError, match="not loaded"):
+    with pytest.raises(ReaderError, match="revision must be a pinned"):
         reader.generate("q", ["p"], "nonce")
 
 

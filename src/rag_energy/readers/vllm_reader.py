@@ -101,7 +101,10 @@ class VLLMReader:
     def generate(self, question: str, passages: Sequence[str], nonce: str) -> ReaderResult:
         """Generate one answer; the nonce prevents prefix-cache reuse."""
         if self._llm is None or self._params is None or self._tokenizer is None:
-            raise ReaderError("the vLLM reader is not loaded")
+            # Load on first use, after the runner's pre-warm-up idle baseline.
+            # Loading eagerly in the calling script heats the GPU before that
+            # baseline and inflates its CV.
+            self.load()
         prompt = self._tokenizer.apply_chat_template(
             [
                 {"role": "system", "content": SYSTEM_PROMPT},

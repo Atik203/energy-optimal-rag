@@ -2,8 +2,25 @@
 
 from __future__ import annotations
 
-from rag_energy.readers.vllm_reader import VLLMReader
+import pytest
+
+from rag_energy.readers.vllm_reader import VLLMConfig, VLLMReader
 from rag_energy.runner import _default_reader, load_default_reader
+
+
+def test_generate_loads_reader_on_first_use(monkeypatch) -> None:
+    """Loading must happen after the runner's pre-warm-up idle baseline."""
+    calls: list[bool] = []
+
+    def fake_load(self) -> None:
+        calls.append(True)
+        raise RuntimeError("stop after load")
+
+    monkeypatch.setattr(VLLMReader, "load", fake_load)
+    reader = VLLMReader(VLLMConfig(model="m", revision="a" * 40))
+    with pytest.raises(RuntimeError, match="stop after load"):
+        reader.generate("q", ["p"], "n")
+    assert calls == [True]
 
 
 def test_load_default_reader_loads_vllm(monkeypatch) -> None:
