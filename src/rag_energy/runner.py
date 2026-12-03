@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from rag_energy.config import REPO_ROOT, load_toml, resolve_run_config
-from rag_energy.data.frames import digest
+from rag_energy.data.frames import digest as frame_digest
 from rag_energy.data.loader import SquadSplit, load_prepared_split
 from rag_energy.energy.idle import IdleStats, summarize_idle
 from rag_energy.energy.integrate import idle_subtract, mean_power, trapezoid_joules
@@ -286,7 +286,7 @@ def _split_digest(root: Path, split_name: str) -> str:
     if split_name in data and isinstance(data[split_name], dict):
         qids = data[split_name].get("qids", [])
         if qids:
-            return digest(qids)
+            return frame_digest(qids)
     return ""
 
 
@@ -504,6 +504,21 @@ def run_depth_sweep(
         split_name,
         limit=None,
     )
+    frame_spec = config.get("frame", {}) or {}
+    frozen_frame = str(frame_spec.get("digest", ""))
+    if frozen_frame:
+        actual_frame = frame_digest([str(qid) for qid in frame_split.questions["qid"].tolist()])
+        if actual_frame != frozen_frame:
+            raise ValueError(
+                f"split {split_name!r} digest {actual_frame[:16]}... does not match "
+                f"the frozen frame {frozen_frame[:16]}...; refusing to run"
+            )
+        expected_count = frame_spec.get("count")
+        if expected_count is not None and int(expected_count) != len(frame_split.questions):
+            raise ValueError(
+                f"split {split_name!r} has {len(frame_split.questions)} questions, "
+                f"the frozen frame has {int(expected_count)}; refusing to run"
+            )
     if question_offset or limit_questions is not None:
         start = question_offset
         stop = None if limit_questions is None else question_offset + limit_questions

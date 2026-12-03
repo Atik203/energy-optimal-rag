@@ -157,7 +157,7 @@ evaluated in the replacement study.
       premature. Rerun `p11_scenario_a_qwen8b_v2` is authorised (D-082).
 - [ ] **P11m** warmed blocks, repeats at `k=0/4/32`, per-depth calibration at `k=1,2,4,8,16,32`,
       pre/post idle, session stability, neighbour invariance, saving bootstrap over 10-query
-      segments (run `p11m_scenario_a_qwen8b_v1_n1`, frame A-021). Queued after P11.
+      segments (rerun `p11m_scenario_a_qwen8b_v2_n1`, frame A-021). Queued after P11 under D-082.
       The first chained smoke aborted 2026-12-03T21:25Z at idle pre CV **0.182 > 0.05** because it
       used `--settle-s 0` ~70 s after the 5-hour P11 sweep; 0 rows were produced. Owner authorised
       continuation in D-080: re-run the smoke on a fresh temp registry with `--settle-s 120`, keeping
