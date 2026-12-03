@@ -160,6 +160,15 @@ Stages A and B are ✅; Stage C is ⏳. No gate has been evaluated in the replac
       P1 to finish, then runs a 2-question P11 smoke, P11, a tiny P11m smoke, then the P11m session
       with the frozen 120 s cooldown. Each stage has an abort gate; a failed stage is never relaunched
       automatically. `bash -n` passed; 666 tests pass; P11m dry-run completed.
+- [ ] **P1b expansion** 4,000 nested IDs × 7 depths = 28,000 rows (`p1b_expansion_qwen8b_v1`, A-022),
+      completing the frozen 5,000 nested frame; queued in tmux `vast_queue2` behind `vast_queue`,
+      armed 2026-12-03T17:32:49Z with credit read $8.21. Smoke (14 rows) then full sweep (28,000),
+      abort-gated; requires P11 `completed` and P11m `completed` before starting.
+- [ ] **P8 padding energy** 120 reused dev IDs × k=2..6 = 600 rows (`p8_padding_qwen8b_v1`, A-023),
+      descriptive only (`claim=false`); queued in tmux `vast_queue3` behind `vast_queue2`, armed
+      2026-12-03T17:32:49Z. Smoke (10 rows) then 600 rows, abort-gated; writes `ALL_3060_DONE.txt`.
+      The host is **not** stopped by the queue: stop instance `63891410` only after local download
+      and verification; destroy only on later explicit owner permission (D-078).
 - [ ] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
 
 ### 4.4 Stage D — accuracy and secondary work

@@ -29,10 +29,10 @@ at actual `$0.13926/h`. Scenario A first, P14 and the 5,000 expansion deferred. 
 is unchanged and this host is not precedent. H200 is still held by another user; the real-work
 chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`.
 
-**Next:** P0 complete (1,400 rows); Scenario A P1 running → P11/P11m → H200 accuracy work → P14 → analysis/paper.
-
-**Blocked:** P14 awaits the owner's new G14 label; no P14 or 5,000-expansion spend until a new
-decision. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
+**Next:** P0 complete; P1 complete; P11 → P11m → 4,000-row expansion → P8 padding in three chained
+queues. After download/verification, **stop (do not destroy)** instance `63891410`; destroy only on
+explicit owner permission. H200 chain auto-runs if VRAM frees. P14 awaits the owner's host choice
+and new G14 label. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
 this rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 awaits the owner's new G14 label.
 No merge into `dev`/`main` is authorised.
