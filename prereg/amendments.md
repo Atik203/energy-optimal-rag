@@ -503,3 +503,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** one run config and one reused frame. No hypothesis or scoring change.
 - **approved_by:** owner instruction 2026-12-03.
 - **decision_log:** `docs/DECISIONS.md` D-078.
+
+---
+
+### A-024 - Expansion reduced from 4,000 to 1,000 new IDs
+
+- **amendment_id:** A-024
+- **date_utc:** 2026-12-03 (before any expansion row; expansion queue still waiting on P11/P11m)
+- **prereg_version:** `replacement-master-v1` / D-078 / A-022
+- **section:** §5 expansion size under D-078.
+- **replacement:** D-078/A-022's 4,000-row expansion is replaced, before data, by 1,000 new IDs: IDs 1,001–2,000 of the sorted frozen `dev_nested` frame (digest `b5d4cefeeabb9bff892bed1fa495fe064b077252f3deae5383bb71b146d680cb`), run `p1b_expansion1000_qwen8b_v1`, 7,000 rows. Combined with P1's first 1,000 this gives 2,000 nested questions. No threshold, gate, margin or scoring change; the old 4,000 config is superseded and never ran.
+- **reason:** owner asked to expand by only 1,000 more and whether 2,000 is stronger than 1,000. Larger n narrows the paired bound and raises power; no outcome data had been seen.
+- **outcome_data_seen:** no expansion accuracy or energy outcome.
+- **impact:** one new run config and frame; supersedes A-022 before data. No hypothesis or scoring change.
+- **approved_by:** owner instruction 2026-12-03.
+- **decision_log:** `docs/DECISIONS.md` D-079.
