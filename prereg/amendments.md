@@ -1,6 +1,6 @@
 # Amendments
 
-**Status:** 17 amendments (A-001 to A-017); A-001–A-010 historical, A-011–A-017 replacement-study amendments · opened 2026-11-09
+**Status:** 18 amendments (A-001 to A-018); A-001–A-010 historical, A-011–A-018 replacement-study amendments · opened 2026-11-09
 **Rule:** after `prereg-freeze-v1`, no edit to `PREREGISTRATION.md` or `analysis_plan.md`
 without an entry here. Each entry is immutable. A reversal is a new entry, not an edit.
 
@@ -413,3 +413,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** one Vast instance and programme cost ledger only. No hypothesis, gate, frame, margin, scoring rule or hardware condition changes.
 - **approved_by:** owner instruction 2026-12-03 17:29 BD.
 - **decision_log:** `docs/DECISIONS.md` D-074.
+
+---
+
+### A-018 - Setup and extra disk authorised for the overridden Vast instance
+
+- **amendment_id:** A-018
+- **date_utc:** 2026-12-03 17:34 BD
+- **prereg_version:** `replacement-master-v1` / D-074 / D-064
+- **section:** D-074/A-017: "No GPU job, install, download or restart is authorised"; D-064: "do not pass `--disk`".
+- **replacement:** For offer `63551599` only, the owner authorises starting the host, checking out the project, installing the pinned vLLM `0.34.0` environment, staging Qwen3-8B-AWQ at the frozen revision, and preparing data. The no-disk instance `63871831` is destroyed and the offer recreated with `--disk 120`; the added storage charge is accepted under D-074. A new instance ID and actual `dph_total` must be read back and reported. No confirmatory run, pilot, block session or analysis is authorised.
+- **reason:** the no-disk instance had only a 10 GB root volume and no mounted extra volume; the pinned image and weights cannot fit. Owner chose to add disk rather than abandon the host.
+- **outcome_data_seen:** no accuracy or energy outcome; only instance/offer metadata was seen.
+- **impact:** one Vast instance and cost ledger only. No hypothesis, gate, frame, margin, scoring rule or hardware condition changes.
+- **approved_by:** owner instruction 2026-12-03 17:34 BD.
+- **decision_log:** `docs/DECISIONS.md` D-075.

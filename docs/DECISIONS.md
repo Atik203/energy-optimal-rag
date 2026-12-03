@@ -4,7 +4,7 @@
 Full original text for every entry is preserved in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 
-## Current programme — replacement study (D-045 to D-074)
+## Current programme — replacement study (D-045 to D-075)
 
 These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 
@@ -145,6 +145,11 @@ These govern the zero-based study. `UPDATE_PLAN.md` is the authoritative plan.
 - **Date:** 2026-12-03 17:29 BD · **Status:** owner instruction, single-instance scope.
 - **Decision:** the owner explicitly overrode the adjusted/effective $0.080/h ceiling (D-061/D-062/D-065) and the $8 whole-study cap (D-045) for **offer 63551599 only**. The quoted record is `dph_total=$0.09472/h`, `dph_total_adj=$0.09635/h`, effective `$0.0986/h`, upload `$5.33/TB`, and whole-study projection `$6.62–$8.73`; it therefore fails the standing filter. The override authorises one `create instance` using the D-064 corrected recipe (no `--disk`) and a read-back of actual `dph_total`. D-065's automatic-destroy rule is suspended for this instance only because the owner accepted the above-ceiling quote. No GPU job, install, download or restart is authorised; the instance is to be stopped after verification unless the owner directs otherwise. This is not a change to the watcher filter or to the standing cap for any future offer.
 - Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-074)
+
+### D-075 - Setup authorised; instance recreated with extra disk
+- **Date:** 2026-12-03 17:34 BD · **Status:** owner instruction, single-instance scope.
+- **Decision:** the owner authorised (1) starting and setting up instance `63871831` — SSH, project checkout, vLLM `0.34.0`, pinned Qwen3-8B-AWQ weights and data preparation — superseding the "no restart/install/download" clause of D-074/A-017 for this host, and (2) destroying `63871831` and recreating offer `63551599` with `--disk 120` because the D-064 no-disk recipe provided only a 10 GB root volume with no mounted extra volume. The extra storage charge is accepted under the D-074 single-offer override; a fresh instance ID and a fresh `dph_total` read-back are required. No confirmatory sweep, pilot, block session or analysis may run: AGENTS.md §13 preflight is not satisfied (no valid primary H200 rows, no qualifying priced offer, no P0/P1 data). The watcher filter and standing $0.080/h/$8 caps remain unchanged for future offers.
+- Full text: [`DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md) (D-075)
 
 ### D-059 - Tighten watcher ceiling to $0.07/h overall
 - **Date:** 2026-12-02 · **Status:** owner instruction.
