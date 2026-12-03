@@ -518,3 +518,26 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** one new run config and frame; supersedes A-022 before data. No hypothesis or scoring change.
 - **approved_by:** owner instruction 2026-12-03.
 - **decision_log:** `docs/DECISIONS.md` D-079.
+
+---
+
+### A-025 - Settled preflight for the P11m session after idle-CV abort
+
+- **amendment_id:** A-025
+- **date_utc:** 2026-12-04 (after the abort, before any P11m row; owner instruction "continue, don't abort")
+- **prereg_version:** `replacement-master-v1` / D-078 / D-079 / A-021
+- **section:** execution harness for the frozen `idle_max_cv = 0.05` pre-idle gate in `45_run_session.py`.
+- **replacement:** the preflight smoke is re-run on a fresh temporary out-root/registry with the same
+  frozen `p11m_scenario_a_qwen8b_v1.toml`, `--limit 4`, and `--settle-s 120` instead of `--settle-s 0`.
+  The measured gate threshold stays **exactly 0.05** and the 120 s inter-block cooldown of the real
+  session is unchanged. No P11m accuracy or energy outcome had been seen: the first smoke produced 0
+  rows and aborted before the sweep.
+- **reason:** the first smoke ran ~70 s after the 5-hour P11 sweep with zero settle and measured idle
+  pre CV 0.182 > 0.05; the GPU was still settling. A 120 s quiet settle before the same frozen idle
+  window removes the harness timing artefact without changing any statistical gate.
+- **outcome_data_seen:** no. The abort reason is a preflight idle measurement, not a result.
+- **impact:** one invocation parameter of a temporary smoke; no config, frame, prereg, gate, margin
+  or scoring change. The aborted smoke remains immutable; the rerun uses a new temp out-root. If it
+  fails again the chain stops and is reported, with no silent retry or re-thresholding.
+- **approved_by:** owner instruction 2026-12-04 ("Continue don't abort you have permission to do as you consider best").
+- **decision_log:** `docs/DECISIONS.md` D-080.

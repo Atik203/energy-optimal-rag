@@ -148,27 +148,29 @@ Stages A and B are ✅; Stage C is ⏳. No gate has been evaluated in the replac
 
 ### 4.3 Stage C — primary energy (the only confirmatory arm)
 
-- [ ] **P1** Scenario A first: 1,000 nested dev IDs × 7 depths = 7,000 rows under A-020/D-077
-      (run `p1_scenario_a_qwen8b_v1`, launched 2026-12-03T14:22:20Z); retain retrieved passage IDs and
-      gold containment for the R×Q decomposition. The 5,000 × 7 expansion is deferred.
-- [ ] **P11** remaining 5,570 × `k=4/32` = 11,140 new rows; reuse P1 rows, do not rerun them
-      (run `p11_scenario_a_qwen8b_v1`, frame A-021). Queued behind P1.
+- [x] **P1** Scenario A first: 1,000 nested dev IDs × 7 depths = **7,000 rows** under A-020/D-077
+      (run `p1_scenario_a_qwen8b_v1`, completed 2026-12-03T16:24:54Z); retrieved passage IDs and gold
+      containment retained for the R×Q decomposition. Host-verified; local download pending.
+- [x] **P11** remaining 5,570 × `k=4/32` = **11,140 new rows**; P1 rows reused, not rerun
+      (run `p11_scenario_a_qwen8b_v1`, frame A-021, completed 2026-12-03T21:23:35Z, `<think>` 0).
+      Host-verified; local download pending.
 - [ ] **P11m** warmed blocks, repeats at `k=0/4/32`, per-depth calibration at `k=1,2,4,8,16,32`,
       pre/post idle, session stability, neighbour invariance, saving bootstrap over 10-query
       segments (run `p11m_scenario_a_qwen8b_v1_n1`, frame A-021). Queued after P11.
-      Host queue `/root/vast_queue.sh` armed 2026-12-03T14:43:43Z in tmux `vast_queue`: waits for
-      P1 to finish, then runs a 2-question P11 smoke, P11, a tiny P11m smoke, then the P11m session
-      with the frozen 120 s cooldown. Each stage has an abort gate; a failed stage is never relaunched
-      automatically. `bash -n` passed; 666 tests pass; P11m dry-run completed.
+      The first chained smoke aborted 2026-12-03T21:25Z at idle pre CV **0.182 > 0.05** because it
+      used `--settle-s 0` ~70 s after the 5-hour P11 sweep; 0 rows were produced. Owner authorised
+      continuation in D-080: re-run the smoke on a fresh temp registry with `--settle-s 120`, keeping
+      `idle_max_cv = 0.05` and the real session's `--cooldown 120` unchanged (A-025). The aborted
+      smoke is immutable; a second failure stops the chain with no retry or re-thresholding.
 - [ ] **P1b expansion** reduced before data to 1,000 new nested IDs (IDs 1,001–2,000) × 7 depths =
       7,000 rows (`p1b_expansion1000_qwen8b_v1`, A-024/D-079), giving 2,000 nested questions total.
-      The 4,000-row plan (A-022) never ran. Queued in tmux `vast_queue2b` behind `vast_queue`, armed
-      2026-12-03T17:42:50Z. Smoke (14 rows) then full sweep (7,000), abort-gated; requires P11 and
-      P11m `completed`. 5 pp margin, 20 % savings floor and all gates unchanged.
+      The 4,000-row plan (A-022) never ran. The first `vast_queue2b` aborted by dependency when P11m
+      did not complete (0 rows); to be re-armed after the settled P11m smoke passes. 5 pp margin,
+      20 % savings floor and all gates unchanged.
 - [ ] **P8 padding energy** 120 reused dev IDs × k=2..6 = 600 rows (`p8_padding_qwen8b_v1`, A-023),
-      descriptive only (`claim=false`); queued in tmux `vast_queue3` behind `vast_queue2`, armed
-      armed 2026-12-03T17:42:50Z in tmux `vast_queue3b` behind `vast_queue2b`. Smoke (10 rows) then
-      600 rows, abort-gated; writes `ALL_3060_DONE.txt`.
+      descriptive only (`claim=false`). The first `vast_queue3b` aborted by dependency (0 rows);
+      to be re-armed behind the expansion. Smoke (10 rows) then 600 rows, abort-gated; writes
+      `ALL_3060_DONE.txt`.
       The host is **not** stopped by the queue: stop instance `63891410` only after local download
       and verification; destroy only on later explicit owner permission (D-078).
 - [ ] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
