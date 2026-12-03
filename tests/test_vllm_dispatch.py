@@ -23,6 +23,39 @@ def test_generate_loads_reader_on_first_use(monkeypatch) -> None:
     assert calls == [True]
 
 
+def test_generate_reports_load_s_only_on_the_loading_call(monkeypatch) -> None:
+    """A lazy load must not invalidate every later measured row as a reload."""
+
+    class FakeLLM:
+        def generate(self, prompts, params):
+            class Completion:
+                text = "answer"
+                token_ids = [1]
+
+            class Output:
+                outputs = [Completion()]
+                prompt_token_ids = [1, 2]
+
+            return [Output()]
+
+    class FakeTokenizer:
+        def apply_chat_template(self, *args, **kwargs):
+            return "prompt"
+
+    def fake_load(self) -> None:
+        self._llm = FakeLLM()
+        self._params = object()
+        self._tokenizer = FakeTokenizer()
+        self.load_s = 25.0
+
+    monkeypatch.setattr(VLLMReader, "load", fake_load)
+    reader = VLLMReader(VLLMConfig(model="m", revision="a" * 40))
+    first = reader.generate("q", ["p"], "n1")
+    second = reader.generate("q", ["p"], "n2")
+    assert first.load_s == pytest.approx(25.0)
+    assert second.load_s is None
+
+
 def test_load_default_reader_loads_vllm(monkeypatch) -> None:
     """The sweep script must load its reader before the first row."""
     loaded: list[bool] = []

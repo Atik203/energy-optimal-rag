@@ -541,3 +541,26 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   fails again the chain stops and is reported, with no silent retry or re-thresholding.
 - **approved_by:** owner instruction 2026-12-04 ("Continue don't abort you have permission to do as you consider best").
 - **decision_log:** `docs/DECISIONS.md` D-080.
+
+---
+
+### A-026 - Report vLLM `load_s` only on the call that loads the engine
+
+- **amendment_id:** A-026
+- **date_utc:** 2026-12-04 (after the settled smoke reached block calibration; before any rerun)
+- **prereg_version:** `replacement-master-v1`
+- **section:** `VLLMReader.generate` / runner's `model_reload` invalidity rule.
+- **replacement:** `generate` records whether it called `load()` on that call and returns `load_s`
+  only then; all later calls return `load_s = None`. The runner's `load_s > 1.0` -> `valid = 0`
+  rule and its 0.05 idle CV gate are **unchanged**.
+- **reason:** the lazy-load fix (51da4f3) left `self.load_s` set for the life of the reader, so every
+  measured row was marked `invalid_reason = model_reload`. Verified: all 1,400 P0, 7,000 P1 and
+  11,140 P11 rows have `valid = 0`. The settled P11m smoke then failed block calibration with
+  `k=1: no valid raw row`, the same root cause. This is a code defect, not a result and not a
+  re-thresholding.
+- **outcome_data_seen:** yes — invalidity of the existing rows was observed after the fact. No row
+  is edited, re-tagged or re-scored; those runs remain immutable and unusable for any claim.
+- **impact:** reader code plus one regression test. No hypothesis, gate, margin or scoring change.
+- **approved_by:** owner instruction 2026-12-04 ("Continue ... permission to do as you consider best")
+  for the fix; a rerun still needs a new study tag, new prereg and an explicit owner decision.
+- **decision_log:** `docs/DECISIONS.md` D-081.

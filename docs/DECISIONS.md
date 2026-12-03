@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme — replacement study (D-045 to D-080)
+## Current programme — replacement study (D-045 to D-081)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -24,12 +24,13 @@ full original text for every ID is in
 | 13 | D-078 | Queue the descriptive P8 padding arm (`p8_padding_qwen8b_v1`, 600 rows, A-023) after the expansion. Completes all planned 3060 work. After download and verification, stop (do not destroy) instance `63891410`; destroy only on later explicit owner permission. P14 needs a 3080 Ti host and a new G14 label. Credit read $8.21 before arming. |
 | 14 | D-079 | Expansion reduced before data from 4,000 to **1,000** new nested IDs (`p1b_expansion1000_qwen8b_v1`, 7,000 rows, A-024), giving 2,000 nested questions with P1. 5 pp margin, 20 % savings floor and all gates unchanged; the 4,000 config never ran. Lower cost, more precision than 1,000 alone, but below the 5,000-frame power. |
 | 15 | D-080 | P11 completed (11,140 rows, registry `completed`). P11m preflight aborted at idle pre CV 0.182 > 0.05 because the smoke used zero settle immediately after the 5-hour sweep; expansion and P8 then aborted by dependency with 0 rows each. Owner authorised continuation: re-run the smoke with a 120 s quiet settle on a fresh temp registry (A-025), keeping `idle_max_cv = 0.05` and the real session's 120 s cooldown unchanged. If it passes, run the frozen P11m session, then re-arm expansion and P8. No re-thresholding, no silent retry; host stays up until local verification. |
+| 16 | D-081 | Settled smoke passed the idle gate but failed block calibration (`k=1: no valid raw row`). Root cause found: the lazy-load fix left `load_s` set on every generate, so **all 1,400 P0 + 7,000 P1 + 11,140 P11 rows are `valid=0`, `invalid_reason=model_reload`** and unusable. Fixed in `VLLMReader.generate` (A-026) to report `load_s` only on the loading call; regression test added, 667 tests pass, ruff clean. No existing row is edited or re-scored. Any rerun requires a **new study tag, new prereg and an explicit owner decision**; none has been launched. |
 
 ## Historical Study 1 - immutable, excluded
 
 | Group | IDs | Decision |
 |---|---|---|
-| 16 | D-001-D-044 | Closed laptop study: repository name, E: storage, 5 pp non-inferiority, 2 pp claim dead, prereg freezes, P0–P11B outcomes, bounds, mechanism, release and router-null work. Superseded by D-045 and quarantined under `legacy/`. Do not reuse its rows, thresholds or results. |
+| 17 | D-001-D-044 | Closed laptop study: repository name, E: storage, 5 pp non-inferiority, 2 pp claim dead, prereg freezes, P0–P11B outcomes, bounds, mechanism, release and router-null work. Superseded by D-045 and quarantined under `legacy/`. Do not reuse its rows, thresholds or results. |
 
 Current standing limits: 5 pp margin, 20 % savings floor, 120 s cooldown, $8 hard cap, no spot, no
 merge into `dev`/`main`. No confirmatory result is claimed from the invalid H200 rows.

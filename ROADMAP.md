@@ -148,12 +148,12 @@ Stages A and B are ✅; Stage C is ⏳. No gate has been evaluated in the replac
 
 ### 4.3 Stage C — primary energy (the only confirmatory arm)
 
-- [x] **P1** Scenario A first: 1,000 nested dev IDs × 7 depths = **7,000 rows** under A-020/D-077
-      (run `p1_scenario_a_qwen8b_v1`, completed 2026-12-03T16:24:54Z); retrieved passage IDs and gold
-      containment retained for the R×Q decomposition. Host-verified; local download pending.
-- [x] **P11** remaining 5,570 × `k=4/32` = **11,140 new rows**; P1 rows reused, not rerun
-      (run `p11_scenario_a_qwen8b_v1`, frame A-021, completed 2026-12-03T21:23:35Z, `<think>` 0).
-      Host-verified; local download pending.
+- [ ] **P1** Scenario A first: 1,000 nested dev IDs × 7 depths = 7,000 rows under A-020/D-077
+      (run `p1_scenario_a_qwen8b_v1`). **All 7,000 rows are `valid=0`, `model_reload` (D-081)** and
+      unusable; the tick was premature. Needs a new study tag and rerun after the A-026 fix.
+- [ ] **P11** remaining 5,570 × `k=4/32` = 11,140 new rows (run `p11_scenario_a_qwen8b_v1`, frame
+      A-021). **All 11,140 rows are `valid=0`, `model_reload` (D-081)** and unusable; the tick was
+      premature. Needs a new study tag and rerun after the A-026 fix.
 - [ ] **P11m** warmed blocks, repeats at `k=0/4/32`, per-depth calibration at `k=1,2,4,8,16,32`,
       pre/post idle, session stability, neighbour invariance, saving bootstrap over 10-query
       segments (run `p11m_scenario_a_qwen8b_v1_n1`, frame A-021). Queued after P11.
@@ -162,6 +162,8 @@ Stages A and B are ✅; Stage C is ⏳. No gate has been evaluated in the replac
       continuation in D-080: re-run the smoke on a fresh temp registry with `--settle-s 120`, keeping
       `idle_max_cv = 0.05` and the real session's `--cooldown 120` unchanged (A-025). The aborted
       smoke is immutable; a second failure stops the chain with no retry or re-thresholding.
+      The settled smoke passed the idle gate but then hit `k=1: no valid raw row`: root cause was the
+      persistent `load_s` defect (D-081/A-026), now fixed with a regression test. No rerun launched.
 - [ ] **P1b expansion** reduced before data to 1,000 new nested IDs (IDs 1,001–2,000) × 7 depths =
       7,000 rows (`p1b_expansion1000_qwen8b_v1`, A-024/D-079), giving 2,000 nested questions total.
       The 4,000-row plan (A-022) never ran. The first `vast_queue2b` aborted by dependency when P11m

@@ -29,10 +29,11 @@ at actual `$0.13926/h`. Scenario A first, P14 and the 5,000 expansion deferred. 
 is unchanged and this host is not precedent. H200 is still held by another user; the real-work
 chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`.
 
-**Next:** P0/P1/P11 complete (19,540 rows). P11m preflight aborted at idle CV 0.182 > 0.05; owner
-authorised a 120 s-settled smoke rerun on a fresh temp registry (A-025/D-080), threshold unchanged.
-If it passes: P11m → 1,000-row expansion (D-079) → P8, then download/verify and **stop (do not
-destroy)** `63891410`. H200 chain auto-runs if VRAM frees. P14 awaits owner host choice + G14 label. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
+**Next:** all P0/P1/P11 rows invalid (`model_reload`, D-081); no result may be claimed from them.
+Reader fixed (A-026) with regression test; 667 tests pass. Rerun needs a **new study tag, new prereg
+and explicit owner decision** — none launched. Chains stopped, host idle. After rerun: P11m → 1,000
+expansion (D-079) → P8, then verify and **stop (do not destroy)** `63891410`. H200 waits on VRAM;
+P14 awaits owner host choice + G14 label. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
 this rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 awaits the owner's new G14 label.
 No merge into `dev`/`main` is authorised.

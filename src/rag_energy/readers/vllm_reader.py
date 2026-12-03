@@ -100,11 +100,13 @@ class VLLMReader:
 
     def generate(self, question: str, passages: Sequence[str], nonce: str) -> ReaderResult:
         """Generate one answer; the nonce prevents prefix-cache reuse."""
+        loaded_now = False
         if self._llm is None or self._params is None or self._tokenizer is None:
             # Load on first use, after the runner's pre-warm-up idle baseline.
             # Loading eagerly in the calling script heats the GPU before that
             # baseline and inflates its CV.
             self.load()
+            loaded_now = True
         prompt = self._tokenizer.apply_chat_template(
             [
                 {"role": "system", "content": SYSTEM_PROMPT},
@@ -133,5 +135,8 @@ class VLLMReader:
             latency_s=time.perf_counter() - started,
             prompt_tokens=prompt_tokens,
             output_tokens=output_tokens,
-            load_s=self.load_s,
+            # Report load_s only on the call that actually loaded the engine.
+            # Keeping it on every result makes the runner mark every measured
+            # row invalid as "model_reload" (D-081/A-026).
+            load_s=self.load_s if loaded_now else None,
         )
