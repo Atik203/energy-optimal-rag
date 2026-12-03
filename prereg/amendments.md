@@ -428,3 +428,18 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **impact:** one Vast instance and cost ledger only. No hypothesis, gate, frame, margin, scoring rule or hardware condition changes.
 - **approved_by:** owner instruction 2026-12-03 17:34 BD.
 - **decision_log:** `docs/DECISIONS.md` D-075.
+
+---
+
+### A-019 - Owner override for offer `60800112`, 80 GB disk, Scenario A first
+
+- **amendment_id:** A-019
+- **date_utc:** 2026-12-03 (owner instruction, same day)
+- **prereg_version:** `replacement-master-v1` / D-076 / D-077
+- **section:** D-062/D-076: "adjusted and effective <= $0.100/h"; D-065: destroy if `dph_total` exceeds ceiling; D-045: $8 hard cap.
+- **replacement:** For offer `60800112` only, the owner suspends the $0.100/h ceiling and the automatic-destroy rule for one instance created with `--disk 80` (actual rate read back and reported). The owner authorises setup, pinned vLLM `0.34.0`, Qwen3-8B-AWQ staging and data preparation, and the confirmatory Scenario A primary work (P0 pilot then 1,000-question nested full grid). P14 and the 5,000-question expansion are deferred and require a later owner decision. The watcher filter, ceilings and $8 cap remain unchanged for every future offer.
+- **reason:** owner explicitly instructed "rent it, start quickly, do 80GB"; no qualifying ≤$0.100/h offer was live. Only read-only price quotes and hardware metadata were seen.
+- **outcome_data_seen:** no accuracy or energy outcome.
+- **impact:** one Vast instance and cost ledger. No hypothesis, gate, frame, margin, scoring rule or hardware condition changes.
+- **approved_by:** owner instruction 2026-12-03.
+- **decision_log:** `docs/DECISIONS.md` D-077.
