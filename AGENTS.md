@@ -29,7 +29,7 @@ at actual `$0.13926/h`. Scenario A first, P14 and the 5,000 expansion deferred. 
 is unchanged and this host is not precedent. H200 is still held by another user; the real-work
 chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`.
 
-**Next:** finish P0 200-question pilot → P1/P11/P11m primary → H200 accuracy work → P14 → analysis/paper.
+**Next:** P0 complete (1,400 rows); Scenario A P1 running → P11/P11m → H200 accuracy work → P14 → analysis/paper.
 
 **Blocked:** P14 awaits the owner's new G14 label; no P14 or 5,000-expansion spend until a new
 decision. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before

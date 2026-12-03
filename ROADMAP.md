@@ -1,6 +1,6 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
-**Status:** no replacement energy data or results yet; P0 pilot launched on the owner-overridden Vast host. All queued H200 accuracy rows complete; Qwen arms await the corrected rerun. No gates evaluated.
+**Status:** P0 pilot complete (1,400 rows); Scenario A P1 running on the owner-overridden Vast host. All queued H200 accuracy rows complete; Qwen arms await the corrected rerun. No gates evaluated.
 **Last updated:** 2026-12-03 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
@@ -90,12 +90,12 @@ Do not run a downstream analysis before its source rows exist.
 | Stage | Status | Evidence required to advance |
 |---|---|---|
 | A · freeze rules | ✅ | owner host signature D-077/A-019 (one-off override of offer `60800112`); two post-fix audits done; five preregs frozen; resume implemented; all frames and BGE pinned; vLLM fixed by D-054. P14 label still pending. |
-| B · pilot | ⏳ | P0 rows on host `63891410`; engine fixed by D-054/A-012 |
-| C · primary energy | 📋 | P1/P11/P11m rows, gates passed, registry rows |
+| B · pilot | ✅ | P0 `p0_pilot_qwen8b_v1` complete (1,400 rows); engine fixed by D-054/A-012 |
+| C · primary energy | ⏳ | Scenario A P1 (`p1_scenario_a_qwen8b_v1`, 1,000 × 7) running; P11/P11m deferred |
 | D · accuracy + secondary | ⏸️ blocked | 101,820 H200 rows downloaded but Qwen3-8B/14B predictions unusable; corrected rerun prepared under A-016/D-073 but not launched — owner decision needed. P14 rows also pending owner's G14 label/D-A |
 | E · analysis + release | 📋 | frozen outputs, claim map, paper |
 
-Stage A is ✅ and Stage B is ⏳. No gate has been evaluated in the replacement study.
+Stages A and B are ✅; Stage C is ⏳. No gate has been evaluated in the replacement study.
 
 ### 4.1 Stage A — freeze the rules (no GPU)
 
@@ -140,14 +140,17 @@ Stage A is ✅ and Stage B is ⏳. No gate has been evaluated in the replacement
 
 ### 4.2 Stage B — pilot (paid, small)
 
-- [ ] **P0** 200 SQuAD train IDs × 7 depths on the live 3060 offer; record engine decision
-      with vLLM batch 1 (engine fixed by D-054/A-012) and exclude pilot rows from analysis.
+- [x] **P0** 200 SQuAD train IDs × 7 depths on the live 3060 offer; engine fixed to vLLM batch 1
+      (D-054/A-012), pilot rows excluded from analysis. Run `p0_pilot_qwen8b_v1` completed
+      2026-12-03T14:18:20Z: 1,400 rows, 200 per depth, 0 `<think>`, idle CV 0.011634; registry row
+      committed at `7eb2d29`. Host `63891410`, commit `51da4f3`.
 - [ ] Confirm vLLM batch size for H200 models; drop any model that OOMs or fails the pilot.
 
 ### 4.3 Stage C — primary energy (the only confirmatory arm)
 
-- [ ] **P1** 5,000 dev × 7 depths = 35,000 rows; retain retrieved passage IDs and gold containment
-      for the R×Q decomposition.
+- [ ] **P1** Scenario A first: 1,000 nested dev IDs × 7 depths = 7,000 rows under A-020/D-077
+      (run `p1_scenario_a_qwen8b_v1`, launched 2026-12-03T14:22:20Z); retain retrieved passage IDs and
+      gold containment for the R×Q decomposition. The 5,000 × 7 expansion is deferred.
 - [ ] **P11** remaining 5,570 × `k=4/32` = 11,140 new rows; reuse P1 rows, do not rerun them;
       unique sweep total 46,140.
 - [ ] **P11m** warmed blocks, repeats at `k=0/4/32`, per-depth calibration at `k=1,2,4,8,16,32`,
