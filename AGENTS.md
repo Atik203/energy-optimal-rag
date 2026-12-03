@@ -29,11 +29,13 @@ at actual `$0.13926/h`. Scenario A first, P14 and the 5,000 expansion deferred. 
 is unchanged and this host is not precedent. H200 is still held by another user; the real-work
 chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`.
 
-**Next:** all P0/P1/P11 `_v1` rows invalid (`model_reload`, D-081); no result may be claimed from
-them. Reader fixed (A-026) and one reader is shared per session (A-027); 668 tests pass. The `_v2`
-rerun under `replacement-rerun-v1` is **authorised by D-082 and staged, not yet launched**. After
-rerun: P11m → 1,000 expansion (D-079) → P8, then verify and **stop (do not destroy)** `63891410`.
-H200 waits on VRAM; P14 awaits owner host choice + G14 label. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
+**Next:** the `_v2` rerun under `replacement-rerun-v1` is **running** on instance `63891410`
+(tmux `rerun_chain`, commit `712370d`, started 2026-12-03T22:17:36Z): P0 → P1 → P11 → P11m →
+1,000 expansion (D-079) → P8, with a temporary-registry smoke, row-count gate and all-rows-`valid=1`
+gate per stage. All P0/P1/P11 `_v1` rows remain invalid (`model_reload`, D-081); no result may be
+claimed from them. Reader fixed (A-026) and one reader per session (A-027); 669 tests pass. After
+rerun: verify and **stop (do not destroy)** `63891410`. H200 waits on VRAM; P14 awaits owner host
+choice + G14 label. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
 this rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 awaits the owner's new G14 label.
 No merge into `dev`/`main` is authorised.
