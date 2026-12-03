@@ -26,8 +26,8 @@ All hypotheses, estimands, frames, digests, model/engine pins and gates of
 
 `p0_pilot_qwen8b_v2`, `p1_scenario_a_qwen8b_v2`, `p11_scenario_a_qwen8b_v2`,
 `p11m_scenario_a_qwen8b_v2_n1`, `p1b_expansion1000_qwen8b_v2`, `p8_padding_qwen8b_v2`.
-No prefix glob may match an old or invalid run. Expected rows: 1,400 / 7,000 / 11,140 /
-3,200 / 7,000 / 600.
+No prefix glob may match an old or invalid run. Expected sweep rows: 1,400 / 7,000 / 11,140 /
+1,400 / 7,000 / 600; P11m also writes block and repeat artefacts to JSON.
 
 ## 4. Execution and integrity
 

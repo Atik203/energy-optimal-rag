@@ -85,5 +85,5 @@ blocks_json = "blocks.json"
 
 [notes]
 purpose = "P11 metrology: pre/post idle, 7 warmed 200-query blocks, repeats at k=0/4/32, calibration k=1..32."
-expected_rows = 3200
+expected_rows = 1400  # sweep rows; blocks/repeats are JSON
 # Rerun under replacement-rerun-v1 (D-082); v1 rows immutable and invalid (D-081).

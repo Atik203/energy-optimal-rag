@@ -587,3 +587,22 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   scoring change.
 - **approved_by:** owner instruction 2026-12-04 ("Do that will best").
 - **decision_log:** `docs/DECISIONS.md` D-082.
+
+---
+
+### A-028 - P11m expected row count is the 1,400-row sweep, not 3,200
+
+- **amendment_id:** A-028
+- **date_utc:** 2026-12-04 (before any `_v2` row existed)
+- **prereg_version:** `replacement-rerun-v1`
+- **section:** §3 expected rows and the P11m run config.
+- **replacement:** the P11m row count is **1,400** sweep rows (200 questions × 7 depths) in `raw.csv`;
+  block calibration and repeat measurements are written to `blocks.json` / `repeat.json` and are not
+  raw rows. The earlier "3,200" figure was a nominal count across artefacts.
+- **reason:** the queue gate compared `raw.csv` against 3,200 and would have aborted after a
+  completed P11m session. Corrected before launch; no P11m row existed.
+- **outcome_data_seen:** no.
+- **impact:** one expected-row figure in the frozen rerun prereg and one config comment; no gate,
+  threshold, margin, frame or scoring change. The prereg sidecar is re-frozen before data.
+- **approved_by:** owner instruction 2026-12-04 ("Do that will best").
+- **decision_log:** `docs/DECISIONS.md` D-083.
