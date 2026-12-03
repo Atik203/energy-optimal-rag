@@ -108,9 +108,9 @@ $2.2–3.3. Only the primary rate changes:
 | $0.117/h (display-active 4-core) | $3.57–$4.80 | $1.40 | $2.2–$3.3 | $7.17–$9.50 | no |
 | **$0.132/h (cheapest suitable now)** | $4.03–$5.41 | $1.40 | $2.2–$3.3 | **$7.63–$10.11** | no |
 
-**Threshold:** with P14 and the full contingency, Scenario B needs an adjusted primary rate
-**≤ $0.080/h** to stay under $8 at the upper end. The live full-GPU, display-inactive market is
-~$0.12–$0.13/h, so the cap cannot be met by renting now.
+**Threshold:** the watcher's adjusted/effective ceiling is now **$0.100/h** (D-076); the $8 hard
+cap is unchanged. With P14 and full contingency, Scenario B needs roughly **≤ $0.080/h** to stay
+under $8 at the upper end; Scenario A with P14 deferred fits at $0.100/h.
 
 Options that stay under $8 without a ≤$0.08/h offer, each requiring an owner decision before any
 outcome:
@@ -149,7 +149,8 @@ hardware-condition change requires an owner decision and a D-045 amendment befor
 
 ## First qualifying offer found by the active watcher (2026-12-02)
 
-The tightened watcher (`adj <= $0.08/h`, full GPU, rentable, display inactive) found:
+The watcher at that time (`adj <= $0.08/h`, full GPU, rentable, display inactive; ceiling now
+$0.100/h) found:
 
 | Parameter | Value |
 |---|---|
@@ -176,7 +177,8 @@ plus a D-045 host amendment are required before any spend.
 
 No host is signed. D-057 (2-core `61470168`) was superseded by D-058; D-059 tightened the watcher
 target to adjusted **≤ $0.070/h and overall effective ≤ $0.070/h**, with full GPU,
-display-inactive, rentable and ≥6 effective cores ($0.080/h remains the absolute ceiling). No such
-offer is live. No Scenario A, no P14 cancellation, no spot. No Vast
-instance has been created and no spend has occurred. A D-045 host amendment and owner confirmation
-are required before any launch.
+display-inactive, rentable and ≥6 effective cores. The ceiling was later raised to $0.100/h
+(D-076); the $8 hard cap is unchanged. D-063 later granted standing authority to rent the first
+qualifying offer, and D-074/D-075 were one-off overrides for offer `63551599`. No Vast instance is
+active and no spend is recorded. No Scenario A, P14 cancellation or spot without a new owner
+decision.

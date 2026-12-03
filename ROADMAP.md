@@ -130,17 +130,12 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
       `runner.run_depth_sweep(resume=...)`, `scripts/45_run_session.py --resume`, 29 new tests.
 - [ ] Sign a D-045 amendment for the replacement RTX 3060 host. Planned offers are dead; no host is
       selected. `docs/CLOUD_OFFERS.md` compares total cost (GPU + idle storage + bandwidth + speed):
-      requires adjusted rate ≤ $0.080/h **and ≥6 effective cores** to keep Scenario B under $8
-      (D-055, D-058); watcher target raised to ≤ $0.080/h adjusted and overall (D-061, superseding
-      D-059's $0.070/h; $0.080/h remains the absolute ceiling). The
-      2-core `61470168` was rejected; no 6-core offer currently qualifies.
-      No Scenario A, P14 cancellation or spot. Credit reads $8.86. No launch before owner signature.
-      D-062 records the owner-requested acceptance criteria (SSD, network, bandwidth, full GPU);
-      D-063 grants standing authority to create the first offer meeting them, then stop it, with no
-      further signature for that launch; D-064 destroyed the first rented host (`63728659`) because
-      `--disk 120` broke the $0.080/h rate and the $8 cap, and corrected the recipe to use the
-      offer's bundled disk; D-065 confirms the ceiling applies to the instance's actual
-      `dph_total <= $0.080/h` (not the quoted rate) and requires immediate destroy if exceeded.
+      requires ≥6 effective cores, full RTX 3060 12 GB, display inactive, SSD/network/bandwidth
+      checks and a whole-study projection inside $8 (D-062). Watcher adjusted/effective ceiling is
+      now $0.100/h (D-076, superseding $0.080/h). D-063 grants standing authority to rent the first
+      qualifying offer then stop it; D-064 destroyed host `63728659` because `--disk 120` broke the
+      rate; D-065 requires the ceiling to hold on the instance's actual `dph_total`. D-074/D-075
+      were one-off owner overrides for offer `63551599`; no host is active and no spend is recorded.
       Section 13 preflight was re-run green on 2026-12-02
       (630 tests, ruff check/format, cli validate) and the format fix is committed with this note.
 - [ ] Confirm 200-question pilot and 120 s cooldown; confirm new exact run IDs with no old glob.
