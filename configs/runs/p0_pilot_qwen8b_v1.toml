@@ -1,0 +1,78 @@
+# P0 pilot: 200 frozen replacement pilot questions x 7 depths.
+# New replacement-study run ID; not the quarantined Study 1 golden run.
+# Energy metrology check; engine fixed to vLLM 0.34.0 by D-054/A-012.
+schema_version = 1
+kind = "run"
+run_id = "p0_pilot_qwen8b_v1"
+phase = "P0"
+study = "replacement-primary-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "train"
+id_split = "p0_golden"
+n_questions = 200
+k_grid = [0, 1, 2, 4, 8, 16, 32]
+seed = 20261201
+hardware_condition = "vast-rtx3060-12gb"
+population = "squad_train_pilot"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 1
+max_num_seqs = 1
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+chunking = "word"
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = true
+sampler = "nvml"
+sample_interval_ms = 100
+idle_baseline_s = 60
+block_size = 20
+warmup_queries = 20
+nonce_hex_chars = 10
+cpu_retrieval_proxy_watts = 20.0
+
+[scoring]
+primary = "normalized_em"
+secondary = ["lenient_span", "token_f1_ge_0.5"]
+
+[frame]
+id_split = "p0_golden"
+digest = "301e815eb96c28f0b5277839c2e2505f00186af44a077239f6897ff091db374d"
+count = 200
+source = "data/splits/replacement_train.json"
+
+[design]
+status = "frozen"
+
+[provenance]
+prereg = "prereg-replacement-master-v1"
+freeze_tag = "replacement-freeze-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "D-077/A-019"
+
+[output]
+dir = "runs"
+raw_csv = "raw.csv"
+blocks_json = "blocks.json"
+
+[notes]
+purpose = "Replacement P0 metrology pilot on frozen 200-question train frame; not confirmatory evidence."
+expected_rows = 1400
