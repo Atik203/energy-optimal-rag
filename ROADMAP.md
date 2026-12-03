@@ -1,7 +1,7 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
-**Status:** no replacement data, no results. All phases 📋 planned or ⏸️ blocked.
-**Last updated:** 2026-12-01 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
+**Status:** no replacement energy data or results; all queued H200 accuracy rows complete. No gates evaluated.
+**Last updated:** 2026-12-03 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
 **Branch:** work on `update` only. No merge is authorised (D-047). `dev`/`main` untouched.
@@ -92,7 +92,7 @@ Do not run a downstream analysis before its source rows exist.
 | A · freeze rules | ⏸️ blocked | cheaper offer + owner host signature; P14 label; two post-fix audits done (D-A/D-F signed; five preregs frozen with P14 label pending; resume implemented; all frames and BGE pinned; vLLM fixed by D-054) |
 | B · pilot | 📋 | P0 rows + engine choice |
 | C · primary energy | 📋 | P1/P11/P11m rows, gates passed, registry rows |
-| D · accuracy + secondary | 📋 | H200 rows, P14 rows |
+| D · accuracy + secondary | ⏳ | H200 accuracy rows complete (101,820); P14 rows pending owner's G14 label/D-A |
 | E · analysis + release | 📋 | frozen outputs, claim map, paper |
 
 No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
@@ -167,14 +167,16 @@ No phase is ⏳ or ✅. No gate has been evaluated in the replacement study.
 ### 4.4 Stage D — accuracy and secondary work
 
 - [x] **P2a** HotpotQA 3,000 rows — complete, 3,000 unique valid rows (`h200_p2a_hotpot_qwen8b_v1`).
-- [ ] **P2b** H200 panel 63,420 rows (accuracy only) — chain running, Llama8B first.
-- [ ] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000; apply the
-      contamination kill-gate before any pooling. P12 train complete (21,000 rows); P12b frame and
-      both order seeds frozen before data under A-015/D-067 and now running.
-- [ ] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400); accuracy only.
-      Prerequisites frozen before data under A-014/D-066: recomputable index pins, 200 longest-prompt
-      IDs, dense encoder wiring; all four arms are back in the H200 queue. No P13 row exists yet.
-- [ ] **P16** NQ-open 7,000 rows; index built once, hashes recorded.
+- [x] **P2b** H200 panel 63,420 rows (accuracy only) — complete: Llama8B/Qwen14B/Gemma12B,
+      21,140 rows each (`h200_p2b_*_v1`).
+- [x] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000 — all 24,000 rows
+      complete; frames and both order seeds frozen before data under A-015/D-067. The contamination
+      kill-gate is still pending and must be applied before any pooling.
+- [x] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400) — complete, 4,400 accuracy rows;
+      prerequisites frozen before data under A-014/D-066 (recomputable index pins, 200 longest-prompt
+      IDs, dense encoder wiring).
+- [x] **P16** NQ-open 7,000 rows — complete (`h200_p16_nq_qwen8b_v1`); 1M-passage index and hashes
+      recorded.
 - [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, ~3,980 rows; separate condition, never pooled.
 - [ ] Optional **P12e** order-seed energy arm only if the live quote leaves headroom (~$0.14).
 
