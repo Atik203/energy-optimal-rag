@@ -7,15 +7,22 @@ COMMIT="${1:?usage: setup_energy_host.sh <commit>}"
 REPO=/root/energy-optimal-rag
 DATA_TGZ=/root/energy_data.tgz
 export MODEL_REV=4da05a8edb55c6046cce958586c33b61da07bb79
+# The host may expose more than one GPU. The prereg condition is one measured
+# GPU, so pin the visible device for every stage (vLLM and the NVML sampler).
+export CUDA_VISIBLE_DEVICES=0
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y git tmux rsync curl
 
 # Fail fast before installing vLLM or downloading weights on a wrong host.
-EARLY_GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
-EARLY_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)
+EARLY_GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | sed -n "1p")
+EARLY_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | sed -n "1p")
 EARLY_CORES=$(nproc)
+EARLY_DISPLAY=$(nvidia-smi --query-gpu=display_active --format=csv,noheader | sed -n "1p")
+case "$EARLY_DISPLAY" in
+  *Enabled*|*enabled*) echo "ENERGY_SETUP_FAIL: display active on GPU 0: $EARLY_DISPLAY" >&2; exit 3 ;;
+esac
 case "$EARLY_GPU" in
   *Laptop*|*laptop*) echo "ENERGY_SETUP_FAIL: laptop GPU $EARLY_GPU" >&2; exit 3 ;;
   *"RTX 3060"*) ;;
@@ -72,15 +79,22 @@ PY
 
 "$REPO/.venv/bin/python" -m rag_energy.cli validate
 
-GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
-GPU_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)
-DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n 1)
+GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | sed -n "1p")
+GPU_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | sed -n "1p")
+DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | sed -n "1p")
+GPU_COUNT=$(nvidia-smi -L | wc -l | tr -d ' ')
+DISPLAY_STATE=$(nvidia-smi --query-gpu=display_active --format=csv,noheader | sed -n "1p")
+CUDA_VER=$(nvidia-smi --query-gpu=cuda_version --format=csv,noheader | sed -n "1p")
+case "$DISPLAY_STATE" in
+  *Enabled*|*enabled*) echo "ENERGY_SETUP_FAIL: display active on GPU 0: $DISPLAY_STATE" >&2; exit 3 ;;
+esac
+[ "$GPU_COUNT" -ge 1 ] || { echo "ENERGY_SETUP_FAIL: no visible GPU" >&2; exit 3; }
 RAM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
 RAM_MIB=$((RAM_KB / 1024))
 DISK_GB=$(df -BG --output=size / | tail -n 1 | tr -dc '0-9')
 CORES=$(nproc)
-POWER_LIMIT=$(nvidia-smi --query-gpu=power.limit --format=csv,noheader,nounits | head -n 1)
-CLOCK_MAX=$(nvidia-smi --query-gpu=clocks.max.sm --format=csv,noheader,nounits | head -n 1)
+POWER_LIMIT=$(nvidia-smi --query-gpu=power.limit --format=csv,noheader,nounits | sed -n "1p")
+CLOCK_MAX=$(nvidia-smi --query-gpu=clocks.max.sm --format=csv,noheader,nounits | sed -n "1p")
 HOSTNAME=$(hostname)
 VLLM_VER=$("$REPO/.venv/bin/python" -c "import vllm; print(vllm.__version__)")
 TORCH_VER=$("$REPO/.venv/bin/python" -c "import torch; print(torch.__version__)")
@@ -108,6 +122,10 @@ cat > /root/energy_setup.json <<EOF
   "checked_utc": "$(date -u +%FT%TZ)",
   "gpu": "$GPU_NAME",
   "gpu_mem_mib": $GPU_MEM,
+  "gpu_count_physical": $GPU_COUNT,
+  "cuda_visible_devices": "$CUDA_VISIBLE_DEVICES",
+  "display_active": "$DISPLAY_STATE",
+  "cuda_version": "$CUDA_VER",
   "driver": "$DRIVER",
   "ram_mib": $RAM_MIB,
   "disk_gb": $DISK_GB,
@@ -122,7 +140,7 @@ cat > /root/energy_setup.json <<EOF
 EOF
 
 "$REPO/.venv/bin/python" -c "import vllm, torch; print('vllm', vllm.__version__, 'torch', torch.__version__)"
-nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+nvidia-smi --query-gpu=name,memory.total,driver_version,display_active,cuda_version --format=csv,noheader
 df -h / | tail -n 1
 cat /root/energy_setup.json
 echo "ENERGY_SETUP_OK $(date -u +%FT%TZ) commit=$COMMIT"

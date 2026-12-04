@@ -914,3 +914,28 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **approved_by:** owner instruction 2026-12-04 ("2 do carefully so saving can possible").
 - **decision_log:** `docs/DECISIONS.md` D-098.
 
+---
+
+### A-041 - energy-v2 host exposes two GPUs; measurement pinned to GPU 0
+
+- **amendment_id:** A-041
+- **date_utc:** 2026-12-04 (before any session row; during host setup)
+- **prereg_version:** `energy-v2b`
+- **section:** condition (GPU count and device selection).
+- **original:** A-038 assumed the rented offer exposed one RTX 3060 12 GB.
+- **replacement:** instance `64090852` exposes **two** physical RTX 3060 12 GB GPUs and
+  `NVIDIA_VISIBLE_DEVICES=all`. Every setup and session command now exports
+  `CUDA_VISIBLE_DEVICES=0`, and the runner/NVML sampler read device 0 only. GPU 1 is not used or
+  measured. The measured condition remains one RTX 3060 12 GB, batch 1, one model and one engine;
+  the second GPU's idle power is outside the NVML device-0 measurement and is never subtracted or
+  reported as part of the result. No pooling, tensor parallelism or multi-GPU sharding is allowed.
+- **reason:** the rental exposed a second GPU. Without pinning, vLLM or the sampler could select or
+  aggregate the wrong device, which would break the preregistered single-GPU condition.
+- **outcome_data_seen:** no session row; model download and setup only.
+- **impact:** GPU-0 NVML energy only; the host is still one paid instance at `$0.1559/h`; no
+  threshold or analysis change. The paper must state that the host exposed two GPUs and only GPU 0
+  was measured.
+- **approved_by:** owner instruction 2026-12-04 ("rent the gpu and ready it"; "don't stop"), applied
+  as a single-GPU safeguard consistent with A-037/A-038. Flagged to the owner in the status card.
+- **decision_log:** `docs/DECISIONS.md` D-099.
+
