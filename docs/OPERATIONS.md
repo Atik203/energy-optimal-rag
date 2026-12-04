@@ -71,9 +71,9 @@ Replace `<new-run-id>` with an exact registered ID. Never reuse an ID from `lega
   with the 3060. 500 paired IDs, `k=4/32` plus blocks: **1,000 raw + 800 block + 180 repeat =
   1,980 windows** (A-033/D-088).
 - Bootstrap `scripts/setup_p14_host.sh <commit>` after copying `/root/p14_data.tgz`; then
-  `scripts/run_p14.sh` runs a 2-question end-to-end temporary-registry smoke (plumbing only) and
-  the 500-ID session under an 8 h `timeout`. After download and verification, **stop (do not
-  destroy)** the 3080 Ti host.
+  `scripts/run_p14.sh` runs a 2-question end-to-end temporary-registry smoke (4 sweep rows, 4
+  block windows, 18 repeat windows; plumbing only) and the 500-ID session under an 8 h `timeout`.
+  After download and verification, **stop (do not destroy)** the 3080 Ti host.
 
 ## 6. Checkpoint, resume and failure
 

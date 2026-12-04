@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # P14: end-to-end temporary-registry smoke, then the frozen 500-ID session.
-# The smoke is plumbing-only; the full session evaluates the frozen gates.
+# The smoke is 2 questions x depths [4,32] = 4 sweep rows, 4 block windows and
+# 18 repeat windows; it is plumbing-only. The full session evaluates the gates.
 # An 8 h timeout bounds the session; the host is stopped after download.
 set -uo pipefail
 cd /root/energy-optimal-rag || exit 2
@@ -60,18 +61,33 @@ repeat = json.load(open(repeat_p, encoding='utf-8'))
 session = json.load(open(session_p, encoding='utf-8'))
 b_depths = sorted(int(x['k']) for x in blocks.get('depths', []))
 r_depths = sorted(int(k) for k in repeat.get('depths', {}))
+block_windows = sum(int(x.get('n_queries', 0)) for x in blocks.get('depths', []))
+repeat_windows = sum(
+    int(x.get('n_blocks', 0)) * int(x.get('queries_per_block', 0))
+    for x in repeat.get('depths', {}).values()
+)
 if mode == 'smoke':
-    ok = b_depths == [4, 32] and r_depths == [0, 4, 32] and session.get('status') == 'completed'
+    ok = (
+        b_depths == [4, 32]
+        and block_windows == 4
+        and r_depths == [0, 4, 32]
+        and repeat_windows == 18
+        and session.get('status') == 'completed'
+        and session.get('gates_evaluated') is False
+    )
 else:
     ok = (
         b_depths == [4, 32]
+        and block_windows == 800
         and blocks.get('all_passed') is True
         and r_depths == [0, 4, 32]
+        and repeat_windows == 180
         and repeat.get('all_depths_passed') is True
         and session.get('status') == 'completed'
         and session.get('gates_evaluated') is True
     )
-print('OK' if ok else f'BAD blocks={b_depths} repeat={r_depths} '
+print('OK' if ok else f'BAD blocks={b_depths} block_windows={block_windows} '
+      f'repeat={r_depths} repeat_windows={repeat_windows} '
       f'blocks_pass={blocks.get("all_passed")} repeat_pass={repeat.get("all_depths_passed")} '
       f'status={session.get("status")} gates={session.get("gates_evaluated")}')
 raise SystemExit(0 if ok else 1)
@@ -79,6 +95,12 @@ PY
 }
 
 echo "P14_CHAIN_START $(date -u +%FT%TZ) commit=$(git rev-parse --short HEAD)"
+if [ ! -s runs/registry.csv ]; then echo "P14_ABORT: runs/registry.csv missing"; exit 2; fi
+"$PY" - <<'PY' || { echo "P14_ABORT: registry header"; exit 2; }
+import csv
+header = next(csv.reader(open('runs/registry.csv', encoding='utf-8')))
+assert 'run_id' in header and 'status' in header, header
+PY
 if [ -e "runs/${ID}_n1" ]; then echo "P14_ABORT: run dir exists"; exit 2; fi
 if [ -n "$(status_of "${ID}_n1")" ]; then echo "P14_ABORT: registry row exists"; exit 2; fi
 
@@ -92,7 +114,8 @@ sr=$(count_rows "/tmp/p14_smoke/${ID}_n1/raw.csv")
 sv=$(valid_rows "/tmp/p14_smoke/${ID}_n1/raw.csv")
 sc=$(artifact_check smoke /tmp/p14_smoke)
 echo "P14_SMOKE rc=$rc rows=$sr valid=$sv check=$sc"
-if [ "$rc" -ne 0 ] || [ "$sr" != "2" ] || [ "$sv" != "2" ] || [ "$sc" != "OK" ]; then
+# Two questions x depths [4,32] = 4 sweep rows; blocks 4; repeats 18.
+if [ "$rc" -ne 0 ] || [ "$sr" != "4" ] || [ "$sv" != "4" ] || [ "$sc" != "OK" ]; then
   echo "P14_ABORT: smoke"
   exit 2
 fi

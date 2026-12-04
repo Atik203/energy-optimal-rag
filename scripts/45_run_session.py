@@ -371,6 +371,33 @@ def main(argv: list[str] | None = None) -> int:
             if repeat_max_cv != 0.15:
                 raise SystemExit("P11B repeat CV threshold must be exactly 0.15")
 
+    # P14 has one frozen host, one frame and one depth contract. Refuse a direct
+    # invocation with another night/window/cooldown instead of registering a row
+    # that the prereg cannot analyse.
+    if not args.dry_run and not args.smoke and phase == "P14":
+        if args.night != 1:
+            raise SystemExit("P14 has exactly one session: --night must be 1")
+        if limit != 500 or offset != 0:
+            raise SystemExit("P14 uses --limit 500 at offset 0")
+        if args.cooldown != 120:
+            raise SystemExit("P14 requires --cooldown 120")
+        if not args.manual_lock:
+            raise SystemExit("P14 requires --manual-lock")
+        if args.settle_s < 30:
+            raise SystemExit("P14 requires --settle-s 30 or more")
+        if int(config.get("n_questions", 0)) != 500:
+            raise SystemExit("P14 requires n_questions=500")
+        if [int(k) for k in config.get("k_grid", [])] != [4, 32]:
+            raise SystemExit("P14 requires k_grid=[4,32]")
+        if int(config.get("energy", {}).get("block_size", 0)) != 400:
+            raise SystemExit("P14 requires block_size=400")
+        if tuple(repeat_depths) != (0, 4, 32):
+            raise SystemExit("P14 requires repeat_depths=[0,4,32]")
+        if calibration_depths != (4, 32):
+            raise SystemExit("P14 requires calibration_depths=[4,32]")
+        if repeat_gate_depths != (4, 32):
+            raise SystemExit("P14 requires repeat gate depths [4,32]")
+
     started = _now()
     if not args.dry_run:
         _quiet_desktop(args.lock_screen, args.settle_s)

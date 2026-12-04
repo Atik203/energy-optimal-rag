@@ -6,7 +6,7 @@ set -euo pipefail
 COMMIT="${1:?usage: setup_p14_host.sh <commit>}"
 REPO=/root/energy-optimal-rag
 DATA_TGZ=/root/p14_data.tgz
-MODEL_REV=4da05a8edb55c6046cce958586c33b61da07bb79
+export MODEL_REV=4da05a8edb55c6046cce958586c33b61da07bb79
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -40,17 +40,52 @@ tar xzf "$DATA_TGZ" -C "$REPO"
 "$REPO/.venv/bin/python" "$REPO/scripts/merge_p14_split.py"
 
 "$REPO/.venv/bin/python" - <<'PY'
+import os
+
 from huggingface_hub import snapshot_download
 
 snapshot_download(
     repo_id="Qwen/Qwen3-8B-AWQ",
-    revision="4da05a8edb55c6046cce958586c33b61da07bb79",
+    revision=os.environ["MODEL_REV"],
 )
 print("model snapshot ready")
 PY
 
 "$REPO/.venv/bin/python" -m rag_energy.cli validate
+
+GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
+GPU_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)
+DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n 1)
+RAM_MIB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+DISK_GB=$(df -BG --output=size / | tail -n 1 | tr -dc '0-9')
+VLLM_VER=$("$REPO/.venv/bin/python" -c "import vllm; print(vllm.__version__)")
+TORCH_VER=$("$REPO/.venv/bin/python" -c "import torch; print(torch.__version__)")
+
+case "$GPU_NAME" in
+  *"RTX 3080 Ti"*) ;;
+  *) echo "P14_SETUP_FAIL: GPU is $GPU_NAME, expected RTX 3080 Ti" >&2; exit 3 ;;
+esac
+[ "$GPU_MEM" -ge 12000 ] || { echo "P14_SETUP_FAIL: GPU memory $GPU_MEM MiB" >&2; exit 3; }
+[ "$RAM_MIB" -ge 15000000 ] || { echo "P14_SETUP_FAIL: RAM $RAM_MIB MiB" >&2; exit 3; }
+[ "$DISK_GB" -ge 49 ] || { echo "P14_SETUP_FAIL: disk ${DISK_GB} GB" >&2; exit 3; }
+
+cat > /root/p14_setup.json <<EOF
+{
+  "commit": "$COMMIT",
+  "checked_utc": "$(date -u +%FT%TZ)",
+  "gpu": "$GPU_NAME",
+  "gpu_mem_mib": $GPU_MEM,
+  "driver": "$DRIVER",
+  "ram_mib": $RAM_MIB,
+  "disk_gb": $DISK_GB,
+  "vllm": "$VLLM_VER",
+  "torch": "$TORCH_VER",
+  "model_revision": "$MODEL_REV"
+}
+EOF
+
 "$REPO/.venv/bin/python" -c "import vllm, torch, transformers; print('vllm', vllm.__version__, 'torch', torch.__version__, 'transformers', transformers.__version__)"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
 df -h / | tail -n 1
+cat /root/p14_setup.json
 echo "P14_SETUP_OK $(date -u +%FT%TZ) commit=$COMMIT"
