@@ -2,6 +2,7 @@
 # Bootstrap a fresh RTX 3060 host for the energy-v2 session. Run after
 # /root/energy_data.tgz is copied. Usage: bash setup_energy_host.sh <commit>
 set -euo pipefail
+trap 'echo "ENERGY_SETUP_FAIL line $LINENO rc=$?" >&2' ERR
 
 COMMIT="${1:?usage: setup_energy_host.sh <commit>}"
 REPO=/root/energy-optimal-rag
@@ -84,7 +85,7 @@ GPU_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | se
 DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | sed -n "1p")
 GPU_COUNT=$(nvidia-smi -L | wc -l | tr -d ' ')
 DISPLAY_STATE=$(nvidia-smi --query-gpu=display_active --format=csv,noheader | sed -n "1p")
-CUDA_VER=$(nvidia-smi --query-gpu=cuda_version --format=csv,noheader | sed -n "1p")
+CUDA_VER=$(nvidia-smi | sed -n "s/.*CUDA Version: \([0-9.]*\).*/\1/p" | sed -n "1p")
 case "$DISPLAY_STATE" in
   *Enabled*|*enabled*) echo "ENERGY_SETUP_FAIL: display active on GPU 0: $DISPLAY_STATE" >&2; exit 3 ;;
 esac
