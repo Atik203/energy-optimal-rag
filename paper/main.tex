@@ -150,6 +150,23 @@ reported as a failure rather than tuned away. The paper also follows the reprodu
 in treating the run registry, raw hashes, and checkpoint metadata as part of the result
 \cite{pineau2021reproducibility}.
 
+\subsection{Selection and decision rules}\label{sec:related-selection}
+
+A depth study that reports the minimizer of an estimated curve faces a selection problem: the
+chosen depth is random even when the curve is unbiased, and the probability that it is the best
+depth is a separate quantity \cite{lee2016postselection,meinshausen2010stability}. The
+non-inferiority framing avoids that trap by fixing the reference depth and asking whether an
+interior depth stays inside a margin \cite{schumi2011noninferiority,piaggio2006}. The present study
+follows the fixed-reference design; it does not report a selected $k^{*}$ or a policy gain.
+
+\subsection{Evidence gap}\label{sec:related-gap}
+
+The literature supplies accuracy curves, distractor studies, and aggregate energy estimates, but
+rarely a paired depth energy measurement with a reported repeatability gate on the same hardware.
+That gap is the reason a null or negative metrology result is informative: it shows which part of
+the decision is identified and which part is not. The paper's contribution is therefore narrower
+than a deployment recipe and more specific than another accuracy curve.
+
 \section{Methods}\label{sec:methods}
 
 \subsection{Frames and runs}\label{sec:frames}
@@ -213,6 +230,21 @@ The gates are conjunctive. A failed repeat gate writes an \texttt{aborted} sessi
 edited afterwards. The threshold is not changed after seeing an outcome, and a failed metrology
 session is not re-run with a different threshold. This paper reports the failed gate rather than
 repairing it.
+
+Three execution invariants make the audit interpretable. First, a session owns one reader, so the
+sweep, block, and repeat stages do not reload the model between stages. Second, a run owns one
+question window, so a later session cannot borrow another session's sweep rows as its calibration
+denominator. Third, a terminal session is immutable: a failed gate is not repaired by editing a
+row, deleting a directory, or relaunching the same identifier. The registry, raw CSV, checkpoint,
+and session ledger are written independently, which is why the paper can separate a valid row from
+a valid session.
+
+The frame choice follows the same logic. P1 is a 1{,}000-question nested frame with all seven
+depths; P11 is the 5{,}570-question remainder at the two depths that enter the primary contrast.
+The split is fixed before the run and is not chosen after inspecting the accuracy curve. The
+expansion and padding arms are auxiliary: the expansion tests whether a second nested block
+behaves like the first, and the padding arm tests a descriptive prompt-length manipulation. Neither
+is allowed to change the primary frame or the G11-R gate.
 
 \subsection{Measurement model}\label{sec:model}
 
@@ -549,9 +581,18 @@ remains at 6{,}999 of 7{,}000 valid and is exploratory.
 \subsection{Secondary arms}\label{sec:secondary-results}
 
 The padding arm produced 600 valid rows, but it is descriptive and is not used to support an energy
-claim. The pilot's 1{,}400 valid rows are excluded from the primary analysis because the pilot is a
+claim. Its exact-match means are 0.458, 0.483, 0.550, 0.558, and 0.550 at $k=2$ through $k=6$:
+accuracy rises from the shortest padded prompt to the middle of the range and then flattens. The
+arm is too small and too confounded with question reuse to support a depth claim, and it carries no
+energy interpretation. It is useful only as a sanity check that the pipeline can score a
+shorter-prompt manipulation without a reader failure.
+
+The pilot's 1{,}400 valid rows are excluded from the primary analysis because the pilot is a
 harness check, not a confirmatory sample. The first execution's 19{,}540 rows remain invalid and are
-never pooled with the corrected rows.
+never pooled with the corrected rows. The expansion's 6{,}999 valid rows are exploratory; its
+depth curve is lower than P1 at every depth (0.348 at $k=1$ versus 0.354, and 0.389 at $k=32$
+versus 0.451), which is a frame difference rather than a treatment effect. The expansion is
+reported to make the boundary visible, not to add a second confirmatory sample.
 
 \section{Discussion and Conclusion}\label{sec:discussion}
 
@@ -630,6 +671,40 @@ repeat gate failed, and the paper does not substitute raw joules for a calibrate
 3080~Ti arm is running separately and is not pooled with the 3060. The H200 accuracy panel is
 outside this paper's scope and its earlier Qwen rows are invalid. The padding arm is descriptive.
 These limits are not incidental; they define the claim boundary.
+
+\subsection{Negative results and metrology}\label{sec:negative}
+
+A negative metrology result is easy to hide and hard to publish, but it is the right object here.
+The repeat coefficient of variation at $k=4$ was 0.525 in the first session and 0.175 in the warmed
+rerun; both exceed the frozen 0.15. A paper that reported the raw energy ratio and omitted the gate
+would have produced a plausible number with no repeatability warrant. The two-session sequence also
+shows why a single warm-up is not a fix: the first post-cooldown query remains cold, and the
+coefficient of variation is dominated by that first window. The protocol could be changed to add
+more warm-ups or lengthen the cooldown, but either change is a new design that must be frozen before
+data, not applied after the failure.
+
+The same logic applies to the over-context cell. A prompt that exceeds the context is a deterministic
+failure, not a random missing value. The separate 4{,}608-context measurement recovers the answer,
+but mixing it into the frozen arm would change the context for one question and make the energy
+comparison depend on which cell happened to overflow. The expansion therefore remains at 6{,}999
+valid rows and is reported as exploratory. The supplemental cell is evidence that the answer can be
+recovered, not evidence that the frozen arm is complete.
+
+\subsection{Data audit and reproducibility}\label{sec:audit}
+
+The audit separates three states that are often conflated: a valid row, a valid session, and a
+valid arm. P0, P1, and P11 have 19{,}540 valid rows in the corrected execution; P1 and P11 form
+18{,}140 primary rows. The two P11m sessions have 1{,}400 valid rows each but are aborted sessions,
+so their rows are evidence of the metrology failure, not observations for a saving estimate. The
+expansion has 6{,}999 valid rows but is an incomplete arm; the padding arm has 600 valid rows but is
+descriptive. The paper reports each state with its own label.
+
+This audit is reproducible without the 3060 host. The registry, raw CSVs, checkpoints, blocks,
+repeat JSON, and session ledgers are retained locally; the host was destroyed only after their
+hashes and row counts were checked. The completed runs' raw SHA-256 matches the checkpoint; the
+aborted P11m mismatch is explained by the block-factor write that occurred after the sweep
+checkpoint, and the block JSON records that the factors were applied. The paper does not use the
+mismatch to relabel an aborted session as complete.
 
 \subsection{Conclusion}\label{sec:conclusion}
 
