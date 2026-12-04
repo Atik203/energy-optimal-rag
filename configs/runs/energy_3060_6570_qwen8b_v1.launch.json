@@ -2,7 +2,7 @@
   "schema_version": 1,
   "run_id": "energy_3060_6570_qwen8b_v1_n1",
   "study": "energy-v2b",
-  "commit": "6c602c7bb3d490237be867e7b1e121c2d00009c9",
+  "commit": "0539280275e53a4772c07497396f16c19b2e3248",
   "date_utc": "2026-12-04",
   "instance": "64090852",
   "offer": "63860547",
