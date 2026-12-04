@@ -56,17 +56,25 @@ PY
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
 GPU_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)
 DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n 1)
-RAM_MIB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+RAM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+RAM_MIB=$((RAM_KB / 1024))
 DISK_GB=$(df -BG --output=size / | tail -n 1 | tr -dc '0-9')
 VLLM_VER=$("$REPO/.venv/bin/python" -c "import vllm; print(vllm.__version__)")
 TORCH_VER=$("$REPO/.venv/bin/python" -c "import torch; print(torch.__version__)")
 
 case "$GPU_NAME" in
+  *Laptop*|*laptop*)
+    echo "P14_SETUP_FAIL: $GPU_NAME is the laptop variant, not the desktop 12 GB card" >&2
+    exit 3
+    ;;
   *"RTX 3080 Ti"*) ;;
   *) echo "P14_SETUP_FAIL: GPU is $GPU_NAME, expected RTX 3080 Ti" >&2; exit 3 ;;
 esac
-[ "$GPU_MEM" -ge 12000 ] || { echo "P14_SETUP_FAIL: GPU memory $GPU_MEM MiB" >&2; exit 3; }
-[ "$RAM_MIB" -ge 15000000 ] || { echo "P14_SETUP_FAIL: RAM $RAM_MIB MiB" >&2; exit 3; }
+[ "$GPU_MEM" -ge 12000 ] && [ "$GPU_MEM" -le 13000 ] || {
+  echo "P14_SETUP_FAIL: GPU memory $GPU_MEM MiB, expected 12 GB desktop" >&2
+  exit 3
+}
+[ "$RAM_MIB" -ge 14648 ] || { echo "P14_SETUP_FAIL: RAM $RAM_MIB MiB" >&2; exit 3; }
 [ "$DISK_GB" -ge 49 ] || { echo "P14_SETUP_FAIL: disk ${DISK_GB} GB" >&2; exit 3; }
 
 cat > /root/p14_setup.json <<EOF

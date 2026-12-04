@@ -40,6 +40,7 @@ def test_p14_config_pins_the_frozen_design() -> None:
     assert list(config["measurement"]["repeat_depths"]) == [0, 4, 32]
     assert list(config["gates"]["repeat_depths"]) == [4, 32]
     assert list(config["gates"]["calibration_depths"]) == [4, 32]
+    assert config["gates"]["k7_max_cv"] == 0.15
     assert config["frame"]["count"] == 500
     assert config["frame"]["digest"] == (
         "280662eaa260f3acaf2604c908ade5a167eb243e195d08921357c75caa32b6d4"

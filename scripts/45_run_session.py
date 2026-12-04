@@ -397,6 +397,8 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("P14 requires calibration_depths=[4,32]")
         if repeat_gate_depths != (4, 32):
             raise SystemExit("P14 requires repeat gate depths [4,32]")
+        if repeat_max_cv != 0.15:
+            raise SystemExit("P14 requires k7_max_cv=0.15")
 
     started = _now()
     if not args.dry_run:

@@ -82,6 +82,7 @@ else:
         and blocks.get('all_passed') is True
         and r_depths == [0, 4, 32]
         and repeat_windows == 180
+        and repeat.get('threshold') == 0.15
         and repeat.get('all_depths_passed') is True
         and session.get('status') == 'completed'
         and session.get('gates_evaluated') is True
