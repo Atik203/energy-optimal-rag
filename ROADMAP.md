@@ -164,7 +164,10 @@ evaluated in the replacement study.
       (`p1b_expansion1000_qwen8b_v2`, A-024/D-079). Completed **7,000 rows, 6,999 valid**; one
       `k=32` row (`5725f7cd…`) is `reader_error` because its prompt exceeds the frozen 4,096
       context. The all-valid gate is **NOT met**; per A-035/D-090 the arm is **incomplete
-      exploratory only** and cannot feed a confirmatory or G11 claim. Primary P1/P11 unaffected.
+      exploratory only** and cannot feed a confirmatory or G11 claim. A supplemental 4,608-context
+      single-cell run (`p1b_overflow_qwen8b_v2`) recovered the missing cell with `valid=1`
+      (J=443.37, `correct_em=0`), but it is kept separate and is not merged (A-036/D-091).
+      Primary P1/P11 unaffected.
 - [ ] **P8 padding energy** 120 reused dev IDs × k=2..6 = 600 rows (`p8_padding_qwen8b_v2`, A-023),
       descriptive only (`claim=false`). **Queued** behind a 180 s settle after the expansion; smoke
       (10 rows) then 600 rows, abort-gated. The host is **not** stopped by the queue: stop instance

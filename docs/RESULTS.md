@@ -24,7 +24,7 @@ evidence map.
 |---|---|---|
 | P0 | Does the chosen engine pass the 200-question pilot and metrology gates? | TBD — `_v2` complete, 1,400/1,400 valid; no result claimed |
 | P1 | Does the 5,000-question nested grid retain R and Q for the mechanism? | TBD — Scenario A `_v2` 7,000/7,000 valid; analysis pending |
-| P1b | Does the 2,000-nested expansion add precision? | ❌ INCOMPLETE — **6,999/7,000** valid; one over-context `reader_error`; **exploratory only** (A-035/D-090) |
+| P1b | Does the 2,000-nested expansion add precision? | ❌ INCOMPLETE — **6,999/7,000** valid; one over-context `reader_error`; supplemental 4,608-context cell `valid=1` but not merged; **exploratory only** (A-035/A-036) |
 | P11 / G11-R | Is Qwen3-8B at `k=4` non-inferior at 5 pp with ≥20 % block saving? | TBD — `_v2` 11,140/11,140 valid; G11-R not evaluated |
 | P11m | Do idle, calibration, repeat and stability gates pass? | ❌ FAILED — repeat CV at k=4 **0.175 > 0.15**; not re-thresholded (A-032/D-087) |
 | P2a | Does the direction transport to HotpotQA? | TBD |

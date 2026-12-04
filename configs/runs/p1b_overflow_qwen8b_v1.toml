@@ -1,0 +1,81 @@
+# Supplemental single-cell measurement for the one P1b expansion row whose
+# k=32 prompt (4,194 tokens) exceeds the frozen 4,096 context. This is NOT a
+# rerun of the frozen 7,000-row arm: it fills the missing cell descriptively
+# under A-035/D-090, with context 4,608. Never pool it silently.
+schema_version = 1
+kind = "run"
+run_id = "p1b_overflow_qwen8b_v1"
+phase = "P1b"
+study = "replacement-rerun-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "dev"
+id_split = "p1b_overflow_1"
+n_questions = 1
+k_grid = [32]
+seed = 20261201
+hardware_condition = "vast-rtx3060-12gb"
+population = "squad_dev_nested_next_1000_overflow_cell"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4608
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 1
+max_num_seqs = 1
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+chunking = "word"
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = true
+sampler = "nvml"
+sample_interval_ms = 100
+idle_baseline_s = 60
+block_size = 20
+warmup_queries = 20
+nonce_hex_chars = 10
+cpu_retrieval_proxy_watts = 20.0
+idle_max_cv = 0.05
+post_query_tail_s = 0.3
+
+[scoring]
+primary = "normalized_em"
+secondary = ["lenient_span", "token_f1_ge_0.5"]
+
+[frame]
+id_split = "p1b_overflow_1"
+digest = "66e7ca67c5469a050ed21e116a913f86c5696b352293ee1dbab25145d4ba6b47"
+count = 1
+source = "one over-context P1b cell: 5725f7cd38643c19005acf27 at k=32 (prompt 4,194 tokens)"
+
+[design]
+status = "exploratory-supplement"
+
+[provenance]
+prereg = "prereg-rerun-v1"
+freeze_tag = "replacement-freeze-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "A-035/D-090 supplemental cell; frozen expansion remains 6,999/7,000"
+
+[output]
+dir = "runs"
+raw_csv = "raw.csv"
+blocks_json = "blocks.json"
+
+[notes]
+purpose = "Long-context (4,608) supplemental measurement of the one over-4096 P1b cell; not a rerun of the frozen arm."
+expected_rows = 1

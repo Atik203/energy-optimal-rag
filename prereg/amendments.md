@@ -789,3 +789,28 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   primary gate changed.
 - **approved_by:** owner instruction 2026-12-04 ("use 6999").
 - **decision_log:** `docs/DECISIONS.md` D-090.
+
+---
+
+### A-036 - Supplemental long-context cell for the one P1b overflow
+
+- **amendment_id:** A-036
+- **date_utc:** 2026-12-04 (after the supplemental run; no confirmatory P1b analysis exists)
+- **prereg_version:** `replacement-rerun-v1` (P1b arm)
+- **section:** the one over-context P1b cell and its permitted use.
+- **replacement:** the missing cell `5725f7cd38643c19005acf27` at `k=32` was measured separately in
+  `p1b_overflow_qwen8b_v2` at **4,608 context** (exact prompt 4,194 tokens): `valid=1`,
+  prediction `4,404.5`, `correct_em=0`, `j_gpu_raw=443.37 J`. An earlier `_v1` attempt aborted at
+  engine load because the ad-hoc command omitted `VLLM_USE_FLASHINFER_SAMPLER=0`; it wrote no row
+  and stays immutable. The supplemental row is **not merged** into the frozen 7,000-row raw CSV.
+  It may be used only in a disclosed cell-level sensitivity; it cannot satisfy the frozen expansion
+  all-valid gate or feed G11-R/G11b.
+- **reason:** the exact prompt was only 98 tokens over the frozen 4,096 limit, so a 4,608-context
+  single-cell measurement recovers the missing cell at minimal cost.
+- **outcome_data_seen:** yes, the supplemental row. It is exploratory and does not convert the
+  frozen 6,999/7,000 run into an all-valid run.
+- **impact:** no threshold, margin, frame or primary gate change. The expansion remains
+  **6,999/7,000** for the gate; the supplemental cell is reported separately. P8 and P14 are
+  unaffected.
+- **approved_by:** owner instruction 2026-12-04 ("run one extra with long context").
+- **decision_log:** `docs/DECISIONS.md` D-091.

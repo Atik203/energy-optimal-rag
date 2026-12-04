@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "p1b_overflow_1": {
+  "qids": [
+   "5725f7cd38643c19005acf27"
+  ],
+  "digest": "66e7ca67c5469a050ed21e116a913f86c5696b352293ee1dbab25145d4ba6b47",
+  "count": 1
+ },
+ "source": "the one P1b expansion cell whose k=32 prompt is 4,194 tokens; supplemental measurement under A-035/D-090",
+ "parent": {
+  "id_split": "p1_nested_next_1000",
+  "question_id": "5725f7cd38643c19005acf27",
+  "k": 32,
+  "prompt_tokens": 4194
+ }
+}
