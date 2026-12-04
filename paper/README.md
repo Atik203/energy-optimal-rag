@@ -11,5 +11,7 @@ Kept here because they are reusable infrastructure, not old results:
 - `notes/` — figure, format and writing notes. These quote pre-quarantine paths; resolve them
   with the path map in `legacy/README.md`.
 
-The new paper will be built in this directory from a fresh manuscript. Do not patch the old
-manuscript to carry the replacement claim.
+The new paper is `main.tex` (CAS class, 6 pages). It reports the verified accuracy contrast and the
+failed energy metrology, not a G11-R or savings result; P14 is pending. Build with
+`pdflatex main.tex`, `bibtex main`, then `pdflatex` twice. Do not patch the old manuscript to carry
+the replacement claim.

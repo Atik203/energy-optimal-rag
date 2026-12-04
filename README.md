@@ -38,7 +38,7 @@ new run produces it; historical Study 1 numbers are cited only as historical evi
 | `tests/` | 675 tests; smoke and `validate` run without numpy, pandas or a GPU |
 | `configs/` | Live schema only: `base.toml`, `analysis/prereg.toml`; new run configs go here |
 | `prereg/` | Frozen historical preregs (read-only) plus `README.md`; new preregs required before data |
-| `paper/` | Fresh manuscript area; reusable LaTeX class and bibliography; old draft in `legacy/paper/` |
+| `paper/` | Draft `main.tex` (accuracy + metrology, 6 pages) and reusable LaTeX class/bibliography; old draft in `legacy/paper/` |
 | `Slides/` | 13-slide methodology deck, speaker script and GPU-server guide |
 | `docs/` | Results (`TBD`), measurement, protocol, implementation plan, decisions, operations, risks, data card |
 | `runs/registry.csv`, `artifacts/` | Run registry, energy ledger, claim-evidence map (tracked by design) |

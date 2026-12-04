@@ -1,0 +1,80 @@
+# 3060 run verification — 2026-12-04
+
+**Scope:** every RTX 3060 replacement-study run, verified from the downloaded raw CSVs, local
+checkpoints and `runs/registry.csv` after the P8 tail. **P14 (3080 Ti)** is separate and still
+running; it is not part of this table. **H200** rows are accuracy-only and outside this scope.
+
+**Evidence base:** `runs/registry.csv` (47 rows), `runs/<run_id>/raw.csv`, `checkpoint.json`,
+`blocks-night-1.json`, `repeat-night-1.json`, `sessions/night-1/session.json`, and the frozen split
+files. The 3060 instance `63891410` was stopped after this download; it was not destroyed.
+
+## 1. Run inventory
+
+| Run | Purpose | Questions | Depths | Rows | Valid | Registry | Commit |
+|---|---|---:|---|---:|---:|---|---|
+| `p0_pilot_qwen8b_v2` | pilot, excluded from analysis | 200 | 0,1,2,4,8,16,32 | 1,400 | 1,400 | completed | `712370d` |
+| `p1_scenario_a_qwen8b_v2` | P1 nested accuracy/energy sweep | 1,000 | 0,1,2,4,8,16,32 | 7,000 | 7,000 | completed | `712370d` |
+| `p11_scenario_a_qwen8b_v2` | P11 remainder, k=4/32 | 5,570 | 4,32 | 11,140 | 11,140 | completed | `712370d` |
+| `p11m_scenario_a_qwen8b_v2_n1` | metrology, first repeat attempt | 200 | 0,1,2,4,8,16,32 | 1,400 | 1,400 | aborted | `115bfc9` |
+| `p11m_scenario_a_qwen8b_v3_n1` | metrology, warmed repeats | 200 | 0,1,2,4,8,16,32 | 1,400 | 1,400 | aborted | `b9f2e00` |
+| `p1b_expansion1000_qwen8b_v2` | nested expansion | 1,000 | 0,1,2,4,8,16,32 | 7,000 | 6,999 | completed | `d89ae26` |
+| `p8_padding_qwen8b_v2` | padding energy, descriptive | 120 | 2,3,4,5,6 | 600 | 600 | completed | `d89ae26` |
+| `p1b_overflow_qwen8b_v2` | one over-context cell, 4,608 ctx | 1 | 32 | 1 | 1 | completed | `d89ae26` |
+
+All `_v2` primary rows carry prereg hash `6f2fa7d6…` (`replacement-rerun-v1`) and hardware
+condition `vast-rtx3060-12gb`. `_v1` rows are excluded: P0/P1/P11 `_v1` were invalidated as
+`valid=0`, `invalid_reason=model_reload` (D-081), and no `_v1` row is reused.
+
+## 2. Integrity checks
+
+- Every **completed** run's local `raw.csv` SHA-256 matches its `checkpoint.json` `raw_sha256`
+  (P0, P1, P11, P1b, P8, overflow).
+- The two **aborted** P11m runs have 1,400/1,400 valid rows but a checkpoint hash mismatch. Cause:
+  `run_block_calibration` applied the block factors to `raw.csv` after the sweep checkpoint was
+  written; `blocks-night-1.json` records `applied=true`, `all_passed=true`. The rows are valid,
+  the session is terminal `aborted`, and no energy claim is made from it.
+- The expansion has exactly one invalid row: question `5725f7cd38643c19005acf27`, `k=32`,
+  `invalid_reason=reader_error`. The exact prompt is **4,194 tokens**, 98 over the frozen 4,096
+  context; the same question at `k=16` used 2,504 tokens. It is not imputed or merged.
+- The supplemental `p1b_overflow_qwen8b_v2` measured that one cell at 4,608 context: `valid=1`,
+  prompt 4,194, prediction `4,404.5`, `correct_em=0`. It is reported separately (A-036/D-091).
+- The earlier `p1b_overflow_qwen8b_v1` attempt is registry `aborted` (engine load failed because the
+  ad-hoc command omitted `VLLM_USE_FLASHINFER_SAMPLER=0`); it wrote no data row.
+
+## 3. Verified accuracy (descriptive; no energy claim)
+
+**Method:** normalized exact match (`correct_em`), paired by question; 95% percentile bootstrap,
+10,000 question-clustered resamples, seed `20261201`. The primary G11-R gate is **not evaluated**
+because P11m failed its frozen repeat-CV gate.
+
+| Frame | n | A(4) | A(32) | ΔA(4) | 95% CI |
+|---|---:|---:|---:|---:|---|
+| P1 nested | 1,000 | 0.417 | 0.451 | **−3.40 pp** | [−5.90, −1.10] |
+| P11 remainder | 5,570 | 0.398 | 0.4294 | **−3.14 pp** | [−4.13, −2.14] |
+| Combined | 6,570 | — | — | **−3.18 pp** | [−4.09, −2.27] |
+
+P1 accuracy by depth: k=0 **0.004**, k=1 **0.354**, k=2 **0.400**, k=4 **0.417**, k=8 **0.419**,
+k=16 **0.423**, k=32 **0.451**. The combined accuracy contrast would meet a 5 pp margin
+(lower bound −4.09 pp), but the 1,000-question nested frame alone would not (lower bound −5.90 pp).
+This heterogeneity is reported; it is not a G11-R verdict.
+
+## 4. Metrology outcome
+
+| Session | Idle pre (W / CV) | Idle post (W / CV) | Drift | Blocks | Repeat CV k=0 | k=4 | k=32 | Verdict |
+|---|---|---|---:|---|---:|---:|---:|---|
+| v2 | 17.885 / 0.0017 | 18.316 / 0.0104 | 0.0241 | all passed | 0.6447 | **0.5249** | 0.0664 | aborted |
+| v3 | 17.846 / 0.0019 | 18.380 / 0.0083 | 0.0299 | all passed | 0.6549 | **0.1754** | 0.0214 | aborted |
+
+The frozen repeat gate is `CV ≤ 0.15` at k=4/32. The A-031 two-warmup fix reduced k=4 from 0.525 to
+0.175 but did not clear it; per A-032 the gate is terminal and not re-thresholded. No energy,
+savings or G11-R result is claimed.
+
+## 5. Bottom line
+
+- **18,140/18,140 valid primary rows** across P1+P11 (6,570 questions); P0 pilot excluded.
+- **603/603** descriptive P8 rows; expansion **6,999/7,000** (exploratory only, one over-context
+  cell); supplemental cell **1/1** (separate).
+- **Accuracy:** k=4 is about 3.2 pp below k=32 on the combined frame; the nested-only frame is
+  borderline against the 5 pp margin. Reported descriptively.
+- **Energy/metrology:** failed at repeat CV; **no G11-R**, no savings claim, no universal `k*`.
+- **P14:** running on the 3080 Ti; no result in this file.

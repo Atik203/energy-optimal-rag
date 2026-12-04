@@ -1,6 +1,6 @@
 # PROJECT_BRIEF.md — energy-optimal RAG depth study
 
-- **Last scanned:** 2026-12-03
+- **Last scanned:** 2026-12-04 (after the 3060 P8 tail and P14 start)
 - **Files read:** `README.md`, `UPDATE_PLAN.md`, `ROADMAP.md`, `docs/RESULTS.md`, `docs/DECISIONS.md`, `prereg/amendments.md`, `prereg/prereg-h200-rerun-v1.md`, `paper/README.md`, `paper/refs.bib`, `writing-support/H200_VERIFICATION.md`, `src/rag_energy/readers/vllm_reader.py`, `src/rag_energy/scoring.py`, 13 run manifests/checkpoints and all 13 raw CSV headers. **Skimmed:** `paper/cas-sc.cls` (class only), `paper/refs.bib` (keys). **Not read:** `legacy/` (quarantined, excluded), historical raw data, secrets.
 
 ## 1. Problem, gap, objective
@@ -34,7 +34,8 @@
 ## 5. Experiments
 
 - H200 `1g.18gb`, free but shared; accuracy only, no energy claim `[README.md:15-19]`.
-- Paid RTX 3060 primary energy condition: instance `63891410` active on 2026-12-04 at $0.13926/h, $3.12 spent; P14 3080 Ti selected `[docs/RESULTS.md]`, `[AGENTS.md §0]`, `[docs/CLOUD_OFFERS.md]`.
+- Paid RTX 3060 primary energy condition: instance `63891410` stopped on 2026-12-04 after P8; P1+P11 valid rows 18,140/18,140 `[docs/RUN_VERIFICATION.md]`.
+- P14 3080 Ti secondary condition: instance `64067433` at $0.1646/h, running the 500-ID session; no result in the paper `[docs/CLOUD_OFFERS.md]`.
 - Seed 20261201; greedy, `temperature=0`, `top_k=1`, `max_tokens=24`, `num_ctx=4096`, `gpu_memory_utilization=0.85` `[configs/runs/h200r_*.toml]`.
 - Statistical tests: one-sided clustered bound for G11-R, paired bootstrap for G13 `[UPDATE_PLAN.md:§6]`, `[prereg/prereg-p13-v1.md]`.
 
@@ -45,7 +46,11 @@
 | H200 rows collected | 101,820 | `writing-support/H200_VERIFICATION.md` | Byte-identical to host; hashes OK |
 | Qwen predictions with unclosed `<think>` | 58,540 | same | `correct_em=0` under frozen scoring |
 | `reader_error` rows | 1,001 | same | 998 in P16 |
-| G11-R / G11b / G12 / G13 / G16 | `TBD` | `docs/RESULTS.md` | No valid rows; no gate evaluated |
+| 3060 P1+P11 valid rows | **18,140 / 18,140** | `docs/RUN_VERIFICATION.md` | 6,570 questions; P0 pilot excluded |
+| Accuracy ΔA(4) combined | **−3.18 pp** [−4.09, −2.27] | same | P1 −3.40 [−5.90, −1.10]; P11 −3.14 [−4.13, −2.14] |
+| P11m repeat CV k=4 | **0.525 (v2), 0.175 (v3)** | same | frozen gate 0.15; aborted, not re-thresholded |
+| P1b expansion | 6,999 / 7,000 | same | one 4,194-token k=32 cell; exploratory only |
+| G11-R / G11b / G12 / G13 / G16 | `TBD` | `docs/RESULTS.md` | G11-R energy component not evaluated |
 
 ## 7. Claim-evidence map
 
@@ -53,7 +58,8 @@
 |---|---|---|
 | H200 accuracy rows were collected and downloaded | `runs/registry.csv`, verification report | direct |
 | Qwen reader disabled thinking as preregistered | `src/rag_energy/readers/vllm_reader.py` (now fixed); invalid raw predictions | **contradicted for completed runs** |
-| Any accuracy or energy result | none | none |
+| 3060 accuracy contrast | `docs/RUN_VERIFICATION.md`, P1/P11 raw CSVs | direct, descriptive |
+| Any 3060 energy/savings result | P11m repeat gate failed | **none** |
 
 ## 8. Terminology lock
 
@@ -70,7 +76,8 @@
 
 | What | Where | Trusted | Decision needed |
 |---|---|---|---|
-| Prereg says thinking disabled; completed Qwen rows emit `<think>` | `prereg/prereg-p*-v1.md` vs verification report | verification report | owner approved corrected rerun (A-016/D-073); launch pending |
+| Prereg says thinking disabled; completed H200 Qwen rows emit `<think>` | `prereg/prereg-p*-v1.md` vs verification report | verification report | H200 rerun prepared; blocked by VRAM |
+| Metrology gate says repeat CV ≤0.15; P11m v3 is 0.175 | `prereg-rerun-v1.md` vs `repeat-night-1.json` | repeat ledger | P11m aborted; no re-threshold (A-032/D-087) |
 
 ## 10. Venue and supervisor constraints
 
@@ -80,16 +87,16 @@
 
 | Section | Status | Main gaps |
 |---|---|---|
-| Introduction | not drafted | gap wording, citations |
-| Method | not drafted | final corrected-run details |
-| Experiments | not drafted | no valid primary rows |
-| Results | not drafted | all metrics TBD |
-| Discussion/Conclusion | not drafted | no claims available |
+| Introduction | drafted (`paper/main.tex`) | author voice pass |
+| Method | drafted | final P14 details if included |
+| Experiments | drafted | run matrix verified |
+| Results | drafted | accuracy + metrology; G11-R energy TBD |
+| Discussion/Conclusion | drafted | author review; claim boundary |
 
 ## 12. Open questions
 
-1. Will the owner launch the corrected rerun as specified, narrowed, or cancelled? Blocks all results.
-2. When will a qualifying Vast.ai 3060 offer appear? Blocks P0/P1/P11/P11m and G11-R.
+1. Does the owner accept the descriptive accuracy result without G11-R, or require a new energy-metrology campaign? Blocks the paper's final claim.
+2. Does P14 finish a valid secondary arm, and does it change the discussion?
 3. Target venue, word limit and citation style? Blocks layout and length.
 4. Institutional AI-use/disclosure rule? Blocks authorship statement.
-5. Will the new reader produce answers within `max_tokens=24` for long gold spans? Affects EM interpretation.
+5. Does the 4,194-token overflow cell warrant a pre-data prompt audit for P14 and future frames?

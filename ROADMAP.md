@@ -206,7 +206,9 @@ evaluated in the replacement study.
 
 ### 4.6 Gate register — none evaluated
 
-- [ ] **G11-R** · bound > −5 pp and saving ≥ 20 % · primary Qwen3-8B / 3060 · **TBD**
+- [ ] **G11-R** · bound > −5 pp and saving ≥ 20 % · primary Qwen3-8B / 3060 · **TBD** —
+      energy metrology failed; descriptive accuracy ΔA(4) = **−3.18 pp** [−4.09, −2.27] on 6,570
+      (P1 subset −3.40 [−5.90, −1.10]); no gate verdict
 - [ ] **K3** · `P(k*) ≥ 0.80` · stability diagnostic · **TBD**
 - [ ] **K5** · `k*` span ≤ 1 depth · stability diagnostic · **TBD**
 - [ ] **G4** · conditional no-gain within fitted feature class · **TBD**
