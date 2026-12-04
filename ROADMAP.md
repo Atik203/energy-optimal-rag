@@ -1,6 +1,6 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
-**Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** under `replacement-rerun-v1` (D-082). P11m is a **negative metrology result** (repeat CV 0.175 > 0.15; aborted, not re-thresholded, A-032/D-087). Expansion (7,000) and P8 (600) are running on instance `63891410`. P14 is launch-ready under A-033/D-088 (3080 Ti, offer `59438739`, 50 GB disk, 1,980 windows). H200 Qwen arms still await VRAM. No gate evaluated.
+**Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** (18,140 primary). P11m is a **negative metrology result** (repeat CV 0.175 > 0.15; A-032/D-087); the accuracy contrast is descriptive (**−3.18 pp** on 6,570). Expansion is **6,999/7,000** and exploratory; P8 is **600/600**. Instance `63891410` was **destroyed** on 2026-12-04 after local verification. P14 is running on `64067433`. H200 Qwen arms still await VRAM. **G11-R not evaluated; no energy claim.**
 **Last updated:** 2026-12-04 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
@@ -91,8 +91,8 @@ Do not run a downstream analysis before its source rows exist.
 |---|---|---|
 | A · freeze rules | ✅ | owner host signatures D-077/A-019 and A-033/D-088; two post-fix audits done; five preregs frozen; resume implemented; all frames and BGE pinned; vLLM fixed by D-054; P14 G14 label adopted (D-088). |
 | B · pilot | ✅ | P0 `p0_pilot_qwen8b_v2` complete, 1,400/1,400 valid; `_v1` remains invalid (`model_reload`, D-081) |
-| C · primary energy | ⏳ tail | P1/P11 `_v2` complete (18,140 valid); P11m aborted (negative metrology, A-032); expansion/P8 running |
-| D · accuracy + secondary | ⏸️ blocked | 101,820 H200 rows downloaded but Qwen3-8B/14B predictions unusable; corrected rerun prepared under A-016/D-073 but not launched — owner decision needed. P14 now launch-ready (D-088), host pending |
+| C · primary energy | ⏳ analysis | P1/P11 `_v2` complete (18,140 valid); P11m aborted (negative metrology, A-032); expansion 6,999/7,000 exploratory + supplemental; P8 600/600; accuracy −3.18 pp descriptive; G11-R blocked |
+| D · accuracy + secondary | ⏳ P14 | H200 Qwen arms blocked on VRAM; P14 3080 Ti running on `64067433` (1,000/1,000 sweep; blocks/repeats); no result yet |
 | E · analysis + release | 📋 | frozen outputs, claim map, paper |
 
 Stage A is ✅; Stage B is invalid and Stage C awaits the authorised `_v2` rerun. No gate has been
@@ -169,10 +169,8 @@ evaluated in the replacement study.
       (J=443.37, `correct_em=0`), but it is kept separate and is not merged (A-036/D-091).
       Primary P1/P11 unaffected.
 - [ ] **P8 padding energy** 120 reused dev IDs × k=2..6 = 600 rows (`p8_padding_qwen8b_v2`, A-023),
-      descriptive only (`claim=false`). **Queued** behind a 180 s settle after the expansion; smoke
-      (10 rows) then 600 rows, abort-gated. The host is **not** stopped by the queue: stop instance
-      `63891410` only after local download and verification; destroy only on later explicit owner
-      permission (D-078).
+      descriptive only (`claim=false`). Completed **600/600 valid**; the 3060 host was verified,
+      **destroyed** on 2026-12-04, and is not needed again. No energy claim.
 - [x] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
       D-088 / `docs/CLOUD_OFFERS.md`: credit $5.71, spent $3.12, cap-case remaining $1.60, total
       $4.72, headroom $3.28. P14 projected cost is $0.33–$0.49.
@@ -191,8 +189,9 @@ evaluated in the replacement study.
 - [ ] **P16** NQ-open 7,000 rows — rows collected (`h200_p16_nq_qwen8b_v1`) with 998 `reader_error`
       rows and unusable Qwen3-8B predictions; 1M-passage index pin recorded. Earlier tick was premature.
 - [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, **1,980 windows** (1,000 raw rows); separate
-      condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; launch-ready
-      under A-033/D-088. Not yet rented or run.
+      condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; running on
+      instance `64067433` under A-033/D-088 (sweep 1,000/1,000; blocks/repeats in progress). No
+      result yet.
 - [ ] Optional **P12e** order-seed energy arm only if the live quote leaves headroom (~$0.14).
 
 ### 4.5 Stage E — analysis and release

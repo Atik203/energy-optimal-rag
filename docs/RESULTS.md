@@ -1,10 +1,11 @@
 # Results — replacement study
 
 **Status (2026-12-04): P0/P1/P11 `_v2` complete with 19,540 valid rows (D-082); P11m is a
-negative metrology result (repeat CV 0.175 > 0.15, A-032/D-087); expansion and P8 are running.
-P14 is launch-ready under A-033/D-088. H200 accuracy data remain invalid for the Qwen3-8B reader;
-no confirmatory result.**
-Every value below remains `TBD`. This file is the live results index for the zero-based Phase 1–16
+negative metrology result (repeat CV 0.175 > 0.15, A-032/D-087); expansion 6,999/7,000 exploratory;
+P8 600/600; P14 running. The 3060 host was destroyed after local verification. The paper draft
+reports accuracy and metrology only; no energy or G11-R result. H200 accuracy data remain invalid
+for the Qwen3-8B reader.**
+Every value below remains `TBD` unless stated. This file is the live results index for the zero-based Phase 1–16
 study in [`UPDATE_PLAN.md`](../UPDATE_PLAN.md). The 13 H200 run directories were downloaded locally;
 all 40 downloaded files were byte-identical to the host and passed row-count, registry, raw-hash and
 provenance checks. Verification found 58,540 predictions with an unclosed `<think>` block (all

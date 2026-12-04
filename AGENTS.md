@@ -38,11 +38,12 @@ repeat CV at k=4 was 0.525 (v2) then 0.175 (v3, after the A-031 warmup fix), bot
 7,000 rows but **6,999 valid** (one over-context `k=32` row); the all-valid gate is **NOT met**
 and the arm is **incomplete exploratory only** (A-035/D-090). A supplemental 4,608-context
 single-cell run (`p1b_overflow_qwen8b_v2`, `valid=1`) is kept separate and not merged (A-036/D-091).
-P8 (600) completed 600/600 valid on `63891410`. All `_v1` rows remain invalid (`model_reload`, D-081). After P8: verify and **stop
-(do not destroy)** `63891410`. H200 waits on VRAM. P14 host `59438739` is selected and rented
-(instance `64067433`); audits passed. Planned 3060 offers `60500163`/`59241170` are gone; live
-credit read **8.83 USD** before this rental.
-BGE-base is pinned; Ollama is not used (D-054). P14 is launch-ready under A-033/D-088.
+P8 completed 600/600 valid. All `_v1` rows remain invalid (`model_reload`, D-081). The 3060 host
+was verified locally and **destroyed** on 2026-12-04. H200 waits on VRAM. P14 is running on
+instance `64067433` (audits passed); no result yet. Planned 3060 offers
+`60500163`/`59241170` are gone; live credit read **8.83 USD** before this rental.
+BGE-base is pinned; Ollama is not used (D-054). P14 is running under A-033/D-088; the paper draft
+reports the 3060 accuracy contrast and failed metrology only.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first
