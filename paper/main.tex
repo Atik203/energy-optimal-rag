@@ -14,6 +14,7 @@
 \usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{graphicx}
 \usepackage{float}
 \usepackage{lineno}
 \usepackage{hyperref}
@@ -114,19 +115,33 @@ deployment guarantee.
 
 \section{Related Work}\label{sec:related}
 
+\subsection{Retrieval depth and distractor effects}\label{sec:related-depth}
+
 RAG couples a retriever to a generator \cite{lewis2020rag}. BM25 remains a strong sparse baseline
 \cite{robertson2009bm25}, and dense retrievers change which passages reach the prompt
 \cite{karpukhin2020dpr}. Work on lost-in-the-middle effects and distractor sensitivity shows that
 additional passages can hurt as well as help \cite{liu2023lost,shi2023distracted,cuconasu2024noise}.
 That literature motivates a depth decision, but it usually reports accuracy at a fixed retrieval
-budget rather than the GPU cost of the budget itself.
+budget rather than the GPU cost of the budget itself. Adaptive and iterative RAG methods choose
+when to retrieve, when to stop, or how many passages to add \cite{jeong2024adaptiverag,asai2024selfrag,jiang2023flare,trivedi2023ircot}.
+Those methods change the depth policy, not the measurement problem: a policy comparison still needs
+a per-query energy cost and an accuracy constraint. The present study fixes the policy and measures
+the depth contrast, which is the primitive those systems would need.
+
+\subsection{Energy and metrology}\label{sec:related-energy}
 
 Energy measurement for machine learning has focused on training and on aggregate serving cost
 \cite{strubell2019,patterson2021,dodge2022}. Device-level sampling through NVML provides
 per-query power traces \cite{nvml}, but a trace is not yet a calibrated energy estimate. Block
 calibration compares short query windows with a longer block, and repeat blocks estimate the
 coefficient of variation at a fixed depth. When either check fails, an absolute joule figure is not
-identified, even if the raw samples look plausible.
+identified, even if the raw samples look plausible. Hardware counters and process-level meters
+have their own scope and error \cite{david2010rapl,luccioni2024power,tschand2025mlperfpower}, and
+the measurement literature treats calibration and repeatability as first-class results rather than
+as implementation details \cite{garcia2019estimation}. The present paper follows that view: the
+failed repeat gate is reported as a result, not hidden behind a plausible raw joule figure.
+
+\subsection{Preregistration and reproducibility}\label{sec:related-prereg}
 
 Preregistration and registered reports separate design from outcome
 \cite{nosek2018,chambers2022registered}. The present study follows that separation: frames,
@@ -199,6 +214,26 @@ edited afterwards. The threshold is not changed after seeing an outcome, and a f
 session is not re-run with a different threshold. This paper reports the failed gate rather than
 repairing it.
 
+\subsection{Measurement model}\label{sec:model}
+
+For a set of query windows $\mathcal{W}_k$ at depth $k$, the GPU energy is
+\begin{equation}
+J(k) = \sum_{w \in \mathcal{W}_k} \int_{t \in w} \bigl(P(t)-P_{\mathrm{idle}}\bigr)\,dt,
+\end{equation}
+where $P(t)$ is the NVML power sample and $P_{\mathrm{idle}}$ is the pre-session baseline. Energy
+per correct answer is
+\begin{equation}
+E(k) = \frac{\sum_{w \in \mathcal{W}_k} J_w}{\sum_{w \in \mathcal{W}_k} C_w},
+\qquad
+S(4) = 1-\frac{E(4)}{E(32)},
+\end{equation}
+where $C_w$ is the number of correct answers in the window. The block factor is
+$\phi_k = J_{\mathrm{block},k}/\sum_{w \in \mathrm{block}} J_w$; it is applied only if every gated
+depth lies in $[0.8,1.4]$. The repeat coefficient of variation is the standard deviation of the
+per-query energies divided by their mean. These definitions make the failure mode explicit: a
+repeat CV above 0.15 means the denominator of $S(4)$ is not stable enough for a saving claim, even
+when the raw $J$ values are positive.
+
 \subsection{Accuracy analysis}\label{sec:accuracy}
 
 The accuracy score is normalized exact match. For each question with both depths, the paired
@@ -252,6 +287,14 @@ v3 & 17.846 / 0.0019 & 18.380 / 0.0083 & 0.0299 & pass & 0.1754 & 0.0214 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/repeat_cv.pdf}
+\caption{Repeat coefficient of variation at $k=0,4,32$ for the two metrology sessions. The dashed
+line is the frozen 0.15 gate at $k=4$ and $k=32$; $k=0$ is measured but not gated.}
+\label{fig:repeat}
+\end{figure}
+
 \subsection{Auxiliary arms}\label{sec:auxiliary}
 
 The 1{,}000-question expansion completed 7{,}000 rows with 6{,}999 valid. The single invalid row is
@@ -274,7 +317,7 @@ Table~\ref{tab:accuracy} reports the paired accuracy contrasts and the nested de
 nested frame, accuracy rises from 0.354 at $k=1$ to 0.451 at $k=32$, with a plateau in the middle:
 0.400 at $k=2$, 0.417 at $k=4$, 0.419 at $k=8$, and 0.423 at $k=16$. The paired $k=4$ loss is
 3.40~pp, with a 95\% interval from $-5.90$ to $-1.10$~pp. On the remainder frame the loss is
-3.14~pp, interval $-4.13$ to $-2.14$~pp. The combined estimate is 3.18~pp, interval $-4.09$ to
+3.14~pp, interval $-4.11$ to $-2.17$~pp. The combined estimate is 3.18~pp, interval $-4.09$ to
 $-2.27$~pp.
 
 \begin{table}[t]
@@ -301,7 +344,7 @@ $k=32$ & 0.451 & \\
 Frame & $\Delta A(4)$ & 95\% CI \\
 \midrule
 P1 nested ($n=1{,}000$) & $-3.40$~pp & $[-5.90,-1.10]$ \\
-P11 remainder ($n=5{,}570$) & $-3.14$~pp & $[-4.13,-2.14]$ \\
+P11 remainder ($n=5{,}570$) & $-3.14$~pp & $[-4.11,-2.17]$ \\
 Combined ($n=6{,}570$) & $-3.18$~pp & $[-4.09,-2.27]$ \\
 \bottomrule
 \end{tabular}
@@ -312,8 +355,175 @@ interval excludes $-5$~pp, but the nested interval does not; the nested frame al
 5~pp non-inferiority bound, while the larger combined frame would. The difference is not a license
 to choose the favorable frame after seeing the result. The frame difference is evidence that the
 accuracy cost of $k=4$ sits near the margin and that frame composition matters. We report both
-frames and the union,
-and we do not select one as the verdict.
+frames and the union, and we do not select one as the verdict.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/accuracy_depth.pdf}
+\caption{Nested accuracy curves (P1) and the P11 points at $k=4$ and $k=32$ for normalized exact
+match, lenient span, and token F1. The P1b expansion is dashed and exploratory. Error bars in the
+exact-match panel are Wilson 95\% intervals.}
+\label{fig:accuracy}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/contrast_forest.pdf}
+\caption{Paired $k=4$ minus $k=32$ accuracy contrast by frame. The dashed line is the 5~pp margin.
+The interval is a question-clustered percentile bootstrap (10{,}000 draws, seed 20261201).}
+\label{fig:forest}
+\end{figure}
+
+\subsection{Question-type and secondary metrics}\label{sec:question-type}
+
+Question type is a plausible moderator: the nested and remainder frames contain different mixtures
+of what, how, when, who, which, where, and why questions. Table~\ref{tab:question-type} gives the
+exploratory contrast by type on the combined frame. The largest losses are for how
+($-6.36$~pp, 95\% CI $-8.78$ to $-3.82$) and when ($-6.82$~pp, $-10.59$ to $-3.06$); what, the
+largest group, loses 2.79~pp ($-3.99$ to $-1.63$). Who, where, why, and the small other group have
+intervals that cross zero. These subgroup estimates are exploratory, have unequal and sometimes
+small samples, and are not corrected for multiplicity. They identify a source of heterogeneity
+worth a pre-specified follow-up; they do not establish a type-specific law.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exploratory paired $k=4$ minus $k=32$ exact-match contrast by question type on the
+combined P1+P11 frame. Intervals are question-clustered bootstrap intervals; no multiplicity
+correction.}
+\label{tab:question-type}
+\begin{tabular}{lrrr}
+\toprule
+Type & $n$ & $\Delta A(4)$ (pp) & 95\% CI (pp) \\
+\midrule
+what & 3{,}688 & $-2.79$ & $[-3.99,-1.63]$ \\
+how & 786 & $-6.36$ & $[-8.78,-3.82]$ \\
+who & 765 & $-1.18$ & $[-4.05,1.70]$ \\
+when & 425 & $-6.82$ & $[-10.59,-3.06]$ \\
+which & 416 & $-3.85$ & $[-7.69,0.00]$ \\
+where & 296 & $0.00$ & $[-4.39,4.39]$ \\
+other & 100 & $-2.00$ & $[-8.00,3.00]$ \\
+why & 94 & $0.00$ & $[-3.19,3.19]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/question_type_forest.pdf}
+\caption{Exploratory question-type contrast. The dashed line is the 5~pp margin. Small groups have
+wide intervals and are not multiplicity-corrected.}
+\label{fig:question-type}
+\end{figure}
+
+Table~\ref{tab:metrics} reports the same contrast under the two secondary scoring rules. The
+lenient-span loss is 2.95~pp on the combined frame ($-3.90$ to $-2.01$), and the token-F1 loss is
+3.53~pp ($-4.36$ to $-2.71$). The exact-match, lenient-span, and F1 estimates therefore agree in
+sign and rough magnitude, which is reassuring for the direction but does not convert the result
+into a confirmatory gate.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Paired $k=4$ minus $k=32$ contrast under three scoring rules. All intervals are
+question-clustered bootstrap intervals; the analysis is descriptive.}
+\label{tab:metrics}
+\begin{tabular}{lrrr}
+\toprule
+Frame & Exact match & Lenient span & Token F1 \\
+\midrule
+P1 nested & $-3.40$ & $-2.10$ & $-3.22$ \\
+P11 remainder & $-3.14$ & $-3.11$ & $-3.59$ \\
+Combined & $-3.18$ & $-2.95$ & $-3.53$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Question-level discordance}\label{sec:discordance}
+
+The aggregate contrast hides which questions move. Table~\ref{tab:discordance} cross-tabulates the
+paired exact-match outcomes at $k=4$ and $k=32$. On the combined frame, 364 questions are correct
+at $k=4$ only and 573 at $k=32$ only; 2{,}270 are correct at both depths and 3{,}363 at neither.
+The exact McNemar test rejects symmetry ($p=8.9\times10^{-12}$). The same direction appears in both
+frames, with the P1 test at $p=0.008$ and the P11 test far below $10^{-9}$. The loss is therefore
+not driven by a handful of questions; it is a broad shift in the discordant cells.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Paired exact-match discordance at $k=4$ and $k=32$. The exact McNemar test uses the two
+discordant cells.}
+\label{tab:discordance}
+\begin{tabular}{lrrrrr}
+\toprule
+Frame & Both & $k=4$ only & $k=32$ only & Neither & McNemar $p$ \\
+\midrule
+P1 nested & 356 & 61 & 95 & 488 & $0.008$ \\
+P11 remainder & 1{,}914 & 303 & 478 & 2{,}875 & $4.1\times10^{-10}$ \\
+Combined & 2{,}270 & 364 & 573 & 3{,}363 & $8.9\times10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Precision and prompt-length audit}\label{sec:precision}
+
+Table~\ref{tab:precision} gives the standard error and the minimum detectable effect at 80\% power
+for the paired exact-match contrast. The P1 frame has a standard error of 1.25~pp and an MDE of
+3.49~pp; the P11 frame has a standard error of 0.50~pp and an MDE of 1.40~pp; the combined frame has
+a standard error of 0.46~pp and an MDE of 1.30~pp. The combined frame is therefore precise enough to
+resolve the observed 3.18~pp difference, while the 1{,}000-question nested frame is not precise
+enough to resolve a 5~pp margin with comfortable power. The interval width, not the point estimate
+alone, explains why the nested and combined verdicts diverge.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Precision of the paired exact-match contrast. MDE is the two-sided 5\%/80\% minimum
+detectable effect using the observed paired standard error.}
+\label{tab:precision}
+\begin{tabular}{lrrr}
+\toprule
+Frame & $n$ & SE (pp) & MDE$_{80}$ (pp) \\
+\midrule
+P1 nested & 1{,}000 & 1.25 & 3.49 \\
+P11 remainder & 5{,}570 & 0.50 & 1.40 \\
+Combined & 6{,}570 & 0.46 & 1.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The prompt-length audit explains the expansion failure directly. At $k=32$, the valid P1 prompts
+peak at 3{,}399 tokens, the P11 prompts at 3{,}936, and the valid P1b prompts at 3{,}988
+(Table~\ref{tab:prompt}). The one invalid P1b cell reaches 4{,}194, 98 tokens over the frozen
+4{,}096 context. No valid row in P1, P11, or P1b exceeds 4{,}096; the failure is a tail event at
+the frame boundary, not a general context overflow.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Prompt-length audit at $k=32$. The overflow cell is the single invalid P1b row; it is not
+part of the 6{,}999 valid P1b rows.}
+\label{tab:prompt}
+\begin{tabular}{lrrrr}
+\toprule
+Frame & $n$ & max & p99 & $>4{,}096$ \\
+\midrule
+P1 nested & 1{,}000 & 3{,}399 & 3{,}158 & 0 \\
+P11 remainder & 5{,}570 & 3{,}936 & 3{,}266 & 0 \\
+P1b valid & 999 & 3{,}988 & 3{,}265 & 0 \\
+P1b overflow cell & 1 & 4{,}194 & --- & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/prompt_tokens.pdf}
+\caption{Prompt-token density at $k=32$ for the P1, P11, and valid P1b rows. The vertical line is
+the frozen 4{,}096 context; the 4{,}194-token overflow cell lies to its right and is not in the
+valid P1b density.}
+\label{fig:prompt}
+\end{figure}
 
 \subsection{Metrology and data limits}\label{sec:metrology-results}
 
@@ -369,6 +579,42 @@ truncate by a fixed rule, or raise the context for all rows. The separate 4{,}60
 useful for the missing answer but cannot repair the frozen arm. The same audit should precede the
 3080~Ti analysis.
 
+\subsection{Threats to validity}\label{sec:threats}
+
+\paragraph{Construct validity.} Exact match is strict, and a model that answers the right number
+without the gold unit is scored wrong; the lenient-span and token-F1 contrasts agree in sign and
+rough magnitude, which limits the damage but does not make exact match a general accuracy measure.
+The depth contrast also conflates retrieval content with prompt length: $k=4$ and $k=32$ differ in
+both the number of passages and the amount of context. The design identifies the depth decision,
+not a clean passage-count mechanism.
+
+\paragraph{Internal validity.} The energy metrology failed, so the paper cannot identify a saving.
+The accuracy side is internal to the scored runs, but the frame difference is a real threat to a
+single verdict: the nested frame's interval reaches $-5.9$~pp while the combined interval excludes
+$-5$~pp. The expansion's over-context cell is a further internal threat to any claim that the
+frame was fully executed; it is reported rather than repaired.
+
+\paragraph{External validity.} The study uses one reader, one quantized checkpoint, one retriever
+family, one dataset, and one GPU model. The accuracy cost of $k=4$ may differ under a different
+reader, a different passage length, or a different retrieval budget. The 3080~Ti arm is a separate
+hardware condition and is not pooled with the 3060. No universal $k^{*}$ follows.
+
+\paragraph{Statistical validity.} The paired bootstrap respects the question clustering, but the
+subgroup estimates are exploratory and uncorrected for multiplicity. The nested frame's MDE at
+80\% power is 3.49~pp, so a 5~pp margin is not resolved with comfortable precision; the combined
+frame's MDE is 1.30~pp. The difference between the nested and combined intervals is therefore a
+precision statement as much as an effect-size statement.
+
+\subsection{Implications for practice}\label{sec:practice}
+
+The practical reading is conditional. If a deployment accepts a 5~pp accuracy loss and evaluates a
+frame like the combined one, the point estimate is inside that budget; if it evaluates a
+1{,}000-question nested frame, the interval does not exclude a 5.9~pp loss. Neither reading is an
+energy recommendation, because the saving is not identified. A team that needs a saving claim must
+first pass a repeatability gate at the target depth, then measure the energy ratio on the same
+frame. The present study supplies the accuracy side of that decision and a concrete failure mode
+for the energy side.
+
 \subsection{Limitations}\label{sec:limitations}
 
 The study uses one reader, one quantized checkpoint, one retriever family, one dataset, and one GPU
@@ -396,6 +642,253 @@ saving, no energy-per-correct-answer estimate, and no G11-R verdict are claimed.
 single over-context cell is documented and kept separate. The contribution is a verified accuracy
 curve, a preregistered metrology failure, and a data audit that makes the boundary between valid,
 aborted, and exploratory arms explicit; the decision rule itself remains unevaluated.
+
+\appendix
+
+\section{Full accuracy tables}\label{app:accuracy}
+
+Table~\ref{tab:full-accuracy} gives every depth and scoring rule used in the paper. The P1b rows
+are exploratory; the P8 rows are the descriptive padding arm. Wilson intervals are shown for exact
+match. The table is generated from the same raw CSVs as the figures.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Accuracy by frame and depth. EM is normalized exact match with a Wilson 95\% interval;
+lenient and F1 are means. P1b is exploratory; P8 is descriptive.}
+\label{tab:full-accuracy}
+\begin{tabular}{llrrrr}
+\toprule
+Frame & $k$ & EM & EM 95\% CI & Lenient & F1 \\
+\midrule
+P1 & 0 & 0.004 & [0.002, 0.010] & 0.007 & 0.007 \\
+P1 & 1 & 0.354 & [0.325, 0.384] & 0.447 & 0.441 \\
+P1 & 2 & 0.400 & [0.370, 0.431] & 0.511 & 0.494 \\
+P1 & 4 & 0.417 & [0.387, 0.448] & 0.545 & 0.515 \\
+P1 & 8 & 0.419 & [0.389, 0.450] & 0.562 & 0.518 \\
+P1 & 16 & 0.423 & [0.393, 0.454] & 0.550 & 0.526 \\
+P1 & 32 & 0.451 & [0.420, 0.482] & 0.566 & 0.547 \\
+P11 & 4 & 0.398 & [0.385, 0.411] & 0.565 & 0.535 \\
+P11 & 32 & 0.429 & [0.416, 0.442] & 0.596 & 0.571 \\
+P1b & 0 & 0.005 & [0.002, 0.012] & 0.007 & 0.006 \\
+P1b & 1 & 0.348 & [0.319, 0.378] & 0.478 & 0.463 \\
+P1b & 2 & 0.376 & [0.347, 0.406] & 0.526 & 0.502 \\
+P1b & 4 & 0.376 & [0.347, 0.406] & 0.555 & 0.512 \\
+P1b & 8 & 0.357 & [0.328, 0.387] & 0.565 & 0.504 \\
+P1b & 16 & 0.382 & [0.352, 0.413] & 0.555 & 0.520 \\
+P1b & 32 & 0.389 & [0.359, 0.420] & 0.568 & 0.528 \\
+P8 & 2 & 0.458 & [0.372, 0.547] & 0.483 & 0.506 \\
+P8 & 3 & 0.483 & [0.396, 0.572] & 0.550 & 0.546 \\
+P8 & 4 & 0.550 & [0.461, 0.636] & 0.600 & 0.601 \\
+P8 & 5 & 0.558 & [0.469, 0.644] & 0.625 & 0.624 \\
+P8 & 6 & 0.550 & [0.461, 0.636] & 0.608 & 0.606 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Run inventory and provenance}\label{app:runs}
+
+Table~\ref{tab:provenance} records the executed arms, their configuration hashes, code commits,
+row counts, and validity. Every completed run's raw SHA-256 matches its checkpoint; the two aborted
+P11m sessions are listed with their metrology failure. The 3060 host was destroyed after these
+files were copied locally; the local copies and registry are the evidence.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Run inventory and provenance. Config hashes are the first 12 hex characters from
+\texttt{runs/registry.csv}. The P11m sessions are aborted; P1b is exploratory.}
+\label{tab:provenance}
+\begin{tabular}{lrrrl}
+\toprule
+Run & Rows & Valid & Config & Commit \\
+\midrule
+P0 pilot & 1{,}400 & 1{,}400 & \texttt{d1f5ec444955} & \texttt{712370d} \\
+P1 nested & 7{,}000 & 7{,}000 & \texttt{3e7803ff1124} & \texttt{712370d} \\
+P11 remainder & 11{,}140 & 11{,}140 & \texttt{fd4c66aa31cc} & \texttt{712370d} \\
+P11m v2 & 1{,}400 & 1{,}400 & \texttt{cdecbf5e85ec} & \texttt{115bfc9} \\
+P11m v3 & 1{,}400 & 1{,}400 & \texttt{59e0e992b31a} & \texttt{b9f2e00} \\
+P1b expansion & 7{,}000 & 6{,}999 & \texttt{dd09b9362274} & \texttt{d89ae26} \\
+P8 padding & 600 & 600 & \texttt{1c5a3541d2df} & \texttt{d89ae26} \\
+Overflow cell & 1 & 1 & \texttt{a51464cfcace} & \texttt{d89ae26} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The full configuration hashes, preregistration hash \texttt{6f2fa7d6\ldots}, model revision
+\texttt{4da05a8e\ldots}, and hardware condition \texttt{vast-rtx3060-12gb} are recorded in the
+registry for every row. The paper does not re-hash the raw files; it uses the checkpoint hashes
+written by the runner and the local verification in \texttt{docs/RUN\_VERIFICATION.md}.
+
+\section{Data card and frames}\label{app:frames}
+
+Table~\ref{tab:frames} records the frozen frames and their digests. The primary analysis uses P1
+and P11; P1b is exploratory and P8 is descriptive. The 5{,}000-question nested frame was not fully
+executed: Scenario A uses 1{,}000 nested questions, and the expansion adds the next 1{,}000.
+The remaining 3{,}000 nested questions are outside this execution and are not imputed.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Frozen frames used by the 3060 execution. Counts are questions; digests identify the
+tracked frame files.}
+\label{tab:frames}
+\begin{tabular}{lrl}
+\toprule
+Frame & Count & Digest (first 12) \\
+\midrule
+dev all & 10{,}570 & \texttt{3fdb9bf5e1a1} \\
+dev nested & 5{,}000 & \texttt{1c6d32585692} \\
+dev remainder & 5{,}570 & \texttt{22060056eb2d} \\
+P1 nested 1{,}000 & 1{,}000 & \texttt{18a08ae64eac} \\
+P1b next 1{,}000 & 1{,}000 & \texttt{b5d4cefe} \\
+P8 padding 120 & 120 & \texttt{c0920cf6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Execution protocol}\label{app:protocol}
+
+The execution is reproducible from the tracked configs and scripts. Sweeps use
+\texttt{scripts/02\_run\_sweep.py} with the run config and processed split; the metrology session
+uses \texttt{scripts/45\_run\_session.py} with one reader shared across sweep, block, and repeat
+stages. The session flags are night 1, the frozen question limit, \texttt{--cooldown 120},
+\texttt{--manual-lock}, and \texttt{--settle-s 30}. The 3080~Ti session uses the analog with its own
+config and p14 frame. Every stage writes a temporary-registry smoke first, checks row count and
+all-rows-valid, and refuses an existing run directory or registry row. A failed session is terminal
+and is never edited.
+
+The exact commands for the primary arms are:
+\begin{verbatim}
+python scripts/02_run_sweep.py \
+  --config configs/runs/p1_scenario_a_qwen8b_v2.toml
+python scripts/02_run_sweep.py \
+  --config configs/runs/p11_scenario_a_qwen8b_v2.toml
+python scripts/45_run_session.py \
+  --config configs/runs/p11m_scenario_a_qwen8b_v3.toml \
+  --night 1 --limit 200 --cooldown 120 --manual-lock --settle-s 30
+\end{verbatim}
+The run IDs, config hashes, model revision, preregistration hash, and hardware condition are in
+\texttt{runs/registry.csv}; the raw files are not committed. The 3060 host was destroyed after the
+local copy and hash verification.
+
+\section{Prompt-length audit}\label{app:prompt}
+
+Table~\ref{tab:prompt-full} gives the prompt-length tail for every frame and depth. The valid P1,
+P11, and P1b rows stay below 4{,}096; the single overflow cell is the 4{,}194-token P1b row. The
+P8 padding arm stays below 800 tokens, as expected from its shorter reused questions.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Prompt-length audit. max and p99 are token counts; the overflow cell is the one invalid
+P1b row and is not included in the 999 valid P1b rows at $k=32$.}
+\label{tab:prompt-full}
+\begin{tabular}{lrrrr}
+\toprule
+Frame & $k$ & $n$ & max & p99 \\
+\midrule
+P1 & 0 & 1{,}000 & 105 & 96 \\
+P1 & 1 & 1{,}000 & 211 & 200 \\
+P1 & 2 & 1{,}000 & 362 & 300 \\
+P1 & 4 & 1{,}000 & 597 & 502 \\
+P1 & 8 & 1{,}000 & 922 & 893 \\
+P1 & 16 & 1{,}000 & 1{,}782 & 1{,}665 \\
+P1 & 32 & 1{,}000 & 3{,}399 & 3{,}158 \\
+P11 & 4 & 5{,}570 & 637 & 530 \\
+P11 & 32 & 5{,}570 & 3{,}936 & 3{,}266 \\
+P1b & 0 & 1{,}000 & 100 & 95 \\
+P1b & 1 & 1{,}000 & 252 & 216 \\
+P1b & 2 & 1{,}000 & 405 & 328 \\
+P1b & 4 & 1{,}000 & 657 & 533 \\
+P1b & 8 & 1{,}000 & 1{,}202 & 938 \\
+P1b & 16 & 1{,}000 & 2{,}504 & 1{,}766 \\
+P1b & 32 & 999 & 3{,}988 & 3{,}265 \\
+P1b overflow & 32 & 1 & 4{,}194 & --- \\
+P8 & 2 & 120 & 320 & 319 \\
+P8 & 3 & 120 & 453 & 445 \\
+P8 & 4 & 120 & 547 & 543 \\
+P8 & 5 & 120 & 666 & 651 \\
+P8 & 6 & 120 & 771 & 752 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Invalid first execution}\label{app:invalid}
+
+Table~\ref{tab:invalid} records the first execution. The rows are immutable and excluded from every
+analysis. The failure was a reader reporting its load time on every call, not a scoring or retrieval
+error; the corrected execution changed the reader lifecycle and used new run identifiers.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Invalid first execution. All rows are \texttt{valid=0} with
+\texttt{invalid\_reason=model\_reload}; none is pooled with the corrected rows (D-081).}
+\label{tab:invalid}
+\begin{tabular}{lrrl}
+\toprule
+Run & Rows & Valid & Reason \\
+\midrule
+P0 \texttt{\_v1} & 1{,}400 & 0 & \texttt{model\_reload} \\
+P1 \texttt{\_v1} & 7{,}000 & 0 & \texttt{model\_reload} \\
+P11 \texttt{\_v1} & 11{,}140 & 0 & \texttt{model\_reload} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Metrology details}\label{app:metrology}
+
+Table~\ref{tab:blocks} gives the block factors for the two metrology sessions. The gated depths
+$[1,2,4,8,16,32]$ all lie inside $[0.8,1.4]$; the $k=0$ diagnostic lies outside the band and is
+not gated. The repeat gate still fails at $k=4$, so no factor is used to claim an energy result.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Block factors by depth. $k=0$ is diagnostic and not gated; the gate is all-or-nothing over
+the listed six depths.}
+\label{tab:blocks}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Session & $k=0$ & $k=1$ & $k=2$ & $k=4$ & $k=8$ & $k=16$ & $k=32$ \\
+\midrule
+v2 & 0.589 & 0.931 & 0.981 & 1.133 & 1.248 & 1.299 & 1.179 \\
+v3 & 0.598 & 0.936 & 0.979 & 1.125 & 1.244 & 1.303 & 1.181 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Bootstrap and reproducibility}\label{app:bootstrap}
+
+The paired contrast is $\Delta A = n^{-1}\sum_i (y_{i4}-y_{i32})$, where $y_{ik}$ is one for a
+correct answer and zero otherwise. The interval is the 2.5th and 97.5th percentile of 10{,}000
+question-clustered resamples with replacement, seed \texttt{20261201}. The same seed and procedure
+produce the paper's tables and figures through \texttt{scripts/55\_paper\_figures.py}. Per-depth
+intervals are Wilson intervals, which are deterministic and do not consume the bootstrap seed.
+The paper's run IDs, configs, split digests, and registry rows are tracked; raw CSVs and checkpoints
+are retained locally and are not committed.
+
+\section{Claim-evidence map}\label{app:claims}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Claim-evidence map. No energy or G11-R claim is made.}
+\label{tab:claims}
+\begin{tabular}{p{0.30\linewidth}p{0.34\linewidth}p{0.28\linewidth}}
+\toprule
+Claim & Evidence & Status \\
+\midrule
+18{,}140 valid P1+P11 rows & registry + raw CSVs & verified \\
+$\Delta A(4)=-3.18$~pp combined & paired bootstrap, 6{,}570 questions & descriptive \\
+Nested frame lower bound $-5.90$~pp & paired bootstrap, 1{,}000 questions & descriptive \\
+Repeat CV 0.175 at $k=4$ & P11m v3 repeat JSON & gate failed \\
+No energy/savings/G11-R result & P11m repeat gate failed & not claimed \\
+Expansion 6{,}999/7{,}000 & raw CSV + prompt audit & exploratory \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section*{Data and code availability}
 The repository contains the frozen preregistrations, run configurations, split digests, and the
