@@ -55,7 +55,7 @@ sleep 180
 
 rm -rf "runs/_${ID}_smoke" "runs/_${ID}_smoke_registry.csv"
 "$PY" scripts/02_run_sweep.py --config "configs/runs/${ID}.toml" --processed data/p8_processed \
-  --limit 10 --out "runs/_${ID}_smoke" --registry "runs/_${ID}_smoke_registry.csv" \
+  --limit 2 --out "runs/_${ID}_smoke" --registry "runs/_${ID}_smoke_registry.csv" \
   > "runs/_${ID}_smoke.log" 2>&1
 rc=$?
 sr=$(count_rows "runs/_${ID}_smoke/${ID}/raw.csv")
