@@ -1,0 +1,82 @@
+{
+  "run_id": "energy_3060_6570_qwen8b_v1_n1",
+  "analysis_utc": "2026-12-04T23:07:35Z",
+  "config_sha256": "f13cb75e11795d7e909e306f635e5d088d7c878a7b9193e0a7f5b832aac349c4",
+  "prereg_sha256": "727e434f151c61bbd03b73fb65829184bbf074fbc36f74a0b452c99f74b67354",
+  "prereg_witness_sha256": "727e434f151c61bbd03b73fb65829184bbf074fbc36f74a0b452c99f74b67354",
+  "manifest_sha256": "5c1808af092ce9dd59231399ea48688262226fbfe6a755e6538a006514ce398b",
+  "git_commit": "3161228d93bd921be825f34d425e6a33d41232a0",
+  "run_git_commit": "0539280",
+  "raw_csv_sha256": "8f321182e6a9939c2058d250bd54e5f9e9a7c0769ea728a98c7abeb3d638c183",
+  "checkpoint_sha256": "eafe1cd8cce525d4ced0cba5b45f441889aeb482c3248d3ad0371f99324ef85f",
+  "status": "completed",
+  "gates_evaluated": true,
+  "rows": 13140,
+  "valid": 13140,
+  "complete_qids": 6570,
+  "expected_rows": 13140,
+  "frame_ok": true,
+  "order_ok": true,
+  "order_rows_ok": true,
+  "context_ok": true,
+  "checkpoint_ok": true,
+  "identity_ok": true,
+  "artifacts_ok": true,
+  "hardware_ok": true,
+  "protocol_ok": true,
+  "segment_ok": true,
+  "raw_gate_passed": true,
+  "registry_status": "completed",
+  "provenance_ok": true,
+  "claimable": true,
+  "idle": {
+    "pre_w": 14.6072,
+    "pre_cv": 0.0033,
+    "post_w": 14.3898,
+    "post_cv": 0.0046,
+    "drift": 0.0149
+  },
+  "blocks_all_passed": true,
+  "block_e": {
+    "4": 167.66689025903614,
+    "32": 611.0728093368984
+  },
+  "sweep_e_diagnostic_only": {
+    "4": {
+      "j": 457330.399227,
+      "correct": 2649,
+      "e": 172.6426573148358
+    },
+    "32": {
+      "j": 1895703.29988,
+      "correct": 2823,
+      "e": 671.5208288629118
+    }
+  },
+  "saving_block": 0.7256188007432719,
+  "saving_segment_bootstrap_mean": 0.7250271228262911,
+  "saving_ci95": [
+    0.6997121789819022,
+    0.7482548715442138
+  ],
+  "repeat_cv": {
+    "0": 0.22475,
+    "4": 0.145628,
+    "32": 0.066511
+  },
+  "repeat_threshold": 0.15,
+  "repeat_passed": true,
+  "accuracy": {
+    "n_questions": 6570,
+    "n_contexts": 2016,
+    "mean_pp": -2.6484018264840183,
+    "ci95_pp": [
+      -3.6058632151759342,
+      -1.7089706381468555
+    ],
+    "one_sided_lower_pp": -3.446187497026053
+  },
+  "g11r_accuracy_pass": true,
+  "g11r_saving_pass": true,
+  "g11r_pass": true
+}

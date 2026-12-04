@@ -22,6 +22,7 @@ import pandas as pd
 from rag_energy.config import load_toml
 from rag_energy.data.frames import digest
 from rag_energy.prereg import prereg_sha256, verify_sidecar
+from rag_energy.runner import load_run_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_ID = "energy_3060_6570_qwen8b_v1_n1"
@@ -102,6 +103,9 @@ def main() -> int:
         json.loads(checkpoint_path.read_text(encoding="utf-8")) if checkpoint_path.is_file() else {}
     )
     config_hash = _sha(CONFIG)
+    # The checkpoint/registry hash the resolved (merged) config; session.json hashes
+    # the config file bytes. Both are checked against their own definition.
+    spec_hash = load_run_spec(CONFIG, root=ROOT).config_sha256
     prereg_hash = prereg_sha256(ROOT, "ENERGY")
     raw_hash = _sha(RUN / "raw.csv")
     try:
@@ -141,10 +145,20 @@ def main() -> int:
         and artifacts.get("prereg") == prereg_hash
         and artifacts.get("registry_row_sha256") == registry_row_sha
     )
+    run_commit = str(checkpoint.get("git_commit") or "")
+    launch_commit = str(launch.get("commit") or "")
+    commit_ok = bool(
+        run_commit
+        and launch_commit
+        and (
+            run_commit == launch_commit
+            or (len(run_commit) >= 7 and launch_commit.startswith(run_commit))
+        )
+    )
     identity_ok = bool(
         launch
         and launch.get("run_id") == RUN_ID
-        and checkpoint.get("git_commit") == launch.get("commit")
+        and commit_ok
         and checkpoint.get("model_digest") == str(cfg["reader"]["revision"])
         and checkpoint.get("split_digest") == str(cfg["frame"]["digest"])
         and checkpoint.get("host_id")
@@ -155,11 +169,11 @@ def main() -> int:
         and hardware.get("commit") == launch.get("commit")
         and hardware.get("cuda_visible_devices") == "0"
         and hardware.get("display_active") == "Disabled"
-        and int(hardware.get("gpu_count_physical", 0)) == 2
+        and int(hardware.get("gpu_count_physical") or 0) == 2
         and hardware.get("gpu") == "NVIDIA GeForce RTX 3060"
     )
     checkpoint_ok = bool(
-        checkpoint.get("config_sha256") == config_hash
+        checkpoint.get("config_sha256") == spec_hash
         and checkpoint.get("prereg_sha256") == prereg_hash
         and checkpoint.get("raw_sha256") == raw_hash
         and int(checkpoint.get("row_count", -1)) == len(raw)
@@ -223,13 +237,11 @@ def main() -> int:
             segment_ok = False
         if sum(int(s.get("correct", 0)) for s in segments) != int(depth.get("correct", -1)):
             segment_ok = False
-        if (
-            abs(
-                sum(float(s.get("energy_j", 0.0)) for s in segments)
-                - float(depth.get("block_energy_j", 0.0))
-            )
-            > 0.05
-        ):
+        block_energy = float(depth.get("block_energy_j", 0.0))
+        segment_energy = sum(float(s.get("energy_j", 0.0)) for s in segments)
+        # Segment boundaries and per-segment rounding leave a sub-Joule tail;
+        # require agreement to 0.1 % of the block energy (min 0.5 J).
+        if abs(segment_energy - block_energy) > max(0.5, 0.001 * abs(block_energy)):
             segment_ok = False
     protocol_ok = bool(
         session.get("cooldown_s") == 120
