@@ -575,9 +575,7 @@ def main(argv: list[str] | None = None) -> int:
             reasons.append("protocol gate: session geometry does not match energy-v2b")
         try:
             expected_rows = int(config.get("n_questions", 0)) * len(config["k_grid"])
-            expected_keys = {
-                (str(qid), int(k)) for qid in window for k in config["k_grid"]
-            }
+            expected_keys = {(str(qid), int(k)) for qid in window for k in config["k_grid"]}
             raw_rows = list(csv.DictReader(sweep.open(encoding="utf-8", newline="")))
             keys = {(r["question_id"], int(r["k"])) for r in raw_rows}
             valid = all(r.get("valid", "1") == "1" for r in raw_rows)
