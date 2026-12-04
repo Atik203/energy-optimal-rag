@@ -25,7 +25,9 @@ def main() -> int:
     raw = list(csv.DictReader((RUN / "raw.csv").open(encoding="utf-8")))
     blocks = json.loads((RUN / "blocks-night-1.json").read_text(encoding="utf-8"))
     repeat = json.loads((RUN / "repeat-night-1.json").read_text(encoding="utf-8"))
-    session = json.loads((RUN / "sessions" / "night-1" / "session.json").read_text(encoding="utf-8"))
+    session = json.loads(
+        (RUN / "sessions" / "night-1" / "session.json").read_text(encoding="utf-8")
+    )
 
     valid = [r for r in raw if r.get("valid") == "1"]
     energy = {}
@@ -45,11 +47,12 @@ def main() -> int:
     idx = rng.integers(0, len(dif), size=(B, len(dif)))
     acc_ci = np.percentile(dif[idx].mean(axis=1), [2.5, 97.5])
 
-    # Saving over recorded 10-query segments.
-    seg = {k: blocks["depths"][str(k)]["segments"] for k in (4, 32)} if "depths" in blocks else {}
-    # blocks payload stores depths as a list
+    # Saving over recorded 10-query segments; the payload stores depths as a list.
+    seg: dict[int, list[dict[str, object]]] = {}
     if isinstance(blocks.get("depths"), list):
-        seg = {int(d["k"]): d.get("segments", []) for d in blocks["depths"] if int(d["k"]) in (4, 32)}
+        seg = {
+            int(d["k"]): d.get("segments", []) for d in blocks["depths"] if int(d["k"]) in (4, 32)
+        }
     e4 = energy[4]["e"]
     e32 = energy[32]["e"]
     saving = 1 - e4 / e32 if e4 and e32 else None

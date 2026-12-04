@@ -28,7 +28,7 @@ evidence map.
 | P1 | Does the 5,000-question nested grid retain R and Q for the mechanism? | TBD — Scenario A `_v2` 7,000/7,000 valid; analysis pending |
 | P1b | Does the 2,000-nested expansion add precision? | ❌ INCOMPLETE — **6,999/7,000** valid; one over-context `reader_error`; supplemental 4,608-context cell `valid=1` but not merged; **exploratory only** (A-035/A-036) |
 | P11 / G11-R | Is Qwen3-8B at `k=4` non-inferior at 5 pp with ≥20 % block saving? | TBD — `_v2` 11,140/11,140 valid; **G11-R not evaluated** (energy metrology failed) |
-| P1/P11 accuracy (descriptive) | What is the paired `k=4` minus `k=32` accuracy contrast? | **−3.18 pp** [−4.09, −2.27] on 6,570 questions; P1 **−3.40** [−5.90, −1.10], P11 **−3.14** [−4.13, −2.14]; see `docs/RUN_VERIFICATION.md` |
+| P1/P11 accuracy (descriptive) | What is the paired `k=4` minus `k=32` accuracy contrast? | **−3.18 pp** [−4.09, −2.27] on 6,570 questions; P1 **−3.40** [−5.90, −1.10], P11 **-3.14** [-4.11, -2.17]; see `docs/RUN_VERIFICATION.md` |
 | P11m | Do idle, calibration, repeat and stability gates pass? | ❌ FAILED — repeat CV at k=4 **0.175 > 0.15**; not re-thresholded (A-032/D-087) |
 | P2a | Does the direction transport to HotpotQA? | TBD |
 | P2b | Is the depth contrast reader-conditional across the H200 panel? | TBD |

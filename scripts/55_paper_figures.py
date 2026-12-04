@@ -86,7 +86,11 @@ pd.DataFrame(depth_rows).to_csv(ANALYSIS / "accuracy_by_depth.csv", index=False)
 
 # Paired contrasts, all three metrics.
 contrast_rows = []
-for name, rows in (("P1", frames["P1"]), ("P11", frames["P11"]), ("P1+P11", frames["P1"] + frames["P11"])):
+for name, rows in (
+    ("P1", frames["P1"]),
+    ("P11", frames["P11"]),
+    ("P1+P11", frames["P1"] + frames["P11"]),
+):
     for column in ("correct_em", "correct_lenient", "f1"):
         d = paired(rows, column)
         lo, hi = boot(d)
@@ -103,13 +107,17 @@ for name, rows in (("P1", frames["P1"]), ("P11", frames["P11"]), ("P1+P11", fram
 pd.DataFrame(contrast_rows).to_csv(ANALYSIS / "paired_contrasts.csv", index=False)
 
 # Question-type contrast (exploratory).
-questions = pd.read_parquet(ROOT / "data" / "processed" / "squad_questions.parquet")[["qid", "wh_type"]]
-wh = dict(zip(questions["qid"].astype(str), questions["wh_type"].astype(str)))
+questions = pd.read_parquet(ROOT / "data" / "processed" / "squad_questions.parquet")[
+    ["qid", "wh_type"]
+]
+wh = dict(zip(questions["qid"].astype(str), questions["wh_type"].astype(str), strict=False))
 by_q: dict[str, dict[str, object]] = {}
 for row in frames["P1"] + frames["P11"]:
     k = int(row["k"])
     if k in (4, 32):
-        entry = by_q.setdefault(row["question_id"], {"wh": wh.get(row["question_id"], "?"), "k": {}})
+        entry = by_q.setdefault(
+            row["question_id"], {"wh": wh.get(row["question_id"], "?"), "k": {}}
+        )
         entry["k"][k] = float(row["correct_em"])  # type: ignore[index]
 groups: dict[str, list[dict[str, object]]] = {}
 for entry in by_q.values():
@@ -136,7 +144,9 @@ pd.DataFrame(wh_rows).to_csv(ANALYSIS / "question_type.csv", index=False)
 prompt_rows = []
 for name, rows in frames.items():
     for k in sorted({int(r["k"]) for r in rows}):
-        vals = [int(r["prompt_tokens"]) for r in rows if int(r["k"]) == k and r.get("prompt_tokens")]
+        vals = [
+            int(r["prompt_tokens"]) for r in rows if int(r["k"]) == k and r.get("prompt_tokens")
+        ]
         if vals:
             prompt_rows.append(
                 {
@@ -178,7 +188,14 @@ for ax, metric, title in zip(
 ):
     p1 = [r for r in depth_rows if r["frame"] == "P1"]
     p1 = sorted(p1, key=lambda r: r["k"])
-    ax.plot([r["k"] for r in p1], [r[metric] for r in p1], "o-", color="#1f4e79", label="P1 nested", ms=3)
+    ax.plot(
+        [r["k"] for r in p1],
+        [r[metric] for r in p1],
+        "o-",
+        color="#1f4e79",
+        label="P1 nested",
+        ms=3,
+    )
     if metric == "em":
         ax.errorbar(
             [r["k"] for r in p1],
@@ -193,7 +210,9 @@ for ax, metric, title in zip(
             capsize=2,
         )
     p11 = [r for r in depth_rows if r["frame"] == "P11"]
-    ax.plot([r["k"] for r in p11], [r[metric] for r in p11], "s", color="#c55a11", label="P11 remainder")
+    ax.plot(
+        [r["k"] for r in p11], [r[metric] for r in p11], "s", color="#c55a11", label="P11 remainder"
+    )
     p1b = [r for r in depth_rows if r["frame"] == "P1b"]
     ax.plot(
         [r["k"] for r in p1b],
@@ -224,7 +243,14 @@ for row in contrast_rows:
         los.append(row["ci_lo_pp"])
         his.append(row["ci_hi_pp"])
 y = np.arange(len(labels))
-ax.errorbar(means, y, xerr=[np.array(means) - los, np.array(his) - means], fmt="o", color="#1f4e79", capsize=3)
+ax.errorbar(
+    means,
+    y,
+    xerr=[np.array(means) - los, np.array(his) - means],
+    fmt="o",
+    color="#1f4e79",
+    capsize=3,
+)
 ax.axvline(0, color="black", lw=0.8)
 ax.axvline(-5, color="#c00000", lw=0.8, ls="--")
 ax.set_yticks(y, labels, fontsize=7)
@@ -242,7 +268,14 @@ means = [r["mean_pp"] for r in wh_rows_sorted]
 los = [r["ci_lo_pp"] for r in wh_rows_sorted]
 his = [r["ci_hi_pp"] for r in wh_rows_sorted]
 y = np.arange(len(labels))
-ax.errorbar(means, y, xerr=[np.array(means) - los, np.array(his) - means], fmt="o", color="#c55a11", capsize=3)
+ax.errorbar(
+    means,
+    y,
+    xerr=[np.array(means) - los, np.array(his) - means],
+    fmt="o",
+    color="#c55a11",
+    capsize=3,
+)
 ax.axvline(0, color="black", lw=0.8)
 ax.axvline(-5, color="#c00000", lw=0.8, ls="--")
 ax.set_yticks(y, labels, fontsize=7)
@@ -270,7 +303,11 @@ plt.close(fig)
 # Figure 5: prompt lengths at k=32 by frame.
 fig, ax = plt.subplots(figsize=(3.4, 2.1), constrained_layout=True)
 for name, color in (("P1", "#1f4e79"), ("P11", "#c55a11"), ("P1b", "#7f7f7f")):
-    vals = [int(r["prompt_tokens"]) for r in frames[name] if int(r["k"]) == 32 and r.get("prompt_tokens")]
+    vals = [
+        int(r["prompt_tokens"])
+        for r in frames[name]
+        if int(r["k"]) == 32 and r.get("prompt_tokens")
+    ]
     ax.hist(vals, bins=40, alpha=0.55, label=name, color=color, density=True)
 ax.axvline(4096, color="#c00000", lw=0.9, ls="--", label="4,096 context")
 ax.set_xlabel("prompt tokens at $k=32$", fontsize=7)

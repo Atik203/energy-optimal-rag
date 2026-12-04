@@ -26,6 +26,14 @@ $\Delta A(4) = -3.40$~pp, question-clustered bootstrap 95% CI $[-7.00, 0.20]$ (1
 immutable and was not re-thresholded or re-run. The 3080 Ti joules are never pooled with the 3060.
 The host was stopped after download; it is not destroyed.
 
+## Raw energy audit (not a claim)
+
+For transparency, the raw block-factor-applied sweep gives $E(4)=181.47$~J per correct answer and
+$E(32)=424.22$~J per correct answer, a raw ratio of $1-181.47/424.22=0.572$ (segment bootstrap
+95\% CI 0.495--0.627). **This is not a saving**: the session failed idle drift and the $k=4$ repeat
+gate, so the denominator is not stable enough for the preregistered claim. The raw ratio is recorded
+only to show why the gate matters; it must not be quoted as a result.
+
 ## Source files
 
 - `runs/p14_3080ti_qwen8b_v1_n1/raw.csv` — 1,000 rows, all `valid=1`.

@@ -1,0 +1,50 @@
+{
+  "run_id": "p14_3080ti_qwen8b_v1_n1",
+  "status": "aborted",
+  "gates_evaluated": true,
+  "rows": 1000,
+  "valid": 1000,
+  "idle": {
+    "pre_w": 15.6321,
+    "pre_cv": 0.0077,
+    "post_w": 17.4516,
+    "post_cv": 0.0213,
+    "drift": 0.1164
+  },
+  "blocks_all_passed": true,
+  "repeat_cv": {
+    "0": 0.469013,
+    "4": 0.212049,
+    "32": 0.089205
+  },
+  "repeat_threshold": 0.15,
+  "repeat_passed": false,
+  "energy": {
+    "4": {
+      "n": 500,
+      "j": 45550.184435,
+      "correct": 251,
+      "e": 181.4748383864542
+    },
+    "32": {
+      "n": 500,
+      "j": 113692.279959,
+      "correct": 268,
+      "e": 424.22492522014926
+    }
+  },
+  "accuracy": {
+    "4": 0.502,
+    "32": 0.536
+  },
+  "accuracy_delta_pp": -3.4000000000000004,
+  "accuracy_ci_pp": [
+    -7.000000000000001,
+    0.2
+  ],
+  "saving": 0.572220236016828,
+  "saving_ci": [
+    0.4947059671940247,
+    0.6265405016528766
+  ]
+}
