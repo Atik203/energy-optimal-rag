@@ -1,6 +1,6 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
-**Status:** P0/P1/P11 `_v1` rows are immutable but **invalid** (`model_reload`, D-081). Rerun authorised under `replacement-rerun-v1` (D-082) with `_v2` IDs; chain staged, not yet launched. All queued H200 accuracy rows complete; Qwen arms await the corrected rerun. No gates evaluated.
+**Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** under `replacement-rerun-v1` (D-082). P11m is a **negative metrology result** (repeat CV 0.175 > 0.15; aborted, not re-thresholded, A-032/D-087). Expansion (7,000) and P8 (600) are running on instance `63891410`. P14 is launch-ready under A-033/D-088 (3080 Ti, offer `59438739`, 50 GB disk, 1,980 windows). H200 Qwen arms still await VRAM. No gate evaluated.
 **Last updated:** 2026-12-04 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
@@ -50,7 +50,7 @@ SQuAD train secondary and 21,070-pair pooled G11b sensitivity; NQ-open second co
 | NQ-open | 1,000 | P16 second corpus |
 | Unique primary sweep rows | 46,140 | P1 35,000 + P11 new 11,140 |
 | H200 accuracy rows | ~101,820 | 44–71 h, free |
-| P14 rows (3080 Ti) | ~3,980 | separate hardware condition |
+| P14 rows (3080 Ti) | 1,980 windows (1,000 raw) | separate hardware condition (A-033) |
 | Planned paid cost, Scenario B | $5.2–$6.8 | hard cap $8.00 |
 
 Dev-only power is about **0.64** at d = −4.30 pp; the stratified pooled estimate is about 0.86 and
@@ -73,7 +73,7 @@ is sensitivity only. Scenario B buys stability, not power.
 | P12 / P12b / P12d | Train 10,500; seeds 500 × 2; train `k=0` 1,000 | 21,000 / 2,000 / 1,000 | H200 |
 | P12e | Optional order-seed energy arm (~$0.14) | ~2,000 | RTX 3060 |
 | P13 | Dense-vs-BM25 2×2 + 200-ID 16k probe | 4,400 | H200 |
-| P14 | Secondary energy, paired 500 IDs | ~3,980 | RTX 3080 Ti |
+| P14 | Secondary energy, paired 500 IDs | 1,980 windows | RTX 3080 Ti |
 | P15 | Final paper, artifact, release | — | CPU |
 | P16 | NQ-open, 7 depths, 1M-passage index | 7,000 | H200 |
 
@@ -89,10 +89,10 @@ Do not run a downstream analysis before its source rows exist.
 
 | Stage | Status | Evidence required to advance |
 |---|---|---|
-| A · freeze rules | ✅ | owner host signature D-077/A-019 (one-off override of offer `60800112`); two post-fix audits done; five preregs frozen; resume implemented; all frames and BGE pinned; vLLM fixed by D-054. P14 label still pending. |
-| B · pilot | 🔴 invalid | P0 `p0_pilot_qwen8b_v1` 1,400 rows all `model_reload` (D-081); engine fixed by D-054/A-012 |
-| C · primary energy | ⏸️ rerun staged | P1/P11 `_v1` rows all `model_reload`; `_v2` rerun authorised (D-082), not yet launched |
-| D · accuracy + secondary | ⏸️ blocked | 101,820 H200 rows downloaded but Qwen3-8B/14B predictions unusable; corrected rerun prepared under A-016/D-073 but not launched — owner decision needed. P14 rows also pending owner's G14 label/D-A |
+| A · freeze rules | ✅ | owner host signatures D-077/A-019 and A-033/D-088; two post-fix audits done; five preregs frozen; resume implemented; all frames and BGE pinned; vLLM fixed by D-054; P14 G14 label adopted (D-088). |
+| B · pilot | ✅ | P0 `p0_pilot_qwen8b_v2` complete, 1,400/1,400 valid; `_v1` remains invalid (`model_reload`, D-081) |
+| C · primary energy | ⏳ tail | P1/P11 `_v2` complete (18,140 valid); P11m aborted (negative metrology, A-032); expansion/P8 running |
+| D · accuracy + secondary | ⏸️ blocked | 101,820 H200 rows downloaded but Qwen3-8B/14B predictions unusable; corrected rerun prepared under A-016/D-073 but not launched — owner decision needed. P14 now launch-ready (D-088), host pending |
 | E · analysis + release | 📋 | frozen outputs, claim map, paper |
 
 Stage A is ✅; Stage B is invalid and Stage C awaits the authorised `_v2` rerun. No gate has been
@@ -110,9 +110,9 @@ evaluated in the replacement study.
 - [x] **P16 prereg**: NQ-open, fixed 1M-passage Wikipedia snapshot, corpus and index SHA-256,
       CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling —
       `prereg-p16-v1.md` (D-050).
-- [ ] **P14 prereg/amendment**: 3080 Ti as a separate hardware condition, not pooled; or cancel P14
-      if same-family 3060 is mandatory. Gap: `prereg-p14-v1.md` frozen; the new descriptive gate
-      label needs an owner decision before P14 may run.
+- [x] **P14 prereg/amendment**: 3080 Ti as a separate hardware condition, not pooled.
+      `prereg-p14-v1.md` frozen; A-033/D-088 adopts the descriptive G14 label, replaces the dead
+      offer with `59438739` + 50 GB disk, and fixes the exact 1,980-window accounting.
 - [x] **D-F**: fix P16 to NQ-open before indexing (D-050).
 - [ ] **D-A**: retitle decision and P15 verifier-usable release plan (per-question outputs,
       lock/manifest, one-command repro, cell→artifact→hash map, secret scan, key rotation).
@@ -142,40 +142,33 @@ evaluated in the replacement study.
 ### 4.2 Stage B — pilot (paid, small)
 
 - [ ] **P0** 200 SQuAD train IDs × 7 depths on the live 3060 offer; engine fixed to vLLM batch 1
-      (D-054/A-012), pilot rows excluded from analysis. `p0_pilot_qwen8b_v1` produced 1,400 rows but
-      **all are `valid=0`, `model_reload` (D-081)** and unusable; the tick was premature. Rerun is
-      `p0_pilot_qwen8b_v2` under `replacement-rerun-v1` (D-082), authorised but not yet launched.
+      (D-054/A-012), pilot rows excluded from analysis. `p0_pilot_qwen8b_v2` is complete with
+      **1,400 / 1,400 valid** rows and registry `completed`; `_v1` remains `model_reload` invalid
+      (D-081). Tick after local download and commit of the registry row.
 - [ ] Confirm vLLM batch size for H200 models; drop any model that OOMs or fails the pilot.
 
 ### 4.3 Stage C — primary energy (the only confirmatory arm)
 
-- [ ] **P1** Scenario A first: 1,000 nested dev IDs × 7 depths = 7,000 rows under A-020/D-077
-      (run `p1_scenario_a_qwen8b_v1`). **All 7,000 rows are `valid=0`, `model_reload` (D-081)** and
-      unusable; the tick was premature. Rerun `p1_scenario_a_qwen8b_v2` is authorised (D-082).
-- [ ] **P11** remaining 5,570 × `k=4/32` = 11,140 new rows (run `p11_scenario_a_qwen8b_v1`, frame
-      A-021). **All 11,140 rows are `valid=0`, `model_reload` (D-081)** and unusable; the tick was
-      premature. Rerun `p11_scenario_a_qwen8b_v2` is authorised (D-082).
-- [ ] **P11m** warmed blocks, repeats at `k=0/4/32`, per-depth calibration at `k=1,2,4,8,16,32`,
-      pre/post idle, session stability, neighbour invariance, saving bootstrap over 10-query
-      segments (rerun `p11m_scenario_a_qwen8b_v2_n1`, frame A-021). Queued after P11 under D-082.
-      The first chained smoke aborted 2026-12-03T21:25Z at idle pre CV **0.182 > 0.05** because it
-      used `--settle-s 0` ~70 s after the 5-hour P11 sweep; 0 rows were produced. Owner authorised
-      continuation in D-080: re-run the smoke on a fresh temp registry with `--settle-s 120`, keeping
-      `idle_max_cv = 0.05` and the real session's `--cooldown 120` unchanged (A-025). The aborted
-      smoke is immutable; a second failure stops the chain with no retry or re-thresholding.
-      The settled smoke passed the idle gate but then hit `k=1: no valid raw row`: root cause was the
-      persistent `load_s` defect (D-081/A-026), now fixed with a regression test. No rerun launched.
-- [ ] **P1b expansion** reduced before data to 1,000 new nested IDs (IDs 1,001–2,000) × 7 depths =
-      7,000 rows (`p1b_expansion1000_qwen8b_v1`, A-024/D-079), giving 2,000 nested questions total.
-      The 4,000-row plan (A-022) never ran. The first `vast_queue2b` aborted by dependency when P11m
-      did not complete (0 rows); to be re-armed after the settled P11m smoke passes. 5 pp margin,
-      20 % savings floor and all gates unchanged.
-- [ ] **P8 padding energy** 120 reused dev IDs × k=2..6 = 600 rows (`p8_padding_qwen8b_v1`, A-023),
-      descriptive only (`claim=false`). The first `vast_queue3b` aborted by dependency (0 rows);
-      to be re-armed behind the expansion. Smoke (10 rows) then 600 rows, abort-gated; writes
-      `ALL_3060_DONE.txt`.
-      The host is **not** stopped by the queue: stop instance `63891410` only after local download
-      and verification; destroy only on later explicit owner permission (D-078).
+- [ ] **P1** Scenario A: 1,000 nested dev IDs × 7 depths = 7,000 rows under A-020/D-077
+      (`p1_scenario_a_qwen8b_v2`). Complete with **7,000 / 7,000 valid** rows and registry
+      `completed`; `_v1` remains invalid (D-081). Tick after local download and commit.
+- [ ] **P11** remaining 5,570 × `k=4/32` = 11,140 new rows (`p11_scenario_a_qwen8b_v2`, frame
+      A-021). Complete with **11,140 / 11,140 valid** rows and registry `completed`; `_v1` remains
+      invalid (D-081). Tick after local download and commit.
+- [ ] **P11m** warmed blocks, repeats at `k=0/4/32`, calibration, pre/post idle, stability.
+      **Terminal negative metrology result (A-032/D-087)**: idle and all block depths passed and the
+      sweep is 1,400/1,400 valid, but repeat CV at k=4 was **0.525** (v2) then **0.175** (v3) against
+      the frozen **0.15**; not re-thresholded and not tuned further. Both sessions stay `aborted` and
+      immutable. The A-031 two-warmup fix is retained; it did not clear the gate.
+- [ ] **P1b expansion** 1,000 new nested IDs (IDs 1,001–2,000) × 7 depths = 7,000 rows
+      (`p1b_expansion1000_qwen8b_v2`, A-024/D-079), giving 2,000 nested questions total.
+      **Running** on `63891410`: **3,150 / 7,000 valid, 0 invalid** at 10:57 UTC; smoke 14/14.
+      5 pp margin, 20 % savings floor and all gates unchanged.
+- [ ] **P8 padding energy** 120 reused dev IDs × k=2..6 = 600 rows (`p8_padding_qwen8b_v2`, A-023),
+      descriptive only (`claim=false`). **Queued** behind a 180 s settle after the expansion; smoke
+      (10 rows) then 600 rows, abort-gated. The host is **not** stopped by the queue: stop instance
+      `63891410` only after local download and verification; destroy only on later explicit owner
+      permission (D-078).
 - [ ] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
 
 ### 4.4 Stage D — accuracy and secondary work
@@ -191,7 +184,9 @@ evaluated in the replacement study.
       predictions unusable (unclosed `<think>`), so G13 cannot be evaluated. Earlier tick was premature.
 - [ ] **P16** NQ-open 7,000 rows — rows collected (`h200_p16_nq_qwen8b_v1`) with 998 `reader_error`
       rows and unusable Qwen3-8B predictions; 1M-passage index pin recorded. Earlier tick was premature.
-- [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, ~3,980 rows; separate condition, never pooled.
+- [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, **1,980 windows** (1,000 raw rows); separate
+      condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; launch-ready
+      under A-033/D-088. Not yet rented or run.
 - [ ] Optional **P12e** order-seed energy arm only if the live quote leaves headroom (~$0.14).
 
 ### 4.5 Stage E — analysis and release
@@ -212,8 +207,8 @@ evaluated in the replacement study.
 - [ ] **G8** · router capture CI vs 2 pp and ≥10 % headroom · null documented · **TBD**
 - [ ] **G12** · train same sign as dev and seed DiD covers zero · **TBD**
 - [ ] **G13** · paired dense-vs-BM25 DiD with 95 % CI · descriptive · **TBD**
-- [ ] **G14** · saving CI lower bound > 0 and no accuracy reversal · new descriptive label,
-      3080 Ti, owner decision pending · **TBD**
+- [ ] **G14** · saving CI lower bound > 0 and no accuracy reversal · descriptive label adopted
+      D-088, 3080 Ti, never pooled · **TBD**
 - [ ] **G15** · clean-room repro, secret scan, DOI recorded · **TBD**
 - [ ] **G16** · smallest depth within 5 pp ≤ 4 on SQuAD and NQ, or pre-frozen heterogeneity · **TBD**
 

@@ -65,8 +65,11 @@ Replace `<new-run-id>` with an exact registered ID. Never reuse an ID from `lega
 
 ## 5. P14 RTX 3080 Ti
 
-- Offer `62344929` at $0.1747/h, 8 h cap, $1.40. Separate hardware condition, never pooled with the
-  3060. 500 paired IDs, `k=4/32` plus blocks, ~3,980 rows.
+- Offer `59438739` at $0.16046/h plus a 50 GB disk (~$0.1646/h all-in), 8 h cap, $1.40. Separate
+  hardware condition, never pooled with the 3060. 500 paired IDs, `k=4/32` plus blocks:
+  **1,000 raw + 800 block + 180 repeat = 1,980 windows** (A-033/D-088).
+- Bootstrap `scripts/setup_p14_host.sh <commit>` after copying `/root/p14_data.tgz`; then
+  `scripts/run_p14.sh` runs a 2-row temporary-registry smoke and the 500-ID session.
 
 ## 6. Checkpoint, resume and failure
 

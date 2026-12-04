@@ -191,7 +191,7 @@ stratified 21,070 estimate as G11b sensitivity. Scenario B improves stability, n
 | P12e | Optional order-seed energy robustness | 500 IDs × 2 order-seeds | k=4/32 | ~2,000 | RTX 3060 | ~$0.14 |
 | P12d | Train contamination k=0 arm | 1,000 train | k=0 | 1,000 | H200 | $0 |
 | P13 | Dense-vs-BM25 2×2 + 16k probe | 1,000 P1 IDs + 200 boundary IDs | k=4/32; 16k/k64 | 4,400 | H200 | $0 |
-| P14 | Secondary energy; not original same-family G14 | 500 paired IDs from nested P1 set | k=4/32 + blocks | ~3,980 | **3080 Ti 12 GB** | secondary |
+| P14 | Secondary energy; not original same-family G14 | 500 paired IDs from nested P1 set | k=4/32 + blocks | 1,980 windows | **3080 Ti 12 GB** | secondary |
 | P15 | Final paper/artifact/release; DOI pending Zenodo token | — | — | — | CPU | $0 |
 | **P16** | **NQ-open; 1M-passage index, normalized EM + token-F1** | **1,000 NQ** | **7** | **7,000** | H200 | $0 |
 
@@ -327,7 +327,7 @@ sample.
 | G8 | router capture CI vs 2 pp and ≥10% headroom | P8 CPU/H200; null stays documented |
 | G12 | train point estimate same sign as dev + seed DiD interval covers zero | P12 accuracy |
 | G13 | paired dense-vs-BM25 DiD with 95% CI, accuracy-only | descriptive, no shape or energy claim |
-| G14 | saving CI lower bound > 0 and accuracy contrast does not reverse | new descriptive label, 3080 Ti, owner decision pending (D-053) |
+| G14 | saving CI lower bound > 0 and accuracy contrast does not reverse | new descriptive label adopted D-088/A-033, 3080 Ti, never pooled |
 | G15 | clean-room repro, secret scan, DOI recorded | CPU/release |
 | G16 | smallest depth within 5 pp of A(32) is ≤4 on both SQuAD and NQ, or pre-frozen heterogeneity | accuracy-only |
 
@@ -345,13 +345,13 @@ as observed, never re-thresholded.
 | Device | Current offer | $/h | VRAM | Reliability | Use |
 |---|---:|---:|---:|---:|---|
 | RTX 3060 12 GB | 60500163 | **$0.0516** | 12 GB | 0.9903 | Primary energy |
-| RTX 3080 Ti 12 GB | 62344929 | **$0.1747** | 12 GB | 0.9975 | P14 secondary energy |
+| RTX 3080 Ti 12 GB | 59438739 | **$0.16046** (+50 GB disk ≈ $0.1646 all-in) | 12 GB | 0.9930 | P14 secondary energy |
 | H200 18 GB | university `uiu-h200` | **$0** | 18 GB | shared | Accuracy-only |
 
 The RTX 3080 Ti is **Ampere same-generation, different-tier**, not a same-model RTX 3060 comparison
-and not the original P14 3060 6→12 GB condition. It cannot satisfy G14 as written; a new gate label
-and owner decision are required. If same-family is mandatory, use a second RTX 3060 12 GB or cancel
-P14.
+and not the original P14 3060 6→12 GB condition. It cannot satisfy G14 as written; A-033/D-088 adopts
+the new descriptive label (saving 95 % CI lower bound > 0, no accuracy reversal). If same-family is
+mandatory, use a second RTX 3060 12 GB or cancel P14.
 
 H200 restrictions: one job, `tmux`/`screen`, stop idle jobs, project space only, no sudo or driver
 changes, ≤200 GB, no energy claim.
@@ -367,7 +367,7 @@ The paid transfer cost is small compared with GPU hours, but it is now included:
 | SQuAD/HotpotQA processed data | <1–2 GB | $9/TB | <$0.02 |
 | Upload raw/checkpoints | <1 GB | $9/TB | <$0.01 |
 | **3060 total** | **~20–30 GB** |  | **~$0.18–$0.27** |
-| P14 3080 Ti transfer | ~20–25 GB | $9/TB | **~$0.18–$0.23** |
+| P14 3080 Ti transfer | ~20 GB | $1.33/TB | **~$0.03** |
 | H200 transfer | ~10–20 GB | institutional | **$0** |
 
 Use a persistent host disk for the whole 3060 campaign so the image and model are downloaded once.
@@ -383,7 +383,7 @@ storage/setup/contingency line.
 | Item | Estimate |
 |---|---:|
 | RTX 3060 primary + P0/P1/P11m/P8 | **20–29 h × $0.0516 = $1.03–$1.50** |
-| P14 RTX 3080 Ti | **8–10 h × $0.1747 = $1.40–$1.75** |
+| P14 RTX 3080 Ti | **8 h cap × $0.1646 ≈ $1.32** (estimated 1–2 h ≈ $0.17–$0.33) |
 | H200 accuracy-only | **$0** |
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$4.6–$6.6** |
@@ -396,7 +396,7 @@ Acceptance outlook: **~87–90%**, conditional.
 | Item | Estimate |
 |---|---:|
 | RTX 3060 primary | **30.5–41 h × $0.0516 = $1.57–$2.12** |
-| P14 RTX 3080 Ti (8 h cap) | **$1.40** |
+| P14 RTX 3080 Ti (8 h cap) | **$1.32** |
 | H200 accuracy-only | **$0** |
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$5.2–$6.8** |
@@ -413,7 +413,7 @@ Wall-clock: **44–71 h** with the H200 running in parallel; paid 3060 + 3080 Ti
 | P11 new k=4/32 rows | 11,140 | 7–9 h | $0.36–$0.46 |
 | P11 metrology | 3,120 | 2–3 h | $0.10–$0.15 |
 | P8 padding energy | 600 | 0.5–1 h | $0.03–$0.05 |
-| **P14 3080 Ti** | **3,980** | **8 h** | **$1.40** |
+| **P14 3080 Ti** | **1,980** | **1–2 h (8 h cap)** | **≤$1.32** |
 | H200 accuracy panel | ~101,820 | 44–71 h | **$0** |
 | Transfer/storage/setup/contingency | — | — | **$2.2–$3.3** |
 | **Total** |  |  | **~$5.2–$6.8** |
@@ -622,9 +622,9 @@ These are prerequisites, not optional:
       CC BY-SA licence, storage size, normalized EM + token-F1, no magnitude pooling —
       `prereg-p16-v1.md`; fixed 1M-passage corpus and index digest in
       `data/splits/replacement_nq_corpus.json`.
-- [ ] P14 prereg/amendment: 3080 Ti 12 GB as a separate hardware condition, not pooled, or P14
-      cancelled if same-family 3060 is mandatory. Design frozen in `prereg-p14-v1.md`; new
-      descriptive G14 label still needs the owner decision (D-053).
+- [x] P14 prereg/amendment: 3080 Ti 12 GB as a separate hardware condition, not pooled. Design
+      frozen in `prereg-p14-v1.md`; A-033/D-088 adopts the descriptive G14 label, the replacement
+      offer `59438739` + 50 GB disk and the exact 1,980-window accounting.
 - [x] D-F: fix P16 to NQ-open before indexing — D-050.
 - [ ] Confirm H200 CPU RAM, disk and 200 GB quota for the NQ index. Observed 381 GB free of 839 GB
       on `/home`; quota confirmation remains open.

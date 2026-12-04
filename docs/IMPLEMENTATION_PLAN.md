@@ -100,7 +100,7 @@ retries for gate or provenance failures. Tests on a temporary registry are a pre
 | Device | Use | Rate |
 |---|---|---:|
 | RTX 3060 12 GB (`60500163`) | primary energy | $0.0516/h |
-| RTX 3080 Ti 12 GB (`62344929`) | P14 only | $0.1747/h |
+| RTX 3080 Ti 12 GB (`59438739`) | P14 only | $0.16046/h (+50 GB disk) |
 | H200 `1g.18gb` via `uiu-h200` | accuracy only | $0 |
 
 One 3060 host for the whole campaign; one 3080 Ti host for P14; H200 one job at a time; CPU work

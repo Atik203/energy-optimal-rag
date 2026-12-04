@@ -10,26 +10,22 @@ energy while accuracy rises and then plateaus. This repository measures the trad
 **joules per correct answer** and asks the decision question: can an interior depth replace `k=32`
 at an accuracy cost we are willing to accept?
 
-**Current status (2026-12-04): zero-based replacement study; H200 accuracy rows collected but
-found unusable for the Qwen3-8B reader; the 3060 P0/P1/P11 `_v1` rows are also invalid
-(`model_reload`, D-081); no confirmatory result. The `_v2` rerun under `replacement-rerun-v1`
-is authorised (D-082) and staged, not yet launched.** The 13 run directories and their
-registry rows are downloaded locally and verified against the H200 host
-([`writing-support/H200_VERIFICATION.md`](writing-support/H200_VERIFICATION.md)). The primary
-Qwen3-8B-AWQ predictions contain an unclosed `<think>` block and score `correct_em=0`; P16 also has
-998 `reader_error` rows. No analysis or paper result is claimed from them. The historical laptop
-study is superseded for the new paper by D-045 and quarantined under [`legacy/`](legacy/README.md).
-The replacement runs Qwen3-8B AWQ on a paid RTX 3060 12 GB as the only confirmatory energy
-condition, with an H200 accuracy-only panel and a separate RTX 3080 Ti P14 condition. Selected
-execution is Scenario A under D-077/A-019: 1,000 nested seven-depth questions, then the 1,000-ID
-expansion (2,000 nested total), with P14 deferred. Hard paid cap **$8.00**. See [`UPDATE_PLAN.md`](UPDATE_PLAN.md),
-[`ROADMAP.md`](ROADMAP.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md) D-045–D-048.
+**Current status (2026-12-04): zero-based replacement study; no confirmatory result yet.**
+P0/P1/P11 `_v2` are complete under `replacement-rerun-v1` with **19,540 valid rows** (D-082);
+the `_v1` rows remain invalid (`model_reload`, D-081). P11m is a **negative metrology result**
+(repeat CV 0.175 > 0.15, not re-thresholded; A-032/D-087). Expansion (7,000) and P8 (600) are
+running on instance `63891410`. P14 is launch-ready under A-033/D-088: RTX 3080 Ti offer
+`59438739`, 50 GB disk, 500 paired IDs, 1,980 windows. The H200 Qwen arms remain blocked on VRAM;
+their collected predictions are unusable (unclosed `<think>`) and are not analysed.
 
-A corrected rerun is prepared but **not launched**: the reader now passes `enable_thinking=False`
-directly, 11 new `h200r_..._v1` configs and the `h200-rerun-v1` preregistration are frozen under
-A-016/D-073, and an owner decision is required before any GPU work. No confirmatory number exists
-yet; every result field stays `TBD` until a valid new run produces it. Historical Study 1 numbers
-are cited only as historical evidence from `legacy/`.
+The replacement runs Qwen3-8B AWQ on a paid RTX 3060 12 GB as the only confirmatory energy
+condition, with an H200 accuracy-only panel and a separate RTX 3080 Ti P14 condition that is
+never pooled. Selected execution is Scenario A under D-077/A-019: 1,000 nested seven-depth
+questions, then the 1,000-ID expansion (2,000 nested total). Hard paid cap **$8.00**. See
+[`UPDATE_PLAN.md`](UPDATE_PLAN.md), [`ROADMAP.md`](ROADMAP.md) and
+[`docs/DECISIONS.md`](docs/DECISIONS.md) D-045–D-088. Every result field stays `TBD` until a valid
+new run produces it; historical Study 1 numbers are cited only as historical evidence from
+[`legacy/`](legacy/).
 
 ## What the repository contains
 
@@ -37,7 +33,7 @@ are cited only as historical evidence from `legacy/`.
 |---|---|
 | `src/rag_energy/` | Installable package: data prep, BM25/dense retrieval, readers, NVML energy, ratio estimands, power, identity, policy |
 | `scripts/` | Live pipeline: prepare, smoke, sweep, blocks, session runner, analyse, deck figures |
-| `tests/` | 547 tests; smoke and `validate` run without numpy, pandas or a GPU |
+| `tests/` | 675 tests; smoke and `validate` run without numpy, pandas or a GPU |
 | `configs/` | Live schema only: `base.toml`, `analysis/prereg.toml`; new run configs go here |
 | `prereg/` | Frozen historical preregs (read-only) plus `README.md`; new preregs required before data |
 | `paper/` | Fresh manuscript area; reusable LaTeX class and bibliography; old draft in `legacy/paper/` |

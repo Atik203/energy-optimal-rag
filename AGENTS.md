@@ -27,7 +27,9 @@ adjusted/effective ceiling is now **$0.100/h** (D-076). The $8 hard cap is uncha
 Owner override D-077/A-019 rents offer `60800112` with `--disk 80`; instance `63891410` is active
 at actual `$0.13926/h`. Scenario A first, P14 and the 5,000 expansion deferred. The watcher ceiling
 is unchanged and this host is not precedent. H200 is still held by another user; the real-work
-chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`.
+chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`. P14 is launch-ready under
+A-033/D-088: owner adopted the descriptive G14 label, selected 3080 Ti offer `59438739` with
+`--disk 50` and fixed the accounting at **1,980 windows**; two read-only audits, then rent.
 
 **Next:** P0/P1/P11 `_v2` complete (**19,540 valid rows**). P11m is a **negative metrology result**:
 repeat CV at k=4 was 0.525 (v2) then 0.175 (v3, after the A-031 warmup fix), both above the frozen
@@ -73,8 +75,9 @@ strengthen a claim, add a "certified" result, introduce a universal `k*`, or reu
   §0). The $0.051/h candidate expired; cheapest suitable on-demand is now `45602525` at
   $0.121/h (adjusted $0.132/h). Spot is forbidden for confirmatory energy by `UPDATE_PLAN.md` §11(8).
   See `docs/CLOUD_OFFERS.md` and the background watcher log. Not selected.
-- **Secondary energy condition:** RTX 3080 Ti 12 GB for P14, reported separately. Never pooled
-  with the 3060 and not a same-family replication.
+- **Secondary energy condition:** RTX 3080 Ti 12 GB for P14, offer `59438739`, `--disk 50`
+  (~$0.1646/h all-in), 500 paired IDs at `k=4/32`, 1,980 windows, reported separately. Never pooled
+  with the 3060 and not a same-family replication. G14 is descriptive (A-033/D-088).
 - **Accuracy-only condition:** university H200 `1g.18gb` slice via alias `uiu-h200`, free but
   shared. Driver `580.178.04`, CUDA `13.5` (recorded in D-048). One job at a time; `tmux`/`screen`;
   stop idle jobs; project space only; ≤200 GB; no sudo, driver, clock, power-limit or MIG changes;

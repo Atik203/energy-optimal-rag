@@ -19,7 +19,7 @@ cores, ≥24 GB CPU RAM, ≥100 GB disk, display inactive.
 | Download into instance | 30 GB (image ~12–20 GB + Qwen3-8B AWQ ~5.7 GB + data) |
 | Upload from instance | 1 GB (raw/checkpoints) |
 | Bandwidth | `internet_down_cost_per_tb` / `internet_up_cost_per_tb` at $/TB |
-| P14 3080 Ti | separate condition, ~$1.40 GPU + ~$0.06 transfer, not in this table |
+| P14 3080 Ti | separate condition, ~$1.32 GPU cap + ~$0.03 transfer, not in this table |
 
 `TOTAL = adjusted_dph × 35.75 + storage_per_h × 25 + 30/1000 × down_rate + 1/1000 × up_rate`.
 `eff /active h = TOTAL / 35.75`. Speeds are the offer's measured `inet_down` / `inet_up` in Mbps.
@@ -95,6 +95,14 @@ Widening the search to 6 effective cores and 16 GB RAM produced no cheaper full-
 display-inactive offer: the remaining $0.05–0.07/h machines are **fractional GPUs** (`gpu_frac`
 0.12–0.5), which do not provide the full 12 GB VRAM needed by Qwen3-8B AWQ.
 
+## P14 selected host (2026-12-04, A-033/D-088)
+
+Offer `59438739`: RTX 3080 Ti 12 GB, 6 effective cores, 16 GB RAM, reliability 0.993, South Korea.
+`$0.16046/h`; storage `$0.0667/GB-month`; transfer `$1.33/TB`. With `--disk 50` the all-in rate is
+**$0.1646/h**; 8 h cap **$1.32**, expected 1–2 h session ~$0.17–$0.33, transfer ~20 GB ≈ $0.03.
+Design: 500 paired IDs, `k=4/32`, 1,980 windows (1,000 raw + 800 block + 180 repeat). The frozen
+offer `62344929` is no longer rentable; this is the owner-selected replacement.
+
 ## Budget sensitivity — hard $8 cap
 
 Scenario B budget from `UPDATE_PLAN.md` §8: primary 30.5–41 h, P14 $1.40, transfer/contingency
@@ -111,6 +119,10 @@ $2.2–3.3. Only the primary rate changes:
 **Threshold:** the watcher's adjusted/effective ceiling is now **$0.100/h** (D-076); the $8 hard
 cap is unchanged. With P14 and full contingency, Scenario B needs roughly **≤ $0.080/h** to stay
 under $8 at the upper end; Scenario A with P14 deferred fits at $0.100/h.
+
+**P14 note:** the table's `$1.40` is the previous P14 cap; A-033/D-088 selected a `$0.1646/h`
+all-in host, so the P14 line is now **≤$1.32** and every Scenario B total above is at most $0.08
+lower.
 
 Options that stay under $8 without a ≤$0.08/h offer, each requiring an owner decision before any
 outcome:

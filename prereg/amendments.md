@@ -695,3 +695,38 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   hypothesis, threshold, margin, frame or scoring change.
 - **approved_by:** owner instruction 2026-12-04 ("if there is any issues fix and continue").
 - **decision_log:** `docs/DECISIONS.md` D-087.
+
+---
+
+### A-033 - P14 host, G14 label, and exact 1,980-window accounting
+
+- **amendment_id:** A-033
+- **date_utc:** 2026-12-04 (before any P14 row; the 3060 expansion/P8 tail is still running)
+- **prereg_version:** `p14-v1`
+- **section:** §2 condition (offer, disk, rows), §3 gate label.
+- **original:** device offer `62344929`, $0.1747/h, 8 h cap ($1.40), ~3,980 rows; G14 new label
+  pending owner decision.
+- **replacement:**
+  1. The owner adopts the new descriptive G14 label: **saving 95 % CI lower bound > 0 and the
+     accuracy contrast does not reverse**; reported as descriptive only and never pooled with the
+     3060 or laptop joules.
+  2. Offer `62344929` is no longer rentable (empty live search, 2026-12-04). P14 uses offer
+     `59438739`: RTX 3080 Ti 12 GB, 6 effective cores, 16 GB RAM, `$0.16046/h` plus a **50 GB**
+     disk, about `$0.1646/h` all-in; one host for P14 only; 8 h cap remains `$1.40`.
+  3. Exact accounting: 500 IDs x depths `[4,32]` = **1,000 raw rows**; 400-question blocks at
+     `k=4/32` = **800 windows**; repeats `20 x 3 blocks x 3 depths` = **180 windows**; **1,980**
+     measured windows total. The ~3,980 planning estimate double-counted block calibration across
+     seven depths; it never matched the frozen 2-depth sweep.
+  4. `45_run_session.py` now takes the calibration gate from `[gates] calibration_depths`
+     (P14: `[4,32]`), defaulting to the measured `k_grid` minus the `k=0` diagnostic. This is a
+     pre-data bug fix: a 2-depth run cannot gate on six depths it never measures. P11/P11m keep
+     `[1,2,4,8,16,32]` exactly as before.
+- **reason:** the frozen offer disappeared; the owner selected the replacement host and the new
+  label; the old row estimate was internally inconsistent with the frozen `k=4/32` sweep.
+- **outcome_data_seen:** no P14 row exists. The P11m failure is a 3060 metrology result and does not
+  inform P14. The correction is before data.
+- **impact:** design, frame, 120 s cooldown, idle/repeat gates, 5 pp margin, 20 % savings floor and
+  the separation rule are unchanged. P14 remains a separate hardware condition; G14 stays
+  descriptive and cannot overturn G11-R.
+- **approved_by:** owner instruction 2026-12-04 ("ok then first make launch ready ... then rent").
+- **decision_log:** `docs/DECISIONS.md` D-088.

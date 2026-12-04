@@ -56,6 +56,21 @@ IDLE_MAX_DRIFT = 0.10
 REPEAT_MAX_CV = 0.15
 
 
+def _calibration_depths(config: dict[str, Any]) -> tuple[int, ...]:
+    """Depths the block gate may use: only depths the sweep actually measured.
+
+    The historical default is k=1..32 because P11 runs all seven depths. A run
+    with a narrower grid (P14: k=4/32) cannot gate on depths it never measured,
+    so its gate is the measured grid minus the k=0 diagnostic. A config may
+    pin the gate explicitly with ``[gates] calibration_depths``.
+    """
+    gates = config.get("gates", {})
+    if "calibration_depths" in gates:
+        return tuple(int(k) for k in gates["calibration_depths"])
+    measured = tuple(int(k) for k in config.get("k_grid", []) if int(k) != 0)
+    return measured or GATE_DEPTHS
+
+
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -235,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     gates = config.get("gates", {})
     repeat_gate_depths = tuple(int(d) for d in gates.get("repeat_depths", REPEAT_DEPTHS))
     repeat_max_cv = float(gates.get("k7_max_cv", REPEAT_MAX_CV))
+    calibration_depths = _calibration_depths(config)
     run_id = str(config.get("run_id", "session"))
     out_root = Path(args.out_root) if args.out_root else ROOT / "runs"
     if (args.dry_run or args.smoke) and args.out_root is None:
@@ -383,7 +399,7 @@ def main(argv: list[str] | None = None) -> int:
             sampler_factory=sampler_factory,
             idle_power_w=sweep_idle,
             cooldown_s=args.cooldown,
-            gate_depths=GATE_DEPTHS,
+            gate_depths=calibration_depths,
             questions_per_block=None
             if limit is None
             else min(
