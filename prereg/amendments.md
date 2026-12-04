@@ -721,9 +721,6 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
      (P14: `[4,32]`), defaulting to the measured `k_grid` minus the `k=0` diagnostic. This is a
      pre-data bug fix: a 2-depth run cannot gate on six depths it never measures. P11/P11m keep
      `[1,2,4,8,16,32]` exactly as before.
-  5. `run_repeat_cv` allows `k=0` as the no-retrieval diagnostic even when the sweep grid starts
-     at `k=4`, and repeat depths are now declared in `[measurement] repeat_depths`. P14 pins
-     `[0,4,32]` (k=0 ungated, k=4/32 gated) and keeps the 180-window accounting; P11m is unchanged.
 - **reason:** the frozen offer disappeared; the owner selected the replacement host and the new
   label; the old row estimate was internally inconsistent with the frozen `k=4/32` sweep.
 - **outcome_data_seen:** no P14 row exists. The P11m failure is a 3060 metrology result and does not
@@ -733,3 +730,34 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   descriptive and cannot overturn G11-R.
 - **approved_by:** owner instruction 2026-12-04 ("ok then first make launch ready ... then rent").
 - **decision_log:** `docs/DECISIONS.md` D-088.
+
+---
+
+### A-034 - P14 repeat-depth declaration and launch-guard hardening
+
+- **amendment_id:** A-034
+- **date_utc:** 2026-12-04 (before any P14 row)
+- **prereg_version:** `p14-v1`
+- **section:** P14 repeat measurement path and launch guards.
+- **replacement:**
+  1. `[measurement] repeat_depths` is now a config field. P14 pins `[0,4,32]`: `k=0` is the
+     ungated no-retrieval floor, `k=4/32` are the gated depths, and `run_repeat_cv` allows `k=0`
+     outside a two-depth sweep grid. The full accounting stays **1,000 raw + 800 block + 180
+     repeat = 1,980 windows**; P11m defaults are unchanged.
+  2. The 2-question launch smoke is 2 questions x `[4,32]` = **4 raw rows**, 4 block windows and
+     18 repeat windows. It is plumbing-only (`gates_evaluated=false`). The full guard asserts
+     1,000/1,000 raw rows, 800 block windows, 180 repeat windows, both gate sets passed and
+     session status `completed`.
+  3. `45_run_session.py` refuses a direct P14 invocation unless night=1, limit=500, offset=0,
+     cooldown=120, `--manual-lock`, settle >=30 s, n=500, `k_grid=[4,32]`, block_size=400,
+     `repeat_depths=[0,4,32]` and both gate lists `[4,32]`.
+  4. Setup asserts an RTX 3080 Ti, >=12,000 MiB VRAM, >=15,000,000 kB RAM and >=49 GB disk, and
+     writes `/root/p14_setup.json` before printing `P14_SETUP_OK`.
+- **reason:** the launch audits found that the session would reject `k=0` on a two-depth grid, the
+  smoke guard counted 2 rows instead of 4, and a direct invocation or wrong host could silently
+  change the hardware or depth contract.
+- **outcome_data_seen:** no P14 row exists.
+- **impact:** no threshold, margin, frame or separation change; the 1,980 accounting is unchanged;
+  P11m is unchanged.
+- **approved_by:** owner instruction 2026-12-04 ("ok then first make launch ready ... then rent").
+- **decision_log:** `docs/DECISIONS.md` D-089.

@@ -34,7 +34,7 @@
 ## 5. Experiments
 
 - H200 `1g.18gb`, free but shared; accuracy only, no energy claim `[README.md:15-19]`.
-- Paid RTX 3060 primary energy condition; no instance, no spend as of 2026-12-03 `[docs/RESULTS.md]`, `[AGENTS.md §0]`.
+- Paid RTX 3060 primary energy condition: instance `63891410` active on 2026-12-04 at $0.13926/h, $3.12 spent; P14 3080 Ti selected `[docs/RESULTS.md]`, `[AGENTS.md §0]`, `[docs/CLOUD_OFFERS.md]`.
 - Seed 20261201; greedy, `temperature=0`, `top_k=1`, `max_tokens=24`, `num_ctx=4096`, `gpu_memory_utilization=0.85` `[configs/runs/h200r_*.toml]`.
 - Statistical tests: one-sided clustered bound for G11-R, paired bootstrap for G13 `[UPDATE_PLAN.md:§6]`, `[prereg/prereg-p13-v1.md]`.
 

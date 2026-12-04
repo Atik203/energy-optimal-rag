@@ -170,8 +170,8 @@ evaluated in the replacement study.
       `63891410` only after local download and verification; destroy only on later explicit owner
       permission (D-078).
 - [x] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
-      D-088 / `docs/CLOUD_OFFERS.md`: credit $5.71, spent $3.12, worst-case remaining $1.52, total
-      $4.64, headroom $3.36.
+      D-088 / `docs/CLOUD_OFFERS.md`: credit $5.71, spent $3.12, cap-case remaining $1.60, total
+      $4.72, headroom $3.28. P14 projected cost is $0.33–$0.49.
 
 ### 4.4 Stage D — accuracy and secondary work
 

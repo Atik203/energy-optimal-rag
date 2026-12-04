@@ -20,7 +20,7 @@ cores, ≥24 GB CPU RAM, ≥100 GB disk, display inactive.
 | Download into instance | 30 GB (image ~12–20 GB + Qwen3-8B AWQ ~5.7 GB + data) |
 | Upload from instance | 1 GB (raw/checkpoints) |
 | Bandwidth | `internet_down_cost_per_tb` / `internet_up_cost_per_tb` at $/TB |
-| P14 3080 Ti | separate condition, ~$1.32 GPU cap + ~$0.03 transfer, not in this table |
+| P14 3080 Ti | separate condition, ~$1.32 projected GPU cost + ~$0.03 transfer; $1.40 cap, not in this table |
 
 `TOTAL = adjusted_dph × 35.75 + storage_per_h × 25 + 30/1000 × down_rate + 1/1000 × up_rate`.
 `eff /active h = TOTAL / 35.75`. Speeds are the offer's measured `inet_down` / `inet_up` in Mbps.
@@ -108,9 +108,10 @@ rentable; this is the owner-selected replacement.
 ### Cumulative $8 check (2026-12-04 11:25 UTC)
 
 Credit **$5.71**, spent **$3.12**, so **$4.88** remains under the $8 hard cap. The 3060 tail is
-~1.4 h × $0.13926 ≈ **$0.20**; P14 setup plus run is ~2–3 h × $0.1646 ≈ **$0.33–$0.49**, and the
-8 h ceiling is **$1.32**. Worst-case cumulative spend is **$3.12 + $0.20 + $1.32 = $4.64**, leaving
-**$3.36** of headroom. This is the live-quote preflight for ROADMAP §4.3.
+~1.4 h × $0.13926 ≈ **$0.20**. P14 is ~2–3 h × $0.1646 ≈ **$0.33–$0.49 projected**, while its
+frozen **$1.40 cap** is the worst case. Cap-case cumulative spend is
+**$3.12 + $0.20 + $1.40 = $4.72**, leaving **$3.28** of headroom. This is the live-quote preflight
+for ROADMAP §4.3.
 
 ## Budget sensitivity — hard $8 cap
 

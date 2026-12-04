@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme - replacement study (D-045 to D-088)
+## Current programme - replacement study (D-045 to D-089)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -31,7 +31,8 @@ full original text for every ID is in
 | 20 | D-085 | P11/P1/P0 `_v2` complete (19,540 valid rows). The 2-question P11m smoke aborted on tiny-sample calibration (`k=[1,8]`) and repeat CV (0.181 > 0.15); its 28 sweep rows were all valid. Per A-030 the preflight is plumbing-only and the **full 200-question P11m** is run directly as the real gate; no threshold changed. Expansion and P8 are auto-chained after P11m `completed` with 1,400/1,400 valid. |
 | 21 | D-086 | P11m v2 full session: idle passed (CV 0.0017/0.0104), calibration passed, 1,400/1,400 sweep rows valid, but repeat CV at k=4 was 0.525 > 0.15. The repeat JSON shows the first post-cooldown query cold (3.45 J) versus later queries (24.3 J, CV 0.018). Fixed A-031: `run_repeat_cv` now discards two warmups after each 120 s cooldown, matching block calibration; no threshold changed. Aborted v2 stays immutable; corrected session is `p11m_scenario_a_qwen8b_v3_n1`, then expansion/P8 `_v2`. |
 | 22 | D-087 | P11m v3: idle (0.0019/0.0083), all block depths and 1,400/1,400 sweep rows passed, but repeat CV at k=4 was 0.175383 > 0.15. A-031 improved it from 0.525 but did not clear the frozen gate. Per A-032 the gate is terminal and not re-thresholded; P11m remains aborted (v2 and v3 immutable). Expansion and P8 are independent arms and proceed with unchanged gates. |
-| 23 | D-088 | P14 is launch-ready under A-033: owner adopts the descriptive G14 label (saving 95 % CI lower bound > 0, no accuracy reversal), replaces the dead offer `62344929` with `59438739` (3080 Ti 12 GB, 6 effective cores, 16 GB RAM, `$0.16046/h`, `--disk 50`, about `$0.1646/h` all-in, 8 h cap `$1.40`), and corrects the row estimate pre-data to **1,980** measured windows (1,000 raw + 800 block + 180 repeat). The calibration gate now follows `[gates] calibration_depths` (P14 `[4,32]`; P11/P11m unchanged); repeat depths are declared in `[measurement] repeat_depths` (P14 `[0,4,32]`, with k=0 ungated). No P14 row exists; no threshold, margin, frame or separation rule changed; the calibration depth list was corrected pre-data to the measured depths. |
+| 23 | D-088 | P14 is launch-ready under A-033: owner adopts the descriptive G14 label (saving 95 % CI lower bound > 0, no accuracy reversal), replaces the dead offer `62344929` with `59438739` (3080 Ti 12 GB, 6 effective cores, 16 GB RAM, `$0.16046/h`, `--disk 50`, about `$0.1646/h` all-in, 8 h cap `$1.40`), and corrects the row estimate pre-data to **1,980** measured windows (1,000 raw + 800 block + 180 repeat). The calibration gate now follows `[gates] calibration_depths` (P14 `[4,32]`; P11/P11m unchanged). No P14 row exists; no gate, frame, margin or separation rule changed. |
+| 24 | D-089 | P14 launch hardening under A-034: repeat depths are config-declared (P14 `[0,4,32]`, k=0 ungated), the 2-question smoke is fixed at **4 raw / 4 block / 18 repeat windows**, the P14 session guard pins night/limit/cooldown/depth contract, and setup asserts the 3080 Ti hardware and writes `p14_setup.json`. No threshold, margin, frame or separation change; the 1,980 accounting is unchanged; no P14 row exists. |
 
 ## Historical Study 1 - immutable, excluded
 
