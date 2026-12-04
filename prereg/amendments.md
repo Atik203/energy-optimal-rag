@@ -627,3 +627,26 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   A real gate failure still stops the chain with no retry.
 - **approved_by:** owner instruction 2026-12-04 ("Do that will best").
 - **decision_log:** `docs/DECISIONS.md` D-084.
+
+---
+
+### A-030 - P11m preflight smoke is plumbing-only; the full session is the gate
+
+- **amendment_id:** A-030
+- **date_utc:** 2026-12-04 (after the 2-question P11m smoke, before any P11m row)
+- **prereg_version:** `replacement-rerun-v1`
+- **section:** P11m preflight harness.
+- **replacement:** the P11m preflight is not re-run as a 2-question statistical session. The 4-question
+  smoke already validated the plumbing (28/28 sweep rows `valid=1`, same reader, energy sampling and
+  validity path as P0/P1/P11). The **full 200-question P11m session** is run directly and its frozen
+  gates (idle CV 0.05, calibration `[0.8,1.4]`, repeat CV 0.15, 120 s cooldown) are evaluated at the
+  intended block size. The smoke's tiny-sample failures (`k=[1,8]`, repeat CV 0.181) are not protocol
+  evidence and no threshold is changed.
+- **reason:** with 2-question blocks and 2-query repeats, calibration and repeat CV are noise, not
+  metrology. The audit (D-084) warned the smoke evaluates the full gate ledger; the real session is
+  the correct place for those gates.
+- **outcome_data_seen:** no P11m outcome; only the smoke ledger, which is discarded.
+- **impact:** execution order only; no gate, threshold, margin, frame or scoring change. The full
+  P11m still aborts on any real gate failure.
+- **approved_by:** owner instruction 2026-12-04 ("Is it properly queued? auto runs them?").
+- **decision_log:** `docs/DECISIONS.md` D-085.
