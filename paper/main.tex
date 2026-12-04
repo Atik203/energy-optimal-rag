@@ -139,10 +139,10 @@ in treating the run registry, raw hashes, and checkpoint metadata as part of the
 
 \subsection{Frames and runs}\label{sec:frames}
 
-The population is SQuAD v1.1 development \cite{rajpurkar2016squad}, 10{,}570 questions. The nested
-frame contains 5{,}000 questions; the remainder contains 5{,}570. The primary execution uses 1{,}000
-nested questions at seven depths ($k=0,1,2,4,8,16,32$) and the full 5{,}570-question remainder at
-$k=4$ and $k=32$. The 200-question pilot is excluded from analysis. The nested expansion adds the
+SQuAD v1.1 development supplies 10{,}570 questions \cite{rajpurkar2016squad}. Of these, the nested
+frame contains 5{,}000 and the remainder 5{,}570. The primary execution uses 1{,}000 nested
+questions at seven depths ($k=0,1,2,4,8,16,32$) and the full 5{,}570-question remainder at $k=4$
+and $k=32$. The 200-question pilot is excluded from analysis. The nested expansion adds the
 next 1{,}000 nested questions at the same seven depths and is exploratory after its validity
 failure. The padding arm reuses 120 development questions at $k=2$ through $k=6$ and is descriptive
 only. Table~\ref{tab:runs} lists the executed arms.
@@ -214,16 +214,16 @@ and their union.
 \subsection{Execution and validity}\label{sec:execution}
 
 The first execution ran P0, P1, and P11 and produced 19{,}540 rows, all marked invalid with
-\texttt{invalid\_reason} = \texttt{model\_reload}. The reader had been fixed to load lazily, but it still
+\texttt{invalid\_reason} = \texttt{model\_reload}. A lazy-load fix was in place, but the reader still
 reported \texttt{load\_s} on every generation; the runner reasonably treated every row as a reload.
-The corrected execution used a new run identifier, one reader per session, and the same frozen
+A corrected execution used a new run identifier, one reader per session, and the same frozen
 frames and gates. It produced 19{,}540 valid rows across P0, P1, and P11. Table~\ref{tab:runs}
 separates the pilot, the two primary frames, the metrology sessions, and the auxiliary arms.
 
 The reader fix is itself a measurement result. A lazy-load fix that reports the load time on every
-call is indistinguishable from a reload at the row level. The corrected implementation reports
-\texttt{load\_s} only on the call that actually loads the engine, and the session shares one reader
-across stages. The raw rows, not the log narrative, decide validity.
+call is indistinguishable from a reload at the row level. In the corrected implementation,
+\texttt{load\_s} is reported only on the call that actually loads the engine, and the session
+shares one reader across stages. Raw rows, not the log narrative, decide validity.
 
 \subsection{Metrology}\label{sec:metrology}
 
@@ -262,8 +262,8 @@ recovered the cell (\texttt{valid=1}, prompt 4{,}194, prediction \texttt{4,404.5
 \texttt{correct\_em=0}), but it is kept separate and does not convert the expansion into an
 all-valid arm.
 
-The padding arm completed 600 of 600 rows at $k=2$ through $k=6$. It is descriptive and carries no
-energy claim. The 3080~Ti secondary arm is a separate hardware condition; no 3080~Ti result is
+The padding arm completed 600 of 600 rows at $k=2$ through $k=6$. The arm is descriptive and
+carries no energy claim. The 3080~Ti secondary arm is a separate hardware condition; no 3080~Ti result is
 included here.
 
 \section{Results}\label{sec:results}
@@ -310,8 +310,9 @@ Combined ($n=6{,}570$) & $-3.18$~pp & $[-4.09,-2.27]$ \\
 The two frames disagree about the 5~pp margin in a way that a pooled number hides. The combined
 interval excludes $-5$~pp, but the nested interval does not; the nested frame alone would not meet a
 5~pp non-inferiority bound, while the larger combined frame would. The difference is not a license
-to choose the favorable frame after seeing the result. It is evidence that the accuracy cost of
-$k=4$ sits near the margin and that frame composition matters. We report both frames and the union,
+to choose the favorable frame after seeing the result. The frame difference is evidence that the
+accuracy cost of $k=4$ sits near the margin and that frame composition matters. We report both
+frames and the union,
 and we do not select one as the verdict.
 
 \subsection{Metrology and data limits}\label{sec:metrology-results}
@@ -358,8 +359,8 @@ The metrology failure is the paper's main negative result. A repeat coefficient 
 0.175 at $k=4$ is not a small nuisance: it is larger than the accuracy differences the study is
 trying to resolve, and it arose after a correction specifically designed to remove the cold-start
 artifact. The first post-cooldown query remained the dominant source of variance. One could add
-more warm-ups, change the cooldown, or lower the threshold, but each of those moves the protocol
-after seeing the outcome. The frozen rule is therefore the honest stopping point.
+more warm-ups, change the cooldown, or lower the repeat threshold, but each of those moves the
+protocol after seeing the outcome. The frozen rule is therefore the honest stopping point.
 
 The over-context cell is a design lesson. The prompt budget was frozen at 4{,}096, and the longest
 $k=32$ prompt in the expansion exceeded it by 98 tokens. A prompt-length audit over the full frame
