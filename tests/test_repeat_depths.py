@@ -208,6 +208,40 @@ def test_repeat_cv_supports_multiple_depths(tmp_path: Path) -> None:
     assert "all_depths_passed" in payload
 
 
+def test_repeat_cv_discards_two_warmups_after_cooldown(tmp_path: Path) -> None:
+    """A 120 s cooldown leaves the first query cold; two warmups are discarded.
+
+    Without them the first measured query can show CV > 0.5 while later queries
+    are near 0.02, which is the D-086/A-031 failure mode.
+    """
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+
+    class CountingReader(FakeReader):
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def generate(self, question: str, passages: list[str], nonce: str):
+            self.calls += 1
+            return _result()
+
+    reader = CountingReader()
+    run_repeat_cv(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        reader=reader,
+        sampler_factory=FakeSampler,
+        idle_power_w=0.0,
+        cooldown_s=0.01,
+        depths=(4,),
+    )
+
+    # config: 2 repeat blocks x (2 discarded + 2 measured) x 1 depth = 8 calls.
+    assert reader.calls == 8
+
+
 def test_repeat_cv_rejects_depth_outside_grid(tmp_path: Path) -> None:
     processed = _write_processed(tmp_path)
     config = _write_config(tmp_path)

@@ -1322,6 +1322,19 @@ def run_repeat_cv(
         for _block in range(n_blocks):
             if cooldown_s > 0:
                 time.sleep(cooldown_s)
+                # A cooldown leaves the first query at a cold, low-power state.
+                # Two discarded queries put the block back at the measured steady
+                # state, matching run_block_calibration (D-086/A-031).
+                first = questions.iloc[0]
+                warmup_qid = str(first["qid"])
+                warmup_question = str(first["question"])
+                for _ in range(2):
+                    warmed = index.search(warmup_qid, warmup_question, depth)
+                    reader.generate(
+                        warmup_question,
+                        [passage.text for passage in warmed],
+                        make_nonce(nonce_hex_chars),
+                    )
             for row in questions.itertuples(index=False):
                 qid = str(row.qid)
                 question = str(row.question)

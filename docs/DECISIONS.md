@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme — replacement study (D-045 to D-085)
+## Current programme — replacement study (D-045 to D-086)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -29,12 +29,13 @@ full original text for every ID is in
 | 18 | D-083 | Pre-data correction: P11m `raw.csv` is **1,400** sweep rows (200 × 7), not the nominal 3,200 that also counted block/repeat artefacts. The queue gate was corrected before launch so a completed P11m would not abort. No P11m row existed; no gate or design change. The frozen rerun prereg is re-hashed before data and recorded in A-028. |
 | 19 | D-084 | Queue hardening before launch (A-029): every smoke and full stage must have **all** raw rows `valid=1` as well as the expected count and `completed` status; the chain refuses to start over an existing run dir or registry row and never deletes a real run directory; the script is versioned at `scripts/rerun_chain.sh`. No statistical gate changed. |
 | 20 | D-085 | P11/P1/P0 `_v2` complete (19,540 valid rows). The 2-question P11m smoke aborted on tiny-sample calibration (`k=[1,8]`) and repeat CV (0.181 > 0.15); its 28 sweep rows were all valid. Per A-030 the preflight is plumbing-only and the **full 200-question P11m** is run directly as the real gate; no threshold changed. Expansion and P8 are auto-chained after P11m `completed` with 1,400/1,400 valid. |
+| 21 | D-086 | P11m v2 full session: idle passed (CV 0.0017/0.0104), calibration passed, 1,400/1,400 sweep rows valid, but repeat CV at k=4 was 0.525 > 0.15. The repeat JSON shows the first post-cooldown query cold (3.45 J) versus later queries (24.3 J, CV 0.018). Fixed A-031: `run_repeat_cv` now discards two warmups after each 120 s cooldown, matching block calibration; no threshold changed. Aborted v2 stays immutable; corrected session is `p11m_scenario_a_qwen8b_v3_n1`, then expansion/P8 `_v2`. |
 
 ## Historical Study 1 - immutable, excluded
 
 | Group | IDs | Decision |
 |---|---|---|
-| 21 | D-001-D-044 | Closed laptop study: repository name, E: storage, 5 pp non-inferiority, 2 pp claim dead, prereg freezes, P0–P11B outcomes, bounds, mechanism, release and router-null work. Superseded by D-045 and quarantined under `legacy/`. Do not reuse its rows, thresholds or results. |
+| 22 | D-001-D-044 | Closed laptop study: repository name, E: storage, 5 pp non-inferiority, 2 pp claim dead, prereg freezes, P0–P11B outcomes, bounds, mechanism, release and router-null work. Superseded by D-045 and quarantined under `legacy/`. Do not reuse its rows, thresholds or results. |
 
 Current standing limits: 5 pp margin, 20 % savings floor, 120 s cooldown, $8 hard cap, no spot, no
 merge into `dev`/`main`. No confirmatory result is claimed from the invalid H200 rows.

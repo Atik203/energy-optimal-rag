@@ -650,3 +650,26 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   P11m still aborts on any real gate failure.
 - **approved_by:** owner instruction 2026-12-04 ("Is it properly queued? auto runs them?").
 - **decision_log:** `docs/DECISIONS.md` D-085.
+
+---
+
+### A-031 - Repeat CV discards two warmups after the 120 s cooldown
+
+- **amendment_id:** A-031
+- **date_utc:** 2026-12-04 (after the P11m v2 repeat abort, before any v3 row)
+- **prereg_version:** `replacement-rerun-v1`
+- **section:** `runner.run_repeat_cv` execution of the frozen repeat protocol.
+- **replacement:** after each 120 s block cooldown, `run_repeat_cv` issues two discarded warmup
+  queries before measuring the 20 queries, exactly as `run_block_calibration` already does. The
+  measured query count, 120 s cooldown, `CV <= 0.15` gate and every other threshold are unchanged.
+- **reason:** the P11m v2 full session passed idle (pre CV 0.0017, post 0.0104, drift 0.0241) and all
+  block calibration depths, but failed `repeat CV at k=4 = 0.52487 > 0.15`. The repeat JSON shows the
+  first query after each cooldown at k=4 has mean 3.45 J / CV 0.525 while the next query is 24.28 J /
+  CV 0.018; at k=0 the first is 0.158 J / CV 0.645. That is a cold-start artefact, not a metrology
+  result: the repeat stage lacked the two warmups that block calibration uses.
+- **outcome_data_seen:** yes, the failed repeat ledger. It is a metrology abort, not an accuracy or
+  energy outcome; no result is claimed from the aborted v2 session, which stays immutable.
+- **impact:** two discarded queries per repeat block; no gate, threshold, margin, frame or scoring
+  change. The corrected session is `p11m_scenario_a_qwen8b_v3_n1`; expansion and P8 remain `_v2`.
+- **approved_by:** owner instruction 2026-12-04 ("if there is any issues fix and continue").
+- **decision_log:** `docs/DECISIONS.md` D-086.
