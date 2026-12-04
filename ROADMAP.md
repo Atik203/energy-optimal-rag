@@ -161,9 +161,10 @@ evaluated in the replacement study.
       the frozen **0.15**; not re-thresholded and not tuned further. Both sessions stay `aborted` and
       immutable. The A-031 two-warmup fix is retained; it did not clear the gate.
 - [ ] **P1b expansion** 1,000 new nested IDs (IDs 1,001–2,000) × 7 depths = 7,000 rows
-      (`p1b_expansion1000_qwen8b_v2`, A-024/D-079), giving 2,000 nested questions total.
-      **Running** on `63891410`: **3,150 / 7,000 valid, 0 invalid** at 10:57 UTC; smoke 14/14.
-      5 pp margin, 20 % savings floor and all gates unchanged.
+      (`p1b_expansion1000_qwen8b_v2`, A-024/D-079). Completed **7,000 rows, 6,999 valid**; one
+      `k=32` row (`5725f7cd…`) is `reader_error` because its prompt exceeds the frozen 4,096
+      context. The all-valid gate is **NOT met**; per A-035/D-090 the arm is **incomplete
+      exploratory only** and cannot feed a confirmatory or G11 claim. Primary P1/P11 unaffected.
 - [ ] **P8 padding energy** 120 reused dev IDs × k=2..6 = 600 rows (`p8_padding_qwen8b_v2`, A-023),
       descriptive only (`claim=false`). **Queued** behind a 180 s settle after the expansion; smoke
       (10 rows) then 600 rows, abort-gated. The host is **not** stopped by the queue: stop instance

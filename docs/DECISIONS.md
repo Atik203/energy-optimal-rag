@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme - replacement study (D-045 to D-089)
+## Current programme - replacement study (D-045 to D-090)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -33,6 +33,7 @@ full original text for every ID is in
 | 22 | D-087 | P11m v3: idle (0.0019/0.0083), all block depths and 1,400/1,400 sweep rows passed, but repeat CV at k=4 was 0.175383 > 0.15. A-031 improved it from 0.525 but did not clear the frozen gate. Per A-032 the gate is terminal and not re-thresholded; P11m remains aborted (v2 and v3 immutable). Expansion and P8 are independent arms and proceed with unchanged gates. |
 | 23 | D-088 | P14 is launch-ready under A-033: owner adopts the descriptive G14 label (saving 95 % CI lower bound > 0, no accuracy reversal), replaces the dead offer `62344929` with `59438739` (3080 Ti 12 GB, 6 effective cores, 16 GB RAM, `$0.16046/h`, `--disk 50`, about `$0.1646/h` all-in, 8 h cap `$1.40`), and corrects the row estimate pre-data to **1,980** measured windows (1,000 raw + 800 block + 180 repeat). The calibration gate now follows `[gates] calibration_depths` (P14 `[4,32]`; P11/P11m unchanged). No P14 row exists; no gate, frame, margin or separation rule changed. |
 | 24 | D-089 | P14 launch hardening under A-034: repeat depths are config-declared (P14 `[0,4,32]`, k=0 ungated), the 2-question smoke is fixed at **4 raw / 4 block / 18 repeat windows**, the P14 session guard pins night/limit/cooldown/depth contract, and setup asserts the 3080 Ti hardware and writes `p14_setup.json`. No threshold, margin, frame or separation change; the 1,980 accounting is unchanged; no P14 row exists. |
+| 25 | D-090 | P1b expansion `_v2` completed **7,000 rows, 6,999 valid**; one `k=32` row (`5725f7cd38643c19005acf27`) is `reader_error` because its prompt exceeds the frozen 4,096 context. Per A-035 the expansion is an **incomplete exploratory arm**, all-valid gate not met; the row is not imputed, retried into the completed run, or merged. Primary P1/P11 is unaffected; P8 continues. Owner chose 6,999 over a full `_v3` rerun. |
 
 ## Historical Study 1 - immutable, excluded
 

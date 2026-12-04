@@ -761,3 +761,31 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   P11m is unchanged.
 - **approved_by:** owner instruction 2026-12-04 ("ok then first make launch ready ... then rent").
 - **decision_log:** `docs/DECISIONS.md` D-089.
+
+---
+
+### A-035 - P1b expansion is an incomplete exploratory arm (one over-context row)
+
+- **amendment_id:** A-035
+- **date_utc:** 2026-12-04 (after the P1b sweep completed; before any P1b analysis)
+- **prereg_version:** `replacement-rerun-v1` (P1b arm)
+- **section:** P1b expansion validity gate (D-084) and its permitted use.
+- **original:** P1b expansion 7,000 rows with every row `valid=1`, feeding the 2,000-nested
+  precision arm.
+- **replacement:** the completed run has **7,000 rows, 6,999 valid**. The single invalid row is
+  question `5725f7cd38643c19005acf27` at `k=32`, `invalid_reason=reader_error`: its prompt exceeds
+  the frozen 4,096 context (the same question at `k=16` used 2,504 prompt tokens; `k=32` roughly
+  doubles the passages). The row is **not** imputed, edited, retried into the completed run or
+  replaced. The expansion is recorded as an **incomplete exploratory arm**: the all-valid gate is
+  **not met** and no confirmatory, G11-R or G11b claim may use it. The primary P1/P11 arm is
+  unaffected.
+- **reason:** a one-cell rerun at the same 4,096 context fails deterministically; a larger context
+  or truncation would be a new design and cannot be merged into a completed run without editing
+  evidence. The honest record is a failed validity gate on an auxiliary arm.
+- **outcome_data_seen:** yes, the completed sweep and the invalid row. No P1b energy or accuracy
+  result is claimed.
+- **impact:** P1b is excluded from confirmatory analysis; it may be described only as 6,999/7,000
+  with the missing cell disclosed. P8 is independent and continues. No threshold, margin, frame or
+  primary gate changed.
+- **approved_by:** owner instruction 2026-12-04 ("use 6999").
+- **decision_log:** `docs/DECISIONS.md` D-090.

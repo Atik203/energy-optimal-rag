@@ -13,8 +13,9 @@ at an accuracy cost we are willing to accept?
 **Current status (2026-12-04): zero-based replacement study; no confirmatory result yet.**
 P0/P1/P11 `_v2` are complete under `replacement-rerun-v1` with **19,540 valid rows** (D-082);
 the `_v1` rows remain invalid (`model_reload`, D-081). P11m is a **negative metrology result**
-(repeat CV 0.175 > 0.15, not re-thresholded; A-032/D-087). Expansion (7,000) and P8 (600) are
-running on instance `63891410`. P14 is launch-ready under A-033/D-088: RTX 3080 Ti offer
+(repeat CV 0.175 > 0.15, not re-thresholded; A-032/D-087). The expansion completed 7,000 rows
+but only **6,999 valid** (one over-context `k=32` row); it is an **incomplete exploratory arm**
+(A-035/D-090), while P8 runs on instance `63891410`. P14 is launch-ready under A-033/D-088: RTX 3080 Ti offer
 `59438739`, 50 GB disk, 500 paired IDs, 1,980 windows. The H200 Qwen arms remain blocked on VRAM;
 their collected predictions are unusable (unclosed `<think>`) and are not analysed.
 

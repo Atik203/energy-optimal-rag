@@ -34,11 +34,12 @@ the fixes are applied and a re-audit is required before rent.
 
 **Next:** P0/P1/P11 `_v2` complete (**19,540 valid rows**). P11m is a **negative metrology result**:
 repeat CV at k=4 was 0.525 (v2) then 0.175 (v3, after the A-031 warmup fix), both above the frozen
-0.15; it stays `aborted` and is not re-thresholded (A-032/D-087). Expansion (7,000) and P8 (600) are
-independent arms now running on `63891410` (tmux `rerun_exp_p8`, commit to be recorded), with the
-same validity gates. All `_v1` rows remain invalid (`model_reload`, D-081). After expansion/P8:
-verify and **stop (do not destroy)** `63891410`. H200 waits on VRAM. P14 host `59438739` is
-selected; rental follows the re-audit. Planned 3060 offers `60500163`/`59241170` are gone; live
+0.15; it stays `aborted` and is not re-thresholded (A-032/D-087). The P1b expansion completed
+7,000 rows but **6,999 valid** (one over-context `k=32` row); the all-valid gate is **NOT met**
+and the arm is **incomplete exploratory only** (A-035/D-090). P8 (600) runs independently on
+`63891410`. All `_v1` rows remain invalid (`model_reload`, D-081). After P8: verify and **stop
+(do not destroy)** `63891410`. H200 waits on VRAM. P14 host `59438739` is selected and rented
+(instance `64067433`); audits passed. Planned 3060 offers `60500163`/`59241170` are gone; live
 credit read **8.83 USD** before this rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 is launch-ready under A-033/D-088.
 No merge into `dev`/`main` is authorised.
