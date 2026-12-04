@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# P14: temporary-registry smoke, then the frozen 500-ID session on the 3080 Ti.
-# Every gate is unchanged; a failure aborts with the run directory immutable.
+# P14: end-to-end temporary-registry smoke, then the frozen 500-ID session.
+# The smoke is plumbing-only; the full session evaluates the frozen gates.
+# An 8 h timeout bounds the session; the host is stopped after download.
 set -uo pipefail
 cd /root/energy-optimal-rag || exit 2
 export HF_HUB_OFFLINE=1
@@ -42,34 +43,72 @@ print(st)
 PY
 }
 
+artifact_check() {
+  "$PY" - "$1" "$2" <<'PY'
+import json, os, sys
+mode, base = sys.argv[1], sys.argv[2]
+run = f"{base}/p14_3080ti_qwen8b_v1_n1"
+blocks_p = f"{run}/blocks-night-1.json"
+repeat_p = f"{run}/repeat-night-1.json"
+session_p = f"{run}/sessions/night-1/session.json"
+for p in (blocks_p, repeat_p, session_p):
+    if not os.path.isfile(p):
+        print(f"MISSING {p}")
+        raise SystemExit(1)
+blocks = json.load(open(blocks_p, encoding='utf-8'))
+repeat = json.load(open(repeat_p, encoding='utf-8'))
+session = json.load(open(session_p, encoding='utf-8'))
+b_depths = sorted(int(x['k']) for x in blocks.get('depths', []))
+r_depths = sorted(int(k) for k in repeat.get('depths', {}))
+if mode == 'smoke':
+    ok = b_depths == [4, 32] and r_depths == [0, 4, 32] and session.get('status') == 'completed'
+else:
+    ok = (
+        b_depths == [4, 32]
+        and blocks.get('all_passed') is True
+        and r_depths == [0, 4, 32]
+        and repeat.get('all_depths_passed') is True
+        and session.get('status') == 'completed'
+        and session.get('gates_evaluated') is True
+    )
+print('OK' if ok else f'BAD blocks={b_depths} repeat={r_depths} '
+      f'blocks_pass={blocks.get("all_passed")} repeat_pass={repeat.get("all_depths_passed")} '
+      f'status={session.get("status")} gates={session.get("gates_evaluated")}')
+raise SystemExit(0 if ok else 1)
+PY
+}
+
 echo "P14_CHAIN_START $(date -u +%FT%TZ) commit=$(git rev-parse --short HEAD)"
 if [ -e "runs/${ID}_n1" ]; then echo "P14_ABORT: run dir exists"; exit 2; fi
 if [ -n "$(status_of "${ID}_n1")" ]; then echo "P14_ABORT: registry row exists"; exit 2; fi
 
 rm -rf /tmp/p14_smoke /tmp/p14_smoke_registry.csv
-"$PY" scripts/02_run_sweep.py --config "configs/runs/${ID}.toml" --limit 2 \
-  --out /tmp/p14_smoke --registry /tmp/p14_smoke_registry.csv \
+"$PY" scripts/45_run_session.py --config "configs/runs/${ID}.toml" \
+  --smoke --limit 2 --cooldown 0 --manual-lock --settle-s 30 \
+  --out-root /tmp/p14_smoke --registry /tmp/p14_smoke_registry.csv \
   > /tmp/p14_smoke.log 2>&1
 rc=$?
-sr=$(count_rows "/tmp/p14_smoke/${ID}/raw.csv")
-sv=$(valid_rows "/tmp/p14_smoke/${ID}/raw.csv")
-echo "P14_SMOKE rc=$rc rows=$sr valid=$sv"
-if [ "$rc" -ne 0 ] || [ "$sr" != "2" ] || [ "$sv" != "2" ]; then
+sr=$(count_rows "/tmp/p14_smoke/${ID}_n1/raw.csv")
+sv=$(valid_rows "/tmp/p14_smoke/${ID}_n1/raw.csv")
+sc=$(artifact_check smoke /tmp/p14_smoke)
+echo "P14_SMOKE rc=$rc rows=$sr valid=$sv check=$sc"
+if [ "$rc" -ne 0 ] || [ "$sr" != "2" ] || [ "$sv" != "2" ] || [ "$sc" != "OK" ]; then
   echo "P14_ABORT: smoke"
   exit 2
 fi
 
-"$PY" scripts/45_run_session.py --config "configs/runs/${ID}.toml" \
+timeout 28800 "$PY" scripts/45_run_session.py --config "configs/runs/${ID}.toml" \
   --night 1 --limit 500 --cooldown 120 --manual-lock --settle-s 30 \
   > "runs/${ID}.session.log" 2>&1
 rc=$?
 rows=$(count_rows "runs/${ID}_n1/raw.csv")
 valid=$(valid_rows "runs/${ID}_n1/raw.csv")
 st=$(status_of "${ID}_n1")
-echo "P14_FULL rc=$rc rows=$rows valid=$valid status=$st"
-if [ "$rc" -ne 0 ] || [ "$rows" != "1000" ] || [ "$valid" != "1000" ] || [ "$st" != "completed" ]; then
+ac=$(artifact_check full runs)
+echo "P14_FULL rc=$rc rows=$rows valid=$valid status=$st check=$ac"
+if [ "$rc" -ne 0 ] || [ "$rows" != "1000" ] || [ "$valid" != "1000" ] || [ "$st" != "completed" ] || [ "$ac" != "OK" ]; then
   echo "P14_ABORT: full"
   exit 2
 fi
-echo "P14 complete $(date -u +%FT%TZ); host not stopped" > "$DONE"
+echo "P14 complete $(date -u +%FT%TZ); stop the host after download and verification" > "$DONE"
 echo "P14_DONE $(date -u +%FT%TZ)"

@@ -9,7 +9,7 @@ schema_version = 1
 kind = "run"
 run_id = "p14_3080ti_qwen8b_v1"
 phase = "P14"
-study = "replacement-p14-v1"
+study = "p14-v1"
 dataset = "squad"
 dataset_version = "v1.1"
 split = "dev"
@@ -57,6 +57,8 @@ post_query_tail_s = 0.3
 [measurement]
 repeat_blocks = 3
 repeat_queries_per_block = 20
+# k=0 is the ungated no-retrieval floor; k=4/32 are the gated depths.
+repeat_depths = [0, 4, 32]
 
 [gates]
 k7_max_cv = 0.15
@@ -78,7 +80,7 @@ status = "frozen"
 
 [provenance]
 prereg = "prereg-p14-v1"
-freeze_tag = "replacement-p14-v1"
+freeze_tag = "replacement-freeze-v1"
 engine = "vllm"
 engine_version = "0.34.0"
 decision = "D-088/A-033; D-045 (P14 secondary); D-053 (G14 descriptive label adopted); D-054/A-012"

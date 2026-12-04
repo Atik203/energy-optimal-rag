@@ -34,7 +34,8 @@
         "p11_fresh_sha256": "ad05998a3312ebe7709361386b744de146bb0624f7847b57ad62b40f6c5d8746",
         "p12_train_sha256": "415f5409fe91e4c9532dd68934fd9718881d21b8db7e9ab196498c989c5558b5",
         "used_ids_sha256": "2dae24f651e2139425cbc99ea76896ac640b5da5b348e48e203c792ad46fc8ca",
-        "qc_frames_sha256": "1688ee7240e8cdcedc96d768714d9c66a555c5280bab6b08e89a430ec59445a0"
+        "qc_frames_sha256": "1688ee7240e8cdcedc96d768714d9c66a555c5280bab6b08e89a430ec59445a0",
+        "p14_nested_500_sha256": "280662eaa260f3acaf2604c908ade5a167eb243e195d08921357c75caa32b6d4"
       },
       "prepared_utc": "2026-11-14T18:26:45Z",
       "preparation_seed": 20261115,
@@ -72,7 +73,7 @@
     }
   ],
   "replacement_study": {
-    "status": "pre-data pins recorded 2026-12-02; all question frames, NQ corpus/index and BGE-base pinned; vLLM 0.34.0 selected; no replacement data collected",
+    "status": "pre-data pins recorded 2026-12-02; P0/P1/P11 _v2 complete with 19,540 valid rows; P11m aborted as a negative metrology result; expansion/P8 running; P14 launch-ready under A-033/D-088; no confirmatory result",
     "freeze_tag": "replacement-freeze-v1",
     "seed": 20261201,
     "source": "Hugging Face model API metadata and PyPI metadata read 2026-12-01; no weights downloaded",
@@ -134,7 +135,8 @@
         "p12b_train_ids": "461f08c7273c90640cf37d50611a5cd5ed448afd0b93472dfe175c2b059a4148",
         "p12d_train_k0_ids": "a87279173ee2ff2effb223d9d87a906b769d71883d1df1ea3b60e7c1b59e214c",
         "p13_nested_ids": "a133d10901da645b2325e0840c17864e930e18b9beb07bad1c489e2ba8b04104",
-        "p13_longest_prompt_ids": "e8fafac25507b73f8cafd89c3625ccf042ec0cf4cccdaac7b1e2a76069a12e76"
+        "p13_longest_prompt_ids": "e8fafac25507b73f8cafd89c3625ccf042ec0cf4cccdaac7b1e2a76069a12e76",
+        "p14_nested_500": "280662eaa260f3acaf2604c908ade5a167eb243e195d08921357c75caa32b6d4"
       },
       "counts": {
         "dev_all": 10570,
@@ -147,7 +149,8 @@
         "p12b_train_ids": 500,
         "p12d_train_k0_ids": 1000,
         "p13_nested_ids": 1000,
-        "p13_longest_prompt_ids": 200
+        "p13_longest_prompt_ids": 200,
+        "p14_nested_500": 500
       },
       "tbd": [],
       "files": [
@@ -155,7 +158,8 @@
         "data/splits/replacement_train.json",
         "data/splits/replacement_nq.json",
         "data/splits/replacement_nq_corpus.json",
-        "data/splits/replacement_h200_subsets.json"
+        "data/splits/replacement_h200_subsets.json",
+        "data/splits/p14_nested_500.json"
       ],
       "nq_corpus": {
         "corpus_sha256": "de9b28e551a33a1f39152936f24c74028369215fc56247b40e0675abbb03accf",
@@ -165,7 +169,7 @@
         "index_sha256": "7f4d5d0992d0f80d739790f7acf44a174b2e6ffb9ff074e021e984d3afbdc750",
         "index_definition": "sha256 of 'corpus:<corpus_sha256>\\ntokenizer:lowercase_alphanumeric\\nrank_bm25:0.2.2\\ntop_k:32\\n'"
       },
-      "status": "all question frames and the NQ corpus/index are pinned; no replacement data collected",
+      "status": "all question frames and the NQ corpus/index are pinned; P14 frame pinned; 19,540 valid _v2 rows collected; no confirmatory result",
       "p13_indexes": {
         "bm25_index_sha256": "f34de1d02581c2b315f11ca8015e90ac9f5ef4cfa54e0730adc2abdc43b69cb8",
         "dense_index_sha256": "1a6bb098ffa0ab15f12125b90ea4d6c61e5bda4d79852c1fe9c035c8236f68e6",

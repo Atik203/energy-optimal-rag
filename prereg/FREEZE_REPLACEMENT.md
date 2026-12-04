@@ -23,3 +23,6 @@ and hashed into the run sidecar; filling them is not a preregistration edit.
 readiness audit; its hash was recorded before any P2 row and its frozen batch size is fixed by the
 200-question pilot. P14 remains blocked until the owner signs the new descriptive gate label. No
 paid session may start until `AGENTS.md` §13 is complete, including the 200-question pilot.
+
+**Update 2026-12-04:** the owner adopted the descriptive G14 label in A-033/D-088. The table above
+is unchanged; the frozen hashes still apply. P14 is launch-ready under that amendment.

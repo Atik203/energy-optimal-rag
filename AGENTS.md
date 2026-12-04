@@ -10,8 +10,8 @@ the replacement study; this file tells you how to work inside it.
 - Documentation reset for the zero-based study; all Study 1 material quarantined in `legacy/`.
 - D-045–D-053 recorded. D-049 keeps the title; D-050 confirms P16 NQ-open; A-011 fixes the G11b
   kill-gate wording without editing the frozen prereg.
-- Five preregs frozen under `replacement-freeze-v1`, hashes verified (P14 design frozen but blocked
-  on the new G14 label).
+- Five preregs frozen under `replacement-freeze-v1`, hashes verified. P14's new G14 label was
+  adopted on 2026-12-04 (A-033/D-088).
 - Guarded checkpoint/resume implemented and tested (atomic fsynced sidecar, provenance/window/idle
   guards, no duplicate nonce, interrupted-vs-aborted status, restore drill).
 - All question frames locked with digests: dev 10,570 / nested 5,000 / remainder 5,570,
@@ -25,21 +25,22 @@ offer comparison written to `docs/CLOUD_OFFERS.md`. D-057 (2-core host) was supe
 wait for a full RTX 3060 12 GB with **≥6 effective cores**, display inactive; the watcher
 adjusted/effective ceiling is now **$0.100/h** (D-076). The $8 hard cap is unchanged.
 Owner override D-077/A-019 rents offer `60800112` with `--disk 80`; instance `63891410` is active
-at actual `$0.13926/h`. Scenario A first, P14 and the 5,000 expansion deferred. The watcher ceiling
+at actual `$0.13926/h`. Scenario A ran first; the 5,000 expansion was deferred. The watcher ceiling
 is unchanged and this host is not precedent. H200 is still held by another user; the real-work
 chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`. P14 is launch-ready under
 A-033/D-088: owner adopted the descriptive G14 label, selected 3080 Ti offer `59438739` with
-`--disk 50` and fixed the accounting at **1,980 windows**; two read-only audits, then rent.
+`--disk 50` and fixed the accounting at **1,980 windows**. Two read-only audits returned findings;
+the fixes are applied and a re-audit is required before rent.
 
 **Next:** P0/P1/P11 `_v2` complete (**19,540 valid rows**). P11m is a **negative metrology result**:
 repeat CV at k=4 was 0.525 (v2) then 0.175 (v3, after the A-031 warmup fix), both above the frozen
 0.15; it stays `aborted` and is not re-thresholded (A-032/D-087). Expansion (7,000) and P8 (600) are
 independent arms now running on `63891410` (tmux `rerun_exp_p8`, commit to be recorded), with the
 same validity gates. All `_v1` rows remain invalid (`model_reload`, D-081). After expansion/P8:
-verify and **stop (do not destroy)** `63891410`. H200 waits on VRAM; P14 awaits owner host choice +
-G14 label. Planned offers `60500163`/`59241170` are gone; live credit read **8.83 USD** before
-this rental.
-BGE-base is pinned; Ollama is not used (D-054). P14 awaits the owner's new G14 label.
+verify and **stop (do not destroy)** `63891410`. H200 waits on VRAM. P14 host `59438739` is
+selected; rental follows the re-audit. Planned 3060 offers `60500163`/`59241170` are gone; live
+credit read **8.83 USD** before this rental.
+BGE-base is pinned; Ollama is not used (D-054). P14 is launch-ready under A-033/D-088.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first

@@ -169,7 +169,9 @@ evaluated in the replacement study.
       (10 rows) then 600 rows, abort-gated. The host is **not** stopped by the queue: stop instance
       `63891410` only after local download and verification; destroy only on later explicit owner
       permission (D-078).
-- [ ] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
+- [x] Verify the live Vast quote still projects the campaign at or below **$8.00** before launch.
+      D-088 / `docs/CLOUD_OFFERS.md`: credit $5.71, spent $3.12, worst-case remaining $1.52, total
+      $4.64, headroom $3.36.
 
 ### 4.4 Stage D — accuracy and secondary work
 

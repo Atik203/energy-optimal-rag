@@ -30,11 +30,14 @@ def test_p14_config_pins_the_frozen_design() -> None:
 
     assert config["run_id"] == "p14_3080ti_qwen8b_v1"
     assert config["phase"] == "P14"
+    assert config["study"] == "p14-v1"
+    assert config["provenance"]["freeze_tag"] == "replacement-freeze-v1"
     assert config["n_questions"] == 500
     assert list(config["k_grid"]) == [4, 32]
     assert config["energy"]["block_size"] == 400
     assert config["measurement"]["repeat_blocks"] == 3
     assert config["measurement"]["repeat_queries_per_block"] == 20
+    assert list(config["measurement"]["repeat_depths"]) == [0, 4, 32]
     assert list(config["gates"]["repeat_depths"]) == [4, 32]
     assert list(config["gates"]["calibration_depths"]) == [4, 32]
     assert config["frame"]["count"] == 500

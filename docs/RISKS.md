@@ -9,7 +9,7 @@ Historical register: [`legacy/docs/HISTORICAL_RISKS.md`](../legacy/docs/HISTORIC
 | R2 | Live Vast quote exceeds $8 | Use the 4-core fallback or drop optional P12e; never remove pilot or metrology gates | Owner before launch |
 | R3 | Checkpoint/resume not implemented or unsafe | Implement atomic append, sidecar, hash guards and restore drill on a temporary registry; no paid run until green | Owner if restore drill fails |
 | R4 | Metrology gate fails and session is aborted | Terminal `aborted`, immutable evidence; new study tag, prereg and owner decision for any rerun | Owner |
-| R5 | 3080 Ti is not same-family 3060 | Frame as same-generation/different-tier sensitivity; never pool; new gate label pending owner decision | Owner |
+| R5 | 3080 Ti is not same-family 3060 | Frame as same-generation/different-tier sensitivity; never pool; descriptive G14 label adopted 2026-12-04 (A-033/D-088) | Owner |
 | R6 | Four-model panel is unbalanced | Descriptive only; no universal reader-independence claim | — |
 | R7 | H200 has no usable per-instance power telemetry | Accuracy only; no energy claim from H200, P13 or 16k probe | — |
 | R8 | H200 storage exceeds 200 GB or quota unclear | Confirm CPU RAM, disk, quota (D-048); one NQ index built once; `du -sh` before downloads | Owner before accuracy work |

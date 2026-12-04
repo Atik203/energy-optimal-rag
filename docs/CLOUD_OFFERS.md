@@ -1,8 +1,9 @@
 # Cloud offer cost comparison — replacement study
 
-**Snapshot:** 2026-12-02 · **Source:** `vastai search offers -n 'gpu_name=RTX_3060 gpu_ram>=12' -o dph_total --limit 500 --raw`.
-**Account:** `vastai show user --raw` → credit **$8.86**, credit-only billing. No instance has been
-launched and no GPU spend has occurred.
+**Snapshot:** 2026-12-02 for the 3060 offer table; P14 section updated 2026-12-04.
+**Source:** `vastai search offers -n 'gpu_name=RTX_3060 gpu_ram>=12' -o dph_total --limit 500 --raw`.
+**Account (2026-12-04 11:25 UTC):** credit **$5.71**, spent **$3.12** from $8.83. Instance
+`63891410` is active at `$0.13926/h` (D-077); the tables below are retained as pricing evidence.
 
 This file compares **total expected cost**, not just `$/h`. Offers are filtered to be usable for the
 primary condition: full GPU (`gpu_frac = 1`), `rentable = true`, ≥12 GB VRAM, ≥8 effective CPU
@@ -99,9 +100,17 @@ display-inactive offer: the remaining $0.05–0.07/h machines are **fractional G
 
 Offer `59438739`: RTX 3080 Ti 12 GB, 6 effective cores, 16 GB RAM, reliability 0.993, South Korea.
 `$0.16046/h`; storage `$0.0667/GB-month`; transfer `$1.33/TB`. With `--disk 50` the all-in rate is
-**$0.1646/h**; 8 h cap **$1.32**, expected 1–2 h session ~$0.17–$0.33, transfer ~20 GB ≈ $0.03.
-Design: 500 paired IDs, `k=4/32`, 1,980 windows (1,000 raw + 800 block + 180 repeat). The frozen
-offer `62344929` is no longer rentable; this is the owner-selected replacement.
+**$0.1646/h**. Projected cost is **$1.32 for 8 h** and **~$0.17–$0.33 for the expected 1–2 h**;
+the frozen cap is **$1.40**, and transfer is ~20 GB ≈ $0.03. Design: 500 paired IDs, `k=4/32`,
+1,980 windows (1,000 raw + 800 block + 180 repeat). The frozen offer `62344929` is no longer
+rentable; this is the owner-selected replacement.
+
+### Cumulative $8 check (2026-12-04 11:25 UTC)
+
+Credit **$5.71**, spent **$3.12**, so **$4.88** remains under the $8 hard cap. The 3060 tail is
+~1.4 h × $0.13926 ≈ **$0.20**; P14 setup plus run is ~2–3 h × $0.1646 ≈ **$0.33–$0.49**, and the
+8 h ceiling is **$1.32**. Worst-case cumulative spend is **$3.12 + $0.20 + $1.32 = $4.64**, leaving
+**$3.36** of headroom. This is the live-quote preflight for ROADMAP §4.3.
 
 ## Budget sensitivity — hard $8 cap
 
@@ -120,9 +129,8 @@ $2.2–3.3. Only the primary rate changes:
 cap is unchanged. With P14 and full contingency, Scenario B needs roughly **≤ $0.080/h** to stay
 under $8 at the upper end; Scenario A with P14 deferred fits at $0.100/h.
 
-**P14 note:** the table's `$1.40` is the previous P14 cap; A-033/D-088 selected a `$0.1646/h`
-all-in host, so the P14 line is now **≤$1.32** and every Scenario B total above is at most $0.08
-lower.
+**P14 note:** the table's `$1.40` is the P14 cap; A-033/D-088 selected a `$0.1646/h` all-in host,
+so the projected P14 cost is **≤$1.32** and every Scenario B total above is at most $0.08 lower.
 
 Options that stay under $8 without a ≤$0.08/h offer, each requiring an owner decision before any
 outcome:
@@ -156,8 +164,9 @@ $2.2–$3.3 contingency at the corresponding end of the range.
 **Conclusion:** even the cheapest full GPU breaches $8 at the upper end of the 30.5–41 h range.
 The laptop 3060 (`57005164`) is closest but needs a hardware-condition amendment and still reaches
 $8.29; the cheapest *planned-condition* RTX 3060 desktop 12 GB offer (`60817972`) reaches $10.03.
-D-055 says keep waiting, so no offer has been selected and no instance has been created. Any
-hardware-condition change requires an owner decision and a D-045 amendment before it can be used.
+D-055 said keep waiting; this 2026-12-02 recommendation is retained as pricing evidence and was
+superseded by D-077 (3060 host) and D-088 (P14 host). Any further hardware-condition change still
+requires an owner decision and a D-045 amendment.
 
 ## First qualifying offer found by the active watcher (2026-12-02)
 
@@ -182,15 +191,15 @@ $0.100/h) found:
 This is the first offer that meets the adjusted-rate threshold *and* the planned desktop RTX 3060
 condition. The concern is the **2-core Celeron**: BM25 retrieval, vLLM tokenization and NVML
 sampling run on CPU inside the measured system, so throughput and timing stability are uncertain.
-It is a candidate only. D-055 still governs: no instance has been created, and an owner decision
-plus a D-045 host amendment are required before any spend.
+It was a candidate only as of 2026-12-02. D-077 later selected the active 3060 host and D-088
+selected the P14 host; any further host change still needs an owner decision and a D-045 amendment.
 
 ## Decision state
 
-No host is signed. D-057 (2-core `61470168`) was superseded by D-058; D-059 tightened the watcher
-target to adjusted **≤ $0.070/h and overall effective ≤ $0.070/h**, with full GPU,
-display-inactive, rentable and ≥6 effective cores. The ceiling was later raised to $0.100/h
-(D-076); the $8 hard cap is unchanged. D-063 later granted standing authority to rent the first
-qualifying offer, and D-074/D-075 were one-off overrides for offer `63551599`. No Vast instance is
-active and no spend is recorded. No Scenario A, P14 cancellation or spot without a new owner
-decision.
+D-057 (2-core `61470168`) was superseded by D-058; D-059 tightened the watcher target to adjusted
+**≤ $0.070/h and overall effective ≤ $0.070/h**, with full GPU, display-inactive, rentable and ≥6
+effective cores. The ceiling was later raised to $0.100/h (D-076); the $8 hard cap is unchanged.
+D-063 granted standing authority to rent the first qualifying offer, and D-074/D-075 were one-off
+overrides for offer `63551599`. **Current:** instance `63891410` is active at `$0.13926/h` under
+D-077; P14's host `59438739` is selected under D-088. No spot, no P14 cancellation and no further
+host change without a new owner decision.

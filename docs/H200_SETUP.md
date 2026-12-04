@@ -92,6 +92,6 @@ A successful start log (`runs/h200_p2a_night7.log`) shows prompts being processe
 ## Still required before H200 accuracy work
 
 - New run configs for P2a/P2b/P12/P12b/P12d/P13/P16 with pinned model revisions and batch sizes.
-- vLLM 0.34.0 is the selected engine (D-054); Ollama is not used. P14 G14 label remains an owner
-  decision, not an H200 blocker.
+- vLLM 0.34.0 is the selected engine (D-054); Ollama is not used. The P14 G14 label was adopted on
+  2026-12-04 (A-033/D-088); P14 is not an H200 blocker.
 - H200 CPU RAM/disk/quota confirmation is recorded above; recheck `df -h` before large downloads.

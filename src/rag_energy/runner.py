@@ -1244,6 +1244,7 @@ def run_repeat_cv(
     idle_power_w: float | None = None,
     cooldown_s: float = 0.0,
     depths: Sequence[int] | None = None,
+    queries_per_block: int | None = None,
     question_ids: Sequence[str] | None = None,
     session: str | None = None,
     repeat_name: str | None = None,
@@ -1277,7 +1278,11 @@ def run_repeat_cv(
     split = load_prepared_split(processed_dir, str(config.get("dataset", "squad")), split_name)
     measurement = config.get("measurement", {})
     n_blocks = int(measurement.get("repeat_blocks", 3))
-    n_queries = int(measurement.get("repeat_queries_per_block", 20))
+    n_queries = int(
+        queries_per_block
+        if queries_per_block is not None
+        else measurement.get("repeat_queries_per_block", 20)
+    )
     default_depth = int(measurement.get("repeat_depth", 8))
     depth_list = [int(d) for d in (depths if depths is not None else (default_depth,))]
     if not depth_list:

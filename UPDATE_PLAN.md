@@ -383,7 +383,7 @@ storage/setup/contingency line.
 | Item | Estimate |
 |---|---:|
 | RTX 3060 primary + P0/P1/P11m/P8 | **20–29 h × $0.0516 = $1.03–$1.50** |
-| P14 RTX 3080 Ti | **8 h cap × $0.1646 ≈ $1.32** (estimated 1–2 h ≈ $0.17–$0.33) |
+| P14 RTX 3080 Ti | **8 h projected × $0.1646 ≈ $1.32; cap $1.40** (estimated 1–2 h ≈ $0.17–$0.33) |
 | H200 accuracy-only | **$0** |
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$4.6–$6.6** |
@@ -396,7 +396,7 @@ Acceptance outlook: **~87–90%**, conditional.
 | Item | Estimate |
 |---|---:|
 | RTX 3060 primary | **30.5–41 h × $0.0516 = $1.57–$2.12** |
-| P14 RTX 3080 Ti (8 h cap) | **$1.32** |
+| P14 RTX 3080 Ti (8 h cap) | **$1.32 projected; $1.40 cap** |
 | H200 accuracy-only | **$0** |
 | Transfer/storage/setup/contingency | **$2.2–$3.3** |
 | **Total** | **~$5.2–$6.8** |
@@ -413,7 +413,7 @@ Wall-clock: **44–71 h** with the H200 running in parallel; paid 3060 + 3080 Ti
 | P11 new k=4/32 rows | 11,140 | 7–9 h | $0.36–$0.46 |
 | P11 metrology | 3,120 | 2–3 h | $0.10–$0.15 |
 | P8 padding energy | 600 | 0.5–1 h | $0.03–$0.05 |
-| **P14 3080 Ti** | **1,980** | **1–2 h (8 h cap)** | **≤$1.32** |
+| **P14 3080 Ti** | **1,980** | **1–2 h (8 h cap)** | **~$0.17–$0.33 (cap $1.40)** |
 | H200 accuracy panel | ~101,820 | 44–71 h | **$0** |
 | Transfer/storage/setup/contingency | — | — | **$2.2–$3.3** |
 | **Total** |  |  | **~$5.2–$6.8** |

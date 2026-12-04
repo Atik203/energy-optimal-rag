@@ -248,7 +248,9 @@ def main(argv: list[str] | None = None) -> int:
         config_path = ROOT / config_path
     config = load_toml(config_path)
     gates = config.get("gates", {})
+    measurement = config.get("measurement", {})
     repeat_gate_depths = tuple(int(d) for d in gates.get("repeat_depths", REPEAT_DEPTHS))
+    repeat_depths = tuple(int(d) for d in measurement.get("repeat_depths", REPEAT_DEPTHS))
     repeat_max_cv = float(gates.get("k7_max_cv", REPEAT_MAX_CV))
     calibration_depths = _calibration_depths(config)
     run_id = str(config.get("run_id", "session"))
@@ -282,6 +284,8 @@ def main(argv: list[str] | None = None) -> int:
         # model reload (D-081/A-027).
         reader = _default_reader(config)
         limit = args.limit
+        if args.smoke and limit is None:
+            limit = 2
 
     if args.offset is None:
         offset = 0 if limit is None else max(0, (args.night - 1) * limit)
@@ -319,6 +323,14 @@ def main(argv: list[str] | None = None) -> int:
     window = [str(qid) for qid in split.questions.iloc[offset:stop]["qid"].tolist()]
     if not window:
         raise SystemExit(f"night {args.night}: empty question window at offset {offset}")
+
+    # A smoke is plumbing-only (A-030/D-085): shrink the repeat block to the
+    # tiny window and do not evaluate statistical gates on two questions.
+    smoke_repeat_queries = (
+        min(int(measurement.get("repeat_queries_per_block", 20)), len(window))
+        if args.smoke
+        else None
+    )
 
     phase = str(config.get("phase", "")).upper()
     if not args.dry_run and not args.smoke and phase in {"P11", "P11B"}:
@@ -419,7 +431,8 @@ def main(argv: list[str] | None = None) -> int:
             sampler_factory=sampler_factory,
             idle_power_w=sweep_idle,
             cooldown_s=args.cooldown,
-            depths=REPEAT_DEPTHS,
+            depths=repeat_depths,
+            queries_per_block=smoke_repeat_queries,
             question_ids=window,
             session=session,
             repeat_name=f"repeat-night-{args.night}.json",
@@ -454,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
     # reproduce block-vs-sweep factors or repeat CV, so gates are not evaluated.
     reasons = (
         []
-        if args.dry_run
+        if args.dry_run or args.smoke
         else _gate_ledger(
             idle_pre,
             idle_post,
@@ -468,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     ledger = {
         "status": "completed" if not reasons else "aborted",
         "stopped_reason": "; ".join(reasons),
-        "gates_evaluated": not args.dry_run,
+        "gates_evaluated": not (args.dry_run or args.smoke),
         "idle": {
             "pre_w": round(idle_pre.mean_w, 4),
             "pre_cv": round(idle_pre.cv, 4),

@@ -2,8 +2,9 @@
 
 **Status:** runbook for the zero-based replacement study. **Authoritative plan:** [`UPDATE_PLAN.md`](../UPDATE_PLAN.md).
 The Study 1 runbook is preserved at
-[`legacy/docs/HISTORICAL_OPERATIONS.md`](../legacy/docs/HISTORICAL_OPERATIONS.md). **No paid instance
-has been launched and no replacement run exists.**
+[`legacy/docs/HISTORICAL_OPERATIONS.md`](../legacy/docs/HISTORICAL_OPERATIONS.md). Instance
+`63891410` is active for the 3060 `_v2` tail; P14 is launch-ready under A-033/D-088; no result is
+claimed.
 
 ## 1. Setup (local CPU)
 
@@ -65,11 +66,14 @@ Replace `<new-run-id>` with an exact registered ID. Never reuse an ID from `lega
 
 ## 5. P14 RTX 3080 Ti
 
-- Offer `59438739` at $0.16046/h plus a 50 GB disk (~$0.1646/h all-in), 8 h cap, $1.40. Separate
-  hardware condition, never pooled with the 3060. 500 paired IDs, `k=4/32` plus blocks:
-  **1,000 raw + 800 block + 180 repeat = 1,980 windows** (A-033/D-088).
+- Offer `59438739` at $0.16046/h plus a 50 GB disk (~$0.1646/h all-in). Projected P14 cost is
+  **$1.32 for 8 h**; the frozen spending cap is **$1.40**. Separate hardware condition, never pooled
+  with the 3060. 500 paired IDs, `k=4/32` plus blocks: **1,000 raw + 800 block + 180 repeat =
+  1,980 windows** (A-033/D-088).
 - Bootstrap `scripts/setup_p14_host.sh <commit>` after copying `/root/p14_data.tgz`; then
-  `scripts/run_p14.sh` runs a 2-row temporary-registry smoke and the 500-ID session.
+  `scripts/run_p14.sh` runs a 2-question end-to-end temporary-registry smoke (plumbing only) and
+  the 500-ID session under an 8 h `timeout`. After download and verification, **stop (do not
+  destroy)** the 3080 Ti host.
 
 ## 6. Checkpoint, resume and failure
 
