@@ -108,7 +108,7 @@ def main() -> int:
         witness = verify_sidecar(ROOT, "ENERGY")
     except Exception:
         witness = None
-    launch_path = ROOT / "runs" / "energy_launch.json"
+    launch_path = ROOT / "configs" / "runs" / "energy_3060_6570_qwen8b_v1.launch.json"
     launch = json.loads(launch_path.read_text(encoding="utf-8")) if launch_path.is_file() else {}
     artifacts_path = RUN / "artifacts.json"
     artifacts = (
