@@ -506,6 +506,16 @@ blocks that the protocol treats as the calibration unit. The block estimate is t
 frozen, and it is the one reported. The sweep number is retained only to show that the conclusion
 does not depend on a fragile choice of estimator: both are far above the floor.
 
+The block records also show where the saving comes from. At $k=4$ the 400-question block ran for
+307.2~s at a mean 105.2~W; at $k=32$ it ran for 853.4~s at 148.5~W. The duration ratio is 0.360 and
+the power ratio is 0.708, whose product is 0.255, or a 74.5\% saving before the idle subtraction and
+boundary handling; the recorded block ratio is 72.56\%. Both components matter. Shorter prompts
+reduce prefill and attention time, and the lower mean power reflects the shorter active window over a
+fixed idle floor. The saving is therefore not a single outlier segment: the 40 segment energies are
+695.8~J on average at $k=4$ (range 594.9 to 900.6) and 2{,}856.9~J at $k=32$ (range 2{,}640.7 to
+3{,}066.5). The largest excursions are mid-block, consistent with scheduling and thermal variation
+rather than a cold first window; the six discarded warm-ups already removed the start-up transient.
+
 \subsection{Question-type and secondary metrics}\label{sec:question-type}
 
 Question type is a plausible moderator: the nested and remainder frames contain different mixtures
@@ -816,6 +826,23 @@ correct answer. If it evaluates a 1{,}000-question nested frame, the interval do
 saving is device energy, not electricity at the wall, and it is measured on one RTX 3060 host. A team
 that needs a wall-power or multi-GPU claim must measure that condition; it should not extrapolate
 the 72.6\% number to a different hardware or serving stack.
+
+A simple break-even reading makes the margin concrete. The saving floor $S(4)\ge 0.20$ is equivalent
+to $E(4)/E(32)\le 0.80$. The measured ratio is $167.7/611.1=0.274$, so the $k=4$ energy per correct
+answer could be almost three times larger and the floor would still hold. The accuracy margin is
+tighter: the one-sided lower bound is $-3.45$~pp against a $-5$~pp limit, a 1.55~pp cushion. If a
+deployment's accuracy budget is 5~pp, the data support $k=4$; if its budget is 3~pp, the point
+estimate is outside and the interval is not reassuring. The asymmetry is the practical message:
+the energy side has a large margin, the accuracy side has a small one, and the decision should be
+driven by the accuracy budget rather than by the size of the saving.
+
+The result also changes what a follow-up study should measure. A wall-power replication would need
+to include CPU retrieval and host overhead, which the NVML device-0 integral excludes. A multi-GPU
+replication would need to decide whether the second device is idle, sharded, or serving another
+tenant; the present host's second GPU was idle and is not part of the claim. A different reader or
+retriever would test whether the 72.6\% ratio is a property of the depth decision or of this
+particular prompt distribution. None of those studies is required to accept the single-host result,
+but each is required before extending it.
 
 \subsection{Limitations}\label{sec:limitations}
 
@@ -1132,6 +1159,92 @@ v3 & 0.598 & 0.936 & 0.979 & 1.125 & 1.244 & 1.303 & 1.181 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+
+\section{Energy records and hash chain}\label{app:energy}
+
+Table~\ref{tab:block-records} gives the block-level records behind the saving, and
+Table~\ref{tab:repeat-records} gives the repeat variability. The two tables are the complete
+depth-level evidence for $S(4)$; the raw JSON files also contain the 40 segment records per depth.
+The accuracy counts are the same rows that enter the contrast, so the numerator and denominator of
+$E(k)$ refer to the same measured block.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Block records in the \texttt{energy-v2} session. Segment statistics are over the 40
+10-query segments. The block factor is block energy divided by summed query energy; the gate is
+$[0.8,1.4]$.}
+\label{tab:block-records}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Depth & Duration (s) & Mean W & Block (J) & Correct & J/correct & Seg mean & Seg min & Seg max \\
+\midrule
+$k=4$ & 307.2 & 105.2 & 27{,}832.7 & 166 & 167.7 & 695.8 & 594.9 & 900.6 \\
+$k=32$ & 853.4 & 148.5 & 114{,}270.6 & 187 & 611.1 & 2{,}856.9 & 2{,}640.7 & 3{,}066.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Repeat records. Four blocks of 30 questions per depth, six discarded warm-ups after each
+120~s cooldown. The gate applies to $k=4$ and $k=32$; $k=0$ is measured but not gated.}
+\label{tab:repeat-records}
+\begin{tabular}{lrrrr}
+\toprule
+Depth & Blocks & Queries/block & CV max & CV median \\
+\midrule
+$k=0$ & 4 & 30 & 0.2248 & 0.0254 \\
+$k=4$ & 4 & 30 & 0.1456 & 0.0859 \\
+$k=32$ & 4 & 30 & 0.0665 & 0.0070 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hash chain makes the record auditable without the host. The registry row records the resolved
+config hash \texttt{0def23bccf10} and the commit \texttt{0539280}; the session ledger records the
+file hash \texttt{f13cb75e1179}; the frozen preregistration is \texttt{727e434f151c}; the frame is
+\texttt{5bf17b33c5dc} with order hash \texttt{9658d75ae597}; and the raw CSV is
+\texttt{8f321182e6a9}. The artifact manifest binds the block JSON (\texttt{744cb4201cb6}), repeat JSON
+(\texttt{4c35c583232e}), session ledger (\texttt{8ffe7d81c12e}), config, preregistration and registry
+row, and its own hash is stored in the checkpoint. The checkpoint is \texttt{eafe1cd8cce5}, and the
+analyzer recomputes every one of these values before it reports a gate. A missing or edited file
+changes at least one hash and the gate fails closed.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Hash chain for the \texttt{energy-v2} run (first 12 hex characters). The full values are in
+\texttt{runs/energy\_3060\_6570\_qwen8b\_v1\_n1/artifacts.json} and the checkpoint.}
+\label{tab:hashes}
+\begin{tabular}{lll}
+\toprule
+Item & Hash & Scope \\
+\midrule
+Resolved config & \texttt{0def23bccf10} & registry + checkpoint \\
+Config file & \texttt{f13cb75e1179} & session ledger + manifest \\
+Preregistration & \texttt{727e434f151c} & frozen v2b text + witness \\
+Frame / order & \texttt{5bf17b33c5dc} / \texttt{9658d75ae597} & 6{,}570 IDs, seeded order \\
+Raw CSV & \texttt{8f321182e6a9} & 13{,}140 rows, exact key set \\
+Blocks / repeats & \texttt{744cb4201cb6} / \texttt{4c35c583232e} & 800 / 360 windows \\
+Session / artifacts & \texttt{8ffe7d81c12e} / \texttt{ca4b7d0e9e1f} & ledger + manifest \\
+Checkpoint & \texttt{eafe1cd8cce5} & stores the manifest hash \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verification sequence.} The local check is deterministic and read-only: (1) parse the raw
+CSV and require 13{,}140 rows, 13{,}140 valid flags, 13{,}140 unique \texttt{(question\_id,k)} keys,
+and equality with the exact $6{,}570\times\{4,32\}$ set; (2) map \texttt{question\_order} to
+\texttt{question\_id} at each depth and require the seeded frame order; (3) require 40 segments of 10
+queries per block, segment sums equal to the block correct count, and segment energy within 0.1\% of
+the block energy; (4) recompute the config, preregistration, raw, block, repeat, session, manifest and
+registry-row hashes and compare them with the checkpoint; (5) require the launch pin, setup commit,
+model revision, frame digest and host record to match; (6) only then compute the accuracy bootstrap
+and the paired segment saving interval. A failure at any step returns exit code 3 and no gate
+verdict. The published result passed all six steps.
 
 \section{Bootstrap and reproducibility}\label{app:bootstrap}
 
