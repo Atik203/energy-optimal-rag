@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme - replacement study (D-045 to D-093)
+## Current programme - replacement study (D-045 to D-094)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -37,6 +37,7 @@ full original text for every ID is in
 | 26 | D-091 | Supplemental long-context cell under A-036: `p1b_overflow_qwen8b_v2` measured the missing `k=32` cell at 4,608 context (prompt 4,194) with `valid=1`, prediction `4,404.5`, `correct_em=0`, `J=443.37`; the earlier `_v1` aborted at engine load (missing `VLLM_USE_FLASHINFER_SAMPLER=0`) and wrote no row. The supplemental row is not merged into the frozen run; the expansion remains 6,999/7,000 and exploratory only. |
 | 27 | D-092 | Owner authorised destroying the stopped 3060 instance `63891410` after all `_v2` raw CSVs, registry rows, P11m evidence and logs were downloaded and locally verified (`docs/RUN_VERIFICATION.md`); no local data was deleted. P14 instance `64067433` remains running and is not destroyed. |
 | 28 | D-093 | P14 3080 Ti: **1,000/1,000** valid sweep, blocks passed (1.019/1.250), but idle drift **0.1164 ≥ 0.10** and repeat CV at $k=4$ **0.2120 > 0.15**; session `aborted`. Accuracy was 0.502 at $k=4$ and 0.536 at $k=32$; paired $\Delta A=-3.40$~pp [$-7.00,0.20$], descriptive. No energy/saving claim; the host was stopped, not destroyed. |
+| 29 | D-094 | New `energy-v2` campaign under A-037: fresh 6,570-question 3060 session (`energy_3060_6570_qwen8b_v1`) with a pre-registered cold-start fix (180 s cooldown, six warmups, four 30-query repeat blocks, 120 s idle/300 s settle), thresholds unchanged. Host offer `49418523` at `$0.08/h`, 50 GB disk, ~7 h/~$0.60. G11-R is re-evaluated on the new session; failed P11m/P14 rows are not reused for a saving claim. |
 
 ## Historical Study 1 - immutable, excluded
 

@@ -814,3 +814,30 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   unaffected.
 - **approved_by:** owner instruction 2026-12-04 ("run one extra with long context").
 - **decision_log:** `docs/DECISIONS.md` D-091.
+
+---
+
+### A-037 - Fresh 3060 energy session after two failed metrology gates
+
+- **amendment_id:** A-037
+- **date_utc:** 2026-12-04 (before the new host is rented; after P11m/P14 failures)
+- **prereg_version:** `energy-v2` (new tag)
+- **section:** new energy campaign, frame and protocol.
+- **replacement:** a fresh, self-contained 3060 session on **6,570** questions (P1 first 1,000
+  nested + P11 5,570 remainder) at `k=4/32`, new run ID `energy_3060_6570_qwen8b_v1`, new prereg
+  `prereg-energy-v2.md`. The protocol fix is pre-specified: **180 s cooldown**, **six discarded
+  warm-ups** after each cooldown in blocks and repeats, **four repeat blocks of 30 queries**, and
+  **120 s idle windows with a 300 s settle**. The 5 pp margin, 20 % saving floor, repeat CV 0.15,
+  idle CV 0.05, drift 0.10 and block `[0.8,1.4]` are unchanged. The failed P11m v2/v3 and P14 rows
+  are not reused for a saving claim.
+- **reason:** P11m v3 reduced repeat CV to 0.175 with two warmups and P14 reached 0.212; both
+  failures are consistent with a cold first post-cooldown window. A longer cooldown and six
+  warmups target that mechanism directly, while more/longer repeat blocks reduce the per-query
+  mean noise. This is a new study tag and a new prereg, not a re-threshold of the old gate.
+- **outcome_data_seen:** yes for the failed metrology sessions (0.525/0.175/0.212 and idle drift);
+  no row from the new session exists. The new session is pre-data.
+- **impact:** new host offer `49418523` at `$0.08/h`, 50 GB disk, ~7 h and ~$0.60; G11-R is
+  re-evaluated on the new 6,570-question session. Old sessions remain immutable and are never
+  pooled with the new one.
+- **approved_by:** owner instruction 2026-12-04 ("2 do carefully so saving can possible").
+- **decision_log:** `docs/DECISIONS.md` D-094.

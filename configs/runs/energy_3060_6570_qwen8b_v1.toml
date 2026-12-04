@@ -1,0 +1,95 @@
+# Fresh self-contained 3060 energy session after the P11m/P14 metrology failures.
+# New study tag replacement-energy-v2, new prereg, thresholds unchanged. The
+# protocol fix is a longer cooldown, six discarded warmups per block, four
+# repeat blocks of 30, and a longer idle settle; no old failed row is reused
+# for a saving claim.
+schema_version = 1
+kind = "run"
+run_id = "energy_3060_6570_qwen8b_v1"
+phase = "ENERGY"
+study = "replacement-energy-v2"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "dev"
+id_split = "energy_6570"
+n_questions = 6570
+k_grid = [4, 32]
+seed = 20261201
+hardware_condition = "vast-rtx3060-12gb"
+population = "squad_dev_p1_plus_p11"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4096
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 1
+max_num_seqs = 1
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+chunking = "word"
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = true
+sampler = "nvml"
+sample_interval_ms = 100
+idle_baseline_s = 120
+block_size = 400
+block_warmup_queries = 6
+repeat_warmup_queries = 6
+warmup_queries = 20
+nonce_hex_chars = 10
+cpu_retrieval_proxy_watts = 20.0
+idle_max_cv = 0.05
+post_query_tail_s = 0.3
+
+[measurement]
+repeat_blocks = 4
+repeat_queries_per_block = 30
+repeat_depths = [0, 4, 32]
+
+[gates]
+k7_max_cv = 0.15
+repeat_depths = [4, 32]
+calibration_depths = [4, 32]
+
+[scoring]
+primary = "normalized_em"
+secondary = ["lenient_span", "token_f1_ge_0.5"]
+
+[frame]
+id_split = "energy_6570"
+digest = "5bf17b33c5dc5ac1e8e0cf1bfea4c23ead1e12f724291d09569eb8ded51c1ec7"
+count = 6570
+source = "P1 first 1,000 nested + P11 5,570 remainder; fresh energy session"
+
+[design]
+status = "frozen"
+
+[provenance]
+prereg = "prereg-energy-v2"
+freeze_tag = "replacement-energy-v2"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "A-037/D-094; new study tag after P11m/P14 metrology failures"
+
+[output]
+dir = "runs"
+raw_csv = "raw.csv"
+blocks_json = "blocks.json"
+
+[notes]
+purpose = "Fresh 6,570-question k=4/32 energy saving with a pre-registered cold-start fix; thresholds unchanged."
+expected_rows = 13140  # raw sweep rows; blocks 800 + repeats 360 windows
+# 14,300 measurement windows total.

@@ -940,6 +940,7 @@ def run_block_calibration(
     cooldown_s: float = 0.0,
     gate_depths: Sequence[int] | None = None,
     questions_per_block: int | None = None,
+    block_warmup_queries: int | None = None,
     question_ids: Sequence[str] | None = None,
     session: str | None = None,
     blocks_name: str | None = None,
@@ -1010,6 +1011,11 @@ def run_block_calibration(
     questions = split.questions.set_index("qid")["question"].to_dict()
     index = RetrievalIndex.from_corpus(split.corpus)
     warmup_queries = int(config.get("energy", {}).get("warmup_queries", 20))
+    block_warmup = int(
+        block_warmup_queries
+        if block_warmup_queries is not None
+        else config.get("energy", {}).get("block_warmup_queries", 2)
+    )
     first_qid = str(split.questions.iloc[0]["qid"])
     first_question = str(split.questions.iloc[0]["question"])
     for index_number in range(max(0, warmup_queries)):
@@ -1060,7 +1066,7 @@ def run_block_calibration(
         # two discarded queries put the block back at the measured steady state.
         warmup_qid = str(depth_rows[0]["question_id"])
         warmup_question = str(questions[warmup_qid])
-        for _ in range(2):
+        for _ in range(block_warmup):
             retrieved = index.search(warmup_qid, warmup_question, depth)
             reader.generate(
                 warmup_question,
@@ -1245,6 +1251,7 @@ def run_repeat_cv(
     cooldown_s: float = 0.0,
     depths: Sequence[int] | None = None,
     queries_per_block: int | None = None,
+    repeat_warmup_queries: int | None = None,
     question_ids: Sequence[str] | None = None,
     session: str | None = None,
     repeat_name: str | None = None,
@@ -1282,6 +1289,11 @@ def run_repeat_cv(
         queries_per_block
         if queries_per_block is not None
         else measurement.get("repeat_queries_per_block", 20)
+    )
+    repeat_warmup = int(
+        repeat_warmup_queries
+        if repeat_warmup_queries is not None
+        else config.get("energy", {}).get("repeat_warmup_queries", 2)
     )
     default_depth = int(measurement.get("repeat_depth", 8))
     depth_list = [int(d) for d in (depths if depths is not None else (default_depth,))]
@@ -1336,7 +1348,7 @@ def run_repeat_cv(
                 first = questions.iloc[0]
                 warmup_qid = str(first["qid"])
                 warmup_question = str(first["question"])
-                for _ in range(2):
+                for _ in range(repeat_warmup):
                     warmed = index.search(warmup_qid, warmup_question, depth)
                     reader.generate(
                         warmup_question,

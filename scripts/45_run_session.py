@@ -400,6 +400,45 @@ def main(argv: list[str] | None = None) -> int:
         if repeat_max_cv != 0.15:
             raise SystemExit("P14 requires k7_max_cv=0.15")
 
+    # energy-v2 has one fresh host, one frame and one protocol fix. Refuse a
+    # direct invocation that would silently change the cooldown, warmups or
+    # depth contract.
+    if not args.dry_run and not args.smoke and phase == "ENERGY":
+        if args.night != 1:
+            raise SystemExit("ENERGY has exactly one session: --night must be 1")
+        if limit != 6570 or offset != 0:
+            raise SystemExit("ENERGY uses --limit 6570 at offset 0")
+        if args.cooldown != 180:
+            raise SystemExit("ENERGY requires --cooldown 180")
+        if not args.manual_lock:
+            raise SystemExit("ENERGY requires --manual-lock")
+        if args.settle_s < 300:
+            raise SystemExit("ENERGY requires --settle-s 300 or more")
+        if int(config.get("n_questions", 0)) != 6570:
+            raise SystemExit("ENERGY requires n_questions=6570")
+        if [int(k) for k in config.get("k_grid", [])] != [4, 32]:
+            raise SystemExit("ENERGY requires k_grid=[4,32]")
+        if int(config.get("energy", {}).get("block_size", 0)) != 400:
+            raise SystemExit("ENERGY requires block_size=400")
+        if int(config.get("energy", {}).get("block_warmup_queries", 0)) != 6:
+            raise SystemExit("ENERGY requires block_warmup_queries=6")
+        if int(config.get("energy", {}).get("repeat_warmup_queries", 0)) != 6:
+            raise SystemExit("ENERGY requires repeat_warmup_queries=6")
+        if int(config.get("energy", {}).get("idle_baseline_s", 0)) != 120:
+            raise SystemExit("ENERGY requires idle_baseline_s=120")
+        if int(measurement.get("repeat_blocks", 0)) != 4:
+            raise SystemExit("ENERGY requires repeat_blocks=4")
+        if int(measurement.get("repeat_queries_per_block", 0)) != 30:
+            raise SystemExit("ENERGY requires repeat_queries_per_block=30")
+        if tuple(repeat_depths) != (0, 4, 32):
+            raise SystemExit("ENERGY requires repeat_depths=[0,4,32]")
+        if calibration_depths != (4, 32):
+            raise SystemExit("ENERGY requires calibration_depths=[4,32]")
+        if repeat_gate_depths != (4, 32):
+            raise SystemExit("ENERGY requires repeat gate depths [4,32]")
+        if repeat_max_cv != 0.15:
+            raise SystemExit("ENERGY requires k7_max_cv=0.15")
+
     started = _now()
     if not args.dry_run:
         _quiet_desktop(args.lock_screen, args.settle_s)
