@@ -212,6 +212,6 @@ D-057 (2-core `61470168`) was superseded by D-058; D-059 tightened the watcher t
 **≤ $0.070/h and overall effective ≤ $0.070/h**, with full GPU, display-inactive, rentable and ≥6
 effective cores. The ceiling was later raised to $0.100/h (D-076); the $8 hard cap is unchanged.
 D-063 granted standing authority to rent the first qualifying offer, and D-074/D-075 were one-off
-overrides for offer `63551599`. **Current:** instance `63891410` is active at `$0.13926/h` under
-D-077; P14's host `59438739` is selected under D-088. No spot, no P14 cancellation and no further
-host change without a new owner decision.
+overrides for offer `63551599`. `63891410` and P14's host `59438739` were destroyed on 2026-12-04
+under D-092/D-095. **Current:** energy-v2 instance `64090852` (offer `63860547`) at `$0.1559/h`
+under A-038/D-096. No spot and no further host change without a new owner decision.

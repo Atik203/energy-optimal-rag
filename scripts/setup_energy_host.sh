@@ -103,7 +103,8 @@ esac
 
 cat > /root/energy_setup.json <<EOF
 {
-  "commit": "$COMMIT",
+  "commit": "$(git rev-parse HEAD)",
+  "commit_arg": "$COMMIT",
   "checked_utc": "$(date -u +%FT%TZ)",
   "gpu": "$GPU_NAME",
   "gpu_mem_mib": $GPU_MEM,

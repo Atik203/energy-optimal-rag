@@ -887,3 +887,30 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   is evaluated only on the fresh session.
 - **approved_by:** owner instruction 2026-12-04 ("2 do carefully so saving can possible").
 - **decision_log:** `docs/DECISIONS.md` D-097.
+- **correction:** the interim v2b hash `433264…` is void; A-040 records the final text and hash.
+
+---
+
+### A-040 - v2b prereg text corrected to the executed protocol
+
+- **amendment_id:** A-040
+- **date_utc:** 2026-12-04 (after the execution re-audit; host rented, no session row)
+- **prereg_version:** `energy-v2b`
+- **section:** v2b prereg body and frozen hash.
+- **original:** `prereg-energy-v2b.md` hash
+  `433264923e27d883fff6ca38b50a98da6464a1098c8dc3326e4ad47cd75151d7`: a copy of the v2 text
+  that still said 180 s, question-clustered accuracy, sorted order, tag `energy-v2` and offer
+  `49418523`. Its protocol did not match A-039, the config, the runner or the analysis.
+- **replacement:** `prereg-energy-v2b.md` hash
+  `727e434f151c61bbd03b73fb65829184bbf074fbc36f74a0b452c99f74b67354`: tag `energy-v2b`;
+  120 s master cooldown, six warm-ups, 4x30 repeats, 120 s idle / 300 s settle, 400-question block;
+  context-clustered one-sided accuracy; seeded random 6,570 order (hash `9658d75a...`); host
+  `63860547`; checkpoint/order/raw binding. Thresholds are unchanged.
+- **reason:** the first v2b freeze reproduced the superseded v2 body, so the hash would have bound
+  a claim to a prereg that contradicted the executed protocol. Corrected before any session row.
+- **outcome_data_seen:** no energy-v2/v2b row; setup and model download only.
+- **impact:** the interim hash is void; A-039's protocol description is the governing text. No
+  config, code or threshold change follows from this correction.
+- **approved_by:** owner instruction 2026-12-04 ("2 do carefully so saving can possible").
+- **decision_log:** `docs/DECISIONS.md` D-098.
+

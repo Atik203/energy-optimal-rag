@@ -116,7 +116,7 @@ SETUP_COMMIT=$("$PY" -c "import json; print(json.load(open('/root/energy_setup.j
   echo "ENERGY_ABORT: setup.json missing"; exit 2;
 }
 if [ "$(git rev-parse HEAD)" != "$SETUP_COMMIT" ]; then
-  echo "ENERGY_ABORT: checkout $SETUP_COMMIT != setup commit $(git rev-parse HEAD)"; exit 2;
+  echo "ENERGY_ABORT: setup commit $SETUP_COMMIT != checkout $(git rev-parse HEAD)"; exit 2;
 fi
 if [ ! -s runs/registry.csv ]; then echo "ENERGY_ABORT: registry missing"; exit 2; fi
 "$PY" - <<'PY' || { echo "ENERGY_ABORT: registry header"; exit 2; }

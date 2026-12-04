@@ -60,6 +60,7 @@ class SessionCheckpoint:
     limit_questions: int | None = None
     split_digest: str = ""
     idle_power_w: float | None = None
+    artifacts_sha256: str = ""
 
 
 def sha256_file(path: Path) -> str:

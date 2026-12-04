@@ -1,8 +1,9 @@
 # 3060 run verification — 2026-12-04
 
 **Scope:** every RTX 3060 replacement-study run, verified from the downloaded raw CSVs, local
-checkpoints and `runs/registry.csv` after the P8 tail. **P14 (3080 Ti)** is separate and still
-running; it is not part of this table. **H200** rows are accuracy-only and outside this scope.
+checkpoints and `runs/registry.csv` after the P8 tail. **P14 (3080 Ti)** is separate, aborted and
+its host destroyed (D-093/D-095); it is not part of this table. **H200** rows are accuracy-only and
+outside this scope.
 
 **Evidence base:** `runs/registry.csv` (38 rows), `runs/<run_id>/raw.csv`, `checkpoint.json`,
 `blocks-night-1.json`, `repeat-night-1.json`, `sessions/night-1/session.json`, and the frozen split

@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme - replacement study (D-045 to D-097)
+## Current programme - replacement study (D-045 to D-098)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -41,6 +41,7 @@ full original text for every ID is in
 | 30 | D-095 | P14 host `64067433` destroyed after its raw CSV, blocks, repeat and session ledger were downloaded and verified. P14 remains aborted; no further 3080 Ti work is planned. |
 | 31 | D-096 | energy-v2 host replacement before data: `49418523` (slow setup, 93 Mbps, 16 GB) stopped/destroyed; `63860547` (RTX 3060 12 GB, 16 effective cores, 32 GB, 312 Mbps, $0.1559/h with 50 GB) rented as instance `64090852`. Design, frame, cooldown, warmups, repeats, thresholds and analysis unchanged; no energy-v2 row exists. |
 | 32 | D-097 | energy-v2 protocol correction under A-039: v2 (`dcb1e03f...`, 180 s, question-clustered, sorted) superseded by v2b (`433264923e...`, 120 s unchanged, context-clustered, seeded random 6,570 order); host rented but no energy-v2 row; thresholds unchanged; failed rows remain excluded. |
+| 33 | D-098 | A-040: the first v2b prereg copy still carried the v2 body (180 s, question-clustered, sorted); corrected before any row to hash `727e434f...` with 120 s/context-clustered/seeded random/host `63860547`. A-039 protocol text governs; interim hash void. |
 
 ## Historical Study 1 - immutable, excluded
 

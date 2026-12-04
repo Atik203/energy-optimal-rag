@@ -108,6 +108,47 @@ def main() -> int:
         witness = verify_sidecar(ROOT, "ENERGY")
     except Exception:
         witness = None
+    launch_path = ROOT / "runs" / "energy_launch.json"
+    launch = json.loads(launch_path.read_text(encoding="utf-8")) if launch_path.is_file() else {}
+    artifacts_path = RUN / "artifacts.json"
+    artifacts = (
+        json.loads(artifacts_path.read_text(encoding="utf-8")) if artifacts_path.is_file() else {}
+    )
+    registry_status = ""
+    registry_row: dict[str, str] = {}
+    registry_path = ROOT / "runs" / "registry.csv"
+    if registry_path.is_file():
+        for row in csv.DictReader(registry_path.open(encoding="utf-8")):
+            if row.get("run_id") == RUN_ID:
+                registry_status = row.get("status", "")
+                registry_row = row
+                break
+    registry_row_sha = hashlib.sha256(
+        json.dumps(registry_row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+    artifacts_ok = bool(
+        artifacts
+        and checkpoint.get("artifacts_sha256") == _sha(artifacts_path)
+        and artifacts.get("schema_version") == 1
+        and artifacts.get("run_id") == RUN_ID
+        and artifacts.get("raw_csv") == raw_hash
+        and artifacts.get("blocks_json") == _sha(RUN / "blocks-night-1.json")
+        and artifacts.get("repeat_json") == _sha(RUN / "repeat-night-1.json")
+        and artifacts.get("session_json") == _sha(RUN / "sessions" / "night-1" / "session.json")
+        and artifacts.get("config") == config_hash
+        and artifacts.get("prereg") == prereg_hash
+        and artifacts.get("registry_row_sha256") == registry_row_sha
+    )
+    identity_ok = bool(
+        launch
+        and launch.get("run_id") == RUN_ID
+        and checkpoint.get("git_commit") == launch.get("commit")
+        and checkpoint.get("model_digest") == str(cfg["reader"]["revision"])
+        and checkpoint.get("split_digest") == str(cfg["frame"]["digest"])
+        and checkpoint.get("host_id")
+    )
     checkpoint_ok = bool(
         checkpoint.get("config_sha256") == config_hash
         and checkpoint.get("prereg_sha256") == prereg_hash
@@ -117,13 +158,6 @@ def main() -> int:
         and witness == prereg_hash
     )
     valid = [r for r in raw if r.get("valid") == "1"]
-    registry_status = ""
-    registry_path = ROOT / "runs" / "registry.csv"
-    if registry_path.is_file():
-        for row in csv.DictReader(registry_path.open(encoding="utf-8")):
-            if row.get("run_id") == RUN_ID:
-                registry_status = row.get("status", "")
-                break
     raw_gate_passed = bool(session.get("raw_gate", {}).get("passed"))
 
     by_q: dict[str, dict[int, int]] = {}
@@ -165,15 +199,34 @@ def main() -> int:
     seg_saving, seg_ci = _segment_saving(blocks, seed)
 
     repeat_cv = {k: v.get("cv_max") for k, v in repeat.get("depths", {}).items()}
+    expected_map = {index: qid for index, qid in enumerate(frame_qids)}
     order_rows_ok = all(
-        sorted(int(r["question_order"]) for r in valid if int(r["k"]) == k)
-        == list(range(expected_n))
+        {int(r["question_order"]): r["question_id"] for r in valid if int(r["k"]) == k}
+        == expected_map
         for k in (4, 32)
     )
+    segment_ok = True
+    for depth in blocks.get("depths", []):
+        segments = depth.get("segments", [])
+        if int(depth.get("segment_size", 0)) != 10:
+            segment_ok = False
+        if sum(int(s.get("n", 0)) for s in segments) != int(depth.get("n_queries", -1)):
+            segment_ok = False
+        if sum(int(s.get("correct", 0)) for s in segments) != int(depth.get("correct", -1)):
+            segment_ok = False
+        if (
+            abs(
+                sum(float(s.get("energy_j", 0.0)) for s in segments)
+                - float(depth.get("block_energy_j", 0.0))
+            )
+            > 0.05
+        ):
+            segment_ok = False
     protocol_ok = bool(
         session.get("cooldown_s") == 120
         and session.get("quiet", {}).get("settle_s") == 300
         and blocks.get("block_warmup_queries") == 6
+        and blocks.get("cooldown_s") == 120
         and repeat.get("repeat_warmup_queries") == 6
         and repeat.get("cooldown_s") == 120
         and sorted(int(d["k"]) for d in blocks.get("depths", [])) == [4, 32]
@@ -199,7 +252,10 @@ def main() -> int:
         and order_rows_ok
         and context_ok
         and checkpoint_ok
+        and identity_ok
+        and artifacts_ok
         and protocol_ok
+        and segment_ok
         and raw_gate_passed
         and registry_status == "completed"
         and set(by_q) == set(frame_qids)
@@ -235,7 +291,10 @@ def main() -> int:
         "order_rows_ok": order_rows_ok,
         "context_ok": context_ok,
         "checkpoint_ok": checkpoint_ok,
+        "identity_ok": identity_ok,
+        "artifacts_ok": artifacts_ok,
         "protocol_ok": protocol_ok,
+        "segment_ok": segment_ok,
         "raw_gate_passed": raw_gate_passed,
         "registry_status": registry_status,
         "claimable": claimable,

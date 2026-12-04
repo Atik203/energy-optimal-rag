@@ -40,7 +40,7 @@ from rag_energy.data.frames import digest
 from rag_energy.data.loader import load_prepared_split
 from rag_energy.energy.nvml_sampler import NvmlSampler
 from rag_energy.registry import update_registry_status
-from rag_energy.resume import read_checkpoint
+from rag_energy.resume import read_checkpoint, write_checkpoint
 from rag_energy.runner import (
     _default_reader,
     _measure_idle,
@@ -513,6 +513,8 @@ def main(argv: list[str] | None = None) -> int:
         if not args.dry_run:
             _quiet_desktop(args.lock_screen, args.settle_s)
         idle_post = _measure_idle(sampler_factory, interval_ms, idle_seconds)
+        blocks_payload = json.loads(blocks.read_text(encoding="utf-8"))
+        repeat_payload = json.loads(repeat.read_text(encoding="utf-8"))
 
     except BaseException as exc:
         reason = f"session exception: {type(exc).__name__}: {exc}"
@@ -532,8 +534,6 @@ def main(argv: list[str] | None = None) -> int:
                 finished_utc=None if status == "interrupted" else _now(),
             )
         raise
-    blocks_payload = json.loads(blocks.read_text(encoding="utf-8"))
-    repeat_payload = json.loads(repeat.read_text(encoding="utf-8"))
     # A dry run validates plumbing, not metrology: the synthetic sampler cannot
     # reproduce block-vs-sweep factors or repeat CV, so gates are not evaluated.
     reasons = (
@@ -560,12 +560,16 @@ def main(argv: list[str] | None = None) -> int:
             and int(config.get("energy", {}).get("repeat_warmup_queries", 0)) == 6
             and int(config.get("energy", {}).get("idle_baseline_s", 0)) == 120
             and int(config.get("energy", {}).get("block_size", 0)) == 400
+            and int(config.get("n_questions", 0)) == 6570
             and blocks_payload.get("block_warmup_queries") == 6
+            and blocks_payload.get("cooldown_s") == 120
             and repeat_payload.get("repeat_warmup_queries") == 6
             and repeat_payload.get("cooldown_s") == 120
             and sorted(int(k) for k in blocks_payload.get("gate_depths", [])) == [4, 32]
             and sorted(int(k) for k in repeat_payload.get("gate_depths", [])) == [4, 32]
+            and sorted(int(d.get("k", -1)) for d in blocks_payload.get("depths", [])) == [4, 32]
             and all(int(d.get("n_queries", 0)) == 400 for d in blocks_payload.get("depths", []))
+            and sorted(int(k) for k in repeat_payload.get("depths", {})) == [0, 4, 32]
             and all(
                 int(d.get("n_blocks", 0)) == 4 and int(d.get("queries_per_block", 0)) == 30
                 for d in repeat_payload.get("depths", {}).values()
@@ -637,8 +641,66 @@ def main(argv: list[str] | None = None) -> int:
             notes=ledger["stopped_reason"] or f"session {session} gates passed",
             finished_utc=_now(),
         )
+        _write_artifacts(
+            session_run_dir,
+            registry_path,
+            run_id,
+            sweep,
+            blocks,
+            repeat,
+            session_dir / "session.json",
+            config_path,
+        )
     print(json.dumps({"status": ledger["status"], "reason": ledger["stopped_reason"]}))
     return 0 if ledger["status"] == "completed" else 1
+
+
+def _write_artifacts(
+    run_root: Path,
+    registry_path: Path,
+    run_id: str,
+    sweep: Path,
+    blocks: Path,
+    repeat: Path,
+    session_path: Path,
+    config_path: Path,
+) -> None:
+    """Seal the run artifacts and bind the seal into the checkpoint.
+
+    The raw CSV hash is not enough: a post-run edit to ``blocks``/``repeat``,
+    ``session.json`` or the registry row could change the saving or turn an
+    abort into a pass while the raw hash still matches. This manifest hashes
+    every claim-bearing artifact, and the checkpoint stores the manifest hash,
+    so editing both must also break the checkpoint binding.
+    """
+    registry_row: dict[str, str] = {}
+    with registry_path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("run_id") == run_id:
+                registry_row = row
+                break
+    canonical = json.dumps(registry_row, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    prereg = ROOT / "prereg" / "prereg-energy-v2b.md"
+    artifacts = {
+        "schema_version": 1,
+        "run_id": run_id,
+        "raw_csv": _sha256(sweep),
+        "blocks_json": _sha256(blocks),
+        "repeat_json": _sha256(repeat),
+        "session_json": _sha256(session_path),
+        "config": _sha256(config_path),
+        "prereg": _sha256(prereg) if prereg.is_file() else "",
+        "registry_row_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+    }
+    artifacts_path = run_root / "artifacts.json"
+    artifacts_path.write_text(
+        json.dumps(artifacts, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    checkpoint_path = run_root / "checkpoint.json"
+    if checkpoint_path.is_file():
+        checkpoint = read_checkpoint(checkpoint_path)
+        checkpoint.artifacts_sha256 = _sha256(artifacts_path)
+        write_checkpoint(checkpoint_path, checkpoint)
 
 
 def _write(

@@ -39,7 +39,8 @@ single-cell run (`p1b_overflow_qwen8b_v2`, `valid=1`) is kept separate and not m
 P8 completed 600/600 valid. All `_v1` rows remain invalid (`model_reload`, D-081). The 3060 host
 was verified locally and **destroyed** on 2026-12-04. H200 waits on VRAM. P14 on `64067433` was **aborted** (idle drift 0.1164, repeat CV k=4 0.2120);
 its 1,000 valid sweep rows give a descriptive accuracy contrast only. Planned 3060 offers
-`60500163`/`59241170` are gone; live credit read **8.83 USD** before this rental.
+`60500163`/`59241170` are gone; credit read **8.83 USD** before the 3060 rental and **5.18 USD**
+before the energy-v2 rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 is aborted under A-033/D-088 and its host is
 destroyed; the paper draft reports the 3060 and 3080 Ti accuracy contrasts and the failed metrology
 only. The **energy-v2** campaign is active under A-037/D-094/A-038: instance `64090852` (offer `63860547`,
