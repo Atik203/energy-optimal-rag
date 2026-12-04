@@ -673,3 +673,25 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   change. The corrected session is `p11m_scenario_a_qwen8b_v3_n1`; expansion and P8 remain `_v2`.
 - **approved_by:** owner instruction 2026-12-04 ("if there is any issues fix and continue").
 - **decision_log:** `docs/DECISIONS.md` D-086.
+
+---
+
+### A-032 - P11m repeat gate is terminal; expansion and P8 proceed independently
+
+- **amendment_id:** A-032
+- **date_utc:** 2026-12-04 (after the P11m v3 repeat result, before expansion/P8)
+- **prereg_version:** `replacement-rerun-v1`
+- **section:** P11m metrology gate and downstream ordering.
+- **replacement:** P11m v3 is recorded as a **failed metrology gate**: idle passed (pre CV 0.0019, post
+  0.0083, drift 0.030), all block calibration depths passed, sweep 1,400/1,400 valid, but repeat CV
+  at k=4 is **0.175383 > 0.15**. The gate is not re-thresholded and no further warmup tuning is done.
+  Expansion (7,000 rows) and P8 (600 rows) are independent arms and proceed without P11m.
+- **reason:** A-031 reduced the k=4 repeat CV from 0.525 to 0.175 by warming the block, but the first
+  post-cooldown query remains above the frozen 0.15. Continuing to add warmups until the gate passes
+  would be tuning to a positive result. The honest record is a negative metrology result.
+- **outcome_data_seen:** yes, the repeat ledger. No accuracy or energy result is claimed from P11m;
+  both v2 and v3 sessions remain immutable.
+- **impact:** P11m remains `aborted`; expansion and P8 run under `_v2` with all gates unchanged. No
+  hypothesis, threshold, margin, frame or scoring change.
+- **approved_by:** owner instruction 2026-12-04 ("if there is any issues fix and continue").
+- **decision_log:** `docs/DECISIONS.md` D-087.
