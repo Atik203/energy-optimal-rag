@@ -5,6 +5,8 @@ set -uo pipefail
 cd /root/energy-optimal-rag || exit 2
 export HF_HUB_OFFLINE=1
 export VLLM_USE_FLASHINFER_SAMPLER=0
+# The host exposes two physical GPUs; the prereg condition is one measured GPU.
+export CUDA_VISIBLE_DEVICES=0
 PY=/root/energy-optimal-rag/.venv/bin/python
 ID=energy_3060_6570_qwen8b_v1
 LOG=/root/energy-optimal-rag/runs/${ID}.log
