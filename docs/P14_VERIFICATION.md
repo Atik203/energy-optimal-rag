@@ -24,7 +24,7 @@ $\Delta A(4) = -3.40$~pp, question-clustered bootstrap 95% CI $[-7.00, 0.20]$ (1
 
 **No energy or saving claim is made.** The idle-drift and repeat gates are terminal; the session is
 immutable and was not re-thresholded or re-run. The 3080 Ti joules are never pooled with the 3060.
-The host was stopped after download; it is not destroyed.
+The host was destroyed after download/verification (D-095).
 
 ## Raw energy audit (not a claim)
 

@@ -26,6 +26,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import tempfile
@@ -328,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
     # tiny window and do not evaluate statistical gates on two questions.
     smoke_repeat_queries = (
         min(int(measurement.get("repeat_queries_per_block", 20)), len(window))
-        if args.smoke
+        if args.smoke or args.dry_run
         else None
     )
 
@@ -406,10 +407,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.dry_run and not args.smoke and phase == "ENERGY":
         if args.night != 1:
             raise SystemExit("ENERGY has exactly one session: --night must be 1")
+        if args.resume:
+            raise SystemExit("ENERGY does not support resume; a new host is a new condition")
         if limit != 6570 or offset != 0:
             raise SystemExit("ENERGY uses --limit 6570 at offset 0")
-        if args.cooldown != 180:
-            raise SystemExit("ENERGY requires --cooldown 180")
+        if args.cooldown != 120:
+            raise SystemExit("ENERGY requires --cooldown 120")
         if not args.manual_lock:
             raise SystemExit("ENERGY requires --manual-lock")
         if args.settle_s < 300:
@@ -545,11 +548,31 @@ def main(argv: list[str] | None = None) -> int:
             repeat_max_cv=repeat_max_cv,
         )
     )
+    raw_gate = None
+    if not args.dry_run and not args.smoke:
+        expected_rows = int(config.get("n_questions", 0)) * len(config["k_grid"])
+        raw_rows = list(csv.DictReader(sweep.open(encoding="utf-8", newline="")))
+        keys = {(r["question_id"], int(r["k"])) for r in raw_rows}
+        valid = all(r.get("valid", "1") == "1" for r in raw_rows)
+        raw_ok = len(raw_rows) == expected_rows and len(keys) == expected_rows and valid
+        raw_gate = {
+            "expected_rows": expected_rows,
+            "rows": len(raw_rows),
+            "unique_keys": len(keys),
+            "all_valid": valid,
+            "passed": raw_ok,
+        }
+        if not raw_ok:
+            reasons.append(
+                f"raw gate: {len(raw_rows)} rows, {len(keys)} unique, "
+                f"expected {expected_rows}; all_valid={valid}"
+            )
 
     ledger = {
         "status": "completed" if not reasons else "aborted",
         "stopped_reason": "; ".join(reasons),
         "gates_evaluated": not (args.dry_run or args.smoke),
+        "raw_gate": raw_gate,
         "idle": {
             "pre_w": round(idle_pre.mean_w, 4),
             "pre_cv": round(idle_pre.cv, 4),

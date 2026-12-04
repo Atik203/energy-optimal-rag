@@ -1186,11 +1186,21 @@ def run_block_calibration(
         _apply_block_factors(
             raw_path, factors, only_qids=set(pool) if question_ids is not None else None
         )
+        # The sweep checkpoint was written before calibration. Refresh its hash
+        # and row count after the rewrite so a completed calibrated run does not
+        # look like the P11m hash-mismatch defect.
+        checkpoint_path = run_dir / "checkpoint.json"
+        if checkpoint_path.is_file():
+            checkpoint = read_checkpoint(checkpoint_path)
+            checkpoint.row_count = len(_read_raw_rows(raw_path))
+            checkpoint.raw_sha256 = sha256_file(raw_path)
+            write_checkpoint(checkpoint_path, checkpoint)
     payload = {
         "run_id": run_id,
         "session": session,
         "created_utc": _utc_now(),
         "block_size": block_size,
+        "block_warmup_queries": block_warmup,
         "block_order": block_order,
         "block_seed": block_seed,
         "question_ids": first_qids,
@@ -1426,6 +1436,8 @@ def run_repeat_cv(
         "k": depth_list[0] if len(depth_list) == 1 else None,
         "n_blocks": n_blocks,
         "queries_per_block": n_queries,
+        "repeat_warmup_queries": repeat_warmup,
+        "cooldown_s": cooldown_s,
         "cv_median": cv_median,
         "cv_max": cv_max,
         "depths_gated": repeat_gate,

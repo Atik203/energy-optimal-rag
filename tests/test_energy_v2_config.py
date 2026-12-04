@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
 
 from rag_energy.config import load_toml
@@ -18,7 +19,7 @@ def test_energy_v2_config_pins_the_new_protocol() -> None:
     config = load_toml(CONFIG)
 
     assert config["phase"] == "ENERGY"
-    assert config["study"] == "replacement-energy-v2"
+    assert config["study"] == "energy-v2"
     assert config["n_questions"] == 6570
     assert list(config["k_grid"]) == [4, 32]
     assert config["energy"]["block_size"] == 400
@@ -41,6 +42,7 @@ def test_energy_v2_frame_is_p1_plus_p11() -> None:
         (ROOT / "data" / "splits" / "replacement_dev.json").read_text(encoding="utf-8")
     )["splits"]
     expected = sorted(set(sorted(dev["dev_nested"])[:1000]) | set(dev["dev_remainder"]))
+    random.Random(20261201).shuffle(expected)
 
     assert len(qids) == 6570
     assert len(set(qids)) == 6570

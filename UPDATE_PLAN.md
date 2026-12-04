@@ -240,6 +240,11 @@ P11 must include the energy-validity evidence, not only the sweep:
 - neighbor-invariance check;
 - saving CI bootstrap over 10-query segments inside blocks.
 
+**energy-v2 scope note (A-037/D-094):** the fresh 6,570-question P1+P11 session uses 400-question
+blocks, four repeat blocks of 30, six warmups, the fixed 120 s cooldown, and 120 s idle/300 s
+settle. Thresholds are unchanged; the earlier P11/P14 protocol above is historical and is not
+silently rewritten.
+
 ### R×Q decomposition
 
 P1 and P11 must retain retrieved passage IDs and gold-answer containment so that recall `R(k)` and

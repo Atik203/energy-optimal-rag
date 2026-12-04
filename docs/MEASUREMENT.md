@@ -48,6 +48,11 @@ retrieval changes the CPU proxy and timing and is forbidden on the primary energ
 - Idle CV ≤ 0.05 and drift < 0.10. Idle power is subtracted from every raw integral.
 - A failed idle gate is terminal `aborted`. No re-threshold after seeing the outcome.
 
+**energy-v2 scope note (A-037/D-094, 2026-12-04).** The fresh `energy-v2` session uses the fixed
+120 s cooldown, six discarded warmups, four repeat blocks of 30, 120 s idle windows with a 300 s
+settle, a 400-question block, and the 6,570-question P1+P11 frame. Thresholds are unchanged. The
+sections below describe the earlier P11/P14 protocol; they are not silently rewritten.
+
 ## 5. Block calibration
 
 - Per gated depth, 20 back-to-back queries in one warmed block.

@@ -6,7 +6,7 @@ running; it is not part of this table. **H200** rows are accuracy-only and outsi
 
 **Evidence base:** `runs/registry.csv` (47 rows), `runs/<run_id>/raw.csv`, `checkpoint.json`,
 `blocks-night-1.json`, `repeat-night-1.json`, `sessions/night-1/session.json`, and the frozen split
-files. The 3060 instance `63891410` was stopped after this download; it was not destroyed.
+files. The 3060 instance `63891410` was **destroyed** after this download (D-092).
 
 ## 1. Run inventory
 
@@ -77,4 +77,5 @@ savings or G11-R result is claimed.
 - **Accuracy:** k=4 is about 3.2 pp below k=32 on the combined frame; the nested-only frame is
   borderline against the 5 pp margin. Reported descriptively.
 - **Energy/metrology:** failed at repeat CV; **no G11-R**, no savings claim, no universal `k*`.
-- **P14:** running on the 3080 Ti; no result in this file.
+- **P14:** aborted on the 3080 Ti (idle drift 0.1164, repeat CV 0.2120); host destroyed; see
+  `docs/P14_VERIFICATION.md`.

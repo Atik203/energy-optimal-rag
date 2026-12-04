@@ -2,7 +2,9 @@
 
 **Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** (18,140 primary). P11m is a **negative metrology result** (repeat CV 0.175 > 0.15; A-032/D-087); the accuracy contrast is descriptive (**−3.18 pp** on 6,570). Expansion is **6,999/7,000** and exploratory; P8 is **600/600**. Instance `63891410` was **destroyed** on 2026-12-04 after local verification.
 P14 on `64067433` was **aborted** (idle drift 0.1164, repeat CV 0.2120); its 1,000 valid sweep rows
-give a descriptive accuracy contrast only. H200 Qwen arms still await VRAM. **G11-R not evaluated;
+give a descriptive accuracy contrast only, and its host is destroyed. The **energy-v2** 3060
+campaign is active on `64086295` under A-037/D-094 (6,570 questions, 120 s cooldown, six warmups,
+4x30 repeats, unchanged thresholds). H200 Qwen arms still await VRAM. **G11-R not yet re-evaluated;
 no energy claim.**
 **Last updated:** 2026-12-04 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
@@ -195,7 +197,7 @@ evaluated in the replacement study.
       condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; **aborted**
       on instance `64067433`: 1,000/1,000 valid sweep, blocks pass (1.019/1.250), but idle drift
       **0.1164** and repeat CV k=4 **0.2120**; accuracy 0.502/0.536 (Δ −3.40 [−7.00,0.20]).
-      No energy/saving claim (D-093); host stopped, not destroyed.
+      No energy/saving claim (D-093); host destroyed (D-095).
 - [ ] Optional **P12e** order-seed energy arm only if the live quote leaves headroom (~$0.14).
 
 ### 4.5 Stage E — analysis and release

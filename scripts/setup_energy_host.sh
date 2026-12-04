@@ -12,6 +12,18 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y git tmux rsync curl
 
+# Fail fast before installing vLLM or downloading weights on a wrong host.
+EARLY_GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
+EARLY_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)
+EARLY_CORES=$(nproc)
+case "$EARLY_GPU" in
+  *Laptop*|*laptop*) echo "ENERGY_SETUP_FAIL: laptop GPU $EARLY_GPU" >&2; exit 3 ;;
+  *"RTX 3060"*) ;;
+  *) echo "ENERGY_SETUP_FAIL: GPU $EARLY_GPU, expected RTX 3060" >&2; exit 3 ;;
+esac
+[ "$EARLY_MEM" -ge 12000 ] && [ "$EARLY_MEM" -le 13000 ] || { echo "ENERGY_SETUP_FAIL: VRAM $EARLY_MEM" >&2; exit 3; }
+[ "$EARLY_CORES" -ge 6 ] || { echo "ENERGY_SETUP_FAIL: cores $EARLY_CORES" >&2; exit 3; }
+
 if ! command -v uv >/dev/null 2>&1; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
@@ -36,7 +48,13 @@ if [ ! -f "$DATA_TGZ" ]; then
   echo "missing $DATA_TGZ" >&2
   exit 2
 fi
+tar tzf "$DATA_TGZ" | grep -q 'data/processed/squad_splits.json' || {
+  echo "ENERGY_SETUP_FAIL: data tar missing squad_splits.json" >&2
+  exit 3
+}
 tar xzf "$DATA_TGZ" -C "$REPO"
+echo "2e90a63a170a0b4d58a377be753ca8575ab41bdb4dabb9034152bb716a55b71e  $REPO/data/processed/squad_questions.parquet" | sha256sum -c -
+echo "43b1f3a099a950a7f18cf709cc7426d18e6a6e9c3485fcd6a85c71cdd3ce43b7  $REPO/data/processed/squad_corpus.parquet" | sha256sum -c -
 "$REPO/.venv/bin/python" "$REPO/scripts/merge_energy_split.py"
 
 "$REPO/.venv/bin/python" - <<'PY'
@@ -56,6 +74,10 @@ DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n 1
 RAM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
 RAM_MIB=$((RAM_KB / 1024))
 DISK_GB=$(df -BG --output=size / | tail -n 1 | tr -dc '0-9')
+CORES=$(nproc)
+POWER_LIMIT=$(nvidia-smi --query-gpu=power.limit --format=csv,noheader,nounits | head -n 1)
+CLOCK_MAX=$(nvidia-smi --query-gpu=clocks.max.sm --format=csv,noheader,nounits | head -n 1)
+HOSTNAME=$(hostname)
 VLLM_VER=$("$REPO/.venv/bin/python" -c "import vllm; print(vllm.__version__)")
 TORCH_VER=$("$REPO/.venv/bin/python" -c "import torch; print(torch.__version__)")
 
@@ -73,6 +95,7 @@ esac
 }
 [ "$RAM_MIB" -ge 14648 ] || { echo "ENERGY_SETUP_FAIL: RAM $RAM_MIB MiB" >&2; exit 3; }
 [ "$DISK_GB" -ge 49 ] || { echo "ENERGY_SETUP_FAIL: disk ${DISK_GB} GB" >&2; exit 3; }
+[ "$CORES" -ge 6 ] || { echo "ENERGY_SETUP_FAIL: only $CORES cores" >&2; exit 3; }
 
 cat > /root/energy_setup.json <<EOF
 {
@@ -83,6 +106,10 @@ cat > /root/energy_setup.json <<EOF
   "driver": "$DRIVER",
   "ram_mib": $RAM_MIB,
   "disk_gb": $DISK_GB,
+  "cores": $CORES,
+  "hostname": "$HOSTNAME",
+  "power_limit_w": "$POWER_LIMIT",
+  "clock_max_mhz": "$CLOCK_MAX",
   "vllm": "$VLLM_VER",
   "torch": "$TORCH_VER",
   "model_revision": "$MODEL_REV"

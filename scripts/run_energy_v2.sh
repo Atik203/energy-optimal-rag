@@ -31,6 +31,18 @@ print(sum(1 for r in rows if r.get('valid', '1') == '1'))
 PY
 }
 
+unique_rows() {
+  "$PY" - "$1" <<'PY'
+import csv, os, sys
+p = sys.argv[1]
+if not os.path.isfile(p):
+    print(0)
+    raise SystemExit
+rows = list(csv.DictReader(open(p, encoding='utf-8')))
+print(len({(r['question_id'], r['k']) for r in rows}))
+PY
+}
+
 status_of() {
   "$PY" - "$1" <<'PY'
 import csv, sys
@@ -67,17 +79,26 @@ repeat_windows = sum(
 if mode == 'smoke':
     ok = (
         b_depths == [4, 32] and block_windows == 4
+        and blocks.get('block_warmup_queries') == 6
         and r_depths == [0, 4, 32] and repeat_windows == 24
+        and repeat.get('repeat_warmup_queries') == 6
+        and repeat.get('cooldown_s') == 1
+        and session.get('quiet', {}).get('settle_s') == 30
         and session.get('status') == 'completed'
         and session.get('gates_evaluated') is False
     )
 else:
     ok = (
         b_depths == [4, 32] and block_windows == 800
+        and blocks.get('block_warmup_queries') == 6
         and blocks.get('all_passed') is True
         and r_depths == [0, 4, 32] and repeat_windows == 360
+        and repeat.get('repeat_warmup_queries') == 6
+        and repeat.get('cooldown_s') == 120
         and repeat.get('threshold') == 0.15
         and repeat.get('all_depths_passed') is True
+        and session.get('raw_gate', {}).get('passed') is True
+        and session.get('quiet', {}).get('settle_s') == 300
         and session.get('status') == 'completed'
         and session.get('gates_evaluated') is True
     )
@@ -90,6 +111,7 @@ PY
 }
 
 echo "ENERGY_CHAIN_START $(date -u +%FT%TZ) commit=$(git rev-parse --short HEAD)"
+if [ -n "$(git status --porcelain)" ]; then echo "ENERGY_ABORT: dirty tree"; exit 2; fi
 if [ ! -s runs/registry.csv ]; then echo "ENERGY_ABORT: registry missing"; exit 2; fi
 "$PY" - <<'PY' || { echo "ENERGY_ABORT: registry header"; exit 2; }
 import csv
@@ -101,29 +123,31 @@ if [ -n "$(status_of "${ID}_n1")" ]; then echo "ENERGY_ABORT: registry row exist
 
 rm -rf /tmp/energy_smoke /tmp/energy_smoke_registry.csv
 "$PY" scripts/45_run_session.py --config "configs/runs/${ID}.toml" \
-  --smoke --limit 2 --cooldown 0 --manual-lock --settle-s 30 \
+  --smoke --limit 2 --cooldown 1 --manual-lock --settle-s 30 \
   --out-root /tmp/energy_smoke --registry /tmp/energy_smoke_registry.csv \
   > /tmp/energy_smoke.log 2>&1
 rc=$?
 sr=$(count_rows "/tmp/energy_smoke/${ID}_n1/raw.csv")
 sv=$(valid_rows "/tmp/energy_smoke/${ID}_n1/raw.csv")
+su=$(unique_rows "/tmp/energy_smoke/${ID}_n1/raw.csv")
 sc=$(artifact_check smoke /tmp/energy_smoke)
-echo "ENERGY_SMOKE rc=$rc rows=$sr valid=$sv check=$sc"
-if [ "$rc" -ne 0 ] || [ "$sr" != "4" ] || [ "$sv" != "4" ] || [ "$sc" != "OK" ]; then
+echo "ENERGY_SMOKE rc=$rc rows=$sr valid=$sv unique=$su check=$sc"
+if [ "$rc" -ne 0 ] || [ "$sr" != "4" ] || [ "$sv" != "4" ] || [ "$su" != "4" ] || [ "$sc" != "OK" ]; then
   echo "ENERGY_ABORT: smoke"
   exit 2
 fi
 
-timeout 36000 "$PY" scripts/45_run_session.py --config "configs/runs/${ID}.toml" \
-  --night 1 --limit 6570 --cooldown 180 --manual-lock --settle-s 300 \
+timeout -s INT -k 60 36000 "$PY" scripts/45_run_session.py --config "configs/runs/${ID}.toml" \
+  --night 1 --limit 6570 --cooldown 120 --manual-lock --settle-s 300 \
   > "runs/${ID}.session.log" 2>&1
 rc=$?
 rows=$(count_rows "runs/${ID}_n1/raw.csv")
 valid=$(valid_rows "runs/${ID}_n1/raw.csv")
+unique=$(unique_rows "runs/${ID}_n1/raw.csv")
 st=$(status_of "${ID}_n1")
 ac=$(artifact_check full runs)
-echo "ENERGY_FULL rc=$rc rows=$rows valid=$valid status=$st check=$ac"
-if [ "$rc" -ne 0 ] || [ "$rows" != "13140" ] || [ "$valid" != "13140" ] || [ "$st" != "completed" ] || [ "$ac" != "OK" ]; then
+echo "ENERGY_FULL rc=$rc rows=$rows valid=$valid unique=$unique status=$st check=$ac"
+if [ "$rc" -ne 0 ] || [ "$rows" != "13140" ] || [ "$valid" != "13140" ] || [ "$unique" != "13140" ] || [ "$st" != "completed" ] || [ "$ac" != "OK" ]; then
   echo "ENERGY_ABORT: full"
   exit 2
 fi

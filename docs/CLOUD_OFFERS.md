@@ -115,6 +115,14 @@ frozen **$1.40 cap** is the worst case. Cap-case cumulative spend is
 **$3.12 + $0.20 + $1.40 = $4.72**, leaving **$3.28** of headroom. This is the live-quote preflight
 for ROADMAP §4.3.
 
+## energy-v2 selected host (2026-12-04, A-037/D-094)
+
+Offer `49418523`: RTX 3060 12 GB, 8 effective cores, 15,975 MB RAM, 290 GB disk, reliability
+0.977, Spain. `dph_total $0.08116/h` (5 GB included); with `--disk 50` the live instance
+`64086295` reads **$0.091574/h**. Transfer $2.60/TB down and $3.91/TB up. Expected ~7 h plus setup,
+about **$0.65-0.75**; credit was $5.28 before the rental. The 6,570-question session uses the
+pre-registered A-037 protocol fix; thresholds are unchanged.
+
 ## Budget sensitivity — hard $8 cap
 
 Scenario B budget from `UPDATE_PLAN.md` §8: primary 30.5–41 h, P14 $1.40, transfer/contingency

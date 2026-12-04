@@ -7,7 +7,7 @@ schema_version = 1
 kind = "run"
 run_id = "energy_3060_6570_qwen8b_v1"
 phase = "ENERGY"
-study = "replacement-energy-v2"
+study = "energy-v2"
 dataset = "squad"
 dataset_version = "v1.1"
 split = "dev"
@@ -79,7 +79,7 @@ status = "frozen"
 
 [provenance]
 prereg = "prereg-energy-v2"
-freeze_tag = "replacement-energy-v2"
+freeze_tag = "energy-v2"
 engine = "vllm"
 engine_version = "0.34.0"
 decision = "A-037/D-094; new study tag after P11m/P14 metrology failures"

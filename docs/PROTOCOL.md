@@ -18,6 +18,7 @@ passes.
 | P12 | SQuAD train | 10,500 | `k=4/32` | Qwen3-8B AWQ | H200, accuracy only |
 | P13 | nested P1 IDs | 1,000 + 200 probe | `k=4/32`, 16k probe | Qwen3-8B AWQ | H200, accuracy only |
 | P14 | nested P1 IDs | 500 | `k=4/32` + blocks | Qwen3-8B AWQ | RTX 3080 Ti 12 GB |
+| energy-v2 | P1 1,000 + P11 5,570 | 6,570 | `k=4/32` + blocks/repeats | Qwen3-8B AWQ | RTX 3060 12 GB |
 | P16 | NQ-open | 1,000 | 7 | Qwen3-8B AWQ | H200, accuracy only |
 
 Execution order is not numeric order: prerequisites → P0 → P1 → P11/P11m → analysis, with H200 work

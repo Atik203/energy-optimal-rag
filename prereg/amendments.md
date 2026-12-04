@@ -825,18 +825,24 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **section:** new energy campaign, frame and protocol.
 - **replacement:** a fresh, self-contained 3060 session on **6,570** questions (P1 first 1,000
   nested + P11 5,570 remainder) at `k=4/32`, new run ID `energy_3060_6570_qwen8b_v1`, new prereg
-  `prereg-energy-v2.md`. The protocol fix is pre-specified: **180 s cooldown**, **six discarded
-  warm-ups** after each cooldown in blocks and repeats, **four repeat blocks of 30 queries**, and
-  **120 s idle windows with a 300 s settle**. The 5 pp margin, 20 % saving floor, repeat CV 0.15,
-  idle CV 0.05, drift 0.10 and block `[0.8,1.4]` are unchanged. The failed P11m v2/v3 and P14 rows
-  are not reused for a saving claim.
+  `prereg-energy-v2.md`. This is a **post-failure protocol revision** with all changes listed: the
+  **120 s cooldown is unchanged**; **six discarded warm-ups** after each cooldown in blocks and
+  repeats (was two); **four repeat blocks of 30 queries** (was three of 20); **120 s idle windows
+  with a 300 s settle**; a **6,570-question evaluation frame** (not the 200/500 metrology windows),
+  a **400-question block**, and a **seeded random 6,570 order** (`20261201`) so the first 400/30
+  are not a sorted head. The 5 pp margin, 20 % saving floor, repeat CV 0.15, idle CV 0.05, drift
+  0.10 and block `[0.8,1.4]` are unchanged. The failed P11m v2/v3 and P14 rows are not reused for
+  a saving claim.
 - **reason:** P11m v3 reduced repeat CV to 0.175 with two warmups and P14 reached 0.212; both
-  failures are consistent with a cold first post-cooldown window. A longer cooldown and six
-  warmups target that mechanism directly, while more/longer repeat blocks reduce the per-query
-  mean noise. This is a new study tag and a new prereg, not a re-threshold of the old gate.
-- **outcome_data_seen:** yes for the failed metrology sessions (0.525/0.175/0.212 and idle drift);
-  no row from the new session exists. The new session is pre-data.
-- **impact:** new host offer `49418523` at `$0.08/h`, 50 GB disk, ~7 h and ~$0.60; G11-R is
+  failures are consistent with a cold first post-cooldown window. Six warmups target that mechanism
+  directly, while more/longer repeat blocks reduce the per-query mean noise. The cooldown stays at
+  the frozen 120 s; no threshold or cooling rule is moved. The idle-drift change is a separate
+  settle/window fix, not a cold-start claim.
+- **outcome_data_seen:** yes for the failed metrology sessions (0.525/0.175/0.212 and idle drift)
+  and for the existing 6,570-question accuracy contrast (**−3.18 pp** [−4.09, −2.27]). The new
+  accuracy branch is a consistency/replication check, not an independent accuracy confirmation;
+  the new contribution is the saving branch. No row from the new session exists.
+- **impact:** new host offer `49418523` at `$0.0916/h` with 50 GB disk, ~7 h and ~$0.65-0.75; G11-R is
   re-evaluated on the new 6,570-question session. Old sessions remain immutable and are never
   pooled with the new one.
 - **approved_by:** owner instruction 2026-12-04 ("2 do carefully so saving can possible").

@@ -16,6 +16,7 @@ import pandas as pd
 
 from rag_energy.energy.nvml_sampler import PowerSample
 from rag_energy.readers.base import ReaderResult
+from rag_energy.resume import SessionCheckpoint, read_checkpoint, sha256_file, write_checkpoint
 from rag_energy.runner import (
     RAW_FIELDS,
     _calibration_gate,
@@ -319,3 +320,30 @@ def test_calibration_gate_excludes_k0_when_asked() -> None:
 def test_calibration_gate_requires_every_gated_depth() -> None:
     blocks = [{"k": 4, "passed": True}]
     assert _calibration_gate(blocks, [4, 32]) is False
+
+
+def test_block_calibration_refreshes_checkpoint_after_factor_write(tmp_path: Path) -> None:
+    processed = _write_processed(tmp_path)
+    config_path = _write_config(tmp_path)
+    raw = _write_raw(tmp_path, per_row_j=5.5)
+    checkpoint_path = raw.parent / "checkpoint.json"
+    write_checkpoint(
+        checkpoint_path,
+        SessionCheckpoint(run_id="test_run", row_count=1, raw_sha256="stale"),
+    )
+
+    run_block_calibration(
+        config_path,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        reader=FakeReader(),
+        sampler_factory=BlockSampler,
+        idle_power_w=0.0,
+        cooldown_s=0.0,
+    )
+
+    saved = read_checkpoint(checkpoint_path)
+    rows = list(csv.DictReader(raw.open(encoding="utf-8", newline="")))
+    assert saved.raw_sha256 == sha256_file(raw)
+    assert saved.row_count == len(rows)

@@ -42,8 +42,11 @@ P8 completed 600/600 valid. All `_v1` rows remain invalid (`model_reload`, D-081
 was verified locally and **destroyed** on 2026-12-04. H200 waits on VRAM. P14 on `64067433` was **aborted** (idle drift 0.1164, repeat CV k=4 0.2120);
 its 1,000 valid sweep rows give a descriptive accuracy contrast only. Planned 3060 offers
 `60500163`/`59241170` are gone; live credit read **8.83 USD** before this rental.
-BGE-base is pinned; Ollama is not used (D-054). P14 is aborted under A-033/D-088; the paper draft
-reports the 3060 and 3080 Ti accuracy contrasts and the failed metrology only.
+BGE-base is pinned; Ollama is not used (D-054). P14 is aborted under A-033/D-088 and its host is
+destroyed; the paper draft reports the 3060 and 3080 Ti accuracy contrasts and the failed metrology
+only. The **energy-v2** campaign is active under A-037/D-094: instance `64086295` (offer `49418523`,
+$0.0916/h with 50 GB), fresh 6,570-question session with 120 s cooldown, six warmups, 4x30 repeats
+and unchanged thresholds; no energy claim until its gates pass.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first
