@@ -2,8 +2,9 @@
 
 **Snapshot:** 2026-12-02 for the 3060 offer table; P14 section updated 2026-12-04.
 **Source:** `vastai search offers -n 'gpu_name=RTX_3060 gpu_ram>=12' -o dph_total --limit 500 --raw`.
-**Account (2026-12-04 11:25 UTC):** credit **$5.71**, spent **$3.12** from $8.83. Instance
-`63891410` is active at `$0.13926/h` (D-077); the tables below are retained as pricing evidence.
+**Account (2026-12-04 15:20 UTC):** credit **$5.18**, spent **$3.65** from $8.83. Instance
+`63891410` was destroyed; `64090852` (energy-v2) is active at `$0.1559/h`; the tables below are
+retained as pricing evidence.
 
 This file compares **total expected cost**, not just `$/h`. Offers are filtered to be usable for the
 primary condition: full GPU (`gpu_frac = 1`), `rentable = true`, ≥12 GB VRAM, ≥8 effective CPU
@@ -117,11 +118,11 @@ for ROADMAP §4.3.
 
 ## energy-v2 selected host (2026-12-04, A-037/D-094)
 
-Offer `49418523`: RTX 3060 12 GB, 8 effective cores, 15,975 MB RAM, 290 GB disk, reliability
-0.977, Spain. `dph_total $0.08116/h` (5 GB included); with `--disk 50` the live instance
-`64086295` reads **$0.091574/h**. Transfer $2.60/TB down and $3.91/TB up. Expected ~7 h plus setup,
-about **$0.65-0.75**; credit was $5.28 before the rental. The 6,570-question session uses the
-pre-registered A-037 protocol fix; thresholds are unchanged.
+**Replaced before data:** offer `49418523` (8 cores, 16 GB RAM, 93 Mbps) was too slow in setup;
+instance `64086295` was stopped/destroyed. Current host is offer `63860547`: RTX 3060 12 GB,
+16 effective cores, 32 GB RAM, 312 Mbps down, 50 GB disk, **$0.1559/h** all-in, reliability 0.997;
+instance `64090852`. Expected ~7 h plus setup, about **$1.05-1.15**; credit $5.24 before the second
+rental. The 6,570-question session uses the pre-registered A-037 protocol fix; thresholds unchanged.
 
 ## Budget sensitivity — hard $8 cap
 

@@ -21,7 +21,7 @@ import pandas as pd
 
 from rag_energy.config import load_toml
 from rag_energy.data.frames import digest
-from rag_energy.prereg import prereg_sha256
+from rag_energy.prereg import prereg_sha256, verify_sidecar
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_ID = "energy_3060_6570_qwen8b_v1_n1"
@@ -64,12 +64,13 @@ def _segment_saving(blocks: dict, seed: int) -> tuple[float | None, list[float |
     c4 = np.array([s["correct"] for s in segs[4]], float)
     s32 = np.array([s["energy_j"] for s in segs[32]], float)
     c32 = np.array([s["correct"] for s in segs[32]], float)
+    if len(s4) != len(s32) or len(s4) == 0:
+        return None, [None, None]
     rng = np.random.default_rng(seed)
     vals = []
     for _ in range(B):
-        i4 = rng.integers(0, len(s4), len(s4))
-        i32 = rng.integers(0, len(s32), len(s32))
-        vals.append(1 - (s4[i4].sum() / c4[i4].sum()) / (s32[i32].sum() / c32[i32].sum()))
+        idx = rng.integers(0, len(s4), len(s4))
+        vals.append(1 - (s4[idx].sum() / c4[idx].sum()) / (s32[idx].sum() / c32[idx].sum()))
     return float(np.mean(vals)), [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
 
 
@@ -86,6 +87,9 @@ def main() -> int:
         and len(set(frame_qids)) == expected_n
         and digest(frame_qids) == str(cfg["frame"]["digest"])
     )
+    order_ok = hashlib.sha256("\n".join(frame_qids).encode()).hexdigest() == str(
+        cfg["frame"]["order_sha256"]
+    )
 
     raw = list(csv.DictReader((RUN / "raw.csv").open(encoding="utf-8")))
     blocks = json.loads((RUN / "blocks-night-1.json").read_text(encoding="utf-8"))
@@ -93,16 +97,46 @@ def main() -> int:
     session = json.loads(
         (RUN / "sessions" / "night-1" / "session.json").read_text(encoding="utf-8")
     )
+    checkpoint_path = RUN / "checkpoint.json"
+    checkpoint = (
+        json.loads(checkpoint_path.read_text(encoding="utf-8")) if checkpoint_path.is_file() else {}
+    )
+    config_hash = _sha(CONFIG)
+    prereg_hash = prereg_sha256(ROOT, "ENERGY")
+    raw_hash = _sha(RUN / "raw.csv")
+    try:
+        witness = verify_sidecar(ROOT, "ENERGY")
+    except Exception:
+        witness = None
+    checkpoint_ok = bool(
+        checkpoint.get("config_sha256") == config_hash
+        and checkpoint.get("prereg_sha256") == prereg_hash
+        and checkpoint.get("raw_sha256") == raw_hash
+        and int(checkpoint.get("row_count", -1)) == len(raw)
+        and session.get("config_sha256") == config_hash
+        and witness == prereg_hash
+    )
     valid = [r for r in raw if r.get("valid") == "1"]
+    registry_status = ""
+    registry_path = ROOT / "runs" / "registry.csv"
+    if registry_path.is_file():
+        for row in csv.DictReader(registry_path.open(encoding="utf-8")):
+            if row.get("run_id") == RUN_ID:
+                registry_status = row.get("status", "")
+                break
+    raw_gate_passed = bool(session.get("raw_gate", {}).get("passed"))
 
     by_q: dict[str, dict[int, int]] = {}
     for r in valid:
         by_q.setdefault(r["question_id"], {})[int(r["k"])] = int(float(r["correct_em"]))
     complete_qids = [qid for qid, v in by_q.items() if 4 in v and 32 in v]
     ctx = _context_map()
+    context_ok = (
+        all(qid in ctx for qid in complete_qids) and len({ctx[qid] for qid in complete_qids}) > 1
+    )
     grouped: dict[str, list[int]] = {}
     for qid in complete_qids:
-        grouped.setdefault(ctx.get(qid, qid), []).append(by_q[qid][4] - by_q[qid][32])
+        grouped.setdefault(ctx.get(qid, f"missing:{qid}"), []).append(by_q[qid][4] - by_q[qid][32])
     diffs_by_context = {key: np.array(vals, float) for key, vals in grouped.items()}
     context_ids = list(diffs_by_context)
     rng = np.random.default_rng(seed)
@@ -131,6 +165,28 @@ def main() -> int:
     seg_saving, seg_ci = _segment_saving(blocks, seed)
 
     repeat_cv = {k: v.get("cv_max") for k, v in repeat.get("depths", {}).items()}
+    order_rows_ok = all(
+        sorted(int(r["question_order"]) for r in valid if int(r["k"]) == k)
+        == list(range(expected_n))
+        for k in (4, 32)
+    )
+    protocol_ok = bool(
+        session.get("cooldown_s") == 120
+        and session.get("quiet", {}).get("settle_s") == 300
+        and blocks.get("block_warmup_queries") == 6
+        and repeat.get("repeat_warmup_queries") == 6
+        and repeat.get("cooldown_s") == 120
+        and sorted(int(d["k"]) for d in blocks.get("depths", [])) == [4, 32]
+        and all(int(d.get("n_queries", 0)) == 400 for d in blocks.get("depths", []))
+        and all(len(d.get("segments", [])) == 40 for d in blocks.get("depths", []))
+        and sorted(int(k) for k in repeat.get("depths", {})) == [0, 4, 32]
+        and all(
+            int(d.get("n_blocks", 0)) == 4 and int(d.get("queries_per_block", 0)) == 30
+            for d in repeat.get("depths", {}).values()
+        )
+        and sorted(int(k) for k in blocks.get("gate_depths", [])) == [4, 32]
+        and sorted(int(k) for k in repeat.get("gate_depths", [])) == [4, 32]
+    )
     claimable = bool(
         session.get("status") == "completed"
         and session.get("gates_evaluated") is True
@@ -139,10 +195,18 @@ def main() -> int:
         and len(complete_qids) == expected_n
         and len(by_q) == expected_n
         and frame_ok
+        and order_ok
+        and order_rows_ok
+        and context_ok
+        and checkpoint_ok
+        and protocol_ok
+        and raw_gate_passed
+        and registry_status == "completed"
         and set(by_q) == set(frame_qids)
         and blocks.get("all_passed") is True
         and repeat.get("all_depths_passed") is True
         and repeat.get("threshold") == 0.15
+        and seg_ci[0] is not None
     )
     accuracy_pass = claimable and accuracy["one_sided_lower_pp"] > -5.0
     saving_pass = claimable and saving is not None and saving >= 0.20
@@ -150,13 +214,16 @@ def main() -> int:
     payload = {
         "run_id": RUN_ID,
         "analysis_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "config_sha256": _sha(CONFIG),
-        "prereg_sha256": prereg_sha256(ROOT, "ENERGY"),
+        "config_sha256": config_hash,
+        "prereg_sha256": prereg_hash,
+        "prereg_witness_sha256": witness,
         "manifest_sha256": _sha(ROOT / "data" / "manifest.json"),
         "git_commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip(),
-        "raw_csv_sha256": _sha(RUN / "raw.csv"),
+        "run_git_commit": checkpoint.get("git_commit"),
+        "raw_csv_sha256": raw_hash,
+        "checkpoint_sha256": _sha(checkpoint_path) if checkpoint_path.is_file() else "",
         "status": session.get("status"),
         "gates_evaluated": session.get("gates_evaluated"),
         "rows": len(raw),
@@ -164,6 +231,13 @@ def main() -> int:
         "complete_qids": len(complete_qids),
         "expected_rows": expected_rows,
         "frame_ok": frame_ok,
+        "order_ok": order_ok,
+        "order_rows_ok": order_rows_ok,
+        "context_ok": context_ok,
+        "checkpoint_ok": checkpoint_ok,
+        "protocol_ok": protocol_ok,
+        "raw_gate_passed": raw_gate_passed,
+        "registry_status": registry_status,
         "claimable": claimable,
         "idle": session.get("idle"),
         "blocks_all_passed": blocks.get("all_passed"),

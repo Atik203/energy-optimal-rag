@@ -4,7 +4,7 @@
 checkpoints and `runs/registry.csv` after the P8 tail. **P14 (3080 Ti)** is separate and still
 running; it is not part of this table. **H200** rows are accuracy-only and outside this scope.
 
-**Evidence base:** `runs/registry.csv` (47 rows), `runs/<run_id>/raw.csv`, `checkpoint.json`,
+**Evidence base:** `runs/registry.csv` (38 rows), `runs/<run_id>/raw.csv`, `checkpoint.json`,
 `blocks-night-1.json`, `repeat-night-1.json`, `sessions/night-1/session.json`, and the frozen split
 files. The 3060 instance `63891410` was **destroyed** after this download (D-092).
 

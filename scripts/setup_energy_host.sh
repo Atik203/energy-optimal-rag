@@ -48,10 +48,14 @@ if [ ! -f "$DATA_TGZ" ]; then
   echo "missing $DATA_TGZ" >&2
   exit 2
 fi
-tar tzf "$DATA_TGZ" | grep -q 'data/processed/squad_splits.json' || {
+TAR_LIST=$(mktemp)
+tar tzf "$DATA_TGZ" > "$TAR_LIST"
+if ! grep -Fq 'data/processed/squad_splits.json' "$TAR_LIST"; then
+  rm -f "$TAR_LIST"
   echo "ENERGY_SETUP_FAIL: data tar missing squad_splits.json" >&2
   exit 3
-}
+fi
+rm -f "$TAR_LIST"
 tar xzf "$DATA_TGZ" -C "$REPO"
 echo "2e90a63a170a0b4d58a377be753ca8575ab41bdb4dabb9034152bb716a55b71e  $REPO/data/processed/squad_questions.parquet" | sha256sum -c -
 echo "43b1f3a099a950a7f18cf709cc7426d18e6a6e9c3485fcd6a85c71cdd3ce43b7  $REPO/data/processed/squad_corpus.parquet" | sha256sum -c -

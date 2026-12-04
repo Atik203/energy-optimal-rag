@@ -19,8 +19,9 @@ but only **6,999 valid** (one over-context `k=32` row); it is an **incomplete ex
 `valid=1`) but is not merged. P8 completed 600/600; the 3060 host was destroyed after local
 verification. P14 on the 3080 Ti was **aborted** (idle drift 0.1164, repeat CV 0.2120); its
 1,000 valid sweep rows give a descriptive accuracy contrast only. An 18-page manuscript reports the
-verified accuracy contrast and the failed metrology (`paper/main.tex`). P14 is launch-ready under A-033/D-088: RTX 3080 Ti offer
-`59438739`, 50 GB disk, 500 paired IDs, 1,980 windows. The H200 Qwen arms remain blocked on VRAM;
+verified accuracy contrast and the failed metrology (`paper/main.tex`). P14 was aborted (idle
+drift 0.1164, repeat CV 0.2120) and its host destroyed; no 3080 Ti energy claim exists. The H200
+Qwen arms remain blocked on VRAM;
 their collected predictions are unusable (unclosed `<think>`) and are not analysed.
 
 The replacement runs Qwen3-8B AWQ on a paid RTX 3060 12 GB as the only confirmatory energy

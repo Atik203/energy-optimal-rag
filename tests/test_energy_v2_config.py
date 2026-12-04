@@ -19,7 +19,7 @@ def test_energy_v2_config_pins_the_new_protocol() -> None:
     config = load_toml(CONFIG)
 
     assert config["phase"] == "ENERGY"
-    assert config["study"] == "energy-v2"
+    assert config["study"] == "energy-v2b"
     assert config["n_questions"] == 6570
     assert list(config["k_grid"]) == [4, 32]
     assert config["energy"]["block_size"] == 400
@@ -32,11 +32,15 @@ def test_energy_v2_config_pins_the_new_protocol() -> None:
     assert config["gates"]["k7_max_cv"] == 0.15
     assert list(config["gates"]["calibration_depths"]) == [4, 32]
     assert config["frame"]["count"] == 6570
+    assert config["frame"]["order_sha256"] == (
+        "9658d75ae597963d85ccb861c31b0c279f68566925f40c92642a994acd67ed97"
+    )
     assert config["notes"]["expected_rows"] == 13140
 
 
 def test_energy_v2_frame_is_p1_plus_p11() -> None:
-    frame = json.loads(FRAME.read_text(encoding="utf-8"))["energy_6570"]
+    document = json.loads(FRAME.read_text(encoding="utf-8"))
+    frame = document["energy_6570"]
     qids = [str(qid) for qid in frame["qids"]]
     dev = json.loads(
         (ROOT / "data" / "splits" / "replacement_dev.json").read_text(encoding="utf-8")
@@ -48,6 +52,9 @@ def test_energy_v2_frame_is_p1_plus_p11() -> None:
     assert len(set(qids)) == 6570
     assert qids == expected
     assert digest(qids) == frame["digest"]
+    assert document["order_sha256"] == (
+        "9658d75ae597963d85ccb861c31b0c279f68566925f40c92642a994acd67ed97"
+    )
     assert frame["digest"] == ("5bf17b33c5dc5ac1e8e0cf1bfea4c23ead1e12f724291d09569eb8ded51c1ec7")
 
 
@@ -68,5 +75,5 @@ def test_energy_v2_row_accounting() -> None:
 
 
 def test_energy_v2_prereg_is_mapped_and_hashed() -> None:
-    assert prereg_files("ENERGY") == ("prereg/prereg-energy-v2.md",)
+    assert prereg_files("ENERGY") == ("prereg/prereg-energy-v2b.md",)
     assert len(prereg_sha256(ROOT, "ENERGY")) == 64

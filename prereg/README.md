@@ -15,7 +15,8 @@ sidecar.** Filling those fields is not a preregistration edit; changing a frozen
 | `prereg-p2-v1.md` | `p2-v1` | P2a HotpotQA transport + P2b H200 panel | frozen 2026-12-02 (audit gap) |
 | `prereg-p14-v1.md` | `p14-v1` | 3080 Ti separate condition, G14 | frozen; **G14 label adopted 2026-12-04 (A-033/D-088); A-033 supersedes the dead offer and ~3,980 estimate; A-034 pins repeat depths and launch guards - may run** |
 | `prereg-rerun-v1.md` | `replacement-rerun-v1` | P0/P1/P11/P11m/P1b/P8 rerun after the `model_reload` defect | frozen 2026-12-04; `_v1` rows immutable and invalid (D-081) |
-| `prereg-energy-v2.md` | `energy-v2` | Fresh 3060 6,570-question energy session after P11m/P14 metrology failures | frozen 2026-12-04; A-037/D-094; thresholds unchanged |
+| `prereg-energy-v2.md` | `energy-v2` | Fresh 3060 6,570-question energy session after P11m/P14 metrology failures | frozen 2026-12-04; A-037/D-094; superseded by v2b under A-039 |
+| `prereg-energy-v2b.md` | `energy-v2b` | Re-frozen v2 after the audit: 120 s cooldown unchanged, context-clustered accuracy, seeded random order | frozen 2026-12-04; A-039/D-097; thresholds unchanged |
 
 Pre-data fields still required before the pilot: exact model/engine revisions and quant formats,
 frame digests and split IDs, index and corpus SHA-256 values. They are recorded in the manifest,

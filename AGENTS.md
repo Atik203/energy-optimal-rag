@@ -24,13 +24,11 @@ the replacement study; this file tells you how to work inside it.
 offer comparison written to `docs/CLOUD_OFFERS.md`. D-057 (2-core host) was superseded by D-058:
 wait for a full RTX 3060 12 GB with **≥6 effective cores**, display inactive; the watcher
 adjusted/effective ceiling is now **$0.100/h** (D-076). The $8 hard cap is unchanged.
-Owner override D-077/A-019 rents offer `60800112` with `--disk 80`; instance `63891410` is active
-at actual `$0.13926/h`. Scenario A ran first; the 5,000 expansion was deferred. The watcher ceiling
-is unchanged and this host is not precedent. H200 is still held by another user; the real-work
-chain waits for VRAM. Free H200 setup is per `docs/H200_SETUP.md`. P14 is launch-ready under
-A-033/D-088: owner adopted the descriptive G14 label, selected 3080 Ti offer `59438739` with
-`--disk 50` and fixed the accounting at **1,980 windows**. Two read-only audits returned findings;
-the fixes are applied and a re-audit is required before rent.
+Owner override D-077/A-019 rented offer `60800112` with `--disk 80`; instance `63891410` was active
+at `$0.13926/h` and was **destroyed** on 2026-12-04 after local verification. Scenario A ran first;
+the 5,000 expansion was deferred. H200 is still held by another user; the real-work chain waits for
+VRAM. Free H200 setup is per `docs/H200_SETUP.md`. P14 was aborted (idle drift and repeat CV) and
+its host destroyed; no 3080 Ti energy claim exists.
 
 **Next:** P0/P1/P11 `_v2` complete (**19,540 valid rows**). P11m is a **negative metrology result**:
 repeat CV at k=4 was 0.525 (v2) then 0.175 (v3, after the A-031 warmup fix), both above the frozen
@@ -44,9 +42,9 @@ its 1,000 valid sweep rows give a descriptive accuracy contrast only. Planned 30
 `60500163`/`59241170` are gone; live credit read **8.83 USD** before this rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 is aborted under A-033/D-088 and its host is
 destroyed; the paper draft reports the 3060 and 3080 Ti accuracy contrasts and the failed metrology
-only. The **energy-v2** campaign is active under A-037/D-094: instance `64086295` (offer `49418523`,
-$0.0916/h with 50 GB), fresh 6,570-question session with 120 s cooldown, six warmups, 4x30 repeats
-and unchanged thresholds; no energy claim until its gates pass.
+only. The **energy-v2** campaign is active under A-037/D-094/A-038: instance `64090852` (offer `63860547`,
+16 cores/32 GB, $0.1559/h with 50 GB), fresh 6,570-question session with 120 s cooldown, six
+warmups, 4x30 repeats and unchanged thresholds; no energy claim until its gates pass.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first

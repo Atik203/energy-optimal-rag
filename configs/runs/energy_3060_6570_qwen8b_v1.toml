@@ -1,13 +1,13 @@
 # Fresh self-contained 3060 energy session after the P11m/P14 metrology failures.
-# New study tag replacement-energy-v2, new prereg, thresholds unchanged. The
-# protocol fix is a longer cooldown, six discarded warmups per block, four
-# repeat blocks of 30, and a longer idle settle; no old failed row is reused
-# for a saving claim.
+# New study tag energy-v2b, new prereg, thresholds unchanged. The protocol fix
+# is the fixed 120 s cooldown with six discarded warmups per block, four repeat
+# blocks of 30, and a longer idle settle; no old failed row is reused for a
+# saving claim.
 schema_version = 1
 kind = "run"
 run_id = "energy_3060_6570_qwen8b_v1"
 phase = "ENERGY"
-study = "energy-v2"
+study = "energy-v2b"
 dataset = "squad"
 dataset_version = "v1.1"
 split = "dev"
@@ -71,6 +71,7 @@ secondary = ["lenient_span", "token_f1_ge_0.5"]
 [frame]
 id_split = "energy_6570"
 digest = "5bf17b33c5dc5ac1e8e0cf1bfea4c23ead1e12f724291d09569eb8ded51c1ec7"
+order_sha256 = "9658d75ae597963d85ccb861c31b0c279f68566925f40c92642a994acd67ed97"
 count = 6570
 source = "P1 first 1,000 nested + P11 5,570 remainder; fresh energy session"
 
@@ -78,11 +79,11 @@ source = "P1 first 1,000 nested + P11 5,570 remainder; fresh energy session"
 status = "frozen"
 
 [provenance]
-prereg = "prereg-energy-v2"
-freeze_tag = "energy-v2"
+prereg = "prereg-energy-v2b"
+freeze_tag = "energy-v2b"
 engine = "vllm"
 engine_version = "0.34.0"
-decision = "A-037/D-094; new study tag after P11m/P14 metrology failures"
+decision = "A-037/A-038/A-039; D-094/D-096/D-097; energy-v2b re-freeze"
 
 [output]
 dir = "runs"

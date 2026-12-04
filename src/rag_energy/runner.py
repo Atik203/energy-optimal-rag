@@ -519,6 +519,15 @@ def run_depth_sweep(
                 f"split {split_name!r} has {len(frame_split.questions)} questions, "
                 f"the frozen frame has {int(expected_count)}; refusing to run"
             )
+        frozen_order = frame_spec.get("order_sha256")
+        if frozen_order:
+            ordered = "\n".join(str(qid) for qid in frame_split.questions["qid"].tolist())
+            actual_order = hashlib.sha256(ordered.encode()).hexdigest()
+            if actual_order != frozen_order:
+                raise ValueError(
+                    f"split {split_name!r} order hash {actual_order[:16]}... does not match "
+                    f"the frozen seeded order {str(frozen_order)[:16]}...; refusing to run"
+                )
     if question_offset or limit_questions is not None:
         start = question_offset
         stop = None if limit_questions is None else question_offset + limit_questions
@@ -1063,7 +1072,7 @@ def run_block_calibration(
         if cooldown_s > 0:
             time.sleep(cooldown_s)
         # A cooldown leaves the first short query at a cold, low-power state;
-        # two discarded queries put the block back at the measured steady state.
+        # the configured discarded warmups restore the measured steady state.
         warmup_qid = str(depth_rows[0]["question_id"])
         warmup_question = str(questions[warmup_qid])
         for _ in range(block_warmup):
@@ -1353,7 +1362,7 @@ def run_repeat_cv(
             if cooldown_s > 0:
                 time.sleep(cooldown_s)
                 # A cooldown leaves the first query at a cold, low-power state.
-                # Two discarded queries put the block back at the measured steady
+                # The configured warmups put the block back at the measured steady
                 # state, matching run_block_calibration (D-086/A-031).
                 first = questions.iloc[0]
                 warmup_qid = str(first["qid"])

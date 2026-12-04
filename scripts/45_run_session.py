@@ -550,23 +550,58 @@ def main(argv: list[str] | None = None) -> int:
     )
     raw_gate = None
     if not args.dry_run and not args.smoke:
-        expected_rows = int(config.get("n_questions", 0)) * len(config["k_grid"])
-        raw_rows = list(csv.DictReader(sweep.open(encoding="utf-8", newline="")))
-        keys = {(r["question_id"], int(r["k"])) for r in raw_rows}
-        valid = all(r.get("valid", "1") == "1" for r in raw_rows)
-        raw_ok = len(raw_rows) == expected_rows and len(keys) == expected_rows and valid
-        raw_gate = {
-            "expected_rows": expected_rows,
-            "rows": len(raw_rows),
-            "unique_keys": len(keys),
-            "all_valid": valid,
-            "passed": raw_ok,
-        }
-        if not raw_ok:
-            reasons.append(
-                f"raw gate: {len(raw_rows)} rows, {len(keys)} unique, "
-                f"expected {expected_rows}; all_valid={valid}"
+        # The in-session protocol gate must pass before the registry can be
+        # written completed. It mirrors the pre-registered 6/6/120/300 and
+        # 400/4x30 geometry; a wrong protocol is an abort, not a re-analysis.
+        protocol_ok = bool(
+            args.cooldown == 120
+            and args.settle_s >= 300
+            and int(config.get("energy", {}).get("block_warmup_queries", 0)) == 6
+            and int(config.get("energy", {}).get("repeat_warmup_queries", 0)) == 6
+            and int(config.get("energy", {}).get("idle_baseline_s", 0)) == 120
+            and int(config.get("energy", {}).get("block_size", 0)) == 400
+            and blocks_payload.get("block_warmup_queries") == 6
+            and repeat_payload.get("repeat_warmup_queries") == 6
+            and repeat_payload.get("cooldown_s") == 120
+            and sorted(int(k) for k in blocks_payload.get("gate_depths", [])) == [4, 32]
+            and sorted(int(k) for k in repeat_payload.get("gate_depths", [])) == [4, 32]
+            and all(int(d.get("n_queries", 0)) == 400 for d in blocks_payload.get("depths", []))
+            and all(
+                int(d.get("n_blocks", 0)) == 4 and int(d.get("queries_per_block", 0)) == 30
+                for d in repeat_payload.get("depths", {}).values()
             )
+        )
+        if not protocol_ok:
+            reasons.append("protocol gate: session geometry does not match energy-v2b")
+        try:
+            expected_rows = int(config.get("n_questions", 0)) * len(config["k_grid"])
+            expected_keys = {
+                (str(qid), int(k)) for qid in window for k in config["k_grid"]
+            }
+            raw_rows = list(csv.DictReader(sweep.open(encoding="utf-8", newline="")))
+            keys = {(r["question_id"], int(r["k"])) for r in raw_rows}
+            valid = all(r.get("valid", "1") == "1" for r in raw_rows)
+            raw_ok = (
+                len(raw_rows) == expected_rows
+                and len(keys) == expected_rows
+                and keys == expected_keys
+                and valid
+            )
+            raw_gate = {
+                "expected_rows": expected_rows,
+                "rows": len(raw_rows),
+                "unique_keys": len(keys),
+                "all_valid": valid,
+                "passed": raw_ok,
+            }
+            if not raw_ok:
+                reasons.append(
+                    f"raw gate: {len(raw_rows)} rows, {len(keys)} unique, "
+                    f"expected {expected_rows}; all_valid={valid}"
+                )
+        except Exception as exc:
+            raw_gate = {"passed": False, "error": f"{type(exc).__name__}: {exc}"}
+            reasons.append(f"raw gate exception: {type(exc).__name__}: {exc}")
 
     ledger = {
         "status": "completed" if not reasons else "aborted",

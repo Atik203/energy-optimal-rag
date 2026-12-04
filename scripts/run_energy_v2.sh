@@ -112,6 +112,12 @@ PY
 
 echo "ENERGY_CHAIN_START $(date -u +%FT%TZ) commit=$(git rev-parse --short HEAD)"
 if [ -n "$(git status --porcelain)" ]; then echo "ENERGY_ABORT: dirty tree"; exit 2; fi
+SETUP_COMMIT=$("$PY" -c "import json; print(json.load(open('/root/energy_setup.json'))['commit'])" 2>/dev/null) || {
+  echo "ENERGY_ABORT: setup.json missing"; exit 2;
+}
+if [ "$(git rev-parse HEAD)" != "$SETUP_COMMIT" ]; then
+  echo "ENERGY_ABORT: checkout $SETUP_COMMIT != setup commit $(git rev-parse HEAD)"; exit 2;
+fi
 if [ ! -s runs/registry.csv ]; then echo "ENERGY_ABORT: registry missing"; exit 2; fi
 "$PY" - <<'PY' || { echo "ENERGY_ABORT: registry header"; exit 2; }
 import csv
