@@ -103,7 +103,9 @@ Offer `59438739`: RTX 3080 Ti 12 GB, 6 effective cores, 16 GB RAM, reliability 0
 **$0.1646/h**. Projected cost is **$1.32 for 8 h** and **~$0.17–$0.33 for the expected 1–2 h**;
 the frozen cap is **$1.40**, and transfer is ~20 GB ≈ $0.03. Design: 500 paired IDs, `k=4/32`,
 1,980 windows (1,000 raw + 800 block + 180 repeat). The frozen offer `62344929` is no longer
-rentable; this is the owner-selected replacement.
+rentable; this is the owner-selected replacement. The P14 session was **aborted** on 2026-12-04
+(idle drift 0.1164, repeat CV k=4 0.2120); it produced 1,000 valid sweep rows and a descriptive
+accuracy contrast, but no energy or saving claim.
 
 ### Cumulative $8 check (2026-12-04 11:25 UTC)
 

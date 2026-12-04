@@ -1,6 +1,9 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
-**Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** (18,140 primary). P11m is a **negative metrology result** (repeat CV 0.175 > 0.15; A-032/D-087); the accuracy contrast is descriptive (**−3.18 pp** on 6,570). Expansion is **6,999/7,000** and exploratory; P8 is **600/600**. Instance `63891410` was **destroyed** on 2026-12-04 after local verification. P14 is running on `64067433`. H200 Qwen arms still await VRAM. **G11-R not evaluated; no energy claim.**
+**Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** (18,140 primary). P11m is a **negative metrology result** (repeat CV 0.175 > 0.15; A-032/D-087); the accuracy contrast is descriptive (**−3.18 pp** on 6,570). Expansion is **6,999/7,000** and exploratory; P8 is **600/600**. Instance `63891410` was **destroyed** on 2026-12-04 after local verification.
+P14 on `64067433` was **aborted** (idle drift 0.1164, repeat CV 0.2120); its 1,000 valid sweep rows
+give a descriptive accuracy contrast only. H200 Qwen arms still await VRAM. **G11-R not evaluated;
+no energy claim.**
 **Last updated:** 2026-12-04 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
@@ -92,7 +95,7 @@ Do not run a downstream analysis before its source rows exist.
 | A · freeze rules | ✅ | owner host signatures D-077/A-019 and A-033/D-088; two post-fix audits done; five preregs frozen; resume implemented; all frames and BGE pinned; vLLM fixed by D-054; P14 G14 label adopted (D-088). |
 | B · pilot | ✅ | P0 `p0_pilot_qwen8b_v2` complete, 1,400/1,400 valid; `_v1` remains invalid (`model_reload`, D-081) |
 | C · primary energy | ⏳ analysis | P1/P11 `_v2` complete (18,140 valid); P11m aborted (negative metrology, A-032); expansion 6,999/7,000 exploratory + supplemental; P8 600/600; accuracy −3.18 pp descriptive; G11-R blocked |
-| D · accuracy + secondary | ⏳ P14 | H200 Qwen arms blocked on VRAM; P14 3080 Ti running on `64067433` (1,000/1,000 sweep; blocks/repeats); no result yet |
+| D · accuracy + secondary | ⏳ analysis | H200 Qwen arms blocked on VRAM; P14 3080 Ti **aborted** (idle drift 0.1164, repeat CV 0.2120; 1,000/1,000 sweep, blocks pass); accuracy descriptive only |
 | E · analysis + release | 📋 | frozen outputs, claim map, paper |
 
 Stage A is ✅; Stage B is invalid and Stage C awaits the authorised `_v2` rerun. No gate has been
@@ -189,9 +192,10 @@ evaluated in the replacement study.
 - [ ] **P16** NQ-open 7,000 rows — rows collected (`h200_p16_nq_qwen8b_v1`) with 998 `reader_error`
       rows and unusable Qwen3-8B predictions; 1M-passage index pin recorded. Earlier tick was premature.
 - [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, **1,980 windows** (1,000 raw rows); separate
-      condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; running on
-      instance `64067433` under A-033/D-088 (sweep 1,000/1,000; blocks/repeats in progress). No
-      result yet.
+      condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; **aborted**
+      on instance `64067433`: 1,000/1,000 valid sweep, blocks pass (1.019/1.250), but idle drift
+      **0.1164** and repeat CV k=4 **0.2120**; accuracy 0.502/0.536 (Δ −3.40 [−7.00,0.20]).
+      No energy/saving claim (D-093); host stopped, not destroyed.
 - [ ] Optional **P12e** order-seed energy arm only if the live quote leaves headroom (~$0.14).
 
 ### 4.5 Stage E — analysis and release

@@ -1,5 +1,5 @@
 % ===========================================================================
-%  Accuracy of interior retrieval depth under a failed energy-metrology gate
+%  Accuracy of interior retrieval depth under failed energy-metrology gates
 %  Replacement-study manuscript. Every number traces to docs/RUN_VERIFICATION.md
 %  and the registered raw CSVs; no energy/savings result is claimed.
 %
@@ -32,7 +32,7 @@
 \shorttitle{Interior Retrieval Depth Accuracy}
 \shortauthors{Rahaman}
 
-\title[mode = title]{Accuracy of Interior Retrieval Depth under a Failed Energy-Metrology Gate: A Preregistered Measurement Study}
+\title[mode = title]{Accuracy of Interior Retrieval Depth under Failed Energy-Metrology Gates: A Preregistered Measurement Study}
 
 % [AUTHOR TO CONFIRM] e-mail and affiliation before submission.
 \author[1]{Md. Atikur Rahaman}
@@ -52,11 +52,14 @@ BM25 retrieval, and one cloud RTX 3060. The valid rerun produced 18{,}140 primar
 nested questions at seven depths and 5{,}570 remainder questions at $k=4$ and $k=32$. Accuracy at
 $k=4$ was 0.417 on the nested frame and 0.398 on the remainder; at $k=32$ it was 0.451 and 0.429.
 The paired contrast was $-3.40$~pp (95\% CI $-5.90$ to $-1.10$) on the nested frame, $-3.14$~pp
-($-4.13$ to $-2.14$) on the remainder, and $-3.18$~pp ($-4.09$ to $-2.27$) on the combined frame.
+($-4.11$ to $-2.17$) on the remainder, and $-3.18$~pp ($-4.09$ to $-2.27$) on the combined frame.
 The energy metrology did not clear its frozen repeat gate: the $k=4$ coefficient of variation was
-0.525 in the first session and 0.175 in the warmed rerun, against a $0.15$ threshold. Idle and
-block-calibration checks passed, but the repeat gate is terminal. We therefore report the accuracy
-contrast descriptively and make no energy, savings, or G11-R claim. A 1{,}000-question expansion
+0.525 in the first session and 0.175 in the warmed rerun, against a $0.15$ threshold. A second
+hardware tier, an RTX 3080 Ti, reproduced the failure: its sweep had 1{,}000 valid rows and passing
+blocks, but idle drift reached 0.116 and repeat CV at $k=4$ was 0.212; its paired accuracy contrast
+was $-3.40$~pp ($-7.00$ to $0.20$). Idle and block-calibration checks passed on the 3060, but the
+repeat gate is terminal. We therefore report the accuracy contrasts descriptively and make no
+energy, savings, or G11-R claim. A 1{,}000-question expansion
 was incomplete because one $k=32$ prompt required 4{,}194 tokens against a 4{,}096 context; a
 separate 4{,}608-context cell recovered the answer but is not merged. The study contributes a
 verified accuracy curve, a documented metrology failure, and a data-audit protocol that separates
@@ -74,7 +77,7 @@ metrology \sep Preregistration \sep Accuracy non-inferiority
 \endgroup
 \hypersetup{
   pdfauthor={Md. Atikur Rahaman},
-  pdftitle={Accuracy of Interior Retrieval Depth under a Failed Energy-Metrology Gate}
+  pdftitle={Accuracy of Interior Retrieval Depth under Failed Energy-Metrology Gates}
 }
 \linenumbers
 
@@ -338,8 +341,16 @@ recovered the cell (\texttt{valid=1}, prompt 4{,}194, prediction \texttt{4,404.5
 all-valid arm.
 
 The padding arm completed 600 of 600 rows at $k=2$ through $k=6$. The arm is descriptive and
-carries no energy claim. The 3080~Ti secondary arm is a separate hardware condition; no 3080~Ti result is
-included here.
+carries no energy claim.
+
+\subsection{Secondary 3080 Ti arm}\label{sec:p14-design}
+
+The secondary condition used an RTX 3080 Ti 12 GB, 500 paired nested-P1 IDs, $k=4$ and $k=32$,
+400-question blocks, three repeat blocks of 20 questions, a 120~s cooldown, and the same 4{,}096
+context, greedy reader, retriever, and gates. It was a separate host and is never pooled with the
+3060. The design was frozen before the run; the only difference in the measurement path is the GPU
+tier. The arm can therefore test whether the metrology failure is specific to the 3060, even if it
+cannot supply a valid saving.
 
 \section{Results}\label{sec:results}
 
@@ -593,6 +604,44 @@ never pooled with the corrected rows. The expansion's 6{,}999 valid rows are exp
 depth curve is lower than P1 at every depth (0.348 at $k=1$ versus 0.354, and 0.389 at $k=32$
 versus 0.451), which is a frame difference rather than a treatment effect. The expansion is
 reported to make the boundary visible, not to add a second confirmatory sample.
+
+\subsection{Secondary 3080 Ti arm}\label{sec:p14-results}
+
+The 3080~Ti sweep produced 1{,}000 of 1{,}000 valid rows, and every gated block factor passed
+($k=4$: 1.019; $k=32$: 1.250). The session nevertheless failed two frozen gates. Idle power rose
+from 15.632~W (CV 0.0077) to 17.452~W (CV 0.0213), a drift of 0.116 against a 0.10 limit, and the
+repeat coefficient of variation at $k=4$ was 0.212 against 0.15. The $k=32$ repeat CV was 0.089.
+The session is aborted; no energy or saving is computed. The accuracy contrast on the 500 paired
+questions is $-3.40$~pp (95\% CI $-7.00$ to $0.20$), with 0.502 at $k=4$ and 0.536 at $k=32$.
+
+This is a second, independent metrology failure on a different GPU tier. The block factors pass and
+the sweep is complete, so the failure is not a data-collection outage; it is the same repeatability
+problem seen on the 3060, now with an additional idle-drift failure. The accuracy point estimate is
+close to the 3060 contrast, but the interval is wide and crosses zero. The result is reported as a
+descriptive secondary check, not as a saving and not as a replication of the 3060 accuracy estimate.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Secondary 3080 Ti arm. The sweep is valid, but the session fails the idle-drift and repeat
+gates, so no energy or saving is claimed. Accuracy is the paired exact-match contrast on 500
+questions.}
+\label{tab:p14}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+Valid sweep rows & 1{,}000 / 1{,}000 \\
+Block factors ($k=4$ / $k=32$) & 1.019 / 1.250 (pass) \\
+Idle pre / post & 15.632 W (0.0077) / 17.452 W (0.0213) \\
+Idle drift & 0.116 (limit 0.10) \\
+Repeat CV $k=4$ / $k=32$ & 0.212 / 0.089 (gate 0.15) \\
+Accuracy $k=4$ / $k=32$ & 0.502 / 0.536 \\
+$\Delta A(4)$ & $-3.40$~pp ($[-7.00,0.20]$) \\
+Status & aborted; no energy claim \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Discussion and Conclusion}\label{sec:discussion}
 
@@ -908,6 +957,35 @@ Run & Rows & Valid & Reason \\
 P0 \texttt{\_v1} & 1{,}400 & 0 & \texttt{model\_reload} \\
 P1 \texttt{\_v1} & 7{,}000 & 0 & \texttt{model\_reload} \\
 P11 \texttt{\_v1} & 11{,}140 & 0 & \texttt{model\_reload} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{P14 secondary-arm evidence}\label{app:p14}
+
+Table~\ref{tab:p14-app} records the 3080~Ti arm in the same audit format as the 3060 runs. The
+sweep and block calibration are valid; the session is aborted on idle drift and the $k=4$ repeat
+gate. The accuracy contrast is descriptive and the energy ratio is not computed.
+
+\begin{table}[t]
+\centering
+\small
+\caption{P14 secondary-arm evidence. The 3080~Ti joules are never pooled with the 3060.}
+\label{tab:p14-app}
+\begin{tabular}{ll}
+\toprule
+Item & Value \\
+\midrule
+Run ID & \texttt{p14\_3080ti\_qwen8b\_v1\_n1} \\
+Config & \texttt{p14\_3080ti\_qwen8b\_v1.toml} \\
+Host & offer 59438739, instance 64067433, \$0.1646/h \\
+Sweep / valid & 1{,}000 / 1{,}000 rows \\
+Block factors & $k=4$ 1.019; $k=32$ 1.250 (pass) \\
+Idle pre / post & 15.632 W (0.0077) / 17.452 W (0.0213) \\
+Idle drift & 0.1164 (limit 0.10) \\
+Repeat CV & $k=4$ 0.2120; $k=32$ 0.0892 (gate 0.15) \\
+Accuracy & $k=4$ 0.502; $k=32$ 0.536; $\Delta A=-3.40$~pp \\
+Status & aborted; no energy/saving claim \\
 \bottomrule
 \end{tabular}
 \end{table}

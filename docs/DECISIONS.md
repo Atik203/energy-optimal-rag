@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme - replacement study (D-045 to D-092)
+## Current programme - replacement study (D-045 to D-093)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -36,6 +36,7 @@ full original text for every ID is in
 | 25 | D-090 | P1b expansion `_v2` completed **7,000 rows, 6,999 valid**; one `k=32` row (`5725f7cd38643c19005acf27`) is `reader_error` because its prompt exceeds the frozen 4,096 context. Per A-035 the expansion is an **incomplete exploratory arm**, all-valid gate not met; the row is not imputed, retried into the completed run, or merged. Primary P1/P11 is unaffected; P8 continues. Owner chose 6,999 over a full `_v3` rerun. |
 | 26 | D-091 | Supplemental long-context cell under A-036: `p1b_overflow_qwen8b_v2` measured the missing `k=32` cell at 4,608 context (prompt 4,194) with `valid=1`, prediction `4,404.5`, `correct_em=0`, `J=443.37`; the earlier `_v1` aborted at engine load (missing `VLLM_USE_FLASHINFER_SAMPLER=0`) and wrote no row. The supplemental row is not merged into the frozen run; the expansion remains 6,999/7,000 and exploratory only. |
 | 27 | D-092 | Owner authorised destroying the stopped 3060 instance `63891410` after all `_v2` raw CSVs, registry rows, P11m evidence and logs were downloaded and locally verified (`docs/RUN_VERIFICATION.md`); no local data was deleted. P14 instance `64067433` remains running and is not destroyed. |
+| 28 | D-093 | P14 3080 Ti: **1,000/1,000** valid sweep, blocks passed (1.019/1.250), but idle drift **0.1164 ≥ 0.10** and repeat CV at $k=4$ **0.2120 > 0.15**; session `aborted`. Accuracy was 0.502 at $k=4$ and 0.536 at $k=32$; paired $\Delta A=-3.40$~pp [$-7.00,0.20$], descriptive. No energy/saving claim; the host was stopped, not destroyed. |
 
 ## Historical Study 1 - immutable, excluded
 

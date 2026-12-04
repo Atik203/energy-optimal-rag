@@ -73,7 +73,7 @@
     }
   ],
   "replacement_study": {
-    "status": "pre-data pins recorded 2026-12-02; P0/P1/P11 _v2 complete with 19,540 valid rows; P11m aborted as a negative metrology result; P1b expansion 6,999/7,000 valid (one over-context row; incomplete exploratory, A-035/D-090) with a separate 4,608-context supplemental cell (A-036/D-091); P8 complete 600/600; P14 launched under A-033/D-088; no confirmatory result",
+    "status": "pre-data pins recorded 2026-12-02; P0/P1/P11 _v2 complete with 19,540 valid rows; P11m aborted as a negative metrology result; P1b expansion 6,999/7,000 valid (one over-context row; incomplete exploratory, A-035/D-090) with a separate 4,608-context supplemental cell (A-036/D-091); P8 complete 600/600; P14 aborted (1,000 valid sweep; idle drift 0.1164, repeat CV 0.2120; no energy claim, D-093); no confirmatory result",
     "freeze_tag": "replacement-freeze-v1",
     "seed": 20261201,
     "source": "Hugging Face model API metadata and PyPI metadata read 2026-12-01; no weights downloaded",

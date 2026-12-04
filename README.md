@@ -17,8 +17,9 @@ the `_v1` rows remain invalid (`model_reload`, D-081). P11m is a **negative metr
 but only **6,999 valid** (one over-context `k=32` row); it is an **incomplete exploratory arm**
 (A-035/D-090). The missing cell was measured separately at 4,608 context (`p1b_overflow_qwen8b_v2`,
 `valid=1`) but is not merged. P8 completed 600/600; the 3060 host was destroyed after local
-verification. P14 is running on the 3080 Ti. A 6-page manuscript draft now reports the verified
-accuracy contrast and the failed energy metrology (`paper/main.tex`). P14 is launch-ready under A-033/D-088: RTX 3080 Ti offer
+verification. P14 on the 3080 Ti was **aborted** (idle drift 0.1164, repeat CV 0.2120); its
+1,000 valid sweep rows give a descriptive accuracy contrast only. A 17-page manuscript reports the
+verified accuracy contrast and the failed metrology (`paper/main.tex`). P14 is launch-ready under A-033/D-088: RTX 3080 Ti offer
 `59438739`, 50 GB disk, 500 paired IDs, 1,980 windows. The H200 Qwen arms remain blocked on VRAM;
 their collected predictions are unusable (unclosed `<think>`) and are not analysed.
 

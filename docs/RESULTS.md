@@ -2,8 +2,9 @@
 
 **Status (2026-12-04): P0/P1/P11 `_v2` complete with 19,540 valid rows (D-082); P11m is a
 negative metrology result (repeat CV 0.175 > 0.15, A-032/D-087); expansion 6,999/7,000 exploratory;
-P8 600/600; P14 running. The 3060 host was destroyed after local verification. The paper draft
-reports accuracy and metrology only; no energy or G11-R result. H200 accuracy data remain invalid
+P8 600/600; P14 aborted (idle drift 0.1164, repeat CV 0.2120). The 3060 host was destroyed after
+local verification; the P14 host was stopped. The paper draft reports accuracy and metrology only;
+no energy or G11-R result. H200 accuracy data remain invalid
 for the Qwen3-8B reader.**
 Every value below remains `TBD` unless stated. This file is the live results index for the zero-based Phase 1–16
 study in [`UPDATE_PLAN.md`](../UPDATE_PLAN.md). The 13 H200 run directories were downloaded locally;
@@ -33,7 +34,7 @@ evidence map.
 | P2b | Is the depth contrast reader-conditional across the H200 panel? | TBD |
 | P12 / G12 | Does the train arm agree with dev? Is G11b pooled sensitivity admissible? | TBD |
 | P13 / G13 | Does the dense-vs-BM25 paired DiD differ from zero? | TBD |
-| P14 / G14 | Does the 3080 Ti saving keep the same sign? | TBD — launch-ready (D-088); no P14 row yet |
+| P14 / G14 | Does the 3080 Ti saving keep the same sign? | ❌ **ABORTED** — sweep 1,000/1,000 valid, blocks pass; idle drift **0.116**, repeat CV k=4 **0.212 > 0.15**; accuracy 0.502/0.536 (Δ **−3.40 pp** [−7.00, 0.20]); **no energy claim** (D-093) |
 | P16 / G16 | Does NQ-open reproduce the knee shape or pre-frozen heterogeneity? | TBD |
 | P4 / R×Q | Do `ΔR` and `ΔQ` explain the sign and heterogeneity? | TBD |
 | P8 / G8 | Does routing capture headroom above 2 pp with ≥10 % margin? | TBD |
