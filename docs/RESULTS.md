@@ -1,11 +1,6 @@
 # Results — replacement study
 
-**Status (2026-12-04): P0/P1/P11 `_v2` complete with 19,540 valid rows (D-082); P11m is a
-negative metrology result (repeat CV 0.175 > 0.15, A-032/D-087); expansion 6,999/7,000 exploratory;
-P8 600/600; P14 aborted (idle drift 0.1164, repeat CV 0.2120). The 3060 host was destroyed after
-local verification; the P14 host was stopped. The paper draft reports accuracy and metrology only;
-no energy or G11-R result. H200 accuracy data remain invalid
-for the Qwen3-8B reader.**
+**Status (2026-12-05): energy-v2 G11-R PASSED.** The fresh RTX 3060 session `energy_3060_6570_qwen8b_v1_n1` completed **13,140/13,140 valid** rows on 6,570 questions. Accuracy contrast **-2.65 pp** [-3.61, -1.71], one-sided lower **-3.45 pp** (> -5); block saving **72.56 %** [69.97, 74.83] (>= 20 %); repeat CV **0.1456 / 0.0665** (<= 0.15); idle drift **1.49 %**. The host was verified locally and **destroyed**. P11m remains a negative metrology result; P14 is aborted; H200 Qwen accuracy data remain invalid.
 Every value below remains `TBD` unless stated. This file is the live results index for the zero-based Phase 1–16
 study in [`UPDATE_PLAN.md`](../UPDATE_PLAN.md). The 13 H200 run directories were downloaded locally;
 all 40 downloaded files were byte-identical to the host and passed row-count, registry, raw-hash and
@@ -27,7 +22,7 @@ evidence map.
 | P0 | Does the chosen engine pass the 200-question pilot and metrology gates? | TBD — `_v2` complete, 1,400/1,400 valid; no result claimed |
 | P1 | Does the 5,000-question nested grid retain R and Q for the mechanism? | TBD — Scenario A `_v2` 7,000/7,000 valid; analysis pending |
 | P1b | Does the 2,000-nested expansion add precision? | ❌ INCOMPLETE — **6,999/7,000** valid; one over-context `reader_error`; supplemental 4,608-context cell `valid=1` but not merged; **exploratory only** (A-035/A-036) |
-| P11 / G11-R | Is Qwen3-8B at `k=4` non-inferior at 5 pp with ≥20 % block saving? | TBD — `_v2` 11,140/11,140 valid; **G11-R not evaluated** (energy metrology failed) |
+| P11 / G11-R | Is Qwen3-8B at `k=4` non-inferior at 5 pp with >=20 % block saving? | **PASS** - `energy_3060_6570_qwen8b_v1_n1` 13,140/13,140 valid; delta A **-2.65 pp** [-3.61, -1.71], one-sided lower **-3.45 pp** > -5; block saving **72.56 %** [69.97, 74.83] >= 20 %; repeat CV **0.1456 / 0.0665** <= 0.15; idle drift **1.49 %** |
 | P1/P11 accuracy (descriptive) | What is the paired `k=4` minus `k=32` accuracy contrast? | **−3.18 pp** [−4.09, −2.27] on 6,570 questions; P1 **−3.40** [−5.90, −1.10], P11 **-3.14** [-4.11, -2.17]; see `docs/RUN_VERIFICATION.md` |
 | P11m | Do idle, calibration, repeat and stability gates pass? | ❌ FAILED — repeat CV at k=4 **0.175 > 0.15**; not re-thresholded (A-032/D-087) |
 | P2a | Does the direction transport to HotpotQA? | TBD |

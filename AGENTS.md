@@ -43,9 +43,10 @@ its 1,000 valid sweep rows give a descriptive accuracy contrast only. Planned 30
 before the energy-v2 rental.
 BGE-base is pinned; Ollama is not used (D-054). P14 is aborted under A-033/D-088 and its host is
 destroyed; the paper draft reports the 3060 and 3080 Ti accuracy contrasts and the failed metrology
-only. The **energy-v2** campaign is active under A-037/D-094/A-038: instance `64090852` (offer `63860547`,
-16 cores/32 GB, $0.1559/h with 50 GB), fresh 6,570-question session with 120 s cooldown, six
-warmups, 4x30 repeats and unchanged thresholds; no energy claim until its gates pass.
+only. The **energy-v2** campaign completed under A-037/A-038/A-039/A-041: run
+`energy_3060_6570_qwen8b_v1_n1`, 13,140/13,140 valid, **G11-R PASSED** (accuracy -2.65 pp,
+one-sided lower -3.45 > -5; block saving 72.56 % [69.97, 74.83] >= 20 %; repeat CV
+0.1456/0.0665; idle drift 1.49 %). Instance `64090852` was verified locally and **destroyed**.
 No merge into `dev`/`main` is authorised.
 
 ## 1. Read first

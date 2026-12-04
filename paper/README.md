@@ -11,7 +11,7 @@ Kept here because they are reusable infrastructure, not old results:
 - `notes/` — figure, format and writing notes. These quote pre-quarantine paths; resolve them
   with the path map in `legacy/README.md`.
 
-The new paper is `main.tex` (CAS class, 18 pages). It reports the verified 3060 and 3080 Ti accuracy
-contrasts and the two failed energy-metrology gates, not a G11-R or savings result. Build with
-`pdflatex main.tex`, `bibtex main`, then `pdflatex` twice. Do not patch the old manuscript to carry
-the replacement claim.
+The new paper is `main.tex` (CAS class). It reports the verified 3060 and 3080 Ti accuracy
+contrasts, the two failed energy-metrology sessions, and the valid **energy-v2** G11-R result
+(block saving 72.56 %; accuracy -2.65 pp). Build with `pdflatex main.tex`, `bibtex main`, then
+`pdflatex` twice. Do not patch the old manuscript to carry the replacement claim.

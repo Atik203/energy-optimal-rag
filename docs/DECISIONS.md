@@ -5,7 +5,7 @@ full original text for every ID is in
 [`legacy/docs/DECISIONS_full_history.md`](../legacy/docs/DECISIONS_full_history.md).
 `UPDATE_PLAN.md` is the authoritative plan.
 
-## Current programme - replacement study (D-045 to D-099)
+## Current programme - replacement study (D-045 to D-100)
 
 | Group | IDs | Decision |
 |---|---|---|
@@ -43,6 +43,7 @@ full original text for every ID is in
 | 32 | D-097 | energy-v2 protocol correction under A-039: v2 (`dcb1e03f...`, 180 s, question-clustered, sorted) superseded by v2b (`433264923e...`, 120 s unchanged, context-clustered, seeded random 6,570 order); host rented but no energy-v2 row; thresholds unchanged; failed rows remain excluded. |
 | 33 | D-098 | A-040: the first v2b prereg copy still carried the v2 body (180 s, question-clustered, sorted); corrected before any row to hash `727e434f...` with 120 s/context-clustered/seeded random/host `63860547`. A-039 protocol text governs; interim hash void. |
 | 34 | D-099 | A-041: energy-v2 host `64090852` exposes two RTX 3060 12 GB GPUs; all setup and session commands pin `CUDA_VISIBLE_DEVICES=0`, and only GPU 0 is measured. No pooling, no multi-GPU sharding; the second GPU's idle power is outside the result. No session row existed at the time of the amendment. |
+| 35 | D-100 | energy-v2 G11-R **PASSED** on `energy_3060_6570_qwen8b_v1_n1`: 13,140/13,140 valid, 6,570 questions; accuracy -2.65 pp [-3.61, -1.71], one-sided lower -3.45 > -5; block saving 72.56 % [69.97, 74.83] >= 20 %; repeat CV 0.1456/0.0665 <= 0.15; idle drift 1.49 %. Artifacts downloaded and hash-verified; instance `64090852` destroyed. |
 
 ## Historical Study 1 - immutable, excluded
 
