@@ -208,6 +208,28 @@ def test_repeat_cv_supports_multiple_depths(tmp_path: Path) -> None:
     assert "all_depths_passed" in payload
 
 
+def test_repeat_cv_allows_k0_diagnostic_outside_a_narrow_grid(tmp_path: Path) -> None:
+    """P14 sweeps k=4/32 but still needs the k=0 repeat floor as a diagnostic."""
+    processed = _write_processed(tmp_path)
+    config = _write_config(tmp_path)
+    text = config.read_text(encoding="utf-8").replace("k_grid = [0, 2, 4]", "k_grid = [4]")
+    config.write_text(text, encoding="utf-8")
+
+    path = run_repeat_cv(
+        config,
+        root=tmp_path,
+        processed_dir=processed,
+        out_root=tmp_path / "runs",
+        reader=FakeReader(),
+        sampler_factory=FakeSampler,
+        idle_power_w=0.0,
+        depths=(0, 4),
+    )
+
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert set(payload["depths"]) == {"0", "4"}
+
+
 def test_repeat_cv_discards_two_warmups_after_cooldown(tmp_path: Path) -> None:
     """A 120 s cooldown leaves the first query cold; two warmups are discarded.
 

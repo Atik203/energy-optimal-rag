@@ -1,8 +1,9 @@
 # Results — replacement study
 
-**Status (2026-12-04): P0/P1/P11 `_v1` rows are immutable but invalid (`model_reload`, D-081);
-H200 accuracy data collected but invalid for the Qwen3-8B reader; no results. The `_v2` rerun under
-`replacement-rerun-v1` is authorised (D-082) and staged, not yet launched.**
+**Status (2026-12-04): P0/P1/P11 `_v2` complete with 19,540 valid rows (D-082); P11m is a
+negative metrology result (repeat CV 0.175 > 0.15, A-032/D-087); expansion and P8 are running.
+P14 is launch-ready under A-033/D-088. H200 accuracy data remain invalid for the Qwen3-8B reader;
+no confirmatory result.**
 Every value below remains `TBD`. This file is the live results index for the zero-based Phase 1–16
 study in [`UPDATE_PLAN.md`](../UPDATE_PLAN.md). The 13 H200 run directories were downloaded locally;
 all 40 downloaded files were byte-identical to the host and passed row-count, registry, raw-hash and
@@ -21,15 +22,15 @@ evidence map.
 
 | Phase | Question | Verdict |
 |---|---|---|
-| P0 | Does the chosen engine pass the 200-question pilot and metrology gates? | TBD — `_v1` 1,400 rows are all `valid=0`, `model_reload` (D-081); `_v2` rerun not yet run |
-| P1 | Does the 5,000-question nested grid retain R and Q for the mechanism? | TBD |
-| P11 / G11-R | Is Qwen3-8B at `k=4` non-inferior at 5 pp with ≥20 % block saving? | TBD |
-| P11m | Do idle, calibration, repeat and stability gates pass? | TBD |
+| P0 | Does the chosen engine pass the 200-question pilot and metrology gates? | TBD — `_v2` complete, 1,400/1,400 valid; no result claimed |
+| P1 | Does the 5,000-question nested grid retain R and Q for the mechanism? | TBD — Scenario A `_v2` 7,000/7,000 valid; analysis pending |
+| P11 / G11-R | Is Qwen3-8B at `k=4` non-inferior at 5 pp with ≥20 % block saving? | TBD — `_v2` 11,140/11,140 valid; G11-R not evaluated |
+| P11m | Do idle, calibration, repeat and stability gates pass? | ❌ FAILED — repeat CV at k=4 **0.175 > 0.15**; not re-thresholded (A-032/D-087) |
 | P2a | Does the direction transport to HotpotQA? | TBD |
 | P2b | Is the depth contrast reader-conditional across the H200 panel? | TBD |
 | P12 / G12 | Does the train arm agree with dev? Is G11b pooled sensitivity admissible? | TBD |
 | P13 / G13 | Does the dense-vs-BM25 paired DiD differ from zero? | TBD |
-| P14 / G14 | Does the 3080 Ti saving keep the same sign? | TBD |
+| P14 / G14 | Does the 3080 Ti saving keep the same sign? | TBD — launch-ready (D-088); no P14 row yet |
 | P16 / G16 | Does NQ-open reproduce the knee shape or pre-frozen heterogeneity? | TBD |
 | P4 / R×Q | Do `ΔR` and `ΔQ` explain the sign and heterogeneity? | TBD |
 | P8 / G8 | Does routing capture headroom above 2 pp with ≥10 % margin? | TBD |

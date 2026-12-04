@@ -1283,7 +1283,10 @@ def run_repeat_cv(
     if not depth_list:
         raise ValueError("depths must not be empty")
     k_grid = [int(k) for k in config["k_grid"]]
-    missing = [d for d in depth_list if d not in k_grid]
+    # k=0 is the no-retrieval diagnostic and is measurable even when the sweep
+    # grid starts at k=4 (P14). It is not a sweep depth and is never gated, but
+    # the repeat floor still belongs in the session.
+    missing = [d for d in depth_list if d not in k_grid and d != 0]
     if missing:
         raise ValueError(f"repeat depths {missing} are not in k_grid")
     if n_blocks <= 0 or n_queries <= 0:

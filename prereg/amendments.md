@@ -721,6 +721,9 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
      (P14: `[4,32]`), defaulting to the measured `k_grid` minus the `k=0` diagnostic. This is a
      pre-data bug fix: a 2-depth run cannot gate on six depths it never measures. P11/P11m keep
      `[1,2,4,8,16,32]` exactly as before.
+  5. `run_repeat_cv` allows `k=0` as the no-retrieval diagnostic even when the sweep grid starts
+     at `k=4`. P14 therefore keeps the standard repeat set `0/4/32` (k=0 ungated, k=4/32 gated)
+     and the 180-window accounting; P11m is unchanged.
 - **reason:** the frozen offer disappeared; the owner selected the replacement host and the new
   label; the old row estimate was internally inconsistent with the frozen `k=4/32` sweep.
 - **outcome_data_seen:** no P14 row exists. The P11m failure is a 3060 metrology result and does not

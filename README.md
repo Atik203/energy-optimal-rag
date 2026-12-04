@@ -100,7 +100,7 @@ run registry row, a config and a registered analysis output:
 
 ```bash
 python -m rag_energy.cli validate          # configs are well formed
-pytest -q                                  # 547 tests
+pytest -q                                  # 675 tests
 python scripts/00_prepare_data.py          # build new splits and manifest (needs data)
 python scripts/01_smoke_test.py            # GPU and reader check
 python scripts/02_run_sweep.py --config configs/runs/<new-run-id>.toml
