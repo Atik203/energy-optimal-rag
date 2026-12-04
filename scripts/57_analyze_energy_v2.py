@@ -149,6 +149,15 @@ def main() -> int:
         and checkpoint.get("split_digest") == str(cfg["frame"]["digest"])
         and checkpoint.get("host_id")
     )
+    hardware = session.get("hardware", {})
+    hardware_ok = bool(
+        hardware
+        and hardware.get("commit") == launch.get("commit")
+        and hardware.get("cuda_visible_devices") == "0"
+        and hardware.get("display_active") == "Disabled"
+        and int(hardware.get("gpu_count_physical", 0)) == 2
+        and hardware.get("gpu") == "NVIDIA GeForce RTX 3060"
+    )
     checkpoint_ok = bool(
         checkpoint.get("config_sha256") == config_hash
         and checkpoint.get("prereg_sha256") == prereg_hash
@@ -254,6 +263,7 @@ def main() -> int:
         and checkpoint_ok
         and identity_ok
         and artifacts_ok
+        and hardware_ok
         and protocol_ok
         and segment_ok
         and raw_gate_passed
@@ -263,6 +273,27 @@ def main() -> int:
         and repeat.get("all_depths_passed") is True
         and repeat.get("threshold") == 0.15
         and seg_ci[0] is not None
+    )
+    provenance_ok = bool(
+        session.get("status") == "completed"
+        and session.get("gates_evaluated") is True
+        and len(raw) == expected_rows
+        and len(valid) == expected_rows
+        and len(complete_qids) == expected_n
+        and len(by_q) == expected_n
+        and frame_ok
+        and order_ok
+        and order_rows_ok
+        and context_ok
+        and checkpoint_ok
+        and identity_ok
+        and artifacts_ok
+        and hardware_ok
+        and protocol_ok
+        and segment_ok
+        and raw_gate_passed
+        and registry_status == "completed"
+        and set(by_q) == set(frame_qids)
     )
     accuracy_pass = claimable and accuracy["one_sided_lower_pp"] > -5.0
     saving_pass = claimable and saving is not None and saving >= 0.20
@@ -293,10 +324,12 @@ def main() -> int:
         "checkpoint_ok": checkpoint_ok,
         "identity_ok": identity_ok,
         "artifacts_ok": artifacts_ok,
+        "hardware_ok": hardware_ok,
         "protocol_ok": protocol_ok,
         "segment_ok": segment_ok,
         "raw_gate_passed": raw_gate_passed,
         "registry_status": registry_status,
+        "provenance_ok": provenance_ok,
         "claimable": claimable,
         "idle": session.get("idle"),
         "blocks_all_passed": blocks.get("all_passed"),
@@ -316,7 +349,7 @@ def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, indent=2))
-    return 0
+    return 0 if provenance_ok else 3
 
 
 if __name__ == "__main__":

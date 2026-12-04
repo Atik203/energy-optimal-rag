@@ -80,6 +80,34 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _hardware_condition() -> dict[str, Any]:
+    """The host's recorded GPU condition, sealed into ``session.json``.
+
+    The setup record lives at ``/root/energy_setup.json`` and is not part of the
+    repository. Copying its identity fields into the session ledger (which the
+    artifact manifest hashes) binds the measured GPU, count, display state and
+    setup commit to the claim.
+    """
+    path = Path("/root/energy_setup.json")
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    keys = (
+        "commit",
+        "gpu",
+        "gpu_mem_mib",
+        "gpu_count_physical",
+        "cuda_visible_devices",
+        "display_active",
+        "cuda_version",
+        "driver",
+    )
+    return {key: data.get(key) for key in keys}
+
+
 class _DryReader:
     """Deterministic reader for the no-GPU path.
 
@@ -610,6 +638,7 @@ def main(argv: list[str] | None = None) -> int:
         "stopped_reason": "; ".join(reasons),
         "gates_evaluated": not (args.dry_run or args.smoke),
         "raw_gate": raw_gate,
+        "hardware": _hardware_condition(),
         "idle": {
             "pre_w": round(idle_pre.mean_w, 4),
             "pre_cv": round(idle_pre.cv, 4),

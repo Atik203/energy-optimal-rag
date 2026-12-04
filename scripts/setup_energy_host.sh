@@ -83,7 +83,7 @@ PY
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | sed -n "1p")
 GPU_MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | sed -n "1p")
 DRIVER=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | sed -n "1p")
-GPU_COUNT=$(nvidia-smi -L | wc -l | tr -d ' ')
+GPU_COUNT=$(CUDA_VISIBLE_DEVICES= nvidia-smi -L | wc -l | tr -d ' ')
 DISPLAY_STATE=$(nvidia-smi --query-gpu=display_active --format=csv,noheader | sed -n "1p")
 CUDA_VER=$(nvidia-smi | sed -n "s/.*CUDA Version: \([0-9.]*\).*/\1/p" | sed -n "1p")
 case "$DISPLAY_STATE" in
