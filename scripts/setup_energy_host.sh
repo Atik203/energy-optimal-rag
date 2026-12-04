@@ -141,7 +141,8 @@ cat > /root/energy_setup.json <<EOF
 EOF
 
 "$REPO/.venv/bin/python" -c "import vllm, torch; print('vllm', vllm.__version__, 'torch', torch.__version__)"
-nvidia-smi --query-gpu=name,memory.total,driver_version,display_active,cuda_version --format=csv,noheader
+nvidia-smi --query-gpu=name,memory.total,driver_version,display_active --format=csv,noheader
+echo "cuda $CUDA_VER"
 df -h / | tail -n 1
 cat /root/energy_setup.json
 echo "ENERGY_SETUP_OK $(date -u +%FT%TZ) commit=$COMMIT"
