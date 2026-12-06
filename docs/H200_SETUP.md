@@ -109,3 +109,10 @@ from 366 GB to 408 GB; the MIG slice is idle.
 Nothing on the host was unique after the archive: configs, preregistrations and documentation are in
 git, and `models/`, `data/processed/` and `.venv` are reproducible with this document. A future H200
 session must re-stage them before running; the registry rows name the commit that produced each file.
+
+A second purge on the same day removed the per-user build caches as well: `~/.cache` (26 GB of model
+and pip cache), `~/tool-observation` (11 GB of header dependencies used for the vLLM build),
+`~/.local`, `~/.nv`, `~/.humming`, `~/.triton`, `~/.tilelang`, `~/.ollama` and the stray logs. The
+home directory now holds 292 KB of login and shell files only (`~/.ssh`, `~/.config`, `~/.bashrc`,
+`~/.profile`, `~/.zshrc`), which were deliberately kept so the account can still be accessed. Free
+space on `/home` is 447 GB, and the MIG slice stays idle.
