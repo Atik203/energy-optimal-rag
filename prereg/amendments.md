@@ -990,3 +990,28 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **approved_by:** owner instruction 2026-12-06 ("after completing all do one extra for that").
 - **decision_log:** `docs/DECISIONS.md` D-102.
 
+---
+
+### A-044 - Supplemental long-context measurement of the P16 `k=32` depth
+
+- **amendment_id:** A-044
+- **date_utc:** 2026-12-06 (after the frozen arm finished, before the supplemental run)
+- **prereg_version:** `h200-rerun-v1` (P16 NQ-open arm, Qwen3-8B)
+- **section:** the P16 `k=32` depth and its permitted use.
+- **original:** the frozen arm `h200r_p16_nq_qwen8b_v1` ran 7,000 rows at 4,096 context and ended
+  **6,002 valid**. All **998** invalid rows are `k=32` `reader_error`, covering 998 of the 1,000 NQ
+  questions, so the depth is unusable as frozen rather than a handful of outlier cells.
+- **replacement:** the `k=32` depth is re-measured in `h200s_p16_k32_qwen8b_v1` at **12,288 context**
+  with the same frame (`nq_open`, 1,000 IDs), the same 1M-passage BM25 corpus/index pin, the same
+  Qwen3-8B AWQ revision, seeds and batch size. Output is 1,000 rows for that one depth. It is
+  **not merged** into the frozen 7,000-row arm; the arm remains 6,002/7,000 and descriptive.
+- **reason:** an observed 4,600-token prompt at `k=32` shows the failure is a context-length
+  boundary, not a model or reader defect. A single-depth re-measure is the minimal way to keep the
+  H5/G16 depth-shape description without re-thresholding or rerunning every depth.
+- **outcome_data_seen:** yes, the 998 invalid rows of the frozen arm. No supplemental row existed
+  when this amendment was written.
+- **impact:** no threshold, margin, frame or primary gate change. P16 stays secondary/descriptive;
+  the long-context depth is reported separately and never pooled silently.
+- **approved_by:** owner instruction 2026-12-06 ("is P16 running fix them and run").
+- **decision_log:** `docs/DECISIONS.md` D-103.
+

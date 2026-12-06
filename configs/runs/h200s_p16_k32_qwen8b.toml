@@ -1,0 +1,77 @@
+# Supplemental long-context measurement of the P16 `k=32` depth.
+# In the frozen arm (`h200r_p16_nq_qwen8b_v1`) 998 of 1,000 questions hit
+# `reader_error` at `k=32` because the 32-passage NQ prompt exceeds the frozen
+# 4,096 context. This arm re-measures that one depth at 12,288 context with the
+# same frame, BM25 index, model and seeds. It is NOT merged into the frozen
+# 7,000-row arm (A-044/D-103). Descriptive only; no energy claim.
+schema_version = 1
+kind = "run"
+run_id = "h200s_p16_k32_qwen8b_v1"
+phase = "P16"
+study = "h200-rerun-v1"
+dataset = "nq_open"
+dataset_version = "validation"
+split = "validation"
+id_split = "nq_open"
+n_questions = 1000
+k_grid = [32]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "nq_open"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 12288
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 16
+max_num_seqs = 16
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+tokenizer = "lowercase_alphanumeric"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "nq_open"
+digest = "1abad557f95f6c7db1fa056761b9ce8828e44e50b676461182a50ab25dbfb18e"
+count = 1000
+source = "data/splits/replacement_nq.json"
+
+[corpus]
+sha256 = "de9b28e551a33a1f39152936f24c74028369215fc56247b40e0675abbb03accf"
+index_sha256 = "7f4d5d0992d0f80d739790f7acf44a174b2e6ffb9ff074e021e984d3afbdc750"
+n_passages = 1000000
+storage_bytes = 357772041
+licence = "CC BY-SA 4.0"
+index_definition = "sha256 of corpus/tokenizer/rank_bm25/top_k record; see manifest"
+
+[design]
+status = "exploratory-supplement"
+
+[provenance]
+prereg = "prereg-h200-rerun-v1"
+freeze_tag = "h200-rerun-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "A-044/D-103 supplemental k=32 depth; frozen arm stays 6,002/7,000"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "Long-context (12,288) re-measurement of the P16 k=32 depth; 1,000 rows; not merged with the frozen 7,000-row arm."
+expected_rows = 1000
+scoring_primary = "normalized_em"
+scoring_secondary = "token_f1"
