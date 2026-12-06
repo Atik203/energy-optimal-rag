@@ -474,7 +474,8 @@ The interval is a question-clustered percentile bootstrap (10{,}000 draws, seed 
 \subsection{Reader panel and retrieval contrasts}\label{sec:h200-results}
 
 Table~\ref{tab:h200panel} reports the H200 reader panel on the 10{,}570-question development frame.
-All three readers gain accuracy between $k=4$ and $k=32$ under the lenient span rule, by 4.0, 4.5
+Figure~\ref{fig:h200} plots the same quantities and the paired intervals. All three readers gain
+accuracy between $k=4$ and $k=32$ under the lenient span rule, by 4.0, 4.5
 and 0.6~pp for Qwen3-14B, Llama-3.1-8B and Gemma-4-12B respectively: Qwen3-14B from 0.641 to 0.681,
 Llama from 0.610 to 0.655, and Gemma from 0.653 to 0.659. Under strict exact match the ordering
 changes and the depth gain shrinks to about one point or less: Qwen3-14B moves from 0.381 to 0.386,
@@ -526,6 +527,16 @@ Dense $-$ BM25 (Qwen3-8B) & $+4.05$~pp & $[1.75, 6.25]$ & 2{,}000 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/h200_panel.pdf}
+\caption{H200 panel. (a) Accuracy at $k=4$ and $k=32$ for the three development readers, offset
+horizontally for legibility; solid lines are lenient span and dashed lines exact match. (b) Paired
+lenient-span contrasts with question-clustered 95\% intervals; the dotted line is zero. Values are
+in Tables~\ref{tab:h200panel} and~\ref{tab:h200paired}.}
+\label{fig:h200}
+\end{figure}
 
 Retrieval is the larger of the two effects. Replacing BM25 with dense BGE-base retrieval raises
 lenient accuracy from 0.586 to 0.630 at $k=32$ and from 0.580 to 0.617 at $k=4$ on 1{,}000
@@ -1116,6 +1127,38 @@ The full configuration hashes, preregistration hash \texttt{6f2fa7d6\ldots}, mod
 \texttt{4da05a8e\ldots}, and hardware condition \texttt{vast-rtx3060-12gb} are recorded in the
 registry for every row. The paper does not re-hash the raw files; it uses the checkpoint hashes
 written by the runner and the local verification in \texttt{docs/RUN\_VERIFICATION.md}.
+
+Table~\ref{tab:h200runs} lists the H200 accuracy arms with the same convention. The three
+supplemental runs carry larger contexts than their frozen parents and are never pooled with them;
+the two 4{,}608-context cells exist only because the frozen context truncated a single row each.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H200 accuracy arms. Context is the reader's maximum model length. The last three rows are
+supplemental measurements, not reruns of the frozen arms.}
+\label{tab:h200runs}
+\begin{tabular}{llrrr}
+\toprule
+Run & Reader & Rows & Valid & Context \\
+\midrule
+P2a HotpotQA & Qwen3-8B & 3{,}000 & 3{,}000 & 4{,}096 \\
+P2b dev & Qwen3-14B & 21{,}140 & 21{,}139 & 4{,}096 \\
+P12 train & Qwen3-8B & 21{,}000 & 20{,}999 & 4{,}096 \\
+P12b seeds 1/2 & Qwen3-8B & 1{,}000 & 1{,}000 & 4{,}096 \\
+P12d $k{=}0$ & Qwen3-8B & 1{,}000 & 1{,}000 & 4{,}096 \\
+P13 BM25 & Qwen3-8B & 2{,}000 & 2{,}000 & 4{,}096 \\
+P13 dense & Qwen3-8B & 2{,}000 & 2{,}000 & 4{,}096 \\
+P13 probe 4k & Qwen3-8B & 200 & 200 & 4{,}096 \\
+P13 probe 16k & Qwen3-8B & 200 & 200 & 4{,}096 \\
+P16 NQ-open & Qwen3-8B & 7{,}000 & 6{,}002 & 4{,}096 \\
+\midrule
+P2b overflow cell & Qwen3-14B & 1 & 1 & 4{,}608 \\
+P12 overflow cell & Qwen3-8B & 1 & 1 & 4{,}608 \\
+P16 $k{=}32$ depth & Qwen3-8B & 1{,}000 & 1{,}000 & 12{,}288 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Data card and frames}\label{app:frames}
 
