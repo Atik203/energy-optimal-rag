@@ -939,3 +939,54 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
   as a single-GPU safeguard consistent with A-037/A-038. Flagged to the owner in the status card.
 - **decision_log:** `docs/DECISIONS.md` D-099.
 
+---
+
+### A-042 - Supplemental long-context cell for the one H200 P2b overflow
+
+- **amendment_id:** A-042
+- **date_utc:** 2026-12-06 (before the supplemental run; the frozen arm is already finished)
+- **prereg_version:** `h200-rerun-v1` (P2b arm, Qwen3-14B)
+- **section:** the one over-context H200 P2b cell and its permitted use.
+- **original:** the frozen P2b arm `h200r_p2b_qwen14b_v1` ran at 4,096 context and finished
+  21,140 rows with **21,139 valid**; question index 4778 (`5725f7cd38643c19005acf27`) at `k=32`
+  returned `invalid_reason=reader_error`.
+- **replacement:** the missing cell will be measured separately in `h200s_p2b_fill_qwen14b_v1` at
+  **4,608 context** (`--offset 4778 --limit 1`, `k=32`, Qwen3-14B AWQ, same BM25 retrieval and
+  frame `dev_all`). The supplemental row is **not merged** into the frozen 21,140-row raw CSV. It may
+  be used only in a disclosed cell-level sensitivity; it cannot satisfy the frozen all-valid gate or
+  feed any confirmatory accuracy contrast.
+- **reason:** this is the same over-4096 prompt cell that the P1b expansion hit; A-036/D-091 set the
+  precedent for a minimal 4,608-context single-cell measurement rather than a re-threshold or a
+  rerun of the whole arm.
+- **outcome_data_seen:** yes, the single invalid row of the frozen arm. No row from the supplemental
+  run exists yet; the amendment is recorded before it starts.
+- **impact:** no threshold, margin, frame or primary gate change. The P2b arm remains
+  **21,139/21,140** for the gate; the supplemental cell is reported separately.
+- **approved_by:** owner instruction 2026-12-06 ("after completing all do one extra for that").
+- **decision_log:** `docs/DECISIONS.md` D-101.
+
+---
+
+### A-043 - Supplemental long-context cell for the one H200 P12 train overflow
+
+- **amendment_id:** A-043
+- **date_utc:** 2026-12-06 (before the supplemental run; the frozen arm is still running)
+- **prereg_version:** `h200-rerun-v1` (P12 train arm, Qwen3-8B)
+- **section:** the one over-context H200 P12 train cell and its permitted use.
+- **original:** the frozen train arm `h200r_p12_train_qwen8b_v1` runs at 4,096 context; its first
+  flagged row is question index 9934 (`56d505f99d1b871400ae05f8`) at `k=32` with
+  `invalid_reason=reader_error`.
+- **replacement:** the missing cell will be measured separately in `h200s_p12_fill_qwen8b_v1` at
+  **4,608 context** (`--offset 9934 --limit 1`, `k=32`, Qwen3-8B AWQ, same BM25 retrieval and frame
+  `train_10500`). The supplemental row is **not merged** into the frozen 21,000-row raw CSV. It may
+  be used only in a disclosed cell-level sensitivity; it cannot satisfy the frozen all-valid gate.
+- **reason:** a different question from the P2b overflow, with the same over-4096 signature. The
+  A-036/D-091 and A-042/D-101 precedent applies: a minimal 4,608-context single-cell measurement,
+  not a re-threshold or a rerun of the arm.
+- **outcome_data_seen:** yes, that one invalid row while the arm was still running. The frozen arm's
+  final invalid count is recorded when it finishes; no supplemental row exists yet.
+- **impact:** no threshold, margin, frame or primary gate change. If the arm ends at
+  20,999/21,000 it stays exploratory, exactly like P1b; the supplemental cell is reported separately.
+- **approved_by:** owner instruction 2026-12-06 ("after completing all do one extra for that").
+- **decision_log:** `docs/DECISIONS.md` D-102.
+

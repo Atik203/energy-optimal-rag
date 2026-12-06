@@ -1,0 +1,67 @@
+# Supplemental single-cell measurement for the one H200 P12 row whose k=32
+# prompt exceeds the frozen 4,096 context (reader_error). This is NOT a rerun
+# of the 21,000-row arm: it measures the missing cell descriptively at 4,608
+# context, mirroring A-036/D-091 and A-042/D-101. Never pool it silently.
+schema_version = 1
+kind = "run"
+run_id = "h200s_p12_fill_qwen8b_v1"
+phase = "P12"
+study = "h200-rerun-v1"
+dataset = "squad"
+dataset_version = "v1.1"
+split = "train"
+id_split = "train_10500"
+n_questions = 1
+k_grid = [32]
+seed = 20261201
+hardware_condition = "h200-1g.18gb"
+population = "squad_train_10500_overflow_cell"
+
+[reader]
+backend = "vllm"
+model = "Qwen/Qwen3-8B-AWQ"
+revision = "4da05a8edb55c6046cce958586c33b61da07bb79"
+engine_version = "0.34.0"
+num_ctx = 4608
+max_tokens = 24
+temperature = 0.0
+top_k = 1
+batch_size = 1
+max_num_seqs = 1
+gpu_memory_utilization = 0.85
+enable_thinking = false
+seed = 20261201
+
+[retrieval]
+backend = "bm25"
+top_k = 32
+passage_words = 70
+tokenizer = "lowercase_alnum"
+
+[energy]
+claim = false
+sampler = "none"
+
+[frame]
+id_split = "train_10500"
+digest = "8008dd3898ddbe6c3e183275196a529b4e463f460e2a2a122784f5c87c9377e4"
+count = 10500
+source = "data/splits/replacement_train.json"
+
+[design]
+status = "exploratory-supplement"
+
+[provenance]
+prereg = "prereg-h200-rerun-v1"
+freeze_tag = "h200-rerun-v1"
+engine = "vllm"
+engine_version = "0.34.0"
+decision = "A-043/D-102 supplemental cell; frozen arm stays exploratory"
+
+[output]
+raw_csv = "raw.csv"
+
+[notes]
+purpose = "Long-context (4,608) supplemental measurement of the one over-4096 P12 train cell (question index 9934, k=32); not a rerun of the frozen arm."
+expected_rows = 1
+window = "--offset 9934 --limit 1"

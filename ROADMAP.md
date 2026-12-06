@@ -1,7 +1,7 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
 **Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** (18,140 primary). **G11-R PASSED** on the fresh `energy-v2` 3060 session `energy_3060_6570_qwen8b_v1_n1`: 13,140/13,140 valid, accuracy **-2.65 pp** [-3.61, -1.71] (one-sided lower **-3.45** > -5), block saving **72.56 %** [69.97, 74.83] >= 20 %, repeat CV **0.1456 / 0.0665** <= 0.15, idle drift **1.49 %**. Instance `64090852` was verified locally and **destroyed**. P11m remains a negative metrology result (A-032/D-087); expansion 6,999/7,000 exploratory; P8 600/600; P14 aborted (D-093). H200 Qwen arms still await VRAM.
-**Last updated:** 2026-12-05 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
+**Last updated:** 2026-12-06 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
 **Branch:** work on `update` only. No merge is authorised (D-047). `dev`/`main` untouched.
@@ -178,12 +178,14 @@ evaluated in the replacement study.
 ### 4.4 Stage D — accuracy and secondary work
 
 - [x] **P2a** HotpotQA 3,000 rows — complete, 3,000 unique valid rows (`h200_p2a_hotpot_qwen8b_v1`).
-- [ ] **P2b** H200 panel 63,420 rows (accuracy only) — rows collected (Llama8B/Qwen14B/Gemma12B,
-      21,140 each; `h200_p2b_*_v1`) but Qwen14B predictions are unusable (unclosed `<think>`). Re-run
-      required before any reader-conditional claim; the earlier tick was premature.
-- [ ] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000 — 24,000 rows
-      collected; Qwen3-8B predictions unusable (unclosed `<think>`). Contamination kill-gate also
-      pending before any pooling. Earlier tick was premature.
+- [ ] **P2b** H200 panel 63,420 rows (accuracy only) — rerun `h200r_p2b_qwen14b_v1` finished
+      **21,140 / 21,140 rows, 21,139 valid**; the single `k=32` over-4096 cell (index 4778) is
+      measured separately at 4,608 context (`h200s_p2b_fill_qwen14b_v1`, A-042/D-101, not merged).
+      The all-valid gate is **not** met; Llama/Gemma rows are retained (D-072).
+- [ ] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000 — rerun
+      `h200r_p12_train_qwen8b_v1` running with one flagged over-4096 cell (index 9934), scheduled
+      for a separate 4,608-context cell (`h200s_p12_fill_qwen8b_v1`, A-043/D-102); P12b/P12d queued.
+      Contamination kill-gate still pending before any pooling.
 - [ ] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400) — 4,400 rows collected; Qwen3-8B
       predictions unusable (unclosed `<think>`), so G13 cannot be evaluated. Earlier tick was premature.
 - [ ] **P16** NQ-open 7,000 rows — rows collected (`h200_p16_nq_qwen8b_v1`) with 998 `reader_error`
