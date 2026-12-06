@@ -80,3 +80,35 @@ savings or G11-R result is claimed.
 - **Energy/metrology:** failed at repeat CV; **no G11-R**, no savings claim, no universal `k*`.
 - **P14:** aborted on the 3080 Ti (idle drift 0.1164, repeat CV 0.2120); host destroyed; see
   `docs/P14_VERIFICATION.md`.
+
+## 6. H200 rerun (accuracy-only, 2026-12-06)
+
+**Scope:** the corrected `h200r_*` Qwen-only rerun after the unclosed-`<think>` defect, plus three
+single-purpose supplements. H200 samples no energy and makes no joule claim. Downloaded as one
+archive from `uiu-h200`, SHA-256 `3e441ca0ca720a8df036b84a4760091e9ec017d2babed9fa230e96b1d466e512`;
+all **26** `runs/h200*/raw.csv` files matched the host `sha256sum` byte for byte.
+
+| Run | Purpose | Rows | Valid | Registry |
+|---|---|---:|---:|---|
+| `h200r_p2a_hotpot_qwen8b_v1` | P2a transport, 6 depths | 3,000 | 3,000 | completed |
+| `h200r_p2b_qwen14b_v1` | P2b dev, `k=4/32` | 21,140 | 21,139 | completed |
+| `h200r_p12_train_qwen8b_v1` | P12 train, `k=4/32` | 21,000 | 20,999 | completed |
+| `h200r_p12b_seeds_qwen8b_v1` | seed replicate 1 | 1,000 | 1,000 | completed |
+| `h200r_p12b_seeds2_qwen8b_v1` | seed replicate 2 | 1,000 | 1,000 | completed |
+| `h200r_p12d_train_k0_qwen8b_v1` | `k=0` floor | 1,000 | 1,000 | completed |
+| `h200r_p13_bm25_qwen8b_v1` | dense-vs-BM25, BM25 arm | 2,000 | 2,000 | completed |
+| `h200r_p13_dense_qwen8b_v1` | dense-vs-BM25, dense arm | 2,000 | 2,000 | completed |
+| `h200r_p13_probe_4k_qwen8b_v1` | 4k probe, `k=32` | 200 | 200 | completed |
+| `h200r_p13_probe_16k_qwen8b_v1` | 16k probe, `k=64` | 200 | 200 | completed |
+| `h200r_p16_nq_qwen8b_v1` | NQ-open, 7 depths | 7,000 | 6,002 | completed |
+| `h200s_p2b_fill_qwen14b_v1` | P2b overflow cell at 4,608 ctx | 1 | 1 | completed |
+| `h200s_p12_fill_qwen8b_v1` | P12 overflow cell at 4,608 ctx | 1 | 1 | completed |
+
+Two arms are **not** all-valid and stay descriptive: P2b misses one `k=32` cell and P12 train misses
+one; both were re-measured separately at 4,608 context (`valid=1`, prompts 4,191 and 4,177) and are
+**not merged** (A-042/A-043, D-101/D-102). P16 is a different case: **998 of 1,000** questions fail
+`k=32` with `reader_error`, so the depth itself exceeds the frozen context; that depth is re-measured
+separately at 12,288 context (`h200s_p16_k32_qwen8b_v1`, A-044/D-103) and is not merged.
+
+**Analysis:** `scripts/58_analyze_h200_rerun.py` → `paper/analysis/h200_rerun.json` (per-run hashes,
+per-depth accuracy, question-clustered paired deltas, seed 20261206, 4,000 resamples).

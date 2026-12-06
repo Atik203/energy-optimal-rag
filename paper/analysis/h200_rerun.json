@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-06T15:49:35Z",
+  "claim": "accuracy only; no energy claim; no all-valid gate is evaluated here",
+  "bootstrap": {
+    "seed": 20261206,
+    "resamples": 4000,
+    "cluster": "question_id"
+  },
+  "runs": {
+    "h200r_p2a_hotpot_qwen8b_v1": {
+      "label": "P2a HotpotQA Qwen3-8B",
+      "frame": "hotpot_transport",
+      "raw_sha256": "33363a4b7f5c7f63b4f7ca6d777d094e75c8f39582cf26203dde292829684230",
+      "rows": 3000,
+      "valid": 3000,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "0": {
+          "n": 500,
+          "em": 0.008,
+          "lenient": 0.032,
+          "f1": 0.008266666,
+          "gold_contained": 0.0
+        },
+        "1": {
+          "n": 500,
+          "em": 0.19,
+          "lenient": 0.25,
+          "f1": 0.251202224,
+          "gold_contained": 0.414
+        },
+        "2": {
+          "n": 500,
+          "em": 0.28,
+          "lenient": 0.356,
+          "f1": 0.359040692,
+          "gold_contained": 0.618
+        },
+        "4": {
+          "n": 500,
+          "em": 0.364,
+          "lenient": 0.458,
+          "f1": 0.46504102199999997,
+          "gold_contained": 0.762
+        },
+        "8": {
+          "n": 500,
+          "em": 0.42,
+          "lenient": 0.512,
+          "f1": 0.5398284720000001,
+          "gold_contained": 0.89
+        },
+        "10": {
+          "n": 500,
+          "em": 0.446,
+          "lenient": 0.534,
+          "f1": 0.577485792,
+          "gold_contained": 0.976
+        }
+      },
+      "questions": 500
+    },
+    "h200r_p2b_qwen14b_v1": {
+      "label": "P2b dev Qwen3-14B",
+      "frame": "dev_all",
+      "raw_sha256": "1aac477ebbf99bc09dc3e1ecba60e7936916624a188efa18d1fff4e486f74a6f",
+      "rows": 21140,
+      "valid": 21139,
+      "valid_rate": 0.9999526963103123,
+      "invalid": {
+        "k=32:reader_error": 1
+      },
+      "by_k": {
+        "4": {
+          "n": 10570,
+          "em": 0.3812677388836329,
+          "lenient": 0.641438032166509,
+          "f1": 0.5459528653736991,
+          "gold_contained": 0.7670766319772943
+        },
+        "32": {
+          "n": 10569,
+          "em": 0.3861292459078437,
+          "lenient": 0.6814268142681427,
+          "f1": 0.5641101586715866,
+          "gold_contained": 0.8859873214116757
+        }
+      },
+      "questions": 10570
+    },
+    "h200r_p12_train_qwen8b_v1": {
+      "label": "P12 train Qwen3-8B",
+      "frame": "train_10500",
+      "raw_sha256": "897ee10a486db09f269baae51555d51a671168294d48e549b161fb7ceed93882",
+      "rows": 21000,
+      "valid": 20999,
+      "valid_rate": 0.9999523809523809,
+      "invalid": {
+        "k=32:reader_error": 1
+      },
+      "by_k": {
+        "4": {
+          "n": 10500,
+          "em": 0.39980952380952384,
+          "lenient": 0.5608571428571428,
+          "f1": 0.5326846503809524,
+          "gold_contained": 0.7542857142857143
+        },
+        "32": {
+          "n": 10499,
+          "em": 0.4268025526240594,
+          "lenient": 0.5794837603581293,
+          "f1": 0.562496174016573,
+          "gold_contained": 0.874464234689018
+        }
+      },
+      "questions": 10500
+    },
+    "h200r_p12b_seeds_qwen8b_v1": {
+      "label": "P12b seeds Qwen3-8B",
+      "frame": "train_10500",
+      "raw_sha256": "8fa33648e07a1c6e7d0a08ae4ea686157a8f97783ac9414733f6f2f80e69559e",
+      "rows": 1000,
+      "valid": 1000,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "4": {
+          "n": 500,
+          "em": 0.374,
+          "lenient": 0.536,
+          "f1": 0.5128562839999999,
+          "gold_contained": 0.746
+        },
+        "32": {
+          "n": 500,
+          "em": 0.406,
+          "lenient": 0.582,
+          "f1": 0.5639714720000001,
+          "gold_contained": 0.898
+        }
+      },
+      "questions": 500
+    },
+    "h200r_p12b_seeds2_qwen8b_v1": {
+      "label": "P12b seeds2 Qwen3-8B",
+      "frame": "train_10500",
+      "raw_sha256": "4b8460e8526269afc327e92815ff4f1a8ecb22d3e2ba0063babdedcd76752901",
+      "rows": 1000,
+      "valid": 1000,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "4": {
+          "n": 500,
+          "em": 0.38,
+          "lenient": 0.538,
+          "f1": 0.516936646,
+          "gold_contained": 0.746
+        },
+        "32": {
+          "n": 500,
+          "em": 0.402,
+          "lenient": 0.576,
+          "f1": 0.560953664,
+          "gold_contained": 0.898
+        }
+      },
+      "questions": 500
+    },
+    "h200r_p12d_train_k0_qwen8b_v1": {
+      "label": "P12d train k=0 Qwen3-8B",
+      "frame": "train_10500",
+      "raw_sha256": "d8db5c134bf0f71bff470d96976fb44922ee40759e9ea86e6e18fccef7ccdadd",
+      "rows": 1000,
+      "valid": 1000,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "0": {
+          "n": 1000,
+          "em": 0.01,
+          "lenient": 0.012,
+          "f1": 0.01095098,
+          "gold_contained": 0.0
+        }
+      },
+      "questions": 1000
+    },
+    "h200r_p13_bm25_qwen8b_v1": {
+      "label": "P13 BM25 Qwen3-8B",
+      "frame": "dev_all",
+      "raw_sha256": "617b24f6054d69e582654a08fd43548130641d03c6d8adea68716f3f13ab90d8",
+      "rows": 2000,
+      "valid": 2000,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "4": {
+          "n": 1000,
+          "em": 0.415,
+          "lenient": 0.58,
+          "f1": 0.544591261,
+          "gold_contained": 0.767
+        },
+        "32": {
+          "n": 1000,
+          "em": 0.434,
+          "lenient": 0.586,
+          "f1": 0.567893819,
+          "gold_contained": 0.895
+        }
+      },
+      "questions": 1000
+    },
+    "h200r_p13_dense_qwen8b_v1": {
+      "label": "P13 dense Qwen3-8B",
+      "frame": "dev_all",
+      "raw_sha256": "d87b831c143408066a83b7a6e960488b6a6b628c2f3e7eb4458380078aced4a6",
+      "rows": 2000,
+      "valid": 2000,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "4": {
+          "n": 1000,
+          "em": 0.445,
+          "lenient": 0.617,
+          "f1": 0.5842468,
+          "gold_contained": 0.815
+        },
+        "32": {
+          "n": 1000,
+          "em": 0.485,
+          "lenient": 0.63,
+          "f1": 0.6222485019999999,
+          "gold_contained": 0.926
+        }
+      },
+      "questions": 1000
+    },
+    "h200r_p13_probe_4k_qwen8b_v1": {
+      "label": "P13 probe 4k Qwen3-8B",
+      "frame": "dev_all",
+      "raw_sha256": "a761f5344a8da072e43308b00d84bf3414793985d73d7424a0a356e0ef53867a",
+      "rows": 200,
+      "valid": 200,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "32": {
+          "n": 200,
+          "em": 0.51,
+          "lenient": 0.645,
+          "f1": 0.629098425,
+          "gold_contained": 0.93
+        }
+      },
+      "questions": 200
+    },
+    "h200r_p13_probe_16k_qwen8b_v1": {
+      "label": "P13 probe 16k Qwen3-8B",
+      "frame": "dev_all",
+      "raw_sha256": "53d1b9fdc9bcab36475f60316083cf8e4b5ade18743d02bd9dd53a02f528eb5c",
+      "rows": 200,
+      "valid": 200,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "64": {
+          "n": 200,
+          "em": 0.455,
+          "lenient": 0.64,
+          "f1": 0.6163218500000001,
+          "gold_contained": 0.96
+        }
+      },
+      "questions": 200
+    },
+    "h200r_p16_nq_qwen8b_v1": {
+      "label": "P16 NQ-open Qwen3-8B",
+      "frame": "nq_open",
+      "raw_sha256": "567cc94c753a59b2cd12fd83c28af52913cada99f71fe6c31b9998a740bcafa0",
+      "rows": 7000,
+      "valid": 6002,
+      "valid_rate": 0.8574285714285714,
+      "invalid": {
+        "k=32:reader_error": 998
+      },
+      "by_k": {
+        "0": {
+          "n": 1000,
+          "em": 0.011,
+          "lenient": 0.014,
+          "f1": 0.014584920999999999,
+          "gold_contained": 0.0
+        },
+        "1": {
+          "n": 1000,
+          "em": 0.042,
+          "lenient": 0.064,
+          "f1": 0.065771266,
+          "gold_contained": 0.095
+        },
+        "2": {
+          "n": 1000,
+          "em": 0.044,
+          "lenient": 0.072,
+          "f1": 0.070998828,
+          "gold_contained": 0.124
+        },
+        "4": {
+          "n": 1000,
+          "em": 0.054,
+          "lenient": 0.091,
+          "f1": 0.085531863,
+          "gold_contained": 0.174
+        },
+        "8": {
+          "n": 1000,
+          "em": 0.061,
+          "lenient": 0.097,
+          "f1": 0.09722997700000001,
+          "gold_contained": 0.231
+        },
+        "16": {
+          "n": 1000,
+          "em": 0.066,
+          "lenient": 0.11,
+          "f1": 0.11322537299999999,
+          "gold_contained": 0.292
+        },
+        "32": {
+          "n": 2,
+          "em": 0.0,
+          "lenient": 0.0,
+          "f1": 0.0,
+          "gold_contained": 0.5
+        }
+      },
+      "questions": 1000
+    },
+    "h200s_p2b_fill_qwen14b_v1": {
+      "label": "P2b fill k=32 @4608 Qwen3-14B",
+      "frame": "dev_all",
+      "raw_sha256": "5e168d3152cfc29365a5ef05b8ba577be30282564c8360d07f10d5af75d39e79",
+      "rows": 1,
+      "valid": 1,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "32": {
+          "n": 1,
+          "em": 0.0,
+          "lenient": 0.0,
+          "f1": 0.666667,
+          "gold_contained": 1.0
+        }
+      },
+      "questions": 1
+    },
+    "h200s_p12_fill_qwen8b_v1": {
+      "label": "P12 fill k=32 @4608 Qwen3-8B",
+      "frame": "train_10500",
+      "raw_sha256": "c8a3637799aa522b1b5185d2f7b6baaeffaf123dbf116e9c2aece4a091040644",
+      "rows": 1,
+      "valid": 1,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "32": {
+          "n": 1,
+          "em": 1.0,
+          "lenient": 1.0,
+          "f1": 1.0,
+          "gold_contained": 1.0
+        }
+      },
+      "questions": 1
+    }
+  },
+  "retained": {
+    "h200_p2b_llama8b_v1": {
+      "label": "P2b dev Llama-3.1-8B",
+      "frame": "dev_all",
+      "raw_sha256": "9b2838831b181a73995806d312e160ffbd74e412ed27274cbb2276fc562621e2",
+      "rows": 21140,
+      "valid": 21140,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "4": {
+          "n": 10570,
+          "em": 0.4671712393566698,
+          "lenient": 0.6098391674550615,
+          "f1": 0.6046755317880795,
+          "gold_contained": 0.7670766319772943
+        },
+        "32": {
+          "n": 10570,
+          "em": 0.4768211920529801,
+          "lenient": 0.6545884578997162,
+          "f1": 0.6331078662251655,
+          "gold_contained": 0.8859981078524125
+        }
+      },
+      "questions": 10570
+    },
+    "h200_p2b_gemma12b_v1": {
+      "label": "P2b dev Gemma-4-12B",
+      "frame": "dev_all",
+      "raw_sha256": "7455d5aefe53029d2976cf785a4dc1110097fad534d5e6b1e7b6bcc32a5e39a1",
+      "rows": 21140,
+      "valid": 21139,
+      "valid_rate": 0.9999526963103123,
+      "invalid": {
+        "k=32:reader_error": 1
+      },
+      "by_k": {
+        "4": {
+          "n": 10570,
+          "em": 0.4336802270577105,
+          "lenient": 0.6526017029328287,
+          "f1": 0.5861410774834437,
+          "gold_contained": 0.7670766319772943
+        },
+        "32": {
+          "n": 10569,
+          "em": 0.43230201532784557,
+          "lenient": 0.6588135112120352,
+          "f1": 0.5819912558425584,
+          "gold_contained": 0.8859873214116757
+        }
+      },
+      "questions": 10570
+    }
+  },
+  "paired": {
+    "h200_p2b_gemma12b_v1 - h200_p2b_llama8b_v1": {
+      "n_cells": 21139,
+      "n_questions": 10570,
+      "delta_lenient": 0.02346374000662283,
+      "ci95": [
+        0.01688627446004465,
+        0.029852564348727694
+      ]
+    },
+    "h200_p2b_gemma12b_v1 - h200r_p2b_qwen14b_v1": {
+      "n_cells": 21139,
+      "n_questions": 10570,
+      "delta_lenient": -0.0057240172193575856,
+      "ci95": [
+        -0.011636707663197729,
+        0.0
+      ]
+    },
+    "h200_p2b_llama8b_v1 - h200r_p2b_qwen14b_v1": {
+      "n_cells": 21139,
+      "n_questions": 10570,
+      "delta_lenient": -0.029187757225980417,
+      "ci95": [
+        -0.03500473036896878,
+        -0.022990680732295758
+      ]
+    },
+    "h200r_p13_dense_qwen8b_v1 - h200r_p13_bm25_qwen8b_v1": {
+      "n_cells": 2000,
+      "n_questions": 1000,
+      "delta_lenient": 0.0405,
+      "ci95": [
+        0.0175,
+        0.0625
+      ]
+    }
+  }
+}

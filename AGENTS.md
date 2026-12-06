@@ -49,6 +49,15 @@ one-sided lower -3.45 > -5; block saving 72.56 % [69.97, 74.83] >= 20 %; repeat 
 0.1456/0.0665; idle drift 1.49 %). Instance `64090852` was verified locally and **destroyed**.
 No merge into `dev`/`main` is authorised.
 
+**H200 rerun (2026-12-06):** the corrected Qwen-only `h200r_*` queue finished **13/13 arms, 59,542
+rows**, downloaded and hash-verified (26/26 `raw.csv` byte-identical to the host). All arms are
+`completed`; P2b **21,139/21,140** and P12 train **20,999/21,000** each miss one `k=32` cell, which
+was re-measured separately at 4,608 context (`h200s_p2b_fill_qwen14b_v1`, `h200s_p12_fill_qwen8b_v1`,
+`valid=1`, not merged; A-042/A-043, D-101/D-102). P16 is **6,002/7,000** because its whole `k=32`
+depth (998 of 1,000 questions) exceeds the frozen 4,096 context; that depth is re-measured at 12,288
+context in `h200s_p16_k32_qwen8b_v1` (A-044/D-103). H200 remains accuracy-only and descriptive; no
+arm is confirmatory and no joule claim is made from it.
+
 ## 1. Read first
 
 Before changing code or analysis, read:
