@@ -46,6 +46,7 @@ RUNS: dict[str, tuple[int, str, str]] = {
     "h200r_p16_nq_qwen8b_v1": (7000, "nq_open", "P16 NQ-open Qwen3-8B"),
     "h200s_p2b_fill_qwen14b_v1": (1, "dev_all", "P2b fill k=32 @4608 Qwen3-14B"),
     "h200s_p12_fill_qwen8b_v1": (1, "train_10500", "P12 fill k=32 @4608 Qwen3-8B"),
+    "h200s_p16_k32_qwen8b_v1": (1000, "nq_open", "P16 k=32 @12288 Qwen3-8B"),
 }
 
 # Retained panel rows (D-072): same frozen P2b frame, never rerun.

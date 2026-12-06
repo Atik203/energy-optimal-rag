@@ -103,6 +103,7 @@ all **26** `runs/h200*/raw.csv` files matched the host `sha256sum` byte for byte
 | `h200r_p16_nq_qwen8b_v1` | NQ-open, 7 depths | 7,000 | 6,002 | completed |
 | `h200s_p2b_fill_qwen14b_v1` | P2b overflow cell at 4,608 ctx | 1 | 1 | completed |
 | `h200s_p12_fill_qwen8b_v1` | P12 overflow cell at 4,608 ctx | 1 | 1 | completed |
+| `h200s_p16_k32_qwen8b_v1` | P16 `k=32` depth at 12,288 ctx | 1,000 | 1,000 | completed |
 
 Two arms are **not** all-valid and stay descriptive: P2b misses one `k=32` cell and P12 train misses
 one; both were re-measured separately at 4,608 context (`valid=1`, prompts 4,191 and 4,177) and are
@@ -112,3 +113,8 @@ separately at 12,288 context (`h200s_p16_k32_qwen8b_v1`, A-044/D-103) and is not
 
 **Analysis:** `scripts/58_analyze_h200_rerun.py` → `paper/analysis/h200_rerun.json` (per-run hashes,
 per-depth accuracy, question-clustered paired deltas, seed 20261206, 4,000 resamples).
+
+The P16 depth re-measure completed **1,000/1,000 valid** (raw SHA-256 `03af32bb…`) and gives the
+depth curve's top step: exact match rises from **0.066** at `k=16` to **0.079** at `k=32` (lenient
+span 0.110 → 0.140), so the NQ knee is a context artifact, not a depth collapse. It stays a separate
+descriptive artifact and is never merged into the frozen 7,000-row arm.

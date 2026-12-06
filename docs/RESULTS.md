@@ -29,7 +29,7 @@ evidence map.
 | P12 / G12 | Does the train arm agree with dev? Is G11b pooled sensitivity admissible? | DESCRIPTIVE — train `20,999/21,000`; lenient `k=32 − k=4` **+1.9 pp**; seed replicates 0.536/0.582 and 0.538/0.576; `k=0` floor 0.012; one `k=32` cell separate (A-043) |
 | P13 / G13 | Does the dense-vs-BM25 paired DiD differ from zero? | DESCRIPTIVE — dense − BM25 **+4.05 pp** [1.75, 6.25] (lenient, 1,000 questions); probes 4k 0.645 / 16k 0.640 |
 | P14 / G14 | Does the 3080 Ti saving keep the same sign? | ❌ **ABORTED** — sweep 1,000/1,000 valid, blocks pass; idle drift **0.116**, repeat CV k=4 **0.212 > 0.15**; accuracy 0.502/0.536 (Δ **−3.40 pp** [−7.00, 0.20]); **no energy claim** (D-093) |
-| P16 / G16 | Does NQ-open reproduce the knee shape or pre-frozen heterogeneity? | DESCRIPTIVE, INCOMPLETE — **6,002/7,000** valid; 998 `k=32` `reader_error` (998 of 1,000 questions); depth re-measured separately at 12,288 ctx (A-044/D-103) |
+| P16 / G16 | Does NQ-open reproduce the knee shape or pre-frozen heterogeneity? | DESCRIPTIVE, INCOMPLETE AS FROZEN — **6,002/7,000** valid; 998 `k=32` `reader_error` (998 of 1,000 questions). Depth re-measured separately at 12,288 ctx: **1,000/1,000** valid, EM **0.079**, lenient **0.140** at `k=32` vs EM 0.066 / lenient 0.110 at `k=16`; not merged (A-044/D-103) |
 | P4 / R×Q | Do `ΔR` and `ΔQ` explain the sign and heterogeneity? | TBD |
 | P8 / G8 | Does routing capture headroom above 2 pp with ≥10 % margin? | TBD |
 | P15 / G15 | Clean-room repro, secret scan and DOI recorded? | TBD |

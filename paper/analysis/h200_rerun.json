@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-12-06T15:49:35Z",
+  "generated_utc": "2026-12-06T16:51:05Z",
   "claim": "accuracy only; no energy claim; no all-valid gate is evaluated here",
   "bootstrap": {
     "seed": 20261206,
@@ -379,6 +379,25 @@
         }
       },
       "questions": 1
+    },
+    "h200s_p16_k32_qwen8b_v1": {
+      "label": "P16 k=32 @12288 Qwen3-8B",
+      "frame": "nq_open",
+      "raw_sha256": "03af32bbacbae26a4ac63ae92db9f0c87799f5f9cf68b8f7934d11f2a3956507",
+      "rows": 1000,
+      "valid": 1000,
+      "valid_rate": 1.0,
+      "invalid": {},
+      "by_k": {
+        "32": {
+          "n": 1000,
+          "em": 0.079,
+          "lenient": 0.14,
+          "f1": 0.132838891,
+          "gold_contained": 0.357
+        }
+      },
+      "questions": 1000
     }
   },
   "retained": {

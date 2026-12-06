@@ -190,8 +190,9 @@ evaluated in the replacement study.
       predictions unusable (unclosed `<think>`), so G13 cannot be evaluated. Earlier tick was premature.
 - [ ] **P16** NQ-open 7,000 rows — rerun `h200r_p16_nq_qwen8b_v1` finished **6,002 / 7,000 valid**;
       all 998 invalids are `k=32` `reader_error` (998 of 1,000 questions, ~4,600-token prompts).
-      The `k=32` depth is re-measured separately at 12,288 context (`h200s_p16_k32_qwen8b_v1`,
-      A-044/D-103), not merged. Descriptive only; the all-valid gate is **not** met.
+      The `k=32` depth was re-measured separately at 12,288 context (`h200s_p16_k32_qwen8b_v1`,
+      **1,000/1,000 valid**, EM 0.079 / lenient 0.140 vs EM 0.066 at `k=16`; A-044/D-103), not
+      merged. Descriptive only; the frozen all-valid gate is **not** met.
 - [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, **1,980 windows** (1,000 raw rows); separate
       condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; **aborted**
       on instance `64067433`: 1,000/1,000 valid sweep, blocks pass (1.019/1.250), but idle drift
