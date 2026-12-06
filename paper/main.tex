@@ -56,7 +56,11 @@ contrast was $-3.18$~pp (95\% CI $-4.09$ to $-2.27$). A fresh, self-contained en
 both depths (factors 0.898 and 1.113), and the energy per correct answer was 167.7~J at $k=4$ and
 611.1~J at $k=32$. The block saving was 72.56\% (95\% CI 69.97 to 74.83), comfortably above the
 20\% floor. The repeat gate passed with coefficients of variation 0.1456 at $k=4$ and 0.0665 at
-$k=32$, and idle drift was 1.49\%. G11-R therefore passes. Two earlier metrology sessions and a
+$k=32$, and idle drift was 1.49\%. G11-R therefore passes. An accuracy-only panel on a free H200
+slice compared four 4-bit readers at $k=4$ and $k=32$: under a lenient span rule Qwen3-14B scored
+2.9~pp above Llama-3.1-8B and 0.6~pp above Gemma-4-12B, strict exact match reversed that ordering,
+and dense retrieval added 4.1~pp over BM25 on 1{,}000 development questions. Those contrasts are
+descriptive and carry no energy claim. Two earlier metrology sessions and a
 3080~Ti arm had failed the repeat gate (0.525, 0.175, and 0.212); those failures motivated a
 pre-specified protocol with six discarded warm-ups and four 30-query repeat blocks, not a
 re-threshold. The saving is GPU device energy, not wall power; it comes from one host and one
@@ -218,6 +222,31 @@ its own comparison. The corpus and split digests are frozen in the repository; t
 records the configuration hash, preregistration hash, model digest, code commit, and hardware
 condition for each row.
 
+\subsection{H200 accuracy panel}\label{sec:h200}
+
+The reader panel was measured on a free but shared H200 MIG slice of 18~GB, one job at a time,
+with no energy sampling; the H200 condition is accuracy-only by design. Four 4-bit readers were
+compared: Qwen3-8B AWQ as the primary model, Qwen3-14B AWQ, Llama-3.1-8B-Instruct AWQ-INT4, and
+Gemma-4-12B QAT W4A16. Thinking was disabled in the generation call rather than left to the chat
+template, which is the defect that invalidated the first panel execution. Retrieval stayed BM25
+over the same 70-word passage pool for the reader comparison; the dense arm replaced BM25 with
+BGE-base over the same pool. The frames are the frozen SQuAD \texttt{dev\_all} set of 10{,}570
+questions for the panel, \texttt{train\_10500} for the train arm, \texttt{hotpot\_transport} with
+500 questions for the transport arm, and \texttt{nq\_open} with 1{,}000 questions and a fixed
+1M-passage index for the second corpus.
+
+The panel distinguishes three kinds of cell. Paired contrasts use $k=4$ and $k=32$ on the same
+question. The $k=0$ arm fixes the floor where no passage is retrieved. The probe arms raise the
+document budget without changing the frame: 200 development questions at 4{,}096 and 16{,}384
+documents, the latter scored at $k=64$. A cell counts only if the reader returned a scored answer;
+refusals are recorded as rows with \texttt{valid} zero and are excluded from every mean rather than
+imputed. The first execution wrote 58{,}540 Qwen predictions that hit the 24-token budget inside an
+unclosed reasoning block, so those rows score zero under the frozen rule and are treated as invalid.
+The rerun repeated all eleven Qwen arms and produced 59{,}540 rows. Three cells exceeded the frozen
+4{,}096 context: the two over-context $k=32$ cells from the dev and train arms were measured at
+4{,}608 context, and the whole P16 $k=32$ depth was measured at 12{,}288. Supplemental rows are
+registered under their own run identifiers and are never merged into a frozen arm.
+
 \subsection{Energy measurement and gates}\label{sec:energy}
 
 GPU power is sampled through NVML \cite{nvml} at 100~ms intervals with a 0.3~s tail. A 120~s
@@ -296,6 +325,13 @@ The reader fix is itself a measurement result. A lazy-load fix that reports the 
 call is indistinguishable from a reload at the row level. In the corrected implementation,
 \texttt{load\_s} is reported only on the call that actually loads the engine, and the session
 shares one reader across stages. Raw rows, not the log narrative, decide validity.
+
+The H200 panel was executed as eleven arms in one queue, with the model reloaded between arms and
+the registry written on the host. The first execution of those arms produced the invalid reasoning
+rows described in Section~\ref{sec:h200}; the rerun replaced them completely, so no invalid
+prediction enters a mean. Every rerun arm is terminal \texttt{completed}, and the host copy of each
+raw CSV is byte-identical to the local copy, so the analysis in Section~\ref{sec:h200-results} runs
+on the same bytes that the registry records.
 
 \subsection{Metrology}\label{sec:metrology}
 
@@ -431,6 +467,83 @@ The interval is a question-clustered percentile bootstrap (10{,}000 draws, seed 
 \label{fig:forest}
 \end{figure}
 
+
+\subsection{Reader panel and retrieval contrasts}\label{sec:h200-results}
+
+Table~\ref{tab:h200panel} reports the H200 reader panel on the 10{,}570-question development frame.
+All three readers gain accuracy between $k=4$ and $k=32$ under the lenient span rule, by 4.0, 4.5
+and 0.6~pp for Qwen3-14B, Llama-3.1-8B and Gemma-4-12B respectively: Qwen3-14B from 0.641 to 0.681,
+Llama from 0.610 to 0.655, and Gemma from 0.653 to 0.659. Under strict exact match the ordering
+changes and the depth gain shrinks to about one point or less: Qwen3-14B moves from 0.381 to 0.386,
+Llama from 0.467 to 0.477, and Gemma is flat at 0.434 to 0.432. The strict rule is sensitive to
+answer formatting, which is why the panel reports both rules rather than a single ranking.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H200 reader panel on SQuAD development ($n=10{,}570$ questions, 21{,}140 rows per
+reader). Values are proportions; EM is normalized exact match, lenient is span containment. Invalid
+rows are excluded, so two readers have 21{,}139 scored rows.}
+\label{tab:h200panel}
+\begin{tabular}{lrrrrr}
+\toprule
+Reader & Valid rows & EM $k{=}4$ & EM $k{=}32$ & Lenient $k{=}4$ & Lenient $k{=}32$ \\
+\midrule
+Qwen3-14B AWQ & 21{,}139 & 0.381 & 0.386 & 0.641 & 0.681 \\
+Llama-3.1-8B AWQ-INT4 & 21{,}140 & 0.467 & 0.477 & 0.610 & 0.655 \\
+Gemma-4-12B QAT & 21{,}139 & 0.434 & 0.432 & 0.653 & 0.659 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:h200paired} gives the paired contrasts, clustered by question so that the two depths
+of one question stay together. Under the lenient rule Qwen3-14B is 2.92~pp above Llama-3.1-8B
+(interval 2.30 to 3.50) and 0.57~pp above Gemma-4-12B (interval 0.00 to 1.16). The second interval
+touches zero, so the Qwen3-14B and Gemma difference is not distinguishable from no difference at
+this sample size. Under strict exact match the same comparison reverses: Llama leads Qwen3-14B by
+9.1~pp and Gemma leads it by 5.2~pp. Both statements are true of the same rows, and neither is a general
+claim about model quality; they describe how much the scoring rule matters when answers differ in
+surface form.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Paired lenient-span contrasts on the H200 panel. Intervals are question-clustered
+percentile bootstraps (4{,}000 draws, seed 20261206). The last row is the retrieval contrast on
+1{,}000 development questions.}
+\label{tab:h200paired}
+\begin{tabular}{lrrr}
+\toprule
+Comparison & $\Delta$ & 95\% CI & Cells \\
+\midrule
+Qwen3-14B $-$ Llama-3.1-8B & $+2.92$~pp & $[2.30, 3.50]$ & 21{,}139 \\
+Qwen3-14B $-$ Gemma-4-12B & $+0.57$~pp & $[0.00, 1.16]$ & 21{,}139 \\
+Gemma-4-12B $-$ Llama-3.1-8B & $+2.35$~pp & $[1.69, 2.99]$ & 21{,}139 \\
+Dense $-$ BM25 (Qwen3-8B) & $+4.05$~pp & $[1.75, 6.25]$ & 2{,}000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Retrieval is the larger of the two effects. Replacing BM25 with dense BGE-base retrieval raises
+lenient accuracy from 0.586 to 0.630 at $k=32$ and from 0.580 to 0.617 at $k=4$ on 1{,}000
+development questions, a paired gain of 4.05~pp (interval 1.75 to 6.25); exact match moves from
+0.434 to 0.485. Raising the document budget past the frozen depth does not continue the trend: 200
+questions scored at $k=32$ reach 0.645 lenient, while the same questions at $k=64$ stop at 0.640,
+so the top of the curve is flat within the resolution of that probe.
+
+The shape of the curve repeats across frames but at very different levels. On 500 HotpotQA
+questions, lenient accuracy climbs from 0.032 at $k=0$ to 0.534 at $k=10$; on the train frame the
+paired gain between $k=4$ and $k=32$ is 1.86~pp, with two independent seed replicates at 0.536/0.582
+and 0.538/0.576. The $k=0$ floor is 0.012 lenient and 0.010 exact, which confirms that the curve is
+driven by retrieved evidence rather than by parametric recall. NQ-open sits far lower, from 0.014 at
+$k=0$ to 0.140 at $k=32$, and its rise is smooth rather than stepped.
+
+That last comparison also exposed a context artifact rather than a depth effect. At the frozen
+4{,}096 context, 998 of the 1{,}000 NQ questions failed at $k=32$ because a 32-passage prompt needs
+about 4{,}600 tokens; only two cells scored. Re-measuring the same depth at 12{,}288 context scored
+all 1{,}000 and lifted exact match from 0.066 at $k=16$ to 0.079 at $k=32$. The apparent collapse at
+the top depth was therefore truncation, and the corrected depth is reported as a separate
+supplemental arm rather than folded into the frozen run.
 
 \subsection{Block energy saving and G11-R}\label{sec:energy-results}
 
@@ -857,11 +970,11 @@ reported with both frames visible rather than as a single verdict.
 The energy side is estimated, but only in one host and one session. The repeat CV at $k=4$ clears
 0.15 by 0.0044, so the pass is thin; the saving is GPU device energy, not wall power; and the second
 GPU on the host was idle and excluded. The P11m sessions and the P14 arm remain aborted and are not
-pooled. The H200 accuracy panel sits outside this paper's scope: its first Qwen rows were invalid, and
-the corrected rerun is reported separately as a descriptive contrast, with P2b and the train arm each
-missing one over-context cell and the P16 $k{=}32$ depth incomplete. The padding arm is descriptive.
-These limits define the claim boundary: a valid single-host G11-R result, not a universal or
-multi-hardware law.
+pooled. The H200 accuracy panel is descriptive: its first Qwen rows were invalid, the corrected
+rerun is reported separately, P2b and the train arm each miss one over-context cell, and the P16
+$k{=}32$ depth needed a larger context to score. Those rows carry no energy measurement and cannot
+be combined with the 3060 session. The padding arm is descriptive. These limits define the claim
+boundary: a valid single-host G11-R result, not a universal or multi-hardware law.
 \subsection{Negative results and metrology}\label{sec:negative}
 
 A negative metrology result is easy to hide and hard to publish, but it is the right object here.
@@ -1277,6 +1390,10 @@ $\Delta A(4)=-2.65$~pp, lower $-3.45$ & context-clustered bootstrap, 6{,}570 que
 Block saving 72.56\% [69.97, 74.83] & block JSON + paired segment bootstrap & supported \\
 Repeat CV 0.1456/0.0665 & energy-v2 repeat JSON & gate passed \\
 Expansion 6{,}999/7{,}000 & raw CSV + prompt audit & exploratory \\
+H200 rerun 59{,}540 rows, all arms terminal & registry + host/local hash match & verified \\
+Qwen3-14B $-$ Llama $=+2.92$~pp lenient & clustered bootstrap, 10{,}570 questions & descriptive \\
+Dense $-$ BM25 $=+4.05$~pp & clustered bootstrap, 1{,}000 questions & descriptive \\
+P16 $k{=}32$ 1{,}000/1{,}000 at 12{,}288 ctx & supplemental raw CSV + registry & descriptive \\
 \bottomrule
 \end{tabular}
 \end{table}

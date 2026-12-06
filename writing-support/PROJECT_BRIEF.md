@@ -43,7 +43,12 @@
 
 | Result | Value | Source | Notes |
 |---|---|---|---|
-| H200 rows collected | 101,820 | `writing-support/H200_VERIFICATION.md` | Byte-identical to host; hashes OK |
+| H200 rows collected | 101,820 | `writing-support/H200_VERIFICATION.md` | byte-identical to host; superseded for Qwen |
+| H200 rerun rows | **59,540** across 11 Qwen arms | `runs/registry.csv`, `docs/RUN_VERIFICATION.md` §6 | all completed, host/local hashes match |
+| H200 P2b valid | **21,139 / 21,140** (Qwen3-14B) | `paper/analysis/h200_rerun.json` | one `k=32` cell; separate 4,608-ctx fill |
+| H200 reader contrast | Qwen3-14B − Llama **+2.92 pp** [2.30, 3.50] lenient | same | strict EM reverses (Llama +9.1 pp) |
+| H200 retrieval contrast | dense − BM25 **+4.05 pp** [1.75, 6.25] | same | 1,000 dev questions |
+| P16 `k=32` depth | **1,000/1,000** at 12,288 ctx | `h200s_p16_k32_qwen8b_v1` | frozen arm 6,002/7,000; not merged |
 | Qwen predictions with unclosed `<think>` | 58,540 | same | `correct_em=0` under frozen scoring |
 | `reader_error` rows | 1,001 | same | 998 in P16 |
 | 3060 P1+P11 valid rows | **18,140 / 18,140** | `docs/RUN_VERIFICATION.md` | 6,570 questions; P0 pilot excluded |
@@ -88,9 +93,9 @@
 | Section | Status | Main gaps |
 |---|---|---|
 | Introduction | drafted (`paper/main.tex`) | author voice pass |
-| Method | drafted | final P14 details if included |
-| Experiments | drafted | run matrix verified |
-| Results | drafted | accuracy + metrology; G11-R energy TBD |
+| Method | drafted | includes H200 panel subsection (§3.3) |
+| Experiments | drafted | run matrix verified; H200 queue paragraph added |
+| Results | drafted | accuracy, H200 panel (§5.2), metrology, G11-R energy |
 | Discussion/Conclusion | drafted | author review; claim boundary |
 
 ## 12. Open questions
