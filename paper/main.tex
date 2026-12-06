@@ -114,10 +114,13 @@ session that clears it.
 This paper reports the valid data. First, we give the paired accuracy contrast between $k=4$ and
 $k=32$ on the nested and remainder frames and on their combination. Second, we report the
 metrology path: the two failed sessions, the pre-specified fix, and the valid \texttt{energy-v2}
-session whose block saving and context-clustered accuracy clear G11-R. Third, we document the data
-audit that separates completed, aborted, and incomplete arms, including the over-context expansion
-cell that remains exploratory. The paper makes no universal-$k^{*}$ claim and no wall-power or
-multi-hardware guarantee.
+session whose block saving and context-clustered accuracy clear G11-R. Third, a supporting accuracy
+panel on a free H200 slice asks whether the depth contrast depends on the reader: four 4-bit models
+are compared at the two depths, dense retrieval is compared with BM25 under one fixed reader, and a
+second corpus supplies the shape of the curve at a different level. Fourth, we document the data
+audit that separates completed, aborted, and incomplete arms, including the over-context cells that
+had to be measured at a longer context and remain separate from the frozen runs. The paper makes no
+universal-$k^{*}$ claim and no wall-power or multi-hardware guarantee.
 
 \section{Related Work}\label{sec:related}
 
@@ -879,6 +882,13 @@ answer costs 167.7~J at $k=4$ and 611.1~J at $k=32$, a 72.56\% saving with a pai
 69.97 to 74.83\%. The saving is larger than the accuracy loss is large: the point estimate buys
 roughly 2.65~pp of exact match for about 72.6\% of the GPU energy per correct answer. This is the
 trade-off the study was designed to measure, and it clears both frozen branches.
+
+The H200 panel bounds how far that trade-off generalizes. Between the same two depths, the lenient
+gain varies from 0.6 to 4.5~pp across three readers, dense retrieval adds 4.1~pp on its own, and the
+strict-match ranking of the readers differs from the lenient ranking. A different reader or retriever
+can therefore move both the level of the curve and the size of the depth step, while the energy cost
+of an extra passage is set by the engine rather than by answer quality. That asymmetry is why the
+saving is reported as a property of this reader, this retriever and this host.
 
 The metrology history remains part of the result. The first two sessions failed at 0.525 and 0.175,
 and the 3080~Ti arm failed at 0.212. A paper that reported the raw ratio from those sessions would
