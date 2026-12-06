@@ -95,3 +95,17 @@ A successful start log (`runs/h200_p2a_night7.log`) shows prompts being processe
 - vLLM 0.34.0 is the selected engine (D-054); Ollama is not used. The P14 G14 label was adopted on
   2026-12-04 (A-033/D-088); P14 is not an H200 blocker.
 - H200 CPU RAM/disk/quota confirmation is recorded above; recheck `df -h` before large downloads.
+
+## Host cleared after the rerun (2026-12-06)
+
+The H200 queue finished and was verified locally: 27 `runs/h200*/raw.csv` files matched the host
+`sha256sum`, all 27 `checkpoint.json` `raw_sha256` values matched their local CSV, and the 14 rerun
+arms (plus three supplements) are terminal `completed` in `runs/registry.csv`. A final archive of the
+whole host `runs/` tree (193 MB, SHA-256 `8b2e2c5d9075a2cb…`) was downloaded and extracted, and then
+`/home/mnh/energy-optimal-rag` was removed at the owner's instruction, freeing 43 GB (32 GB of model
+weights, 10 GB of virtual environment, 997 MB of data, 193 MB of runs). Free space on `/home` went
+from 366 GB to 408 GB; the MIG slice is idle.
+
+Nothing on the host was unique after the archive: configs, preregistrations and documentation are in
+git, and `models/`, `data/processed/` and `.venv` are reproducible with this document. A future H200
+session must re-stage them before running; the registry rows name the commit that produced each file.
