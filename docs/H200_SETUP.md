@@ -116,3 +116,32 @@ and pip cache), `~/tool-observation` (11 GB of header dependencies used for the 
 home directory now holds 292 KB of login and shell files only (`~/.ssh`, `~/.config`, `~/.bashrc`,
 `~/.profile`, `~/.zshrc`), which were deliberately kept so the account can still be accessed. Free
 space on `/home` is 447 GB, and the MIG slice stays idle.
+
+## Server-112: the shared host behind `uiu-h200` (2026-12-07)
+
+The alias `uiu-h200` now resolves to a new shared host, Server-112. It was re-pointed in the local
+SSH config at the owner's instruction, and key-based access was installed from the existing
+`~/.ssh/uiu_h200` key; no credential is stored in this repository. The host reports hostname
+`gpu-110-112`, Ubuntu 24.04.5 LTS, one H200 MIG `1g.18gb` slice with 18,432 MiB, 94 GB RAM and
+892 GB free on `/home`.
+
+This host is stricter than the old one: **GPU work must be submitted through Task Spooler, never run
+directly**. Task Spooler v2.0.0 is at `/usr/local/bin/ts` and is GPU-aware, so jobs are queued and
+serialised by device rather than racing for the slice:
+
+```bash
+ts -G 1 <command>          # enqueue a single-GPU job
+ts -l                      # list the queue and its states
+ts -c <id>                 # full output of a job
+ts -t <id>                 # follow a running job
+ts -S 1                    # cap the per-user concurrency at one job
+```
+
+`TS_VISIBLE_DEVICES` restricts which devices the queue may use; on this host the only slice is device
+0, so a session should export `TS_VISIBLE_DEVICES=0` and request `-G 1`. A long vLLM session belongs
+inside a `ts` job, not in an interactive shell.
+
+Nothing of this study runs on the new host yet: the project directory, the virtual environment and
+the model weights are not staged there. Any future H200 work first clones the repository at the
+commit it intends to record, rebuilds the environment as above, re-stages the models, and submits
+the run through `ts`. The registry rows remain the evidence for the completed study.

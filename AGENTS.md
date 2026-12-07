@@ -110,6 +110,11 @@ strengthen a claim, add a "certified" result, introduce a universal `k*`, or reu
 ### Shared university GPU server
 
 - Access: SSH via alias `uiu-h200` only. Do not expose ports or create another connection method.
+  The alias resolves to the current shared host (Server-112, Ubuntu 24.04) and uses key-based auth;
+  no address, account name or password is stored in the repository.
+- **GPU work on this host must go through Task Spooler** (`ts`), never directly: enqueue with
+  `ts -G 1 <command>`, inspect with `ts -l` / `ts -c <id>`, and keep `TS_VISIBLE_DEVICES=0` so only
+  the `1g.18gb` slice is used. Interactive shells are for setup and inspection only.
 - GPU: H200 MIG `1g.18gb`, **18 GB VRAM maximum**. Use only this slice.
 - Do not change GPU clocks, power limits, MIG settings, SSH daemon, host keys, account name, login
   method, or other users' `authorized_keys`.
