@@ -13,6 +13,8 @@
 #   SAMPLES=3 INTERVAL=10 ./gpu_hold_check.sh
 #   THRESH_MB=500 ./gpu_hold_check.sh   # memory that counts as a large allocation
 #   SELFTEST=1 ./gpu_hold_check.sh      # check the classifier on sample command lines
+#   sudo ./gpu_hold_check.sh            # admin view: every user, every task-spooler queue
+#   sudo USER_FILTER=alice ./gpu_hold_check.sh   # restrict the admin view to one account
 #
 # Exit codes:
 #   0  free (or only your own processes)
@@ -28,6 +30,12 @@ THRESH_MB="${THRESH_MB:-1000}"
 SAMPLES="${SAMPLES:-2}"
 INTERVAL="${INTERVAL:-5}"
 ME="$(id -un)"
+EUID_NOW="$(id -u)"
+USER_FILTER="${USER_FILTER:-}"
+ALL_USERS="${ALL_USERS:-0}"
+if [ "${EUID_NOW}" -eq 0 ] || [ "${ALL_USERS}" = "1" ] || [ "${ADMIN:-0}" = "1" ]; then
+    ALL_USERS=1
+fi
 
 say() { printf '%s\n' "$*"; }
 rule() { printf '%s\n' "------------------------------------------------------------"; }
@@ -83,6 +91,10 @@ say "GPU occupancy check (read-only)"
 say "host      : $(hostname)"
 say "utc       : $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 say "user      : ${ME}"
+say "mode      : $([ "${ALL_USERS}" -eq 1 ] && echo 'admin (all users)' || echo 'single user')"
+[ -n "${USER_FILTER}" ] && say "filter    : only processes and queues of ${USER_FILTER}"
+[ "${ALL_USERS}" -eq 1 ] && [ "${EUID_NOW}" -ne 0 ] && \
+    say "warning   : not root; other users' queues, homes and some /proc fields may be unreadable"
 say "large-alloc: ${THRESH_MB} MiB or more is reported for review, not called a hold by itself"
 rule
 
@@ -107,6 +119,7 @@ APPS="$(nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory \
 HOLD=0
 BUSY=0
 REVIEW=0
+declare -A USER_MEM 2>/dev/null || true
 
 if [ -z "${APPS}" ]; then
     say "Compute processes : none"
@@ -121,7 +134,11 @@ else
 $(ps -o user= -o etime= -o pcpu= -o stat= -o args= -p "${pid}" 2>/dev/null | sed 's/^ *//')
 EOF
         [ -z "${owner:-}" ] && owner="(gone)"
+        if [ -n "${USER_FILTER}" ] && [ "${owner}" != "${USER_FILTER}" ]; then
+            continue
+        fi
         BUSY=1
+        USER_MEM["${owner}"]=$(( ${USER_MEM["${owner}"]:-0} + ${mem:-0} ))
 
         # Only an explicitly hold-named program is treated as a hold.
         if is_hold_command "${args}"; then
@@ -146,6 +163,14 @@ EOF
         fi
         say "    note: the memory belongs to ${owner}; do not signal it without consent."
     done <<< "${APPS}"
+
+    if [ "${ALL_USERS}" -eq 1 ] && [ "${#USER_MEM[@]}" -gt 0 ]; then
+        say ""
+        say "Memory by account"
+        for user in "${!USER_MEM[@]}"; do
+            printf '  %-12s %6s MiB\n' "${user}" "${USER_MEM[${user}]}"
+        done | sort -k2 -n -r
+    fi
 fi
 rule
 
@@ -204,10 +229,54 @@ done
 [ "${FOUND_FILES}" -eq 0 ] && say "  none (checked /tmp, /var/lock and readable home directories)"
 rule
 
+# ------------------------------------------- hold-shaped processes, all users
+if [ "${ALL_USERS}" -eq 1 ]; then
+    say "Hold-shaped processes (all accounts, exact program names)"
+    found_hold_proc=0
+    for pid in $(pgrep -f "${HOLD_CMD_RE}" 2>/dev/null || true); do
+        [ "${pid}" = "$$" ] && continue
+        read -r owner etime args <<EOF
+$(ps -o user= -o etime= -o args= -p "${pid}" 2>/dev/null | sed 's/^ *//')
+EOF
+        [ -z "${owner:-}" ] && continue
+        if [ -n "${USER_FILTER}" ] && [ "${owner}" != "${USER_FILTER}" ]; then
+            continue
+        fi
+        found_hold_proc=1
+        HOLD=1
+        say "  HOLD  pid ${pid}  owner ${owner}  elapsed ${etime}"
+        say "        cmd: $(printf '%s' "${args}" | cut -c1-160)"
+    done
+    [ "${found_hold_proc}" -eq 0 ] && say "  none matched hold.py / gpu-hold.py / keepalive.sh"
+    rule
+fi
+
 # --------------------------------------------------------------- task queue
 if command -v ts >/dev/null 2>&1; then
-    say "Task Spooler queue (your account only; other queues are private)"
-    ts -l 2>/dev/null | sed 's/^/  /' || say "  (ts server not running for ${ME})"
+    if [ "${ALL_USERS}" -eq 1 ]; then
+        say "Task Spooler queues by account"
+        found_socket=0
+        for sock in /tmp/socket-ts.* /run/user/*/ts.socket; do
+            [ -S "${sock}" ] || continue
+            sock_owner="$(stat -c '%U' "${sock}" 2>/dev/null)"
+            if [ -n "${USER_FILTER}" ] && [ "${sock_owner}" != "${USER_FILTER}" ]; then
+                continue
+            fi
+            found_socket=1
+            say "  --- ${sock_owner} (${sock})"
+            out="$(TS_SOCKET="${sock}" ts -l 2>&1)"
+            if printf '%s' "${out}" | grep -qi 'cannot connect'; then
+                say "    (queue not readable as ${ME}; run this script with sudo to see it)"
+            else
+                printf '%s\n' "${out}" | sed 's/^/    /'
+            fi
+        done
+        [ "${found_socket}" -eq 0 ] && say "  no task-spooler sockets found in /tmp or /run/user"
+        say "  note: a socket that is not readable/writable is skipped by the ts client; run as root."
+    else
+        say "Task Spooler queue (your account only; use sudo for all accounts)"
+        ts -l 2>/dev/null | sed 's/^/  /' || say "  (ts server not running for ${ME})"
+    fi
     rule
 fi
 

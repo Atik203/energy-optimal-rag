@@ -182,5 +182,24 @@ SELFTEST=1 bash gpu_hold_check.sh
 which runs ten labelled command lines, including near-misses such as `holdout_eval.py`, `household.py`
 and `bash -c 'sleep 600'`, and fails if any ordinary workload is classified as a hold.
 
-Task Spooler queues are per-user, so the script can show only the caller's queue; another account's
-queued jobs are private by design.
+## Admin view: checking every account
+
+Run the same script with `sudo`. Root switches it to an all-accounts view automatically; `ALL_USERS=1`
+or `ADMIN=1` force it when the caller has the rights to read other homes and sockets.
+
+```bash
+sudo bash gpu_hold_check.sh
+sudo USER_FILTER=alice bash gpu_hold_check.sh        # one account only
+```
+
+The admin view adds four things. It prints a **memory total per account** so a large allocation is
+attributed to its owner. It scans every readable home for an exact hold file name, not just the
+caller's. It searches **all** processes for hold-shaped programs with `pgrep`, so a hold is found even
+when its memory sits in another MIG slice that this account cannot see. And it lists the **Task
+Spooler queue of each account** by reading `/tmp/socket-ts.<uid>`, falling back to a clear note when a
+socket is unreadable without root.
+
+Two honest limits remain. Without root, other users' `/proc` entries and sockets are protected by the
+kernel, so the script tells you it is degraded rather than pretending the result is complete. And a
+socket that is not served by a running Task Spooler reports "cannot connect" — that is a stopped
+queue, not an error in the check.
