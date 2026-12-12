@@ -1,0 +1,55 @@
+GPU HOLD CHECK - ADMIN QUICK GUIDE
+==================================
+
+What it does: tells you if the GPU is free, busy with real work, or parked by a hold.
+It is read-only. It never kills, signals or changes anything.
+
+1. COPY AND RUN
+   scp gpu_hold_check.sh gpu-host:~/
+   ssh gpu-host 'sudo bash gpu_hold_check.sh'
+
+2. EVERYDAY COMMANDS
+   sudo bash gpu_hold_check.sh                    all users, all queues
+   sudo bash -c 'USER_FILTER=alice bash gpu_hold_check.sh'    one user only
+   bash gpu_hold_check.sh                         only your own account
+   SELFTEST=1 bash gpu_hold_check.sh              10 test cases, no GPU needed
+
+3. READ THE LAST LINE
+   VERDICT: FREE              nothing running
+   VERDICT: BUSY              processes are running and are not hold-shaped
+   VERDICT: HOLD SUSPECTED    a hold-named program or an exact hold file was found
+   "observation: large allocation with <1% CPU" is a warning, not a verdict.
+   Ask the owner before assuming it is a hold.
+
+4. EXIT CODES (for cron or scripts)
+   0 free   1 busy   2 hold suspected   3 nvidia-smi missing
+
+5. CHANGE SETTINGS (no editing needed)
+   THRESH_MB=500    lower the "large allocation" review threshold (default 1000 MiB)
+   SAMPLES=3        more utilization samples (default 2)
+   INTERVAL=10      seconds between samples (default 5)
+   USER_FILTER=bob  limit the report to one account
+   ALL_USERS=1      force the all-users view without root (degraded, warns)
+
+   Example: sudo THRESH_MB=500 SAMPLES=3 INTERVAL=10 bash gpu_hold_check.sh
+
+6. CHANGE WHAT COUNTS AS A HOLD (edit the file)
+   HOLD_CMD_RE      line near the top; program names such as hold.py, gpu-hold.py
+   HOLD_FILE_NAMES  exact lock-file names; never use a broad *hold* pattern
+   After editing: SELFTEST=1 bash gpu_hold_check.sh
+   It must print "SELFTEST: all cases correct".
+
+7. LIMITS (important)
+   - This MIG slice does not report utilization, so a GPU-bound job and a parked
+     process can look alike. The script says so instead of guessing.
+   - Only named holds are called holds. An unnamed memory hog shows as BUSY with
+     an observation. Read the owner, memory and CPU columns yourself.
+   - Without sudo, other users' processes and queues are hidden by the kernel.
+
+8. TROUBLESHOOTING
+   "not root" warning          run with sudo for all users
+   "no running ts server"      that user's queue is stopped; nothing to list
+   "queue not readable"        run with sudo
+   "nvidia-smi not found"      run on the GPU host, not on a laptop
+
+Full details: docs/H200_SETUP.md, section "Checking whether someone is holding the GPU".
