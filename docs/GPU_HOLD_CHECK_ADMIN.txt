@@ -51,5 +51,3 @@ It is read-only. It never kills, signals or changes anything.
    "no running ts server"      that user's queue is stopped; nothing to list
    "queue not readable"        run with sudo
    "nvidia-smi not found"      run on the GPU host, not on a laptop
-
-Full details: docs/H200_SETUP.md, section "Checking whether someone is holding the GPU".
