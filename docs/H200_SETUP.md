@@ -196,8 +196,16 @@ The admin view adds four things. It prints a **memory total per account** so a l
 attributed to its owner. It scans every readable home for an exact hold file name, not just the
 caller's. It searches **all** processes for hold-shaped programs with `pgrep`, so a hold is found even
 when its memory sits in another MIG slice that this account cannot see. And it lists the **Task
-Spooler queue of each account** by reading `/tmp/socket-ts.<uid>`, falling back to a clear note when a
-socket is unreadable without root.
+Spooler queue of each account** by reading `/tmp/socket-ts.<uid>`, but only when that account's `ts`
+server is already running: querying a dead socket can start a server and change another user's queue
+state, so the script reports an idle socket instead of touching it.
+
+Two honest limits remain. Without root, other users' `/proc` entries and sockets are protected by the
+kernel, so the script tells you it is degraded rather than pretending the result is complete. And the
+verdict only recognises the *named* convention: a process that grabs memory and sleeps without a
+hold-shaped name or marker file is reported as BUSY with an observation, not as a hold. That is the
+deliberate trade: a false accusation is worse than a missed one, so the admin should read the memory
+and CPU columns for anything that looks parked.
 
 Two honest limits remain. Without root, other users' `/proc` entries and sockets are protected by the
 kernel, so the script tells you it is degraded rather than pretending the result is complete. And a

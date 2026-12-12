@@ -259,10 +259,17 @@ if command -v ts >/dev/null 2>&1; then
         for sock in /tmp/socket-ts.* /run/user/*/ts.socket; do
             [ -S "${sock}" ] || continue
             sock_owner="$(stat -c '%U' "${sock}" 2>/dev/null)"
+            sock_uid="$(stat -c '%u' "${sock}" 2>/dev/null)"
             if [ -n "${USER_FILTER}" ] && [ "${sock_owner}" != "${USER_FILTER}" ]; then
                 continue
             fi
             found_socket=1
+            # Only query a socket whose server is already running. Running `ts -l` against a
+            # dead socket can start a server, which would change another user's queue state.
+            if ! pgrep -u "${sock_uid}" -x ts >/dev/null 2>&1; then
+                say "  --- ${sock_owner} (${sock}): no running ts server, socket idle; not queried"
+                continue
+            fi
             say "  --- ${sock_owner} (${sock})"
             out="$(TS_SOCKET="${sock}" ts -l 2>&1)"
             if printf '%s' "${out}" | grep -qi 'cannot connect'; then
