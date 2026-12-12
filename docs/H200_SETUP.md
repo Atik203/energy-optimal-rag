@@ -145,3 +145,32 @@ Nothing of this study runs on the new host yet: the project directory, the virtu
 the model weights are not staged there. Any future H200 work first clones the repository at the
 commit it intends to record, rebuilds the environment as above, re-stages the models, and submits
 the run through `ts`. The registry rows remain the evidence for the completed study.
+
+## Checking whether someone is holding the GPU
+
+`scripts/gpu_hold_check.sh` answers the question an administrator actually asks: is the slice free,
+busy with real work, or parked by a hold? It is strictly read-only — `nvidia-smi`, `ps`, `stat`, and
+the optional `ts -l` — and it never signals, kills or writes to another user's files.
+
+```bash
+scp scripts/gpu_hold_check.sh <host>:~/
+ssh <host> 'bash ~/gpu_hold_check.sh'
+THRESH_MB=500 SAMPLES=3 INTERVAL=10 bash gpu_hold_check.sh   # stricter/longer
+```
+
+It reports devices and MIG slices, every compute process with its owner, elapsed time and command
+line, a short utilization series, hold-like files, and the caller's Task Spooler queue. Exit codes
+are scriptable: `0` free (or only your own processes), `1` busy with apparent real work, `2` hold
+suspected, `3` no `nvidia-smi`.
+
+Three signals combine into the verdict. A **hold-like command** matches names such as `hold.py`,
+`gpu_hold`, `keepalive`, or a bare `sleep` of hundreds of seconds. An **idle allocation** is a process
+holding at least `THRESH_MB` (default 1,000 MiB) while averaging under 1 % CPU, which is what a parked
+process looks like. A **hold/lock file** is matched by name in `/tmp`, `/var/lock` and readable user
+homes (`*hold*`, `*.gpu.lock`, `~/.gpu_hold`). No such file is created by the host today; the check
+exists so that a future convention can be detected, and so that a stale file is visible.
+
+Two limits are worth stating to whoever runs it. `utilization.gpu` returns `[N/A]` on this MIG slice,
+so the script falls back to process CPU percentage; a genuinely idle allocation is still visible in
+`memory.used`. And Task Spooler queues are per-user, so the script can show only the caller's queue;
+another account's queued jobs are private by design.
