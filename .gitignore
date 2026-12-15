@@ -50,8 +50,6 @@ coverage.xml
 venv/
 ENV/
 env/
-.env
-.env.*
 !.env.example
 secrets/
 .secret/
