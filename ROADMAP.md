@@ -1,7 +1,7 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
 **Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** (18,140 primary). **G11-R PASSED** on the fresh `energy-v2` 3060 session `energy_3060_6570_qwen8b_v1_n1`: 13,140/13,140 valid, accuracy **-2.65 pp** [-3.61, -1.71] (one-sided lower **-3.45** > -5), block saving **72.56 %** [69.97, 74.83] >= 20 %, repeat CV **0.1456 / 0.0665** <= 0.15, idle drift **1.49 %**. Instance `64090852` was verified locally and **destroyed**. P11m remains a negative metrology result (A-032/D-087); expansion 6,999/7,000 exploratory; P8 600/600; P14 aborted (D-093). H200 Qwen arms still await VRAM.
-**Last updated:** 2026-12-15 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
+**Last updated:** 2026-12-16 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
 **Branch:** work on `update` only. No merge is authorised (D-047). `dev`/`main` untouched.
@@ -214,21 +214,27 @@ evaluated in the replacement study.
 - [x] **G12**, **G13** paired DiD with CI and **G16** smallest depth ≤ 4 evaluated **descriptively**
       from `paper/analysis/gate_tail.json` (`scripts/60_gate_tail.py`): G12 PASSED, G13 NULL, G16
       PASSED with the A-044 supplemental `k=32` disclosed.
-- [ ] Router null and **G8**; **G4** conditional no-gain bound; **G14** 3080 Ti; **G15** clean-room
-      repro, secret scan, DOI — **NOT EVALUATED / TBD**: G4 and G8 have no registered
-      replacement-study run, G14 remains aborted (D-093), G15 open.
+- [x] Exploratory CPU tail under A-045/D-107 from `paper/analysis/exploratory_tail.json`
+      (`scripts/61_exploratory_tail.py`, existing registered rows only, no GPU/H200/Vast spend):
+      **P4 R×Q** reported on P13 dev, P12 train and P16 NQ; **G4** descriptive bound upper
+      **3.26 pp < 5 pp** margin; **G8** router **NULL** documented (capture **−0.75 pp**
+      [−1.17, −0.32], headroom **+5.54 pp** / **12.8 %**); **K3/K5** observed below thresholds
+      (**0.4272 < 0.80**, span **5 > 1 step**, unstable diagnostics). Descriptive only, no
+      confirmatory weight, cannot overturn G11-R.
+- [ ] **G14** 3080 Ti; **G15** clean-room repro, secret scan, DOI — **TBD**: G14 remains aborted
+      (D-093), G15 open.
 - [ ] Paper, artifact, claim map, DOI; every number traced to a new run or registered output.
 
-### 4.6 Gate register — G11-R, G12, G13, G16 evaluated
+### 4.6 Gate register — G11-R, G12, G13, G16; exploratory G4/G8/K3/K5
 
 - [x] **G11-R** - bound > -5 pp and saving >= 20 % - primary Qwen3-8B / 3060 - **PASS** -
       `energy_3060_6570_qwen8b_v1_n1`, 6,570 questions: accuracy **-2.65 pp** [-3.61, -1.71],
       one-sided lower **-3.45 pp**; block saving **72.56 %** [69.97, 74.83]; repeat CV
       **0.1456 / 0.0665**; idle drift **1.49 %**
-- [ ] **K3** · `P(k*) ≥ 0.80` · stability diagnostic · **NOT EVALUATED — definitions not carried and not frozen**
-- [ ] **K5** · `k*` span ≤ 1 depth · stability diagnostic · **NOT EVALUATED — definitions not carried and not frozen**
-- [ ] **G4** · conditional no-gain within fitted feature class · **NOT EVALUATED — no registered feature run/analysis**
-- [ ] **G8** · router capture CI vs 2 pp and ≥10 % headroom · null documented · **NOT EVALUATED — no registered replacement-study router run**
+- [x] **K3** · `P(k*) ≥ 0.80` · stability diagnostic · **OBSERVED BELOW THRESHOLD — unstable diagnostic** — P1 nested full grid, 1,000 q: observed `k*=4`, `P(k*_b = 4)` = **0.4272 < 0.80** (10,000 question-clustered bootstrap resamples, seed 20261201); exploratory/descriptive under A-045/D-107, not confirmatory, not re-thresholded (`paper/analysis/exploratory_tail.json`)
+- [x] **K5** · `k*` span ≤ 1 depth · stability diagnostic · **OBSERVED BELOW THRESHOLD — unstable diagnostic** — bootstrap span **5 depth steps > 1** (selections 1, 2, 4, 8, 16, 32); exploratory/descriptive under A-045/D-107, not confirmatory, not re-thresholded (`paper/analysis/exploratory_tail.json`)
+- [x] **G4** · conditional no-gain within fitted feature class · **DESCRIPTIVE BOUND** — logistic EM router fitted on P12 train (10,500 q / 20,999 valid cells), dev P1+P11 6,570 paired q: policy gain over always-k=4 **+2.44 pp** [1.63, 3.26], upper bound **3.26 pp < 5 pp** margin → within this fitted feature class no gain exceeding the 5 pp margin (never an impossibility claim); exploratory/descriptive under A-045/D-107 (`paper/analysis/exploratory_tail.json`)
+- [x] **G8** · router capture CI vs 2 pp and ≥10 % headroom · null documented · **EVALUATED — NULL** — A(4) 0.4009, A(32) 0.4327, A_router 0.4253, A_oracle 0.4881, router picks k=32 for 79.51 % of dev questions; headroom **+5.54 pp** [4.99, 6.10], relative **12.8 %** (≥10 % met); capture **−0.75 pp** [−1.17, −0.32], CI lower −1.17 pp < 2 pp → router gain NOT claimed; exploratory/descriptive under A-045/D-107 (`paper/analysis/exploratory_tail.json`)
 - [x] **G12** · train same sign as dev and seed DiD covers zero · **PASSED descriptively** — train
       10,499 paired EM A(4)−A(32) **−2.71 pp** [−3.41, −2.00] (same sign as dev −3.18 pp); seed
       DiD **−1.00 pp** [−2.20, 0.00] covers zero; kill-gate not triggered (+0.6 pp / −0.59 pp);

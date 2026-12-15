@@ -60,8 +60,11 @@ arm is confirmatory and no joule claim is made from it. **The H200 host copy was
 2026-12-06** after a final `runs/` archive (`8b2e2c5d…`) and 27/27 checkpoint-hash checks; the local
 copy and `runs/registry.csv` are now the evidence (D-104, `docs/H200_SETUP.md`). Tail gates
 G12/G13/G16 were evaluated descriptively from `paper/analysis/gate_tail.json` (G12 pass, G13 null,
-G16 pass with the A-044 supplemental `k=32` disclosed); G4/G8/K3/K5 were not evaluated. G15 and
-the paper author fields remain open.
+G16 pass with the A-044 supplemental `k=32` disclosed). The exploratory CPU tail under
+A-045/D-107 (`paper/analysis/exploratory_tail.json`) evaluated P4 R×Q and G4/G8/K3/K5 on existing
+registered rows: G4 policy upper bound 3.26 pp < 5 pp; G8 router null, capture −0.75 pp; K3 0.427
+< 0.80 and K5 span 5 > 1, unstable diagnostics; still no GPU spend and no confirmatory weight. G15
+and the paper author fields remain open.
 
 ## 1. Read first
 

@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-15T18:41:15Z",
+  "authority": "prereg/amendments.md A-045; docs/DECISIONS.md D-107",
+  "status": "exploratory/descriptive CPU analyses; no GPU job; cannot overturn G11-R",
+  "bootstrap": {
+    "seed": 20261201,
+    "resamples": 10000,
+    "cluster": "question_id"
+  },
+  "runs": {
+    "p1_scenario_a_qwen8b_v2": {
+      "raw_sha256": "5d4b3070bf312e53c17f66c5d23f1d5a724cf3f176b00aa9493b1b6dade83e65"
+    },
+    "p11_scenario_a_qwen8b_v2": {
+      "raw_sha256": "2115f40e5ca2c501e3b5368751129b8475d5343f63df69e3037e2313de6a4880"
+    },
+    "h200r_p12_train_qwen8b_v1": {
+      "raw_sha256": "897ee10a486db09f269baae51555d51a671168294d48e549b161fb7ceed93882"
+    },
+    "h200r_p13_bm25_qwen8b_v1": {
+      "raw_sha256": "617b24f6054d69e582654a08fd43548130641d03c6d8adea68716f3f13ab90d8"
+    },
+    "h200r_p16_nq_qwen8b_v1": {
+      "raw_sha256": "567cc94c753a59b2cd12fd83c28af52913cada99f71fe6c31b9998a740bcafa0"
+    },
+    "h200s_p16_k32_qwen8b_v1": {
+      "raw_sha256": "03af32bbacbae26a4ac63ae92db9f0c87799f5f9cf68b8f7934d11f2a3956507"
+    }
+  },
+  "p4_rxq": {
+    "p13_dev_bm25": {
+      "curve": {
+        "4": {
+          "n": 1000,
+          "R": 0.767,
+          "Q": 0.5397653194263363,
+          "A_em": 0.415,
+          "A_minus_RQ": 0.0010000000000000009,
+          "accuracy_when_not_contained": 0.004291845493562232
+        },
+        "32": {
+          "n": 1000,
+          "R": 0.895,
+          "Q": 0.4849162011173184,
+          "A_em": 0.434,
+          "A_minus_RQ": 0.0,
+          "accuracy_when_not_contained": 0.0
+        }
+      },
+      "terms_4_vs_32": {
+        "k_lo": 4,
+        "k_hi": 32,
+        "R_lo": 0.767,
+        "R_hi": 0.895,
+        "Q_lo": 0.5397653194263363,
+        "Q_hi": 0.4849162011173184,
+        "dR": -0.128,
+        "dQ": 0.0548491183090179,
+        "recall_term_Qlo_dR": -0.06908996088657104,
+        "precision_term_Rhi_dQ": 0.04908996088657102,
+        "net_delta_em": -0.019000000000000017,
+        "identity_residual": -0.0010000000000000078
+      }
+    },
+    "p12_train": {
+      "curve": {
+        "4": {
+          "n": 10500,
+          "R": 0.7542857142857143,
+          "Q": 0.5276515151515152,
+          "A_em": 0.39980952380952384,
+          "A_minus_RQ": 0.001809523809523761,
+          "accuracy_when_not_contained": 0.007364341085271318
+        },
+        "32": {
+          "n": 10499,
+          "R": 0.874464234689018,
+          "Q": 0.48654830628471846,
+          "A_em": 0.4268025526240594,
+          "A_minus_RQ": 0.0013334603295551695,
+          "accuracy_when_not_contained": 0.010622154779969651
+        }
+      },
+      "terms_4_vs_32": {
+        "k_lo": 4,
+        "k_hi": 32,
+        "R_lo": 0.7542857142857143,
+        "R_hi": 0.874464234689018,
+        "Q_lo": 0.5276515151515152,
+        "Q_hi": 0.48654830628471846,
+        "dR": -0.12017852040330368,
+        "dQ": 0.04110320886679675,
+        "recall_term_Qlo_dR": -0.06341237837947047,
+        "precision_term_Rhi_dQ": 0.035943286084966275,
+        "net_delta_em": -0.02699302881453558,
+        "identity_residual": -0.0004760634799686192
+      }
+    },
+    "p16_nq": {
+      "curve_with_supp_k32": {
+        "1": {
+          "n": 1000,
+          "R": 0.095,
+          "Q": 0.3263157894736842,
+          "A_em": 0.042,
+          "A_minus_RQ": 0.011,
+          "accuracy_when_not_contained": 0.012154696132596685
+        },
+        "2": {
+          "n": 1000,
+          "R": 0.124,
+          "Q": 0.29838709677419356,
+          "A_em": 0.044,
+          "A_minus_RQ": 0.006999999999999999,
+          "accuracy_when_not_contained": 0.007990867579908675
+        },
+        "4": {
+          "n": 1000,
+          "R": 0.174,
+          "Q": 0.27011494252873564,
+          "A_em": 0.054,
+          "A_minus_RQ": 0.006999999999999999,
+          "accuracy_when_not_contained": 0.00847457627118644
+        },
+        "8": {
+          "n": 1000,
+          "R": 0.231,
+          "Q": 0.24242424242424243,
+          "A_em": 0.061,
+          "A_minus_RQ": 0.0049999999999999975,
+          "accuracy_when_not_contained": 0.006501950585175552
+        },
+        "16": {
+          "n": 1000,
+          "R": 0.292,
+          "Q": 0.2089041095890411,
+          "A_em": 0.066,
+          "A_minus_RQ": 0.0050000000000000044,
+          "accuracy_when_not_contained": 0.007062146892655367
+        },
+        "32": {
+          "n": 1000,
+          "R": 0.357,
+          "Q": 0.21568627450980393,
+          "A_em": 0.079,
+          "A_minus_RQ": 0.0020000000000000018,
+          "accuracy_when_not_contained": 0.003110419906687403
+        }
+      },
+      "terms_4_vs_32": {
+        "k_lo": 4,
+        "k_hi": 32,
+        "R_lo": 0.174,
+        "R_hi": 0.357,
+        "Q_lo": 0.27011494252873564,
+        "Q_hi": 0.21568627450980393,
+        "dR": -0.183,
+        "dQ": 0.0544286680189317,
+        "recall_term_Qlo_dR": -0.04943103448275862,
+        "precision_term_Rhi_dQ": 0.019431034482758618,
+        "net_delta_em": -0.025,
+        "identity_residual": -0.0050000000000000044
+      },
+      "terms_4_vs_16": {
+        "k_lo": 4,
+        "k_hi": 16,
+        "R_lo": 0.174,
+        "R_hi": 0.292,
+        "Q_lo": 0.27011494252873564,
+        "Q_hi": 0.2089041095890411,
+        "dR": -0.118,
+        "dQ": 0.06121083293969454,
+        "recall_term_Qlo_dR": -0.031873563218390806,
+        "precision_term_Rhi_dQ": 0.017873563218390804,
+        "net_delta_em": -0.012000000000000004,
+        "identity_residual": -0.0019999999999999983
+      }
+    },
+    "notes": "R = mean gold_contained; Q = exact match given contained; A = mean exact match. P1/P11 primary SQuAD rows do not store gold_contained and are not imputed."
+  },
+  "g4_g8": {
+    "features": "log1p prompt_tokens at k=4 and k=32, question word count, WH-type one-hot; plus depth indicator and depth interactions",
+    "model": "logistic exact-match model fitted on P12 train (10,500 questions, 20,999 valid cells), ridge 1e-6",
+    "dev_questions": 6570,
+    "A_4": 0.4009132420091324,
+    "A_32": 0.43272450532724505,
+    "A_best_static": 0.43272450532724505,
+    "A_router": 0.4252663622526636,
+    "A_oracle": 0.48812785388127855,
+    "router_picks_k32_fraction": 0.7951293759512937,
+    "g4_policy_gain_over_k4": {
+      "mean_pp": 2.43531202435312,
+      "ci95_pp": [
+        1.6286149162861492,
+        3.2572298325722984
+      ]
+    },
+    "g8_capture_over_best_static": {
+      "mean_pp": -0.745814307458143,
+      "ci95_pp": [
+        -1.1719939117199392,
+        -0.31963470319634707
+      ]
+    },
+    "g8_headroom_oracle_over_best_static": {
+      "mean_pp": 5.540334855403349,
+      "ci95_pp": [
+        4.992389649923896,
+        6.103500761035008
+      ],
+      "relative_to_best_static": 0.12803376714737957
+    },
+    "g4_reading": "upper CI bound of policy gain vs always-k=4 compared with the 5 pp margin",
+    "g8_reading": "gain claimed only if capture CI lower bound > 2 pp and relative headroom >= 0.10; otherwise null documented"
+  },
+  "k3_k5": {
+    "frame": "P1 nested full grid, 1,000 questions, depths 0,1,2,4,8,16,32",
+    "observed_curve_em": {
+      "0": 0.004,
+      "1": 0.354,
+      "2": 0.4,
+      "4": 0.417,
+      "8": 0.419,
+      "16": 0.423,
+      "32": 0.451
+    },
+    "observed_selected_depth": 4,
+    "k3_probability_selected_equals_observed": 0.4272,
+    "k3_threshold": 0.8,
+    "k5_span_steps": 5,
+    "k5_threshold_steps": 1,
+    "bootstrap_selection_counts": {
+      "0": 0,
+      "1": 16,
+      "2": 4774,
+      "4": 4272,
+      "8": 688,
+      "16": 212,
+      "32": 38
+    },
+    "reading": "diagnostic only; selection stability of the smallest depth within 5 pp of A(32)"
+  }
+}

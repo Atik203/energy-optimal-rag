@@ -173,3 +173,82 @@ SQuAD delta(4−32) −3.18 pp, NQ delta(4−32) −2.50 pp, same sign, no pre-f
   thresholds/definitions, and the replacement prereg does not define `k*` or the resampling
   procedure; definitions not carried and not frozen.
 - **G15** (clean-room repro/DOI) remains TBD. P14/G14 remains aborted, no change.
+
+## 8. Exploratory CPU tail (A-045/D-107, 2026-12-16)
+
+**Scope:** exploratory/descriptive CPU analyses of **existing registered rows only** (no new GPU job,
+no H200 job, no Vast.ai spend; no new raw rows). Source: new `scripts/61_exploratory_tail.py` →
+`paper/analysis/exploratory_tail.json` (SHA-256 `2f73cedf…`, 7,898 bytes; hashes of the six input
+raw CSVs are recorded inside it). Definitions were fixed in `prereg/amendments.md` A-045; results are
+descriptive, carry no confirmatory weight, change no threshold or verdict, and cannot overturn
+G11-R. This section supersedes the §7 `Not evaluated` note for G4, G8, K3 and K5; G15 remains TBD.
+
+### 8.1 P4 R×Q decomposition (EM)
+
+R = mean `gold_contained`; Q = exact-match accuracy given contained; A = mean EM. Recall term =
+`Q(4)·ΔR`; precision term = `R(32)·ΔQ`; net `ΔA = A(4) − A(32)`; residual = `ΔA − (recall +
+precision)`.
+
+| Frame | n | k | R | Q | A (EM) |
+|---|---:|---:|---:|---:|---:|
+| P13 SQuAD dev BM25, Qwen3-8B | 1,000 | 4 | 0.767 | 0.540 | 0.415 |
+| P13 SQuAD dev BM25, Qwen3-8B | 1,000 | 32 | 0.895 | 0.485 | 0.434 |
+| P12 train, Qwen3-8B | 10,500 / 10,499 | 4 / 32 | 0.7543 / 0.8745 | 0.5277 / 0.4865 | 0.3998 / 0.4268 |
+| P16 NQ-open, Qwen3-8B (k32 A-044 supplemental) | 1,000 | 4 | 0.174 | 0.2701 | 0.054 |
+| P16 NQ-open, Qwen3-8B (k32 A-044 supplemental) | 1,000 | 32 | 0.357 | 0.2157 | 0.079 |
+
+| Frame | Comparison | ΔR | ΔQ | Recall term | Precision term | Net ΔA | Residual |
+|---|---|---:|---:|---:|---:|---:|---:|
+| P13 SQuAD dev BM25 | 4 vs 32 | −0.128 | +0.0548 | −6.91 pp | +4.91 pp | −1.90 pp | −0.10 pp |
+| P12 train | 4 vs 32 | −0.1202 | +0.0411 | −6.34 pp | +3.59 pp | −2.70 pp | −0.05 pp |
+| P16 NQ-open | 4 vs 32 | −0.183 | +0.0544 | −4.94 pp | +1.94 pp | −2.50 pp | −0.50 pp |
+| P16 NQ-open | 4 vs 16 | −0.118 | +0.0612 | −3.19 pp | +1.79 pp | −1.20 pp | −0.20 pp |
+
+The primary P1/P11 SQuAD rows do not store `gold_contained` and are not imputed. (P13 dense R×Q was
+already reported in §7 / `gate_tail.json`.)
+
+### 8.2 G4 / G8 router (dev P1+P11, 6,570 paired questions)
+
+Features: `log1p` prompt tokens at k=4 and k=32, question word count, WH-type one-hot, depth
+indicator and interactions. Logistic exact-match model fitted on P12 train (10,500 questions,
+20,999 valid cells; ridge 1e-6). Router picks k=32 when predicted probability exceeds k=4.
+
+| Metric | Value |
+|---|---:|
+| A(4) | 0.4009 |
+| A(32) = A_best_static | 0.4327 |
+| A_router | 0.4253 |
+| A_oracle | 0.4881 |
+| Router picks k=32 (fraction of dev questions) | 79.51 % |
+| G4 policy gain over always-k=4 | +2.44 pp [1.63, 3.26] |
+| G8 headroom (oracle − best static) | +5.54 pp [4.99, 6.10] |
+| Headroom relative to best static | 12.8 % (≥ 10 % criterion met) |
+| G8 capture over best static | −0.75 pp [−1.17, −0.32] |
+
+- **G4 (descriptive):** the 95 % upper bound of the policy gain over always-k=4 is **3.26 pp < 5 pp**
+  margin, so within this fitted feature class no gain exceeds the 5 pp margin. This is a conditional
+  bound, never an impossibility claim.
+- **G8 (descriptive):** capture CI lower bound −1.17 pp is below the 2 pp bar → router gain is **not
+  claimed**; the null (router does not beat always-k=32) is documented.
+
+### 8.3 K3 / K5 depth-selection stability diagnostics
+
+P1 nested full grid, 1,000 questions, depths 0,1,2,4,8,16,32; `k*` = smallest depth within 5 pp of
+A(32); 10,000 question-clustered bootstrap resamples, seed 20261201.
+
+| Diagnostic | Observed | Threshold | Result |
+|---|---:|---:|---|
+| Observed `k*` | k=4 | — | — |
+| K3: `P(k*_b = observed)` | 0.4272 | ≥ 0.80 | **below threshold** (unstable) |
+| K5: span of `k*_b` in depth steps | 5 | ≤ 1 | **below threshold** (unstable) |
+
+Observed EM curve: k=0 0.004, k=1 0.354, k=2 0.400, k=4 0.417, k=8 0.419, k=16 0.423, k=32 0.451.
+Bootstrap selection counts: k=0 0, k=1 16, k=2 4,774, k=4 4,272, k=8 688, k=16 212, k=32 38
+(selections 1,2,4,8,16,32; span 5 steps). Both diagnostics are observed below threshold: selecting
+the smallest depth within 5 pp of A(32) is unstable at 1,000 questions. Reported honestly as an
+unstable diagnostic; not confirmatory and not re-thresholded.
+
+**Caveat:** all of §8 is exploratory/descriptive CPU work on existing rows under A-045/D-107. No
+threshold, frame, gate verdict or primary claim changes; no confirmatory status is conferred; G11-R
+is untouched. Primary source files: `prereg/amendments.md` (A-045), `docs/DECISIONS.md` (D-107),
+`scripts/61_exploratory_tail.py`, `paper/analysis/exploratory_tail.json`.

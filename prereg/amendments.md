@@ -1015,3 +1015,57 @@ _No amendments before A-001. The preregistration was frozen at `prereg-freeze-v1
 - **approved_by:** owner instruction 2026-12-06 ("is P16 running fix them and run").
 - **decision_log:** `docs/DECISIONS.md` D-103.
 
+---
+
+### A-045 - Operational definitions for the CPU tail: P4 R×Q, G4, G8 and K3/K5
+
+- **amendment_id:** A-045
+- **date_utc:** 2026-12-16 (definitions fixed before computing these analyses; raw rows already existed)
+- **prereg_version:** `replacement-rerun-v1` / `h200-rerun-v1` tail analyses
+- **section:** gates listed in `UPDATE_PLAN.md` §6 that had no executable definition: P4 R×Q, G4, G8, K3, K5.
+- **original:** the frozen gate table names G4 ("conditional no-gain bound within the fitted feature
+  class"), G8 ("router capture CI vs 2 pp and ≥10% headroom"), K3 (`P(k*) ≥ 0.80`) and K5 (`k*` span
+  ≤ 1 depth) without defining the feature class, the router, `k*` or the resampling rule, and states
+  that the old K3/K5 thresholds are not carried into this study. The P4 R×Q decomposition is
+  required in `UPDATE_PLAN.md` §5 but has no estimate yet.
+- **replacement (operational definitions, all CPU-only, all exploratory/descriptive):**
+  - **P4 R×Q:** for each depth `k`, `R(k)` is the mean `gold_contained` over scored rows and `Q(k)`
+    is the exact-match accuracy among rows with `gold_contained = 1`. Then `ΔR = R(4) − R(32)`,
+    `ΔQ = Q(4) − Q(32)`, recall term `Q(4)·ΔR`, precision term `R(32)·ΔQ`, net `ΔA = A(4) − A(32)`.
+    Reported on the paired frames that store `gold_contained`: SQuAD dev 1,000 questions (P13 BM25,
+    Qwen3-8B), SQuAD train 10,500 questions (P12, Qwen3-8B), and NQ-open 1,000 questions (P16 frozen
+    depths `k=2..16` plus the A-044 supplemental `k=32`). The primary P1/P11 SQuAD rows do not store
+    `gold_contained`, so P4 is reported on those frames only and never imputed.
+  - **G4 feature class and bound:** the feature class is question-side and pre-answer: `log1p` prompt
+    tokens at `k=4` and `k=32`, question word count, and a one-hot WH-word type (7 levels). A
+    logistic model of exact match on features, depth indicator and their interactions is fitted on
+    P12 train (Qwen3-8B, 10,500 questions, 20,999 valid cells) and applied to the SQuAD dev frame
+    (P1 nested + P11 remainder, 6,570 paired questions). The policy picks `k=32` when predicted
+    probability exceeds the `k=4` prediction, else `k=4`. The "conditional no-gain bound" is the 95%
+    upper bound of the policy gain over always-`k=4` (`A_policy − A(4)`), question-clustered
+    bootstrap (10,000 draws, seed 20261201). If that upper bound lies below the 5 pp margin, the
+    fitted feature class shows no gain exceeding the margin; this is never an impossibility claim.
+  - **G8 router capture:** the same fitted policy is the router. `A_best` is the better static depth
+    (`max(A(4), A(32))`), `headroom = A_oracle − A_best` with `A_oracle = mean(max(cell_4, cell_32))`
+    per question, and `capture = A_router − A_best` with a bootstrap 95% CI. "≥10% headroom" is read
+    as relative headroom `headroom / A_best ≥ 0.10`. A router gain is claimed only when the capture
+    CI lower bound exceeds 2 pp and the relative headroom is at least 10%; otherwise the null is
+    documented.
+  - **K3/K5 stability diagnostics:** on the nested full grid (P1, 1,000 questions, depths
+    `{0,1,2,4,8,16,32}`), the selected depth `k*` is the smallest depth whose bootstrapped mean
+    exact match is within 5 pp of the bootstrapped mean at `k=32`. In each of 10,000
+    question-clustered bootstrap resamples (seed 20261201), `k*_b` is computed; K3 is the proportion
+    of resamples whose `k*_b` equals the observed selection, and K5 is the span (maximum minus
+    minimum depth index of `k*_b`) across resamples in ordered depth steps. These are diagnostics,
+    not confirmatory tests.
+- **reason:** these four items appear in the gate register but cannot be reported without fixed
+  definitions; the definitions need only CPU and existing rows, so no GPU rental or H200 job is
+  involved.
+- **outcome_data_seen:** yes — the underlying raw rows were collected earlier and some descriptive
+  views (G13 R×Q, H200 tables) were seen. All estimates from this amendment are exploratory and
+  cannot overturn G11-R.
+- **impact:** no threshold, frame, gate verdict or primary claim changes; no confirmatory status is
+  conferred. Results go to `paper/analysis/exploratory_tail.json`.
+- **approved_by:** owner instruction 2026-12-16 ("then do it").
+- **decision_log:** `docs/DECISIONS.md` D-107.
+

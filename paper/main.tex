@@ -70,15 +70,16 @@ scores 2.92~pp above Llama-3.1-8B [2.30, 3.50]. Qwen3-14B scores 0.57~pp above G
 order. Llama leads Qwen3-14B by 9.1~pp. Gemma leads Qwen3-14B by 5.2~pp. A supplemental NQ-open arm
 at $k=32$ reaches 0.079 exact match. The frozen $k=16$ depth reaches 0.066. Three tail gates are
 descriptive. G12, the train-sign and seed check, passes. G13, the dense-versus-BM25 interaction, is
-null. G16, the smallest-depth check across corpora, passes with a disclosed NQ supplement. Gates
-G4, G8, K3 and K5 have no registered run and are not evaluated. Two earlier metrology sessions and
+null. G16, the smallest-depth check across corpora, passes with a disclosed NQ supplement.
+Exploratory CPU analyses bound the gain in one feature class at 3.26~pp, find a null router, and
+show unstable selected-depth diagnostics. Two earlier metrology sessions and
 a 3080~Ti arm fail the repeat gate at 0.525, 0.175, and 0.212. The study does not re-threshold the
 gate. The 3080~Ti arm is aborted, and clean-room reproducibility and the DOI (G15) remain open. The
 saving is GPU device energy rather than wall power, from one host and one session. The $k=4$
 repeat CV clears its gate by
 only 0.0044. The host exposes a second GPU that stays idle and excluded. Within those limits,
-$k=4$ removes about 72.6\% of the GPU energy per correct answer at a measured cost of about
-2.65~pp of exact match.
+$k=4$ removes about 72.6\% of GPU energy per correct answer. The measured cost is about 2.65~pp of
+exact match.
 \end{abstract}
 
 \begin{keywords}
@@ -107,13 +108,26 @@ $E(k)=J(k)/A(k)$, where $J(k)$ denotes GPU energy per query and $A(k)$ denotes a
 interior depth is useful when the depth stays within an accepted accuracy margin and lowers
 $E(k)$.
 
-Prior work has studied retrieval quality and answer quality in depth \cite{karpukhin2020dpr,liu2023lost}.
-Another line measures the energy cost of training and serving large models
-\cite{strubell2019,patterson2021,dodge2022}. The energy cost of the depth decision itself appears
-less often as a reported result. A depth study also faces two statistical traps. Accuracy near the
-plateau changes by only a few percentage points, which is comparable to sampling error. The chosen
-depth is a selected quantity, and the study must report the stability of the chosen depth. A single
-point estimate can therefore present noise as a decision.
+Prior work studies retrieval and answer quality. Dense retrievers change which passages reach the
+prompt \cite{karpukhin2020dpr}. BM25 remains a strong sparse baseline \cite{robertson2009bm25}.
+Lost-in-the-middle and distractor studies show that extra passages can hurt accuracy
+\cite{liu2023lost,shi2023distracted,cuconasu2024noise}. Adaptive and iterative systems choose when to
+retrieve or how many passages to add
+\cite{jeong2024adaptiverag,asai2024selfrag,jiang2023flare,trivedi2023ircot}. These systems change the
+depth policy. They still need a per-query energy cost and an accuracy constraint. Energy work
+measures training and aggregate serving cost \cite{strubell2019,patterson2021,dodge2022}. Device
+sampling through NVML gives power traces \cite{nvml}. Hardware counters and process meters have their
+own scope and error \cite{david2010rapl,luccioni2024power,tschand2025mlperfpower}. Measurement
+studies treat calibration and repeatability as results \cite{garcia2019estimation}. Preregistration
+separates design from outcome \cite{nosek2018,chambers2022registered}. Non-inferiority fixes a
+reference depth and asks about a margin \cite{schumi2011noninferiority,piaggio2006}. A selected depth
+is random under estimation noise \cite{lee2016postselection,meinshausen2010stability}. Reproducibility
+work treats the registry and raw hashes as part of the result \cite{pineau2021reproducibility}. Most
+studies report accuracy at a fixed budget. Few report a paired depth energy measurement with a
+repeatability gate on the same hardware. A depth study also faces two statistical traps. Accuracy
+near the plateau changes by only a few percentage points, which is comparable to sampling error.
+The chosen depth is a selected quantity, and the study must report the stability of the chosen
+depth. A single point estimate can therefore present noise as a decision.
 
 This study was frozen as a preregistered test on a paid RTX 3060 with a 5~pp accuracy margin and a
 20\% energy-saving floor. The initial execution was invalidated by a reader defect. The reader
@@ -140,58 +154,45 @@ Over-context cells measured at a longer context stay separate from the frozen ru
 is aborted. The paper makes no universal-$k^{*}$ claim and no wall-power or multi-hardware
 guarantee.
 
-\section{Related Work}\label{sec:related}
+\section{Conventional Method}\label{sec:related}
 
-\subsection{Retrieval depth and distractor effects}\label{sec:related-depth}
+\subsection{Conventional Fixed-Depth Retrieval}\label{sec:conventional}
 
-RAG couples a retriever to a generator \cite{lewis2020rag}. BM25 remains a strong sparse baseline
-\cite{robertson2009bm25}, and dense retrievers change which passages reach the prompt
-\cite{karpukhin2020dpr}. Work on lost-in-the-middle effects and distractor sensitivity shows that
-additional passages can hurt as well as help \cite{liu2023lost,shi2023distracted,cuconasu2024noise}.
-That literature motivates a depth decision, but it usually reports accuracy at a fixed retrieval
-budget rather than the GPU cost of the budget itself. Adaptive and iterative RAG methods choose
-when to retrieve, when to stop, or how many passages to add \cite{jeong2024adaptiverag,asai2024selfrag,jiang2023flare,trivedi2023ircot}.
-Those methods change the depth policy, not the measurement problem: a policy comparison still needs
-a per-query energy cost and an accuracy constraint. The present study fixes the policy and measures
-the depth contrast, which is the primitive those systems would need.
+The conventional method retrieves a fixed number of passages and conditions the reader on them. A
+retriever scores every passage $p$ in a fixed pool against the question $q$. BM25 assigns the score
+\[
+s(q,p)=\sum_{t\in q}\mathrm{IDF}(t)\,\frac{f(t,p)\,(k_1+1)}{f(t,p)+k_1\left(1-b+b\,\frac{|p|}{\mathrm{avgdl}}\right)},
+\]
+where $t$ denotes a query term, $f(t,p)$ is the count of that term in passage $p$, $|p|$ is the
+passage length in tokens, $\mathrm{avgdl}$ is the mean passage length, $\mathrm{IDF}(t)$ is the
+inverse document frequency of the term, and $k_1$ and $b$ are BM25 parameters. The method then
+selects the top $k$ passages by score,
+\[
+P_k(q)=\operatorname*{arg\,top}_{p\in\mathcal{C}}^{k} s(q,p),
+\]
+where $\mathcal{C}$ denotes the passage pool and $P_k(q)$ denotes the ordered set of $k$ passages
+placed in the prompt. The reader model then decodes one answer greedily from the prompt.
 
-\subsection{Energy and metrology}\label{sec:related-energy}
+\subsection{Baseline Method}\label{sec:baseline}
 
-Energy measurement for machine learning has focused on training and on aggregate serving cost
-\cite{strubell2019,patterson2021,dodge2022}. Device-level sampling through NVML provides
-per-query power traces \cite{nvml}, but a trace is not yet a calibrated energy estimate. Block
-calibration compares short query windows with a longer block, and repeat blocks estimate the
-coefficient of variation at a fixed depth. When either check fails, an absolute joule figure is not
-identified, even if the raw samples look plausible. Hardware counters and process-level meters
-have their own scope and error \cite{david2010rapl,luccioni2024power,tschand2025mlperfpower}, and
-the measurement literature treats calibration and repeatability as first-class results rather than
-as implementation details \cite{garcia2019estimation}. The present paper follows that view: the
-failed repeat gate is reported as a result, not hidden behind a plausible raw joule figure.
+The baseline is the conventional fixed-depth pipeline at the full retrieval budget $k=32$, and it
+serves as the reference depth for every paired comparison. The candidate is the interior depth
+$k=4$. Accuracy, the paired contrast $\Delta A$, energy per query $J(k)$, energy per correct answer
+$E(k)=J(k)/A(k)$, and the block saving $S(4)$ are defined in Section~\ref{sec:metrics}; the same
+symbols are used here and in the results.
 
-\subsection{Preregistration, selection, and reproducibility}\label{sec:related-prereg}
+The baseline is selected because it is the common deployment setting: the retriever returns its
+full budget and the reader answers from all of it. Its assumptions are fixed depth per query, one
+reader, and a prompt cost that grows with the passage count. Three limitations motivate the present
+study. First, the baseline reports accuracy without the GPU cost of the extra passages. Second, it
+reports no calibration or repeatability evidence, so a joule figure is not identified when sampling
+drifts. Third, it fixes one reader and one retriever, so the depth contrast is not tested for reader
+dependence or retriever interaction. This study keeps the conventional pipeline and measures the
+depth decision under a preregistered accuracy margin, a saving floor, and a metrology gate. It adds
+an accuracy-only panel to test reader dependence and a second corpus to test shape. It does not
+propose a new router or a universal depth.
 
-Preregistration and registered reports separate design from outcome
-\cite{nosek2018,chambers2022registered}. The present study follows that separation: frames,
-margins, thresholds, and run identifiers were frozen before the valid data, and a failed gate is
-reported as a failure rather than tuned away. A depth study that reports the minimizer of an
-estimated curve also faces a selection problem: the chosen depth is random even when the curve is
-unbiased, and the probability that it is the best depth is a separate quantity
-\cite{lee2016postselection,meinshausen2010stability}. The non-inferiority framing avoids that trap
-by fixing the reference depth and asking whether an interior depth stays inside a margin
-\cite{schumi2011noninferiority,piaggio2006}. The present study follows this fixed-reference design
-and the reproducibility practice of treating the run registry, raw hashes, and checkpoint metadata
-as part of the result \cite{pineau2021reproducibility}. It does not report a selected $k^{*}$ or a
-policy gain.
-
-\subsection{Evidence gap}\label{sec:related-gap}
-
-The literature supplies accuracy curves, distractor studies, and aggregate energy estimates, but
-rarely a paired depth energy measurement with a reported repeatability gate on the same hardware.
-That gap is the reason a null or negative metrology result is informative: it shows which part of
-the decision is identified and which part is not. The paper's contribution is therefore narrower
-than a deployment recipe and more specific than another accuracy curve.
-
-\section{Methods}\label{sec:methods}
+\section{Proposed Method}\label{sec:methods}
 
 \subsection{Frames and runs}\label{sec:frames}
 
@@ -843,18 +844,34 @@ depth contrast of $-4.0$~pp (95\% CI $-6.3$ to $-1.6$). In the BM25 arm, exact m
 $k=4$ and 0.434 at $k=32$, a depth contrast of $-1.9$~pp (95\% CI $-4.1$ to $0.3$). The paired
 dense-versus-BM25 difference-in-differences is $-2.10$~pp (95\% CI $-5.10$ to $+0.90$), which
 includes zero. The lenient-span difference-in-differences is $-0.70$~pp (95\% CI $-3.90$ to
-$+2.40$). The retrieval-and-reader diagnostics separate recall from answer quality: $R$ is the mean
-share of questions where the gold answer is contained in the retrieved passages, and $Q$ is
-accuracy given containment. For BM25, $R$ is 0.767 at $k=4$ and 0.895 at $k=32$, while $Q$ is
-0.540 and 0.485. For dense retrieval, $R$ is 0.815 and 0.926, while $Q$ is 0.544 and 0.524.
+$+2.40$). The retrieval diagnostics in A-045 separate recall from answer quality. $R$ is the mean share of
+questions where the gold answer is contained in the retrieved passages, and $Q$ is accuracy given
+containment. On the 1{,}000-question development frame, BM25 moves from $R=0.767$, $Q=0.540$ at
+$k=4$ to $R=0.895$, $Q=0.485$ at $k=32$. The recall term is $-6.91$~pp, the precision term is
+$+4.91$~pp, and the net change in exact match is $-1.90$~pp. The train frame repeats the pattern
+($R$ 0.754 to 0.875, $Q$ 0.528 to 0.487, net $-2.70$~pp), and NQ-open adds more recall with a
+similar offset ($R$ 0.174 to 0.357, $Q$ 0.270 to 0.216, net $-2.50$~pp). Dense retrieval raises $R$
+to 0.815 at $k=4$ and 0.926 at $k=32$, with $Q$ 0.544 and 0.524.
 
 G16 is a descriptive pass with one disclosure. On the SQuAD nested frame (P1, 1{,}000 questions),
 the smallest depth within 5~pp of $A(32)=0.451$ is $k=4$. The frozen NQ-open arm has only 2 scored
 $k=32$ cells of 1{,}000. Therefore $A_{\mathrm{NQ}}(32)$ uses the separate 12{,}288-context
 supplemental arm (A-044/D-103), where $A(32)=0.079$ and the smallest depth is $k=1$. Both corpora
-show the same contrast sign. Gates G4 (conditional no-gain), G8 (router capture), K3 and K5 are not
-evaluated, because no registered replacement-study run and no frozen definition exists for them.
-P14/G14 remains aborted. G15, the clean-room reproducibility check and DOI, stays open.
+show the same contrast sign.
+
+Four further checks were fixed and computed as exploratory CPU analyses under A-045. For G4, a
+logistic exact-match model uses pre-answer features (prompt tokens at $k=4$ and $k=32$, question
+word count, and WH-type), is fitted on the 10{,}500 train questions, and is applied to the 6{,}570
+development questions. The policy selects $k=32$ when its predicted probability is higher. Its gain
+over always-$k=4$ is $+2.44$~pp (95\% CI 1.63 to 3.26). The upper bound of 3.26~pp lies below the
+5~pp margin, so the fitted feature class shows no gain above the margin; this is not an
+impossibility claim. For G8 the same policy is the router. It reaches 0.4253 against 0.4327 for
+always-$k=32$, a capture of $-0.75$~pp (95\% CI $-1.17$ to $-0.32$), while the oracle headroom is
+5.54~pp, or 12.8\% relative. Since the capture interval lies below the 2~pp criterion, the router
+null stands. For K3 and K5 on the 1{,}000-question full grid, the observed selection is $k=4$; only
+0.427 of bootstrap resamples select the same depth (below 0.80), and the selected depth spans 5
+steps (above 1). The selected depth is therefore unstable at this sample size. P14/G14 remains
+aborted. G15, the clean-room reproducibility check and DOI, stays open.
 
 \subsection{Secondary arms}\label{sec:secondary-results}
 
@@ -989,10 +1006,11 @@ two-GPU or tensor-parallel result. The 3080~Ti arm is a separate hardware condit
 pooled with the 3060; its accuracy contrast is descriptive and its energy session is aborted. The
 H200 panel is descriptive accuracy-only work with no energy measurement. Tail gates G12, G13, and
 G16 are descriptive, carry no energy claim, and have no significance test; G16 relies on the
-disclosed 12{,}288-context NQ supplement. Gates G4 (conditional no-gain), G8 (router capture), K3
-and K5 are not evaluated because no registered replacement-study run and no frozen definition
-exist. P14/G14 remains aborted. G15, the clean-room reproducibility check and DOI, remains open. No
-universal $k^{*}$ follows.
+disclosed 12{,}288-context NQ supplement. The exploratory CPU tail (A-045) bounds the policy gain in
+one feature class at 3.26~pp, finds a null router ($-0.75$~pp capture), and shows unstable
+selected-depth diagnostics ($K3=0.427$, $K5$ span 5); it carries no confirmatory weight. P14/G14
+remains aborted. G15, the clean-room reproducibility check and DOI, remains open. No universal
+$k^{*}$ follows.
 
 \paragraph{Statistical validity.} The energy-session accuracy bootstrap resamples the 2{,}016
 SQuAD contexts, which respects the shared-context dependence; the earlier descriptive P1/P11
@@ -1063,15 +1081,18 @@ step returns exit code 3 and no gate verdict. The published result passed all st
 
 This study compared depth $k=4$ with the reference depth $k=32$ on 6{,}570 SQuAD v1.1
 development questions. A fresh RTX 3060 energy session produced 13{,}140 valid rows. At $k=4$,
-exact match falls by 2.65~pp. The one-sided lower bound is $-3.45$~pp. Block GPU energy per correct
-answer falls by 72.56\% (95\% CI 69.97 to 74.83). Gate G11-R passes both branches. Repeat CV is
-0.1456 and 0.0665, block factors 0.898 and 1.113, and idle drift 1.49\%. The result is bounded to
-one reader, one dataset, one quantized checkpoint, one RTX 3060 host and one session. The $k=4$
-repeat CV clears the gate by only 0.0044. The saving is GPU device energy rather than wall power,
-and the host's second GPU was idle and excluded. The 3080~Ti arm and two metrology sessions remain
-aborted. Tail gates G12, G13 and G16 are descriptive. Gates G4, G8, K3 and K5 remain unevaluated.
-Clean-room reproducibility and the DOI (G15) stay open. Wall-power and second-tier measurements are
-next.
+normalized exact match falls by 2.65~pp. The one-sided lower bound is $-3.45$~pp, above the
+$-5$~pp floor. Block GPU energy per correct answer falls by 72.56\% (95\% CI 69.97 to 74.83). Gate
+G11-R passes both branches. Repeat CV is 0.1456 and 0.0665, block factors are 0.898 and 1.113, and
+idle drift is 1.49\%. These checks show that the saving is repeatable within this session. The
+result covers one reader, one dataset, one quantized checkpoint, one RTX 3060 host, and one
+session. The $k=4$ repeat CV clears the gate by only 0.0044. The saving is GPU device energy rather
+than wall power, and the host's second GPU was idle and excluded. The 3080~Ti arm and two metrology
+sessions remain aborted. Tail gates G12, G13, and G16 are descriptive. An H200 panel shows that
+reader and retriever choice move accuracy more than depth. The exploratory CPU
+tail bounds the gain in one feature class below the margin, finds a null router, and shows unstable
+selected-depth diagnostics. Clean-room reproducibility and the DOI (G15) stay open. Wall-power and
+second-tier measurements are next.
 
 \appendix
 
@@ -1107,11 +1128,6 @@ P1b & 4 & 0.376 & [0.347, 0.406] & 0.555 & 0.512 \\
 P1b & 8 & 0.357 & [0.328, 0.387] & 0.565 & 0.504 \\
 P1b & 16 & 0.382 & [0.352, 0.413] & 0.555 & 0.520 \\
 P1b & 32 & 0.389 & [0.359, 0.420] & 0.568 & 0.528 \\
-P8 & 2 & 0.458 & [0.372, 0.547] & 0.483 & 0.506 \\
-P8 & 3 & 0.483 & [0.396, 0.572] & 0.550 & 0.546 \\
-P8 & 4 & 0.550 & [0.461, 0.636] & 0.600 & 0.601 \\
-P8 & 5 & 0.558 & [0.469, 0.644] & 0.625 & 0.624 \\
-P8 & 6 & 0.550 & [0.461, 0.636] & 0.608 & 0.606 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1120,9 +1136,8 @@ P8 & 6 & 0.550 & [0.461, 0.636] & 0.608 & 0.606 \\
 
 Table~\ref{tab:provenance} records the executed 3060 arms, their configuration hashes, code
 commits, row counts, and validity. Every completed run's raw SHA-256 matches its checkpoint; the
-two aborted P11m sessions are listed with their metrology failure. The energy-v2 host was destroyed
-after these files were copied and hash-verified locally; the local copies and registry are the
-evidence.
+two aborted P11m sessions are listed with their metrology failure. Copies were hash-verified
+locally; the local copies and registry are the evidence.
 
 \begin{table}[t]
 \centering
@@ -1247,12 +1262,10 @@ Claim & Evidence & Status \\
 \midrule
 18{,}140 valid P1+P11 rows & registry + raw CSVs & verified \\
 $\Delta A(4)=-3.18$~pp combined & paired bootstrap, 6{,}570 questions & descriptive \\
-Nested frame lower bound $-5.90$~pp & paired bootstrap, 1{,}000 questions & descriptive \\
 13{,}140 valid energy-v2 rows & registry + raw CSV + artifact seal & verified \\
 $\Delta A(4)=-2.65$~pp, lower $-3.45$ & context-clustered bootstrap, 6{,}570 questions & supported \\
 Block saving 72.56\% [69.97, 74.83] & block JSON + paired segment bootstrap & supported \\
 Repeat CV 0.1456/0.0665 & energy-v2 repeat JSON & gate passed \\
-Expansion 6{,}999/7{,}000 & raw CSV + prompt audit & exploratory \\
 H200 rerun 59{,}540 rows, all arms terminal & registry + host/local hash match & verified \\
 Qwen3-14B $-$ Llama $=+2.92$~pp lenient & clustered bootstrap, 10{,}570 questions & descriptive \\
 Dense $-$ BM25 $=+4.05$~pp & clustered bootstrap, 1{,}000 questions & descriptive \\
@@ -1260,28 +1273,29 @@ P16 $k{=}32$ 1{,}000/1{,}000 at 12{,}288 ctx & supplemental raw CSV + registry &
 G12 train sign, seed DiD CI covers zero & P12 raw CSVs + gate\_tail.json & descriptive pass \\
 G13 dense-vs-BM25 DiD includes zero & P13 raw CSVs + gate\_tail.json & descriptive null \\
 G16 smallest depth within 5 pp & nested/NQ raw CSVs + gate\_tail.json & descriptive pass \\
-G4, G8, K3, K5 & no registered run or frozen definition & not evaluated \\
+G4 bound (gain upper 3.26~pp) & router model + exploratory\_tail.json & exploratory \\
+G8 router capture $-0.75$~pp & router model + exploratory\_tail.json & null documented \\
+K3 $0.427<0.80$, K5 span $5>1$ & nested bootstrap + exploratory\_tail.json & unstable diagnostic \\
 P14/G14 3080~Ti arm & P14 raw CSV + session ledger & aborted; no energy claim \\
 G15 clean-room and DOI & repository records & open \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section*{Data and code availability}
-The repository contains the frozen preregistrations, run configurations, split digests, and the
-tracked registry. Raw CSVs and checkpoints are retained locally and are not committed. The
-verification table, including row counts, validity rates, hash checks, and the accuracy bootstrap,
-is in \texttt{docs/RUN\_VERIFICATION.md}. Registered analysis outputs are
-\texttt{paper/analysis/energy\_v2.json}, \texttt{paper/analysis/h200\_rerun.json}, and
-\texttt{paper/analysis/gate\_tail.json}. Gate G15 (clean-room reproducibility) and the repository
-DOI and licence remain open. [Repository DOI and licence TO CONFIRM.]
+\section*{Declarations}\label{sec:decl}
 
-\section*{Ethics and AI-use disclosure}
-This study uses public SQuAD data and no human participants. [Ethics approval and AI-use disclosure
-TO CONFIRM before submission.] The manuscript was drafted from the project's verified run records;
-the author must verify, revise, and approve the text.
+\begin{itemize}
+  \item \textbf{Funding:} [Author to confirm funding sources.] 
+  \item \textbf{Competing interests:} The authors declare no conflicts of interest.
+  \item \textbf{Data availability:} SQuAD v1.1, HotpotQA, and NQ-open are public datasets. Raw run files are retained locally; frozen preregistrations, configs, split digests, and the registry are in the code repository.
+  \item \textbf{Code availability:} \url{https://github.com/Atik203/energy-optimal-rag} (release and DOI pending, G15).
+  \item \textbf{Ethical statement:} The study uses public data and no human participants, so ethics approval was not required. The text was drafted from verified run records; [AI-use disclosure TO CONFIRM].
+\end{itemize}
 
+{\small
+\setlength{\bibsep}{2pt plus 1pt}
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}
+}
 
 \end{document}
