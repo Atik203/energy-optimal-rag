@@ -49,37 +49,13 @@
 \cortext[cor1]{Corresponding author: Md. Atikur Rahaman}
 
 \begin{abstract}
-Retrieval-augmented generation (RAG) places retrieved passages in a language model prompt. The
-retrieval depth $k$, the number of passages, trades GPU work against answer accuracy. This study
-measures that trade-off in a preregistered test. The test uses 6{,}570 SQuAD v1.1 development
-questions. The study pairs a 4-bit Qwen3-8B reader with BM25 retrieval on one cloud RTX 3060. The
-study asks two questions. Can depth $k=4$ stay within a 5 percentage point (pp) accuracy margin of
-$k=32$? Does $k=4$ save at least 20\% of GPU energy per correct answer? The combined paired
-accuracy contrast is $-3.18$~pp (95\% CI $-4.09$ to $-2.27$). A fresh energy session produces
-13{,}140 valid rows. The model reaches a paired contrast of $-2.65$~pp (95\% CI $-3.61$ to
-$-1.71$) in that session. The one-sided lower bound is $-3.45$~pp. Block calibration, which
-compares a 400-question block with summed query energy, passes at both depths (factors 0.898 and
-1.113). Energy per correct answer is 167.7~J at $k=4$ and 611.1~J at
-$k=32$. The block saving, the reduction in GPU energy per correct answer, is 72.56\% (95\% CI 69.97
-to 74.83), above the 20\% floor. Repeat coefficients of variation (CV, run-to-run spread) are
-0.1456 at $k=4$ and 0.0665 at $k=32$. Idle drift is 1.49\%. Gate G11-R, the primary test of the
-accuracy margin and the saving floor, therefore passes. An accuracy-only H200 panel compares four 4-bit
-readers. Under a lenient span rule, which accepts a gold answer inside a longer reply, Qwen3-14B
-scores 2.92~pp above Llama-3.1-8B [2.30, 3.50]. Qwen3-14B scores 0.57~pp above Gemma-4-12B [0.00,
-1.16]. Dense retrieval adds 4.05~pp over BM25 [1.75, 6.25]. Strict exact match reverses the reader
-order. Llama leads Qwen3-14B by 9.1~pp. Gemma leads Qwen3-14B by 5.2~pp. A supplemental NQ-open arm
-at $k=32$ reaches 0.079 exact match. The frozen $k=16$ depth reaches 0.066. Three tail gates are
-descriptive. G12, the train-sign and seed check, passes. G13, the dense-versus-BM25 interaction, is
-null. G16, the smallest-depth check across corpora, passes with a disclosed NQ supplement.
-Exploratory CPU analyses bound the gain in one feature class at 3.26~pp, find a null router, and
-show unstable selected-depth diagnostics. Two earlier metrology sessions and
-a 3080~Ti arm fail the repeat gate at 0.525, 0.175, and 0.212. The study does not re-threshold the
-gate. The 3080~Ti arm is aborted, and clean-room reproducibility and the DOI (G15) remain open. The
-saving is GPU device energy rather than wall power, from one host and one session. The $k=4$
-repeat CV clears its gate by
-only 0.0044. The host exposes a second GPU that stays idle and excluded. Within those limits,
-$k=4$ removes about 72.6\% of GPU energy per correct answer. The measured cost is about 2.65~pp of
-exact match.
+Retrieval-augmented generation places retrieved passages in a language model prompt. The retrieval depth $k$ is the number of passages. Depth trades GPU work against answer accuracy. This study measures that trade-off in a preregistered test on 6{,}570 SQuAD v1.1 development questions.
+
+The study pairs a 4-bit Qwen3-8B reader with BM25 retrieval on one cloud RTX 3060. It asks two questions. Can depth $k=4$ stay within a 5 percentage point (pp) accuracy margin of $k=32$? Does $k=4$ save at least 20\% of GPU energy per correct answer? The combined paired accuracy contrast is $-3.18$~pp (95\% CI $-4.09$ to $-2.27$). A fresh energy session produces 13{,}140 valid rows and reaches $-2.65$~pp (95\% CI $-3.61$ to $-1.71$). The one-sided lower bound is $-3.45$~pp. Energy per correct answer is 167.7~J at $k=4$ and 611.1~J at $k=32$. The block saving is 72.56\% (95\% CI 69.97 to 74.83). Repeat coefficients of variation are 0.1456 and 0.0665. Idle drift is 1.49\%. Gate G11-R therefore passes.
+
+An accuracy-only H200 panel compares four 4-bit readers. Under a lenient span rule, Qwen3-14B scores 2.92~pp above Llama-3.1-8B and 0.57~pp above Gemma-4-12B. Dense retrieval adds 4.05~pp over BM25. Strict exact match reverses the reader order. Three tail gates are descriptive. G12 passes, G13 is null, and G16 passes with a disclosed NQ supplement. Exploratory CPU analyses bound the gain in one feature class at 3.26~pp and find a null router.
+
+The saving is GPU device energy from one host and one session. The $k=4$ repeat CV clears its gate by 0.0044. A second GPU was idle and excluded.
 \end{abstract}
 
 \begin{keywords}
@@ -132,27 +108,19 @@ depth. A single point estimate can therefore present noise as a decision.
 This study was frozen as a preregistered test on a paid RTX 3060 with a 5~pp accuracy margin and a
 20\% energy-saving floor. The initial execution was invalidated by a reader defect. The reader
 reported its model-load time on every call, and the runner marked all 19{,}540 rows as
-\texttt{model\_reload}. A corrected execution produced 19{,}540 valid rows across the pilot, the
-nested accuracy sweep, and the remainder sweep. Two energy-metrology sessions then failed their
-frozen repeat gate at $k=4$. The study did not re-threshold that gate. A separate session was frozen
-with a pre-specified warm-up and repeat geometry before the run. The session passed every gate and
-supplies the verdict for G11-R. G11-R is the primary gate, and the gate combines the accuracy
-margin, the energy-saving floor, and the metrology checks. The paper reports the failures and the
-valid session.
-
-The paper reports the valid data. The study gives the paired accuracy contrast between $k=4$ and
-$k=32$ on the nested frame, the remainder frame, and the combined frame. The study reports the
-metrology path: two failed sessions, the pre-specified fix, and the valid \texttt{energy-v2}
-session whose block saving and context-clustered accuracy clear G11-R. Context-clustered accuracy
-resamples whole SQuAD paragraphs rather than single questions. A supporting accuracy panel on a
-free H200 slice tests the reader dependence of the depth contrast. The study compares four 4-bit
-readers at both depths. The study compares dense retrieval with BM25 under one fixed reader. A
-second corpus supplies the curve shape at a different accuracy level. The paper also reports three
-descriptive tail gates: G12 for train agreement, G13 for retriever interaction, and G16 for depth
-threshold. The paper adds a data audit that separates completed, aborted, and incomplete arms.
-Over-context cells measured at a longer context stay separate from the frozen runs. A 3080~Ti arm
-is aborted. The paper makes no universal-$k^{*}$ claim and no wall-power or multi-hardware
-guarantee.
+\texttt{model\_reload}. A corrected execution produced 19{,}540 valid rows. Two energy-metrology
+sessions then failed their frozen repeat gate at $k=4$, and the study did not re-threshold that
+gate. A separate session was frozen with a pre-specified warm-up and repeat geometry before the
+run. That session passed every gate and supplies the verdict for G11-R. The study gives the paired
+accuracy contrast between $k=4$ and $k=32$ on the nested, remainder, and combined frames. It reports
+the metrology path and the valid \texttt{energy-v2} session whose block saving and
+context-clustered accuracy clear G11-R. Context-clustered accuracy resamples whole SQuAD paragraphs
+rather than single questions. A supporting accuracy panel on a free H200 slice tests the reader
+dependence of the depth contrast and compares dense retrieval with BM25. A second corpus supplies
+the curve shape at a different accuracy level. The paper also reports three descriptive tail gates
+and a data audit that separates completed, aborted, and incomplete arms. Over-context cells
+measured at a longer context stay separate from the frozen runs. A 3080~Ti arm is aborted. The
+paper makes no universal-$k^{*}$ claim and no wall-power or multi-hardware guarantee.
 
 \section{Conventional Method}\label{sec:related}
 
@@ -929,9 +897,7 @@ depth curve is lower than P1 at every depth (0.348 at $k=1$ versus 0.354, and 0.
 versus 0.451), which is a frame difference rather than a treatment effect. The expansion is
 reported to make the boundary visible, not to add a second confirmatory sample.
 
-\section{Discussion and Conclusion}\label{sec:discussion}
-
-\subsection{Interpretation and implications}\label{sec:interpretation}
+\subsection{Interpretation, limitations, and reproducibility}\label{sec:interpretation}
 
 The accuracy cost is narrow and reproducible. Moving from $k=32$ to $k=4$ loses about 3.2~pp of
 normalized exact match on the combined P1/P11 frame, and the fresh energy session gives $-2.65$~pp
@@ -979,8 +945,6 @@ tenant; the present host's second GPU was idle and is not part of the claim. A d
 retriever would test whether the 72.6\% ratio is a property of the depth decision or of this
 particular prompt distribution. None of those studies is required to accept the single-host result;
 each is required before extending it.
-
-\subsection{Threats to validity and limitations}\label{sec:threats}
 
 \paragraph{Construct validity.} Exact match is strict, and a model that answers the right number
 without the gold unit is scored wrong; the lenient-span and token-F1 contrasts agree in sign and
@@ -1045,8 +1009,6 @@ measurement and cannot be combined with the 3060 session. The padding arm is des
 limits define the claim boundary: a valid single-host G11-R result, not a universal or
 multi-hardware law.
 
-\subsection{Data audit and reproducibility}\label{sec:audit}
-
 The audit separates three states that are often conflated: a valid row, a valid session, and a
 valid arm. P0, P1, and P11 have 19{,}540 valid rows in the corrected execution; P1 and P11 form
 18{,}140 primary rows. The two P11m sessions have 1{,}400 valid rows each and are aborted sessions,
@@ -1077,7 +1039,7 @@ per block and segment sums that match the block counts and energy within 0.1\%. 
 analyzer compute the accuracy bootstrap and the paired segment saving interval; a failure at any
 step returns exit code 3 and no gate verdict. The published result passed all steps.
 
-\subsection{Conclusion}\label{sec:conclusion}
+\section{Conclusion}\label{sec:conclusion}
 
 This study compared depth $k=4$ with the reference depth $k=32$ on 6{,}570 SQuAD v1.1
 development questions. A fresh RTX 3060 energy session produced 13{,}140 valid rows. At $k=4$,
