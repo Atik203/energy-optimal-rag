@@ -48,29 +48,38 @@
   country={Bangladesh}}
 \cortext[cor1]{Corresponding author: Md. Atikur Rahaman}
 
-Retrieval-augmented generation places a fixed number of passages in the prompt, and the depth
-decision trades GPU work against answer accuracy. This paper reports a preregistered measurement
-study of that trade-off on 6{,}570 SQuAD v1.1 development questions with a 4-bit Qwen3-8B reader,
-BM25 retrieval, and one cloud RTX 3060. The study asks two questions: whether $k=4$ loses more than
-5~pp of normalized exact match relative to $k=32$, and whether it saves at least 20\% of GPU energy
-per correct answer. The corrected accuracy runs produced 18{,}140 primary rows; the combined paired
-contrast was $-3.18$~pp (95\% CI $-4.09$ to $-2.27$). A fresh, self-contained energy session
-(\texttt{energy-v2}) produced 13{,}140 valid rows and a context-clustered contrast of $-2.65$~pp
-($-3.61$ to $-1.71$), with a one-sided lower bound of $-3.45$~pp. Its block calibration passed at
-both depths (factors 0.898 and 1.113), and the energy per correct answer was 167.7~J at $k=4$ and
-611.1~J at $k=32$. The block saving was 72.56\% (95\% CI 69.97 to 74.83), comfortably above the
-20\% floor. The repeat gate passed with coefficients of variation 0.1456 at $k=4$ and 0.0665 at
-$k=32$, and idle drift was 1.49\%. G11-R therefore passes. An accuracy-only panel on a free H200
-slice compared four 4-bit readers at $k=4$ and $k=32$: under a lenient span rule Qwen3-14B scored
-2.9~pp above Llama-3.1-8B and 0.6~pp above Gemma-4-12B, strict exact match reversed that ordering,
-and dense retrieval added 4.1~pp over BM25 on 1{,}000 development questions. Those contrasts are
-descriptive and carry no energy claim. Two earlier metrology sessions and a
-3080~Ti arm had failed the repeat gate (0.525, 0.175, and 0.212); those failures motivated a
-pre-specified protocol with six discarded warm-ups and four 30-query repeat blocks, not a
-re-threshold. The saving is GPU device energy, not wall power; it comes from one host and one
-session, the $k=4$ repeat CV clears the gate by only 0.0044, and the host exposed a second GPU that
-was kept idle and excluded. Within those limits, $k=4$ removes about 72.6\% of the GPU energy per
-correct answer at a measured cost of about 2.65~pp of exact match.
+\begin{abstract}
+Retrieval-augmented generation (RAG) places retrieved passages in a language model prompt. The
+retrieval depth $k$, the number of passages, trades GPU work against answer accuracy. This study
+measures that trade-off in a preregistered test. The test uses 6{,}570 SQuAD v1.1 development
+questions. The study pairs a 4-bit Qwen3-8B reader with BM25 retrieval on one cloud RTX 3060. The
+study asks two questions. Can depth $k=4$ stay within a 5 percentage point (pp) accuracy margin of
+$k=32$? Does $k=4$ save at least 20\% of GPU energy per correct answer? The combined paired
+accuracy contrast is $-3.18$~pp (95\% CI $-4.09$ to $-2.27$). A fresh energy session produces
+13{,}140 valid rows. The model reaches a paired contrast of $-2.65$~pp (95\% CI $-3.61$ to
+$-1.71$) in that session. The one-sided lower bound is $-3.45$~pp. Block calibration, which
+compares a 400-question block with summed query energy, passes at both depths (factors 0.898 and
+1.113). Energy per correct answer is 167.7~J at $k=4$ and 611.1~J at
+$k=32$. The block saving, the reduction in GPU energy per correct answer, is 72.56\% (95\% CI 69.97
+to 74.83), above the 20\% floor. Repeat coefficients of variation (CV, run-to-run spread) are
+0.1456 at $k=4$ and 0.0665 at $k=32$. Idle drift is 1.49\%. Gate G11-R, the primary test of the
+accuracy margin and the saving floor, therefore passes. An accuracy-only H200 panel compares four 4-bit
+readers. Under a lenient span rule, which accepts a gold answer inside a longer reply, Qwen3-14B
+scores 2.92~pp above Llama-3.1-8B [2.30, 3.50]. Qwen3-14B scores 0.57~pp above Gemma-4-12B [0.00,
+1.16]. Dense retrieval adds 4.05~pp over BM25 [1.75, 6.25]. Strict exact match reverses the reader
+order. Llama leads Qwen3-14B by 9.1~pp. Gemma leads Qwen3-14B by 5.2~pp. A supplemental NQ-open arm
+at $k=32$ reaches 0.079 exact match. The frozen $k=16$ depth reaches 0.066. Three tail gates are
+descriptive. G12, the train-sign and seed check, passes. G13, the dense-versus-BM25 interaction, is
+null. G16, the smallest-depth check across corpora, passes with a disclosed NQ supplement. Gates
+G4, G8, K3 and K5 have no registered run and are not evaluated. Two earlier metrology sessions and
+a 3080~Ti arm fail the repeat gate at 0.525, 0.175, and 0.212. The study does not re-threshold the
+gate. The 3080~Ti arm is aborted, and clean-room reproducibility and the DOI (G15) remain open. The
+saving is GPU device energy rather than wall power, from one host and one session. The $k=4$
+repeat CV clears its gate by
+only 0.0044. The host exposes a second GPU that stays idle and excluded. Within those limits,
+$k=4$ removes about 72.6\% of the GPU energy per correct answer at a measured cost of about
+2.65~pp of exact match.
+\end{abstract}
 
 \begin{keywords}
 Retrieval-augmented generation \sep Retrieval depth \sep GPU energy measurement \sep Measurement
@@ -89,42 +98,47 @@ metrology \sep Preregistration \sep Accuracy non-inferiority
 
 \section{Introduction}\label{sec:intro}
 
-Retrieval-augmented generation conditions a language model on a small set of passages retrieved
-for a question \cite{lewis2020rag}. The number of passages, the depth $k$, is usually set by a
-retriever cut-off or by convention. Depth is not free: every added passage increases prefill and
-attention work and occupies key--value cache memory \cite{kwon2023pagedattention}. The relevant
-decision quantity is therefore not accuracy alone, nor energy alone, but energy per correct answer,
-$E(k)=J(k)/A(k)$, where $J(k)$ is GPU energy per query and $A(k)$ is accuracy. An interior $k$ is
-useful only if it preserves accuracy within an accepted margin while reducing $E(k)$.
+Retrieval-augmented generation (RAG) gives a language model a few retrieved passages as context
+\cite{lewis2020rag}. The number of passages is the retrieval depth $k$. Practitioners often set $k$
+by a retriever cut-off or by convention. Each added passage increases prompt processing and
+attention work and occupies key--value cache memory \cite{kwon2023pagedattention}. The cache stores
+intermediate model states and has a fixed size. The decision quantity is energy per correct answer,
+$E(k)=J(k)/A(k)$, where $J(k)$ denotes GPU energy per query and $A(k)$ denotes accuracy. An
+interior depth is useful when the depth stays within an accepted accuracy margin and lowers
+$E(k)$.
 
-The literature has studied retrieval quality and answer quality extensively
-\cite{karpukhin2020dpr,liu2023lost}, and it has measured the energy cost of training and serving
-large models \cite{strubell2019,patterson2021,dodge2022}. The energy cost of the depth decision
-itself is less often the reported object. A depth study also faces two statistical traps. Accuracy
-near the plateau changes by only a few percentage points, comparable to sampling error, and the
-chosen depth is a selected object whose stability must be reported rather than assumed. A single
-point estimate of the best depth can therefore present noise as a decision.
+Prior work has studied retrieval quality and answer quality in depth \cite{karpukhin2020dpr,liu2023lost}.
+Another line measures the energy cost of training and serving large models
+\cite{strubell2019,patterson2021,dodge2022}. The energy cost of the depth decision itself appears
+less often as a reported result. A depth study also faces two statistical traps. Accuracy near the
+plateau changes by only a few percentage points, which is comparable to sampling error. The chosen
+depth is a selected quantity, and the study must report the stability of the chosen depth. A single
+point estimate can therefore present noise as a decision.
 
 This study was frozen as a preregistered test on a paid RTX 3060 with a 5~pp accuracy margin and a
-20\% energy-saving floor. The first execution was invalidated by a reader defect: the reader
-reported its model-load time on every call, and the runner correctly marked all 19{,}540 rows as
+20\% energy-saving floor. The initial execution was invalidated by a reader defect. The reader
+reported its model-load time on every call, and the runner marked all 19{,}540 rows as
 \texttt{model\_reload}. A corrected execution produced 19{,}540 valid rows across the pilot, the
-nested accuracy sweep, and the remainder sweep. The first energy-metrology sessions then failed
-their frozen repeat gate at $k=4$; the gate was not re-thresholded. A separate session, frozen
-with a pre-specified warm-up and repeat geometry before it ran, passed every gate and supplies the
-G11-R verdict. The paper reports both the failures that motivated the geometry and the valid
-session that clears it.
+nested accuracy sweep, and the remainder sweep. Two energy-metrology sessions then failed their
+frozen repeat gate at $k=4$. The study did not re-threshold that gate. A separate session was frozen
+with a pre-specified warm-up and repeat geometry before the run. The session passed every gate and
+supplies the verdict for G11-R. G11-R is the primary gate, and the gate combines the accuracy
+margin, the energy-saving floor, and the metrology checks. The paper reports the failures and the
+valid session.
 
-This paper reports the valid data. First, we give the paired accuracy contrast between $k=4$ and
-$k=32$ on the nested and remainder frames and on their combination. Second, we report the
-metrology path: the two failed sessions, the pre-specified fix, and the valid \texttt{energy-v2}
-session whose block saving and context-clustered accuracy clear G11-R. Third, a supporting accuracy
-panel on a free H200 slice asks whether the depth contrast depends on the reader: four 4-bit models
-are compared at the two depths, dense retrieval is compared with BM25 under one fixed reader, and a
-second corpus supplies the shape of the curve at a different level. Fourth, we document the data
-audit that separates completed, aborted, and incomplete arms, including the over-context cells that
-had to be measured at a longer context and remain separate from the frozen runs. The paper makes no
-universal-$k^{*}$ claim and no wall-power or multi-hardware guarantee.
+The paper reports the valid data. The study gives the paired accuracy contrast between $k=4$ and
+$k=32$ on the nested frame, the remainder frame, and the combined frame. The study reports the
+metrology path: two failed sessions, the pre-specified fix, and the valid \texttt{energy-v2}
+session whose block saving and context-clustered accuracy clear G11-R. Context-clustered accuracy
+resamples whole SQuAD paragraphs rather than single questions. A supporting accuracy panel on a
+free H200 slice tests the reader dependence of the depth contrast. The study compares four 4-bit
+readers at both depths. The study compares dense retrieval with BM25 under one fixed reader. A
+second corpus supplies the curve shape at a different accuracy level. The paper also reports three
+descriptive tail gates: G12 for train agreement, G13 for retriever interaction, and G16 for depth
+threshold. The paper adds a data audit that separates completed, aborted, and incomplete arms.
+Over-context cells measured at a longer context stay separate from the frozen runs. A 3080~Ti arm
+is aborted. The paper makes no universal-$k^{*}$ claim and no wall-power or multi-hardware
+guarantee.
 
 \section{Related Work}\label{sec:related}
 
@@ -154,23 +168,20 @@ the measurement literature treats calibration and repeatability as first-class r
 as implementation details \cite{garcia2019estimation}. The present paper follows that view: the
 failed repeat gate is reported as a result, not hidden behind a plausible raw joule figure.
 
-\subsection{Preregistration and reproducibility}\label{sec:related-prereg}
+\subsection{Preregistration, selection, and reproducibility}\label{sec:related-prereg}
 
 Preregistration and registered reports separate design from outcome
 \cite{nosek2018,chambers2022registered}. The present study follows that separation: frames,
 margins, thresholds, and run identifiers were frozen before the valid data, and a failed gate is
-reported as a failure rather than tuned away. The paper also follows the reproducibility literature
-in treating the run registry, raw hashes, and checkpoint metadata as part of the result
-\cite{pineau2021reproducibility}.
-
-\subsection{Selection and decision rules}\label{sec:related-selection}
-
-A depth study that reports the minimizer of an estimated curve faces a selection problem: the
-chosen depth is random even when the curve is unbiased, and the probability that it is the best
-depth is a separate quantity \cite{lee2016postselection,meinshausen2010stability}. The
-non-inferiority framing avoids that trap by fixing the reference depth and asking whether an
-interior depth stays inside a margin \cite{schumi2011noninferiority,piaggio2006}. The present study
-follows the fixed-reference design; it does not report a selected $k^{*}$ or a policy gain.
+reported as a failure rather than tuned away. A depth study that reports the minimizer of an
+estimated curve also faces a selection problem: the chosen depth is random even when the curve is
+unbiased, and the probability that it is the best depth is a separate quantity
+\cite{lee2016postselection,meinshausen2010stability}. The non-inferiority framing avoids that trap
+by fixing the reference depth and asking whether an interior depth stays inside a margin
+\cite{schumi2011noninferiority,piaggio2006}. The present study follows this fixed-reference design
+and the reproducibility practice of treating the run registry, raw hashes, and checkpoint metadata
+as part of the result \cite{pineau2021reproducibility}. It does not report a selected $k^{*}$ or a
+policy gain.
 
 \subsection{Evidence gap}\label{sec:related-gap}
 
@@ -196,7 +207,8 @@ only. Table~\ref{tab:runs} lists the executed arms.
 \centering
 \small
 \caption{Executed RTX 3060 arms after the reader fix. The pilot is excluded; the expansion is
-incomplete and exploratory; the overflow cell is supplemental.}
+incomplete and exploratory; the overflow cell is supplemental; \texttt{energy-v2} is the fresh
+G11-R session.}
 \label{tab:runs}
 \begin{tabular}{lrrrrl}
 \toprule
@@ -210,6 +222,7 @@ P11m v3 & 200 & 7 & 1{,}400 & 1{,}400 & aborted \\
 P1b expansion & 1{,}000 & 7 & 7{,}000 & 6{,}999 & completed/exploratory \\
 P8 padding & 120 & 5 & 600 & 600 & completed \\
 Overflow cell & 1 & 1 & 1 & 1 & completed \\
+Energy-v2 & 6{,}570 & 2 & 13{,}140 & 13{,}140 & completed \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -270,7 +283,8 @@ The gates are conjunctive. A failed repeat gate writes an \texttt{aborted} sessi
 edited afterwards. The threshold is not changed after seeing an outcome, and a failed metrology
 session is not re-run with a different threshold. The two P11m sessions and the P14 arm are reported
 as failures; the separate \texttt{energy-v2} session was frozen with a pre-specified warm-up and
-repeat geometry before it ran, and its gate is the same 0.15 threshold.
+repeat geometry before it ran, and its gate is the same 0.15 threshold. The estimators for energy,
+saving, calibration, repeatability, and accuracy are defined in Section~\ref{sec:metrics}.
 
 Three execution invariants make the audit interpretable. First, a session owns one reader, so the
 sweep, block, and repeat stages do not reload the model between stages. Second, a run owns one
@@ -287,58 +301,85 @@ expansion and padding arms are auxiliary: the expansion tests whether a second n
 behaves like the first, and the padding arm tests a descriptive prompt-length manipulation. Neither
 is allowed to change the primary frame or the G11-R gate.
 
-\subsection{Measurement model}\label{sec:model}
-
-For a set of query windows $\mathcal{W}_k$ at depth $k$, the GPU energy is
-\begin{equation}
-J(k) = \sum_{w \in \mathcal{W}_k} \int_{t \in w} \bigl(P(t)-P_{\mathrm{idle}}\bigr)\,dt,
-\end{equation}
-where $P(t)$ is the NVML power sample and $P_{\mathrm{idle}}$ is the pre-session baseline. Energy
-per correct answer is
-\begin{equation}
-E(k) = \frac{\sum_{w \in \mathcal{W}_k} J_w}{\sum_{w \in \mathcal{W}_k} C_w},
-\qquad
-S(4) = 1-\frac{E(4)}{E(32)},
-\end{equation}
-where $C_w$ is the number of correct answers in the window. The block factor is
-$\phi_k = J_{\mathrm{block},k}/\sum_{w \in \mathrm{block}} J_w$; it is applied only if every gated
-depth lies in $[0.8,1.4]$. The repeat coefficient of variation is the standard deviation of the
-per-query energies divided by their mean. These definitions make the failure mode explicit: a
-repeat CV above 0.15 means the denominator of $S(4)$ is not stable enough for a saving claim, even
-when the raw $J$ values are positive.
-
-\subsection{Accuracy analysis}\label{sec:accuracy}
-
-The accuracy score is normalized exact match. For each question with both depths, the paired
-difference is $\Delta A_i = \mathbb{1}[\text{correct at }4] -
-\mathbb{1}[\text{correct at }32]$. The estimate is the mean over questions. The 95\% interval is a
-percentile bootstrap with 10{,}000 question-clustered resamples and seed \texttt{20261201}
-\cite{efron1993bootstrap}. The analysis is reported descriptively because the energy gate failed;
-it is not a G11-R verdict. The same procedure is applied to the nested frame, the remainder frame,
-and their union.
-
 \section{Experiments}\label{sec:experiments}
 
 \subsection{Execution and validity}\label{sec:execution}
 
-The first execution ran P0, P1, and P11 and produced 19{,}540 rows, all marked invalid with
-\texttt{invalid\_reason} = \texttt{model\_reload}. A lazy-load fix was in place, but the reader still
-reported \texttt{load\_s} on every generation; the runner reasonably treated every row as a reload.
-A corrected execution used a new run identifier, one reader per session, and the same frozen
-frames and gates. It produced 19{,}540 valid rows across P0, P1, and P11. Table~\ref{tab:runs}
-separates the pilot, the two primary frames, the metrology sessions, and the auxiliary arms.
+The initial execution ran P0, P1, and P11 and produced 19{,}540 rows, all marked invalid with
+\texttt{invalid\_reason} = \texttt{model\_reload}. A lazy-load fix was in place, and the reader
+still reported \texttt{load\_s} on every generation; the runner treated every row as a reload. The
+breakdown was 1{,}400 rows from P0, 7{,}000 from P1, and 11{,}140 from P11. A corrected execution
+used a new run identifier, one reader per session, and the same frozen frames and gates. The
+corrected execution produced 19{,}540 valid rows across P0, P1, and P11. The reader fix is itself a
+measurement result: in the corrected implementation, \texttt{load\_s} is reported only on the call
+that loads the engine, and the session shares one reader across stages. Raw rows, not the log
+narrative, decide validity. Table~\ref{tab:runs} separates the pilot, the two primary frames, the
+metrology sessions, the energy session, and the auxiliary arms.
 
-The reader fix is itself a measurement result. A lazy-load fix that reports the load time on every
-call is indistinguishable from a reload at the row level. In the corrected implementation,
-\texttt{load\_s} is reported only on the call that actually loads the engine, and the session
-shares one reader across stages. Raw rows, not the log narrative, decide validity.
+The H200 panel ran as eleven arms in one queue, with the model reloaded between arms and the
+registry written on the host. The initial execution produced the invalid reasoning rows described
+in Section~\ref{sec:h200}; the rerun replaced them completely, so no invalid prediction enters a
+mean. Every rerun arm is terminal \texttt{completed}, and the host copy of each raw CSV is
+byte-identical to the local copy. The analysis in Section~\ref{sec:h200-results} therefore runs on
+the same bytes that the registry records.
 
-The H200 panel was executed as eleven arms in one queue, with the model reloaded between arms and
-the registry written on the host. The first execution of those arms produced the invalid reasoning
-rows described in Section~\ref{sec:h200}; the rerun replaced them completely, so no invalid
-prediction enters a mean. Every rerun arm is terminal \texttt{completed}, and the host copy of each
-raw CSV is byte-identical to the local copy, so the analysis in Section~\ref{sec:h200-results} runs
-on the same bytes that the registry records.
+\subsection{Evaluation Metrics}\label{sec:metrics}
+
+All accuracy rules use a normalized answer: lowercase text with punctuation and articles removed
+and whitespace collapsed. For question $i$ at depth $k$, normalized exact match is
+\begin{equation}
+y_{ik} = \mathbb{1}[\operatorname{norm}(\hat{a}_{ik}) = \operatorname{norm}(a_i)],
+\end{equation}
+where $\hat{a}_{ik}$ denotes the model answer, $a_i$ denotes the gold answer,
+$\operatorname{norm}(\cdot)$ denotes the normalization, and $\mathbb{1}[\cdot]$ denotes the
+indicator function. The lenient-span rule is
+\begin{equation}
+y^{\mathrm{len}}_{ik} = \mathbb{1}[\operatorname{norm}(a_i) \text{ appears in }
+\operatorname{norm}(\hat{a}_{ik})],
+\end{equation}
+which accepts a gold answer inside a longer reply. Token F1 over normalized token multisets is
+\begin{equation}
+F_1 = \frac{2\,\mathrm{Prec}\,\mathrm{Rec}}{\mathrm{Prec}+\mathrm{Rec}}, \qquad
+\mathrm{Prec} = \frac{|T_{\mathrm{pred}} \cap T_{\mathrm{gold}}|}{|T_{\mathrm{pred}}|}, \qquad
+\mathrm{Rec} = \frac{|T_{\mathrm{pred}} \cap T_{\mathrm{gold}}|}{|T_{\mathrm{gold}}|},
+\end{equation}
+where $T_{\mathrm{pred}}$ denotes the multiset of normalized prediction tokens,
+$T_{\mathrm{gold}}$ denotes the multiset of normalized gold tokens, and $\mathrm{Prec}$ and
+$\mathrm{Rec}$ denote token precision and recall. The paired accuracy contrast is
+\begin{equation}
+\widehat{\Delta A} = \frac{1}{n}\sum_{i=1}^{n} (y_{i4} - y_{i32}),
+\end{equation}
+where $n$ denotes the number of paired questions. The 95\% interval is the 2.5th and 97.5th
+percentiles of $B=10{,}000$ bootstrap resamples clustered by question, with replacement and seed
+\texttt{20261201} \cite{efron1993bootstrap}; for the \texttt{energy-v2} session the cluster is the
+SQuAD context, and the one-sided lower bound is the 5th percentile.
+
+For a set of query windows $\mathcal{W}_k$ at depth $k$, GPU energy is
+\begin{equation}
+J(k) = \sum_{w \in \mathcal{W}_k} \int_{t \in w} \bigl(P(t)-P_{\mathrm{idle}}\bigr)\,dt,
+\end{equation}
+where $P(t)$ denotes the NVML power sample and $P_{\mathrm{idle}}$ denotes the pre-session
+baseline. Energy per correct answer and block saving are
+\begin{equation}
+E(k) = \frac{\sum_{w \in \mathcal{W}_k} J_w}{\sum_{w \in \mathcal{W}_k} C_w},
+\qquad
+S(4) = 1-\frac{E_{\mathrm{block}}(4)}{E_{\mathrm{block}}(32)},
+\end{equation}
+where $J_w$ denotes the calibrated energy of window $w$, $C_w$ denotes the number of correct
+answers in window $w$, and $E_{\mathrm{block}}(k)=J_{\mathrm{block},k}/C_{\mathrm{block},k}$
+denotes measured block energy divided by the block's correct count. The saving interval is a
+paired 10-query segment bootstrap with $B=10{,}000$ draws and seed 20261201. The block factor is
+$\phi_k = J_{\mathrm{block},k}/\sum_{w \in \mathrm{block}} J_w$, applied only when every gated
+depth lies in $[0.8,1.4]$. The repeat coefficient of variation is the standard deviation of
+per-query energies divided by their mean at a fixed depth; the gate is $\mathrm{CV}\le0.15$ at
+$k=4$ and $k=32$. Retrieval-and-reader diagnostics are
+\begin{equation}
+R_k = \frac{1}{n}\sum_{i=1}^{n} r_{ik}, \qquad
+Q_k = \frac{\sum_{i=1}^{n} c_{ik} r_{ik}}{\sum_{i=1}^{n} r_{ik}},
+\end{equation}
+where $r_{ik}=1$ when the gold answer appears in the retrieved passages and $0$ otherwise,
+$c_{ik}=1$ for normalized exact match and $0$ otherwise, $R_k$ denotes mean gold containment, and
+$Q_k$ denotes accuracy given containment.
 
 \subsection{Metrology}\label{sec:metrology}
 
@@ -347,7 +388,7 @@ block factor passed in all of them. The first two sessions failed the repeat gat
 coefficient of variation was 0.525, and after a two-warm-up correction it fell to 0.175, still above
 the frozen 0.15. The first query after each cooldown is cold: the first $k=4$ query in the first
 session had a mean of 3.45~J, while later queries were near 24~J. The warm-up correction addressed
-the mechanism but not enough to clear the gate.
+the mechanism and did not clear the gate.
 
 The third session is the pre-specified \texttt{energy-v2} response. Before any row was collected, the
 protocol was fixed with the master 120~s cooldown unchanged, six discarded warm-ups in blocks and
@@ -378,7 +419,7 @@ v4 & 14.607 / 0.0033 & 14.390 / 0.0046 & 0.0149 & pass & 0.1456 & 0.0665 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/repeat_cv.pdf}
 \caption{Repeat coefficient of variation at $k=0,4,32$ for the two metrology sessions. The dashed
@@ -386,31 +427,27 @@ line is the frozen 0.15 gate at $k=4$ and $k=32$; $k=0$ is measured but not gate
 \label{fig:repeat}
 \end{figure}
 
-\subsection{Auxiliary arms}\label{sec:auxiliary}
+\subsection{Auxiliary and secondary arms}\label{sec:auxiliary}
 
 The 1{,}000-question expansion completed 7{,}000 rows with 6{,}999 valid. The single invalid row is
 question \texttt{5725f7cd} at $k=32$: its prompt is 4{,}194 tokens against a 4{,}096 context, and
 the engine returned a reader error. The same question at $k=16$ used 2{,}504 tokens. The row was
 not imputed, edited, or retried into the completed run. A separate 4{,}608-context measurement
 recovered the cell (\texttt{valid=1}, prompt 4{,}194, prediction \texttt{4,404.5},
-\texttt{correct\_em=0}), but it is kept separate and does not convert the expansion into an
+\texttt{correct\_em=0}), and it is kept separate and does not convert the expansion into an
 all-valid arm.
 
 The padding arm completed 600 of 600 rows at $k=2$ through $k=6$. The arm is descriptive and
-carries no energy claim.
-
-\subsection{Secondary 3080 Ti arm}\label{sec:p14-design}
-
-The secondary condition used an RTX 3080 Ti 12 GB, 500 paired nested-P1 IDs, $k=4$ and $k=32$,
-400-question blocks, three repeat blocks of 20 questions, a 120~s cooldown, and the same 4{,}096
-context, greedy reader, retriever, and gates. It was a separate host and is never pooled with the
-3060. The design was frozen before the run; the only difference in the measurement path is the GPU
-tier. The arm can therefore test whether the metrology failure is specific to the 3060, even if it
-cannot supply a valid saving.
+carries no energy claim. The secondary condition used an RTX 3080 Ti 12 GB, 500 paired nested-P1
+IDs, $k=4$ and $k=32$, 400-question blocks, three repeat blocks of 20 questions, a 120~s cooldown,
+and the same 4{,}096 context, greedy reader, retriever, and gates. The 3080~Ti host is separate and
+is never pooled with the 3060. The design was frozen before the run; the only difference in the
+measurement path is the GPU tier. The arm can therefore test whether the metrology failure is
+specific to the 3060, even if the arm cannot supply a valid saving.
 
 \section{Results}\label{sec:results}
 
-\subsection{Accuracy}\label{sec:accuracy-results}
+\subsection{Accuracy and secondary diagnostics}\label{sec:accuracy-results}
 
 Table~\ref{tab:accuracy} reports the paired accuracy contrasts and the nested depth curve. On the
 nested frame, accuracy rises from 0.354 at $k=1$ to 0.451 at $k=32$, with a plateau in the middle:
@@ -451,13 +488,13 @@ Combined ($n=6{,}570$) & $-3.18$~pp & $[-4.09,-2.27]$ \\
 \end{table}
 
 The two frames disagree about the 5~pp margin in a way that a pooled number hides. The combined
-interval excludes $-5$~pp, but the nested interval does not; the nested frame alone would not meet a
-5~pp non-inferiority bound, while the larger combined frame would. The difference is not a license
-to choose the favorable frame after seeing the result. The frame difference is evidence that the
+interval excludes $-5$~pp, and the nested interval does not; the nested frame alone would not meet
+a 5~pp non-inferiority bound, while the larger combined frame would. The difference is not a
+license to choose the favorable frame after seeing the result. The frame difference shows that the
 accuracy cost of $k=4$ sits near the margin and that frame composition matters. We report both
 frames and the union, and we do not select one as the verdict.
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=\linewidth]{figures/accuracy_depth.pdf}
 \caption{Nested accuracy curves (P1) and the P11 points at $k=4$ and $k=32$ for normalized exact
@@ -466,7 +503,7 @@ exact-match panel are Wilson 95\% intervals.}
 \label{fig:accuracy}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/contrast_forest.pdf}
 \caption{Paired $k=4$ minus $k=32$ accuracy contrast by frame. The dashed line is the 5~pp margin.
@@ -474,189 +511,13 @@ The interval is a question-clustered percentile bootstrap (10{,}000 draws, seed 
 \label{fig:forest}
 \end{figure}
 
-
-\subsection{Reader panel and retrieval contrasts}\label{sec:h200-results}
-
-Table~\ref{tab:h200panel} reports the H200 reader panel on the 10{,}570-question development frame.
-Figure~\ref{fig:h200} plots the same quantities and the paired intervals. All three readers gain
-accuracy between $k=4$ and $k=32$ under the lenient span rule, by 4.0, 4.5
-and 0.6~pp for Qwen3-14B, Llama-3.1-8B and Gemma-4-12B respectively: Qwen3-14B from 0.641 to 0.681,
-Llama from 0.610 to 0.655, and Gemma from 0.653 to 0.659. Under strict exact match the ordering
-changes and the depth gain shrinks to about one point or less: Qwen3-14B moves from 0.381 to 0.386,
-Llama from 0.467 to 0.477, and Gemma is flat at 0.434 to 0.432. The strict rule is sensitive to
-answer formatting, which is why the panel reports both rules rather than a single ranking.
-
-\begin{table}[t]
-\centering
-\small
-\caption{H200 reader panel on SQuAD development ($n=10{,}570$ questions, 21{,}140 rows per
-reader). Values are proportions; EM is normalized exact match, lenient is span containment. Invalid
-rows are excluded, so two readers have 21{,}139 scored rows.}
-\label{tab:h200panel}
-\begin{tabular}{lrrrrr}
-\toprule
-Reader & Valid rows & EM $k{=}4$ & EM $k{=}32$ & Lenient $k{=}4$ & Lenient $k{=}32$ \\
-\midrule
-Qwen3-14B AWQ & 21{,}139 & 0.381 & 0.386 & 0.641 & 0.681 \\
-Llama-3.1-8B AWQ-INT4 & 21{,}140 & 0.467 & 0.477 & 0.610 & 0.655 \\
-Gemma-4-12B QAT & 21{,}139 & 0.434 & 0.432 & 0.653 & 0.659 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:h200paired} gives the paired contrasts, clustered by question so that the two depths
-of one question stay together. Under the lenient rule Qwen3-14B is 2.92~pp above Llama-3.1-8B
-(interval 2.30 to 3.50) and 0.57~pp above Gemma-4-12B (interval 0.00 to 1.16). The second interval
-touches zero, so the Qwen3-14B and Gemma difference is not distinguishable from no difference at
-this sample size. Under strict exact match the same comparison reverses: Llama leads Qwen3-14B by
-9.1~pp and Gemma leads it by 5.2~pp. Both statements are true of the same rows, and neither is a general
-claim about model quality; they describe how much the scoring rule matters when answers differ in
-surface form.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Paired lenient-span contrasts on the H200 panel. Intervals are question-clustered
-percentile bootstraps (4{,}000 draws, seed 20261206). The last row is the retrieval contrast on
-1{,}000 development questions.}
-\label{tab:h200paired}
-\begin{tabular}{lrrr}
-\toprule
-Comparison & $\Delta$ & 95\% CI & Cells \\
-\midrule
-Qwen3-14B $-$ Llama-3.1-8B & $+2.92$~pp & $[2.30, 3.50]$ & 21{,}139 \\
-Qwen3-14B $-$ Gemma-4-12B & $+0.57$~pp & $[0.00, 1.16]$ & 21{,}139 \\
-Gemma-4-12B $-$ Llama-3.1-8B & $+2.35$~pp & $[1.69, 2.99]$ & 21{,}139 \\
-Dense $-$ BM25 (Qwen3-8B) & $+4.05$~pp & $[1.75, 6.25]$ & 2{,}000 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/h200_panel.pdf}
-\caption{H200 panel. (a) Accuracy at $k=4$ and $k=32$ for the three development readers, offset
-horizontally for legibility; solid lines are lenient span and dashed lines exact match. (b) Paired
-lenient-span contrasts with question-clustered 95\% intervals; the dotted line is zero. Values are
-in Tables~\ref{tab:h200panel} and~\ref{tab:h200paired}.}
-\label{fig:h200}
-\end{figure}
-
-Retrieval is the larger of the two effects. Replacing BM25 with dense BGE-base retrieval raises
-lenient accuracy from 0.586 to 0.630 at $k=32$ and from 0.580 to 0.617 at $k=4$ on 1{,}000
-development questions, a paired gain of 4.05~pp (interval 1.75 to 6.25); exact match moves from
-0.434 to 0.485. Raising the document budget past the frozen depth does not continue the trend: 200
-questions scored at $k=32$ reach 0.645 lenient, while the same questions at $k=64$ stop at 0.640,
-so the top of the curve is flat within the resolution of that probe.
-
-The shape of the curve repeats across frames but at very different levels. On 500 HotpotQA
-questions, lenient accuracy climbs from 0.032 at $k=0$ to 0.534 at $k=10$; on the train frame the
-paired gain between $k=4$ and $k=32$ is 1.86~pp, with two independent seed replicates at 0.536/0.582
-and 0.538/0.576. The $k=0$ floor is 0.012 lenient and 0.010 exact, which confirms that the curve is
-driven by retrieved evidence rather than by parametric recall. NQ-open sits far lower, from 0.014 at
-$k=0$ to 0.140 at $k=32$, and its rise is smooth rather than stepped.
-
-That last comparison also exposed a context artifact rather than a depth effect. At the frozen
-4{,}096 context, 998 of the 1{,}000 NQ questions failed at $k=32$ because a 32-passage prompt needs
-about 4{,}600 tokens; only two cells scored. Re-measuring the same depth at 12{,}288 context scored
-all 1{,}000 and lifted exact match from 0.066 at $k=16$ to 0.079 at $k=32$. The apparent collapse at
-the top depth was therefore truncation, and the corrected depth is reported as a separate
-supplemental arm rather than folded into the frozen run.
-
-\subsection{Block energy saving and G11-R}\label{sec:energy-results}
-
-The energy verdict comes from the block records, not from the sweep. The sweep ratio is diagnostic:
-it sums the calibrated query energy over all 13{,}140 rows and gives $1-E_{\mathrm{sweep}}(4)/E_{\mathrm{sweep}}(32)
-= 0.681$, but it inherits the per-query calibration and does not use the 400-question block
-structure that the gate was frozen to test. The gate estimator is
-$S(4)=1-E_{\mathrm{block}}(4)/E_{\mathrm{block}}(32)$, where $E_{\mathrm{block}}(k)$ is the measured
-block energy divided by the number of correct answers in that block, so the denominator is the same
-quantity that the accuracy branch scores.
-
-Table~\ref{tab:energy} gives the session. At $k=4$ the 400-question block used 27{,}833~J and
-produced 166 correct answers, or 167.7~J per correct; at $k=32$ it used 114{,}271~J and produced 187
-correct answers, or 611.1~J per correct. The ratio is $S(4)=0.7256$, with a paired 10-query segment
-bootstrap interval of $[0.6997,0.7483]$. The interval is the paired interval: the same segment
-indices are drawn for both depths, because the segments are the same questions measured at two
-depths. The point estimate is 25 percentage points above the 20\% floor; even the lower bound is
-nearly 50 percentage points above it.
-
-The accuracy branch of the same session gives 0.4032 at $k=4$ and 0.4297 at $k=32$, a paired
-contrast of $-2.65$~pp with a context-clustered 95\% interval of $[-3.61,-1.71]$ and a one-sided
-lower bound of $-3.45$~pp. The 2{,}016 SQuAD contexts, not the 6{,}570 questions, are the resampling
-unit, because questions that share a context are not independent. The lower bound clears the $-5$~pp
-margin by 1.55~pp. The earlier P1/P11 descriptive contrast was $-3.18$~pp; the new session is
-slightly less negative, which is a consistency check rather than an independent replication because
-the frame overlaps.
-
-G11-R requires both branches and the metrology gates. Here the block factors are 0.898 and 1.113 in
-$[0.8,1.4]$, the repeat CVs are 0.1456 and 0.0665 against 0.15, and idle drift is 1.49\% against
-10\%. The session is \texttt{completed}, the raw gate covers the exact $6{,}570\times\{4,32\}$ key
-set, and the artifact manifest binds the raw CSV, block JSON, repeat JSON, session ledger, config,
-preregistration, and registry row. The analyzer recomputes every hash and the frame order; all
-checks are true and the gate passes. The result is therefore a valid saving, not a descriptive
-ratio.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Energy and accuracy in the \texttt{energy-v2} session. Energy per correct is block energy
-divided by the block's correct count. The saving interval is a paired 10-query segment bootstrap;
-the accuracy interval is a context-clustered bootstrap. Both use 10{,}000 draws and seed 20261201.}
-\label{tab:energy}
-\begin{tabular}{lrr}
-\toprule
-Quantity & $k=4$ & $k=32$ \\
-\midrule
-Block energy (J) & 27{,}832.7 & 114{,}270.6 \\
-Correct answers & 166 & 187 \\
-Energy per correct (J) & 167.7 & 611.1 \\
-Block factor & 0.898 & 1.113 \\
-Accuracy (EM) & 0.4032 & 0.4297 \\
-Repeat CV & 0.1456 & 0.0665 \\
-\midrule
-\multicolumn{3}{l}{$\Delta A(4)=-2.65$~pp, 95\% CI $[-3.61,-1.71]$, one-sided lower $-3.45$~pp} \\
-\multicolumn{3}{l}{$S(4)=0.7256$, 95\% CI $[0.6997,0.7483]$, floor $0.20$} \\
-\multicolumn{3}{l}{Idle drift 0.0149; valid rows 13{,}140/13{,}140; G11-R passes} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.92\linewidth]{figures/energy_v2.pdf}
-\caption{Block energy and saving in the \texttt{energy-v2} session. (a) Energy per correct answer at
-$k=4$ and $k=32$. (b) $S(4)$ with its paired segment bootstrap interval; the dashed line is the
-frozen 20\% floor. The point estimate is well above the floor and the interval excludes it.}
-\label{fig:energy}
-\end{figure}
-
-The gap between the sweep diagnostic (68.1\%) and the block estimate (72.56\%) is informative. The
-sweep includes every row in a single denominator, while the block estimate uses the four 400-query
-blocks that the protocol treats as the calibration unit. The block estimate is the one that was
-frozen, and it is the one reported. The sweep number is retained only to show that the conclusion
-does not depend on a fragile choice of estimator: both are far above the floor.
-
-The block records also show where the saving comes from. At $k=4$ the 400-question block ran for
-307.2~s at a mean 105.2~W; at $k=32$ it ran for 853.4~s at 148.5~W. The duration ratio is 0.360 and
-the power ratio is 0.708, whose product is 0.255, or a 74.5\% saving before the idle subtraction and
-boundary handling; the recorded block ratio is 72.56\%. Both components matter. Shorter prompts
-reduce prefill and attention time, and the lower mean power reflects the shorter active window over a
-fixed idle floor. The saving is therefore not a single outlier segment: the 40 segment energies are
-695.8~J on average at $k=4$ (range 594.9 to 900.6) and 2{,}856.9~J at $k=32$ (range 2{,}640.7 to
-3{,}066.5). The largest excursions are mid-block, consistent with scheduling and thermal variation
-rather than a cold first window; the six discarded warm-ups already removed the start-up transient.
-
-\subsection{Question-type and secondary metrics}\label{sec:question-type}
-
-Question type is a plausible moderator: the nested and remainder frames contain different mixtures
-of what, how, when, who, which, where, and why questions. Table~\ref{tab:question-type} gives the
-exploratory contrast by type on the combined frame. The largest losses are for how
-($-6.36$~pp, 95\% CI $-8.78$ to $-3.82$) and when ($-6.82$~pp, $-10.59$ to $-3.06$); what, the
-largest group, loses 2.79~pp ($-3.99$ to $-1.63$). Who, where, why, and the small other group have
-intervals that cross zero. These subgroup estimates are exploratory, have unequal and sometimes
-small samples, and are not corrected for multiplicity. They identify a source of heterogeneity
-worth a pre-specified follow-up; they do not establish a type-specific law.
+Table~\ref{tab:question-type} gives the exploratory contrast by question type on the combined
+frame. The largest losses are for how ($-6.36$~pp, 95\% CI $-8.78$ to $-3.82$) and when
+($-6.82$~pp, $-10.59$ to $-3.06$); what, the largest group, loses 2.79~pp ($-3.99$ to $-1.63$).
+Who, where, why, and the small other group have intervals that cross zero. These subgroup
+estimates are exploratory, have unequal and sometimes small samples, and are not corrected for
+multiplicity. They identify a source of heterogeneity worth a pre-specified follow-up; they do
+not establish a type-specific law.
 
 \begin{table}[t]
 \centering
@@ -681,7 +542,7 @@ why & 94 & $0.00$ & $[-3.19,3.19]$ \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/question_type_forest.pdf}
 \caption{Exploratory question-type contrast. The dashed line is the 5~pp margin. Small groups have
@@ -692,7 +553,7 @@ wide intervals and are not multiplicity-corrected.}
 Table~\ref{tab:metrics} reports the same contrast under the two secondary scoring rules. The
 lenient-span loss is 2.95~pp on the combined frame ($-3.90$ to $-2.01$), and the token-F1 loss is
 3.53~pp ($-4.36$ to $-2.71$). The exact-match, lenient-span, and F1 estimates therefore agree in
-sign and rough magnitude, which is reassuring for the direction but does not convert the result
+sign and rough magnitude, which is reassuring for the direction and does not convert the result
 into a confirmatory gate.
 
 \begin{table}[t]
@@ -711,8 +572,6 @@ Combined & $-3.18$ & $-2.95$ & $-3.53$ \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Question-level discordance}\label{sec:discordance}
 
 The aggregate contrast hides which questions move. Table~\ref{tab:discordance} cross-tabulates the
 paired exact-match outcomes at $k=4$ and $k=32$. On the combined frame, 364 questions are correct
@@ -738,15 +597,13 @@ Combined & 2{,}270 & 364 & 573 & 3{,}363 & $8.9\times10^{-12}$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Precision and prompt-length audit}\label{sec:precision}
-
 Table~\ref{tab:precision} gives the standard error and the minimum detectable effect at 80\% power
 for the paired exact-match contrast. The P1 frame has a standard error of 1.25~pp and an MDE of
-3.49~pp; the P11 frame has a standard error of 0.50~pp and an MDE of 1.40~pp; the combined frame has
-a standard error of 0.46~pp and an MDE of 1.30~pp. The combined frame is therefore precise enough to
-resolve the observed 3.18~pp difference, while the 1{,}000-question nested frame is not precise
-enough to resolve a 5~pp margin with comfortable power. The interval width, not the point estimate
-alone, explains why the nested and combined verdicts diverge.
+3.49~pp; the P11 frame has a standard error of 0.50~pp and an MDE of 1.40~pp; the combined frame
+has a standard error of 0.46~pp and an MDE of 1.30~pp. The combined frame is therefore precise
+enough to resolve the observed 3.18~pp difference, while the 1{,}000-question nested frame is not
+precise enough to resolve a 5~pp margin with comfortable power. The interval width, not the point
+estimate alone, explains why the nested and combined verdicts diverge.
 
 \begin{table}[t]
 \centering
@@ -789,7 +646,7 @@ P1b overflow cell & 1 & 4{,}194 & --- & 1 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/prompt_tokens.pdf}
 \caption{Prompt-token density at $k=32$ for the P1, P11, and valid P1b rows. The vertical line is
@@ -798,64 +655,224 @@ valid P1b density.}
 \label{fig:prompt}
 \end{figure}
 
-\subsection{Metrology and data limits}\label{sec:metrology-results}
+\subsection{Block energy saving and G11-R}\label{sec:energy-results}
 
-The metrology path is now positive, but only after two documented failures. Idle variability and
-block calibration passed in every session. The repeat coefficient of variation at $k=4$ was 0.525 in
-the first metrology session and 0.175 in the warmed rerun, against a 0.15 gate; the P14 3080~Ti arm
-added an idle-drift failure and a repeat CV of 0.212. Those sessions are aborted and are not used for
-an energy estimate.
+The energy verdict comes from the block records, not from the sweep. The sweep ratio is diagnostic:
+it sums the calibrated query energy over all 13{,}140 rows and gives
+$1-E_{\mathrm{sweep}}(4)/E_{\mathrm{sweep}}(32)=0.681$, and it inherits the per-query calibration
+and does not use the 400-question block structure that the gate was frozen to test. The gate
+estimator is $S(4)=1-E_{\mathrm{block}}(4)/E_{\mathrm{block}}(32)$, where
+$E_{\mathrm{block}}(k)$ is the measured block energy divided by the number of correct answers in
+that block, so the denominator is the same quantity that the accuracy branch scores.
 
-The \texttt{energy-v2} session changed the warm-up and repeat geometry before collecting data: six
-discarded warm-ups instead of two, four 30-query blocks instead of three 20-query blocks, and a
-300~s settle before the post-session idle. The 120~s cooldown, the 20\% floor, the 5~pp margin and
-the 0.15 CV gate were unchanged. The result is a repeat CV of 0.1456 at $k=4$ and 0.0665 at $k=32$,
-with block factors of 0.898 and 1.113 and an idle drift of 0.0149. The $k=4$ margin is 0.0044, so
-the session passes but the repeatability is not comfortable; a small perturbation could have failed
-it. That thin margin is reported rather than hidden, and it is a reason to treat the exact CV as
-session-specific.
+Table~\ref{tab:energy} gives the session. At $k=4$ the 400-question block used 27{,}833~J and
+produced 166 correct answers, or 167.7~J per correct; at $k=32$ the block used 114{,}271~J and
+produced 187 correct answers, or 611.1~J per correct. The ratio is $S(4)=0.7256$, with a paired
+10-query segment bootstrap interval of $[0.6997,0.7483]$. The interval is the paired interval: the
+same segment indices are drawn for both depths, because the segments are the same questions
+measured at two depths. The point estimate is 25 percentage points above the 20\% floor; even the
+lower bound is nearly 50 percentage points above it.
 
-This positive result limits what the earlier failure can be used to argue. The failure was real, and
-it correctly stopped a saving claim in that session. It was also a protocol problem with a
-pre-specified remedy, not evidence that the energy ratio is unidentified in principle. The paper
-therefore reports both: the failed sessions as the reason for the stricter geometry, and the
-successful session as the only source of the G11-R verdict.
+The accuracy branch of the same session gives 0.4032 at $k=4$ and 0.4297 at $k=32$, a paired
+contrast of $-2.65$~pp with a context-clustered 95\% interval of $[-3.61,-1.71]$ and a one-sided
+lower bound of $-3.45$~pp. The 2{,}016 SQuAD contexts, not the 6{,}570 questions, are the resampling
+unit, because questions that share a context are not independent. The lower bound clears the $-5$~pp
+margin by 1.55~pp. The earlier P1/P11 descriptive contrast was $-3.18$~pp; the new session is
+slightly less negative, which is a consistency check rather than an independent replication because
+the frame overlaps.
 
-The expansion adds a second, independent limitation. One $k=32$ prompt is 4{,}194 tokens, 98 over
-the context used for the frozen run. The row is a reader error, not a model failure of the
-retrieval question. The separate 4{,}608-context measurement recovers the answer but changes the
-context for that cell; merging it into the frozen run would mix contexts. The expansion therefore
-remains at 6{,}999 of 7{,}000 valid and is exploratory.
+G11-R requires both branches and the metrology gates. The block factors are 0.898 and 1.113 in
+$[0.8,1.4]$, the repeat CVs are 0.1456 and 0.0665 against 0.15, and idle drift is 1.49\% against
+10\%. The session is \texttt{completed}, the raw gate covers the exact $6{,}570\times\{4,32\}$ key
+set, and the artifact manifest binds the raw CSV, block JSON, repeat JSON, session ledger, config,
+preregistration, and registry row. The analyzer recomputes every hash and the frame order; all
+checks are true and the gate passes. The result is therefore a valid saving, not a descriptive
+ratio.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Energy and accuracy in the \texttt{energy-v2} session. Energy per correct is block energy
+divided by the block's correct count. The saving interval is a paired 10-query segment bootstrap;
+the accuracy interval is a context-clustered bootstrap. Both use 10{,}000 draws and seed 20261201.}
+\label{tab:energy}
+\begin{tabular}{lrr}
+\toprule
+Quantity & $k=4$ & $k=32$ \\
+\midrule
+Block energy (J) & 27{,}832.7 & 114{,}270.6 \\
+Correct answers & 166 & 187 \\
+Energy per correct (J) & 167.7 & 611.1 \\
+Block factor & 0.898 & 1.113 \\
+Accuracy (EM) & 0.4032 & 0.4297 \\
+Repeat CV & 0.1456 & 0.0665 \\
+\midrule
+\multicolumn{3}{l}{$\Delta A(4)=-2.65$~pp, 95\% CI $[-3.61,-1.71]$, one-sided lower $-3.45$~pp} \\
+\multicolumn{3}{l}{$S(4)=0.7256$, 95\% CI $[0.6997,0.7483]$, floor $0.20$} \\
+\multicolumn{3}{l}{Idle drift 0.0149; valid rows 13{,}140/13{,}140; G11-R passes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[pos=t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/energy_v2.pdf}
+\caption{Block energy and saving in the \texttt{energy-v2} session. (a) Energy per correct answer at
+$k=4$ and $k=32$. (b) $S(4)$ with its paired segment bootstrap interval; the dashed line is the
+frozen 20\% floor. The point estimate is well above the floor and the interval excludes it.}
+\label{fig:energy}
+\end{figure}
+
+The gap between the sweep diagnostic (68.1\%) and the block estimate (72.56\%) is informative. The
+sweep includes every row in a single denominator, while the block estimate uses the four 400-query
+blocks that the protocol treats as the calibration unit. The block estimate is the frozen
+estimator, and the paper reports the block estimate. The sweep number is retained to show that the
+conclusion does not depend on a fragile choice of estimator: both are far above the floor.
+
+The block records also show where the saving comes from. At $k=4$ the 400-question block ran for
+307.2~s at a mean 105.2~W; at $k=32$ the block ran for 853.4~s at 148.5~W. The duration ratio is
+0.360 and the power ratio is 0.708, whose product is 0.255, or a 74.5\% saving before the idle
+subtraction and boundary handling; the recorded block ratio is 72.56\%. Both components matter.
+Shorter prompts reduce prefill and attention time, and the lower mean power reflects the shorter
+active window over a fixed idle floor. The saving is therefore not a single outlier segment: the 40
+segment energies are 695.8~J on average at $k=4$ (range 594.9 to 900.6) and 2{,}856.9~J at $k=32$
+(range 2{,}640.7 to 3{,}066.5). The largest excursions are mid-block, consistent with scheduling
+and thermal variation rather than a cold first window; the six discarded warm-ups already removed
+the start-up transient.
+
+\subsection{H200 reader panel and retrieval contrasts}\label{sec:h200-results}
+
+Table~\ref{tab:h200panel} reports the H200 reader panel on the 10{,}570-question development frame,
+and Figure~\ref{fig:h200} plots the same quantities and the paired intervals. All three readers
+gain accuracy between $k=4$ and $k=32$ under the lenient span rule, by 4.0, 4.5, and 0.6~pp for
+Qwen3-14B, Llama-3.1-8B, and Gemma-4-12B respectively: Qwen3-14B from 0.641 to 0.681, Llama from
+0.610 to 0.655, and Gemma from 0.653 to 0.659. Under strict exact match the ordering changes and
+the depth gain shrinks to about one point or less: Qwen3-14B moves from 0.381 to 0.386, Llama from
+0.467 to 0.477, and Gemma is flat at 0.434 to 0.432. The strict rule is sensitive to answer
+formatting, which is why the panel reports both rules rather than a single ranking.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H200 reader panel on SQuAD development ($n=10{,}570$ questions, 21{,}140 rows per
+reader). Values are proportions; EM is normalized exact match, lenient is span containment. Invalid
+rows are excluded, so two readers have 21{,}139 scored rows.}
+\label{tab:h200panel}
+\begin{tabular}{lrrrrr}
+\toprule
+Reader & Valid rows & EM $k{=}4$ & EM $k{=}32$ & Lenient $k{=}4$ & Lenient $k{=}32$ \\
+\midrule
+Qwen3-14B AWQ & 21{,}139 & 0.381 & 0.386 & 0.641 & 0.681 \\
+Llama-3.1-8B AWQ-INT4 & 21{,}140 & 0.467 & 0.477 & 0.610 & 0.655 \\
+Gemma-4-12B QAT & 21{,}139 & 0.434 & 0.432 & 0.653 & 0.659 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:h200paired} gives the paired contrasts, clustered by question so that the two depths
+of one question stay together. Under the lenient rule Qwen3-14B is 2.92~pp above Llama-3.1-8B
+(interval 2.30 to 3.50) and 0.57~pp above Gemma-4-12B (interval 0.00 to 1.16). The second interval
+touches zero, so the Qwen3-14B and Gemma difference is not distinguishable from no difference at
+this sample size. Under strict exact match the same comparison reverses: Llama leads Qwen3-14B by
+9.1~pp and Gemma leads Qwen3-14B by 5.2~pp. Both statements are true of the same rows, and neither
+is a general claim about model quality; they describe how much the scoring rule matters when
+answers differ in surface form.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Paired lenient-span contrasts on the H200 panel. Intervals are question-clustered
+percentile bootstraps (4{,}000 draws, seed 20261206). The last row is the retrieval contrast on
+1{,}000 development questions.}
+\label{tab:h200paired}
+\begin{tabular}{lrrr}
+\toprule
+Comparison & $\Delta$ & 95\% CI & Cells \\
+\midrule
+Qwen3-14B $-$ Llama-3.1-8B & $+2.92$~pp & $[2.30, 3.50]$ & 21{,}139 \\
+Qwen3-14B $-$ Gemma-4-12B & $+0.57$~pp & $[0.00, 1.16]$ & 21{,}139 \\
+Gemma-4-12B $-$ Llama-3.1-8B & $+2.35$~pp & $[1.69, 2.99]$ & 21{,}139 \\
+Dense $-$ BM25 (Qwen3-8B) & $+4.05$~pp & $[1.75, 6.25]$ & 2{,}000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[pos=t]
+\centering
+\includegraphics[width=\linewidth]{figures/h200_panel.pdf}
+\caption{H200 panel. (a) Accuracy at $k=4$ and $k=32$ for the three development readers, offset
+horizontally for legibility; solid lines are lenient span and dashed lines exact match. (b) Paired
+lenient-span contrasts with question-clustered 95\% intervals; the dotted line is zero. Values are
+in Tables~\ref{tab:h200panel} and~\ref{tab:h200paired}.}
+\label{fig:h200}
+\end{figure}
+
+Retrieval is the larger of the two effects. Replacing BM25 with dense BGE-base retrieval raises
+lenient accuracy from 0.586 to 0.630 at $k=32$ and from 0.580 to 0.617 at $k=4$ on 1{,}000
+development questions, a paired gain of 4.05~pp (interval 1.75 to 6.25); exact match moves from
+0.434 to 0.485. Raising the document budget past the frozen depth does not continue the trend: 200
+questions scored at $k=32$ reach 0.645 lenient, while the same questions at $k=64$ stop at 0.640,
+so the top of the curve is flat within the resolution of that probe.
+
+The curve shape repeats across frames at very different levels. On 500 HotpotQA questions, lenient
+accuracy climbs from 0.032 at $k=0$ to 0.534 at $k=10$. On the train frame the lenient paired gain
+between $k=4$ and $k=32$ is 1.86~pp, with two independent seed replicates at 0.536/0.582 and
+0.538/0.576. The $k=0$ floor is 0.012 lenient and 0.010 exact, which confirms that the curve is
+driven by retrieved evidence rather than by parametric recall. NQ-open sits far lower, from 0.014 at
+$k=0$ to 0.140 at $k=32$, and its rise is smooth rather than stepped.
+
+That last comparison also exposed a context artifact rather than a depth effect. At the frozen
+4{,}096 context, 998 of the 1{,}000 NQ questions failed at $k=32$ because a 32-passage prompt needs
+about 4{,}600 tokens; only two cells scored. Re-measuring the same depth at 12{,}288 context scored
+all 1{,}000 and lifted exact match from 0.066 at $k=16$ to 0.079 at $k=32$. The apparent collapse at
+the top depth was therefore truncation, and the corrected depth is reported as a separate
+supplemental arm rather than folded into the frozen run.
+
+\subsection{Tail gates}\label{sec:tail-gates}
+
+All three tail gates are descriptive and carry no energy claim. G12 is a descriptive pass. On the
+train arm, exact match at $k=4$ minus $k=32$ is $-2.71$~pp (95\% CI $-3.41$ to $-2.00$), the same
+sign as the development contrast of $-3.18$~pp. The P12b seed replicates on 500 questions give a
+difference-in-differences of $-1.00$~pp (95\% CI $-2.20$ to $0.00$), which covers zero. The
+contamination kill-gate is not triggered: the train $k=0$ floor is 0.010 against 0.004 on
+development, a gap of $+0.6$~pp against the $+3$~pp limit, and the train $k=32$ accuracy is 0.4268
+against 0.4327 on development, a gap of $-0.59$~pp.
+
+G13 is a descriptive null. In the dense arm, exact match is 0.445 at $k=4$ and 0.485 at $k=32$, a
+depth contrast of $-4.0$~pp (95\% CI $-6.3$ to $-1.6$). In the BM25 arm, exact match is 0.415 at
+$k=4$ and 0.434 at $k=32$, a depth contrast of $-1.9$~pp (95\% CI $-4.1$ to $0.3$). The paired
+dense-versus-BM25 difference-in-differences is $-2.10$~pp (95\% CI $-5.10$ to $+0.90$), which
+includes zero. The lenient-span difference-in-differences is $-0.70$~pp (95\% CI $-3.90$ to
+$+2.40$). The retrieval-and-reader diagnostics separate recall from answer quality: $R$ is the mean
+share of questions where the gold answer is contained in the retrieved passages, and $Q$ is
+accuracy given containment. For BM25, $R$ is 0.767 at $k=4$ and 0.895 at $k=32$, while $Q$ is
+0.540 and 0.485. For dense retrieval, $R$ is 0.815 and 0.926, while $Q$ is 0.544 and 0.524.
+
+G16 is a descriptive pass with one disclosure. On the SQuAD nested frame (P1, 1{,}000 questions),
+the smallest depth within 5~pp of $A(32)=0.451$ is $k=4$. The frozen NQ-open arm has only 2 scored
+$k=32$ cells of 1{,}000. Therefore $A_{\mathrm{NQ}}(32)$ uses the separate 12{,}288-context
+supplemental arm (A-044/D-103), where $A(32)=0.079$ and the smallest depth is $k=1$. Both corpora
+show the same contrast sign. Gates G4 (conditional no-gain), G8 (router capture), K3 and K5 are not
+evaluated, because no registered replacement-study run and no frozen definition exists for them.
+P14/G14 remains aborted. G15, the clean-room reproducibility check and DOI, stays open.
 
 \subsection{Secondary arms}\label{sec:secondary-results}
 
-The padding arm produced 600 valid rows, but it is descriptive and is not used to support an energy
-claim. Its exact-match means are 0.458, 0.483, 0.550, 0.558, and 0.550 at $k=2$ through $k=6$:
-accuracy rises from the shortest padded prompt to the middle of the range and then flattens. The
-arm is too small and too confounded with question reuse to support a depth claim, and it carries no
-energy interpretation. It is useful only as a sanity check that the pipeline can score a
-shorter-prompt manipulation without a reader failure.
-
-The pilot's 1{,}400 valid rows are excluded from the primary analysis because the pilot is a
-harness check, not a confirmatory sample. The first execution's 19{,}540 rows remain invalid and are
-never pooled with the corrected rows. The expansion's 6{,}999 valid rows are exploratory; its
-depth curve is lower than P1 at every depth (0.348 at $k=1$ versus 0.354, and 0.389 at $k=32$
-versus 0.451), which is a frame difference rather than a treatment effect. The expansion is
-reported to make the boundary visible, not to add a second confirmatory sample.
-
-\subsection{Secondary 3080 Ti arm}\label{sec:p14-results}
-
-The 3080~Ti sweep produced 1{,}000 of 1{,}000 valid rows, and every gated block factor passed
-($k=4$: 1.019; $k=32$: 1.250). The session nevertheless failed two frozen gates. Idle power rose
-from 15.632~W (CV 0.0077) to 17.452~W (CV 0.0213), a drift of 0.116 against a 0.10 limit, and the
-repeat coefficient of variation at $k=4$ was 0.212 against 0.15. The $k=32$ repeat CV was 0.089.
-The session is aborted; no energy or saving is computed. The accuracy contrast on the 500 paired
-questions is $-3.40$~pp (95\% CI $-7.00$ to $0.20$), with 0.502 at $k=4$ and 0.536 at $k=32$.
+Table~\ref{tab:p14} summarises the secondary 3080~Ti arm. Run
+\texttt{p14\_3080ti\_qwen8b\_v1\_n1} used config \texttt{p14\_3080ti\_qwen8b\_v1.toml} on offer
+59438739, instance 64067433, at \$0.1646/h. The 3080~Ti sweep produced 1{,}000 of 1{,}000 valid
+rows, and every gated block factor passed ($k=4$: 1.019; $k=32$: 1.250). The session nevertheless
+failed two frozen gates. Idle power rose from 15.632~W (CV 0.0077) to 17.452~W (CV 0.0213), a
+drift of 0.116 (0.1164 in the audit record) against a 0.10 limit, and the repeat coefficient of
+variation at $k=4$ was 0.2120
+against 0.15. The $k=32$ repeat CV was 0.0892. The session is aborted; no energy or saving is
+computed. The accuracy contrast on the 500 paired questions is $-3.40$~pp (95\% CI $-7.00$ to
+$0.20$), with 0.502 at $k=4$ and 0.536 at $k=32$.
 
 This is a second, independent metrology failure on a different GPU tier. The block factors pass and
 the sweep is complete, so the failure is not a data-collection outage; it is the same repeatability
 problem seen on the 3060, now with an additional idle-drift failure. The accuracy point estimate is
-close to the 3060 contrast, but the interval is wide and crosses zero. The result is reported as a
+close to the 3060 contrast, and the interval is wide and crosses zero. The result is reported as a
 descriptive secondary check, not as a saving and not as a replication of the 3060 accuracy estimate.
 
 \begin{table}[t]
@@ -881,154 +898,145 @@ Status & aborted; no energy claim \\
 \end{tabular}
 \end{table}
 
+The padding arm produced 600 valid rows, and the arm is descriptive and is not used to support an
+energy claim. Its exact-match means are 0.458, 0.483, 0.550, 0.558, and 0.550 at $k=2$ through
+$k=6$: accuracy rises from the shortest padded prompt to the middle of the range and then
+flattens. The arm is too small and too confounded with question reuse to support a depth claim, and
+the arm carries no energy interpretation. The arm is useful only as a sanity check that the
+pipeline can score a shorter-prompt manipulation without a reader failure.
+
+The pilot's 1{,}400 valid rows are excluded from the primary analysis because the pilot is a
+harness check, not a confirmatory sample. The initial execution's 19{,}540 rows remain invalid and
+are never pooled with the corrected rows. The expansion's 6{,}999 valid rows are exploratory; its
+depth curve is lower than P1 at every depth (0.348 at $k=1$ versus 0.354, and 0.389 at $k=32$
+versus 0.451), which is a frame difference rather than a treatment effect. The expansion is
+reported to make the boundary visible, not to add a second confirmatory sample.
+
 \section{Discussion and Conclusion}\label{sec:discussion}
 
-\subsection{Interpretation}\label{sec:interpretation}
+\subsection{Interpretation and implications}\label{sec:interpretation}
 
 The accuracy cost is narrow and reproducible. Moving from $k=32$ to $k=4$ loses about 3.2~pp of
 normalized exact match on the combined P1/P11 frame, and the fresh energy session gives $-2.65$~pp
 with a one-sided lower bound of $-3.45$~pp. The middle depths form a plateau rather than a sharp
-knee: $k=4$ and $k=8$ differ by 0.2~pp on the nested frame, while $k=32$ is 3.4~pp above $k=4$. This
-shape is consistent with extra passages helping until the reader can use them and then stopping, but
-the present data identify the decision, not a passage-count mechanism.
+knee: $k=4$ and $k=8$ differ by 0.2~pp on the nested frame, while $k=32$ is 3.4~pp above $k=4$.
+This shape is consistent with extra passages helping until the reader can use them and then
+stopping; the present data identify the decision, not a passage-count mechanism.
 
 The energy side is now identified in the same condition. The block estimate says that a correct
 answer costs 167.7~J at $k=4$ and 611.1~J at $k=32$, a 72.56\% saving with a paired interval of
-69.97 to 74.83\%. The saving is larger than the accuracy loss is large: the point estimate buys
-roughly 2.65~pp of exact match for about 72.6\% of the GPU energy per correct answer. This is the
-trade-off the study was designed to measure, and it clears both frozen branches.
+69.97 to 74.83\%. The trade-off is large on the energy side and narrow on the accuracy side: the
+point estimate buys roughly 2.65~pp of exact match for about 72.6\% of the GPU energy per correct
+answer. This is the trade-off the study was designed to measure, and the result clears both frozen
+branches.
 
 The H200 panel bounds how far that trade-off generalizes. Between the same two depths, the lenient
-gain varies from 0.6 to 4.5~pp across three readers, dense retrieval adds 4.1~pp on its own, and the
-strict-match ranking of the readers differs from the lenient ranking. A different reader or retriever
-can therefore move both the level of the curve and the size of the depth step, while the energy cost
-of an extra passage is set by the engine rather than by answer quality. That asymmetry is why the
-saving is reported as a property of this reader, this retriever and this host.
+gain varies from 0.6 to 4.5~pp across three readers, dense retrieval adds 4.1~pp on its own, and
+the strict-match ranking of the readers differs from the lenient ranking. A different reader or
+retriever can therefore move both the level of the curve and the size of the depth step, while the
+energy cost of an extra passage is set by the engine rather than by answer quality. That asymmetry
+is why the saving is reported as a property of this reader, this retriever, and this host.
 
-The metrology history remains part of the result. The first two sessions failed at 0.525 and 0.175,
-and the 3080~Ti arm failed at 0.212. A paper that reported the raw ratio from those sessions would
-have produced a plausible number with no repeatability warrant. The pre-specified six-warm-up,
-four-block geometry is what made the third session valid; the threshold itself never moved. The
-$k=4$ CV margin of 0.0044 is thin enough that the result should be read as a valid pass, not as a
-comfortable one.
+The practical reading is conditional on the deployment's accuracy budget. If a deployment accepts a
+5~pp loss and evaluates a frame like the combined one, $k=4$ is inside that budget in the measured
+condition and removes about 72.6\% of the GPU energy per correct answer. If the deployment
+evaluates a 1{,}000-question nested frame, the interval does not exclude a 5.9~pp loss, so the
+accuracy side is less comfortable even though the energy side is large. The saving is device
+energy, not electricity at the wall, and the measurement uses one RTX 3060 host. A team that needs
+a wall-power or multi-GPU claim must measure that condition; it should not extrapolate the 72.6\%
+number to a different hardware or serving stack.
 
-The over-context cell is a design lesson. The prompt budget was frozen at 4{,}096, and the longest
-$k=32$ prompt in the expansion exceeded it by 98 tokens. A prompt-length audit over the full frame
-before the run would have caught the cell and forced a pre-data choice: exclude the question,
-truncate by a fixed rule, or raise the context for all rows. The separate 4{,}608 measurement is
-useful for the missing answer but cannot repair the frozen arm. The same audit should precede the
-3080~Ti analysis.
-
-\subsection{Threats to validity}\label{sec:threats}
-
-\paragraph{Construct validity.} Exact match is strict, and a model that answers the right number
-without the gold unit is scored wrong; the lenient-span and token-F1 contrasts agree in sign and
-rough magnitude, which limits the damage but does not make exact match a general accuracy measure.
-The depth contrast also conflates retrieval content with prompt length: $k=4$ and $k=32$ differ in
-both the number of passages and the amount of context. The design identifies the depth decision,
-not a clean passage-count mechanism.
-
-\paragraph{Internal validity.} The energy metrology passed in the final session but by a thin
-margin at $k=4$ (0.1456 against 0.15). The session is one host and one run; the block factors,
-repeat CV and idle drift are all measured in that session, and a different thermal or scheduling
-state could move the CV across the gate. The accuracy frame difference is also real: the nested
-frame's interval reaches $-5.90$~pp while the combined interval excludes $-5$~pp. The energy saving
-is a block ratio under the frozen protocol, not a wall-power measurement; CPU retrieval, host
-overhead and the idle second GPU are outside the NVML device-0 integral. The expansion's
-over-context cell is a further internal limit and is reported rather than repaired.
-
-\paragraph{External validity.} The study uses one reader, one quantized checkpoint, one retriever
-family, one dataset, and one GPU model. The accuracy cost and the 72.6\% saving may differ under a
-different reader, passage length, retrieval budget, or GPU. The host exposed two RTX 3060 GPUs; only
-device 0 was measured and the second was idle, so the result is a single-GPU condition, not a
-two-GPU or tensor-parallel result. The 3080~Ti arm is a separate hardware condition and is not pooled
-with the 3060; its accuracy contrast is descriptive and its energy session is aborted. No universal
-$k^{*}$ follows.
-
-\paragraph{Statistical validity.} The energy-session accuracy bootstrap resamples the 2{,}016
-SQuAD contexts, which respects the shared-context dependence; the earlier descriptive P1/P11
-intervals resampled questions, so the two are not identical estimators. The saving interval resamples
-10-query segments in pairs and is the interval for the block estimator, not for the sweep ratio. The
-subgroup estimates are exploratory and uncorrected for multiplicity. The nested frame's MDE at 80\%
-power is 3.49~pp, so a 5~pp margin is not resolved with comfortable precision; the combined frame's
-MDE is 1.30~pp. The difference between the nested and combined intervals is therefore a precision
-statement as much as an effect-size statement.
-
-\subsection{Implications for practice}\label{sec:practice}
-
-The practical reading is now conditional on the deployment's accuracy budget, not on a missing
-energy estimate. If a deployment accepts a 5~pp loss and evaluates a frame like the combined one,
-$k=4$ is inside that budget in the measured condition and removes about 72.6\% of the GPU energy per
-correct answer. If it evaluates a 1{,}000-question nested frame, the interval does not exclude a
-5.9~pp loss, so the accuracy side is less comfortable even though the energy side is large. The
-saving is device energy, not electricity at the wall, and it is measured on one RTX 3060 host. A team
-that needs a wall-power or multi-GPU claim must measure that condition; it should not extrapolate
-the 72.6\% number to a different hardware or serving stack.
-
-A simple break-even reading makes the margin concrete. The saving floor $S(4)\ge 0.20$ is equivalent
-to $E(4)/E(32)\le 0.80$. The measured ratio is $167.7/611.1=0.274$, so the $k=4$ energy per correct
-answer could be almost three times larger and the floor would still hold. The accuracy margin is
-tighter: the one-sided lower bound is $-3.45$~pp against a $-5$~pp limit, a 1.55~pp cushion. If a
-deployment's accuracy budget is 5~pp, the data support $k=4$; if its budget is 3~pp, the point
-estimate is outside and the interval is not reassuring. The asymmetry is the practical message:
-the energy side has a large margin, the accuracy side has a small one, and the decision should be
-driven by the accuracy budget rather than by the size of the saving.
+A simple break-even reading makes the margin concrete. The saving floor $S(4)\ge 0.20$ is
+equivalent to $E(4)/E(32)\le 0.80$. The measured ratio is $167.7/611.1=0.274$, so the $k=4$ energy
+per correct answer could be almost three times larger and the floor would still hold. The accuracy
+margin is tighter: the one-sided lower bound is $-3.45$~pp against a $-5$~pp limit, a 1.55~pp
+cushion. If a deployment's accuracy budget is 5~pp, the data support $k=4$; if its budget is 3~pp,
+the point estimate is outside and the interval is not reassuring. The asymmetry is the practical
+message: the energy side has a large margin, the accuracy side has a small one, and the decision
+should be driven by the accuracy budget rather than by the size of the saving.
 
 The result also changes what a follow-up study should measure. A wall-power replication would need
 to include CPU retrieval and host overhead, which the NVML device-0 integral excludes. A multi-GPU
 replication would need to decide whether the second device is idle, sharded, or serving another
 tenant; the present host's second GPU was idle and is not part of the claim. A different reader or
 retriever would test whether the 72.6\% ratio is a property of the depth decision or of this
-particular prompt distribution. None of those studies is required to accept the single-host result,
-but each is required before extending it.
+particular prompt distribution. None of those studies is required to accept the single-host result;
+each is required before extending it.
 
-\subsection{Limitations}\label{sec:limitations}
+\subsection{Threats to validity and limitations}\label{sec:threats}
 
-The study uses one reader, one quantized checkpoint, one retriever family, one dataset, and one GPU
-model. The accuracy contrast is therefore a statement about Qwen3-8B AWQ with BM25 on SQuAD
-development, not a universal depth law. The normalized exact-match score is strict; a lenient span
-or token-F1 analysis could shift the level, although the paired design would preserve the
-comparison. The nested frame is 1{,}000 questions, and its interval is wide enough to cross the
-5~pp margin. The remainder frame is larger but has only two depths. The combined estimate is
-reported with both frames visible rather than as a single verdict.
+\paragraph{Construct validity.} Exact match is strict, and a model that answers the right number
+without the gold unit is scored wrong; the lenient-span and token-F1 contrasts agree in sign and
+rough magnitude, which limits the damage and does not make exact match a general accuracy measure.
+The depth contrast also conflates retrieval content with prompt length: $k=4$ and $k=32$ differ in
+both the number of passages and the amount of context. The design identifies the depth decision,
+not a clean passage-count mechanism.
 
-The energy side is estimated, but only in one host and one session. The repeat CV at $k=4$ clears
-0.15 by 0.0044, so the pass is thin; the saving is GPU device energy, not wall power; and the second
-GPU on the host was idle and excluded. The P11m sessions and the P14 arm remain aborted and are not
-pooled. The H200 accuracy panel is descriptive: its first Qwen rows were invalid, the corrected
-rerun is reported separately, P2b and the train arm each miss one over-context cell, and the P16
-$k{=}32$ depth needed a larger context to score. Those rows carry no energy measurement and cannot
-be combined with the 3060 session. The padding arm is descriptive. These limits define the claim
-boundary: a valid single-host G11-R result, not a universal or multi-hardware law.
-\subsection{Negative results and metrology}\label{sec:negative}
+\paragraph{Internal validity.} The energy metrology passed in the final session by a thin margin
+at $k=4$ (0.1456 against 0.15). The session is one host and one run; the block factors, repeat CV,
+and idle drift are all measured in that session, and a different thermal or scheduling state could
+move the CV across the gate. The accuracy frame difference is also real: the nested frame's
+interval reaches $-5.90$~pp while the combined interval excludes $-5$~pp. The energy saving is a
+block ratio under the frozen protocol, not a wall-power measurement; CPU retrieval, host overhead,
+and the idle second GPU are outside the NVML device-0 integral. The expansion's over-context cell is
+a further internal limit and is reported rather than repaired.
 
-A negative metrology result is easy to hide and hard to publish, but it is the right object here.
-The repeat coefficient of variation at $k=4$ was 0.525 in the first session and 0.175 in the warmed
-rerun; both exceed the frozen 0.15. A paper that reported the raw energy ratio and omitted the gate
-would have produced a plausible number with no repeatability warrant. The two-session sequence also
-shows why a single warm-up is not a fix: the first post-cooldown query remains cold, and the
-coefficient of variation is dominated by that first window. The pre-specified remedy was six
-discarded warm-ups, four 30-query repeat blocks and a longer settle, frozen before the
-\texttt{energy-v2} session. It worked, but only just: the $k=4$ CV is 0.1456. The threshold was not
-changed after the failure, and the failed sessions remain aborted.
+\paragraph{External validity.} The study uses one reader, one quantized checkpoint, one retriever
+family, one dataset, and one GPU model. The accuracy cost and the 72.6\% saving may differ under a
+different reader, passage length, retrieval budget, or GPU. The host exposed two RTX 3060 GPUs;
+only device 0 was measured and the second was idle, so the result is a single-GPU condition, not a
+two-GPU or tensor-parallel result. The 3080~Ti arm is a separate hardware condition and is not
+pooled with the 3060; its accuracy contrast is descriptive and its energy session is aborted. The
+H200 panel is descriptive accuracy-only work with no energy measurement. Tail gates G12, G13, and
+G16 are descriptive, carry no energy claim, and have no significance test; G16 relies on the
+disclosed 12{,}288-context NQ supplement. Gates G4 (conditional no-gain), G8 (router capture), K3
+and K5 are not evaluated because no registered replacement-study run and no frozen definition
+exist. P14/G14 remains aborted. G15, the clean-room reproducibility check and DOI, remains open. No
+universal $k^{*}$ follows.
 
-The same logic applies to the over-context cell. A prompt that exceeds the context is a deterministic
-failure, not a random missing value. The separate 4{,}608-context measurement recovers the answer,
-but mixing it into the frozen arm would change the context for one question and make the energy
-comparison depend on which cell happened to overflow. The expansion therefore remains at 6{,}999
-valid rows and is reported as exploratory. The supplemental cell is evidence that the answer can be
-recovered, not evidence that the frozen arm is complete.
+\paragraph{Statistical validity.} The energy-session accuracy bootstrap resamples the 2{,}016
+SQuAD contexts, which respects the shared-context dependence; the earlier descriptive P1/P11
+intervals resampled questions, so the two are not identical estimators. The saving interval
+resamples 10-query segments in pairs and is the interval for the block estimator, not for the sweep
+ratio. The subgroup estimates are exploratory and uncorrected for multiplicity. The nested frame's
+MDE at 80\% power is 3.49~pp, so a 5~pp margin is not resolved with comfortable precision; the
+combined frame's MDE is 1.30~pp. The difference between the nested and combined intervals is
+therefore a precision statement as much as an effect-size statement.
+
+\paragraph{Limitations and negative results.} The accuracy contrast is a statement about Qwen3-8B
+AWQ with BM25 on SQuAD development, not a universal depth law. The nested frame is 1{,}000
+questions, and its interval is wide enough to cross the 5~pp margin; the remainder frame is larger
+and has only two depths; the combined estimate is reported with both frames visible rather than as
+a single verdict. The energy side is estimated in one host and one session; the repeat CV at $k=4$
+clears 0.15 by 0.0044, the saving is GPU device energy, not wall power, and the second GPU on the
+host was idle and excluded. The two P11m sessions and the P14 arm remain aborted and are not
+pooled. The repeat coefficient of variation at $k=4$ was 0.525 in the first session and 0.175 in
+the warmed rerun, both above the frozen 0.15; a raw ratio without the gate would have produced a
+plausible number with no repeatability warrant. A single warm-up was not a fix because the first
+post-cooldown query remains cold and dominates the coefficient of variation. The pre-specified
+remedy was six discarded warm-ups, four 30-query repeat blocks, and a longer settle, frozen before
+\texttt{energy-v2}; it worked only just. The threshold was not changed after the failure, and the
+failed sessions remain aborted. The over-context cell is a deterministic failure, not a random
+missing value: the separate 4{,}608-context measurement recovers the answer, and mixing it into the
+frozen arm would change the context for one question. The expansion therefore remains at 6{,}999
+valid rows and is exploratory; the supplemental cell shows that the answer can be recovered, not
+that the frozen arm is complete. The H200 panel is descriptive: its first Qwen rows were invalid,
+the corrected rerun is reported separately, P2b and the train arm each miss one over-context cell,
+and the P16 $k{=}32$ depth needed a larger context to score. Those rows carry no energy
+measurement and cannot be combined with the 3060 session. The padding arm is descriptive. These
+limits define the claim boundary: a valid single-host G11-R result, not a universal or
+multi-hardware law.
 
 \subsection{Data audit and reproducibility}\label{sec:audit}
 
 The audit separates three states that are often conflated: a valid row, a valid session, and a
 valid arm. P0, P1, and P11 have 19{,}540 valid rows in the corrected execution; P1 and P11 form
-18{,}140 primary rows. The two P11m sessions have 1{,}400 valid rows each but are aborted sessions,
+18{,}140 primary rows. The two P11m sessions have 1{,}400 valid rows each and are aborted sessions,
 so their rows are evidence of the metrology failure, not observations for a saving estimate. The
 \texttt{energy-v2} session has 13{,}140 valid rows and is a valid session: its raw gate covers the
 exact $6{,}570\times\{4,32\}$ key set, its checkpoint and artifact manifest bind the raw CSV, block,
-repeat, session and registry hashes, and its analyzer recomputes every one. The expansion has
-6{,}999 valid rows but is an incomplete arm; the padding arm has 600 valid rows but is descriptive.
+repeat, session, and registry hashes, and its analyzer recomputes every one. The expansion has
+6{,}999 valid rows and is an incomplete arm; the padding arm has 600 valid rows and is descriptive.
 The paper reports each state with its own label.
 
 This audit is reproducible without the 3060 host. The registry, raw CSVs, checkpoints, blocks,
@@ -1036,23 +1044,34 @@ repeat JSON, and session ledgers are retained locally; the host was destroyed on
 hashes and row counts were checked. The completed runs' raw SHA-256 matches the checkpoint; the
 aborted P11m mismatch is explained by the block-factor write that occurred after the sweep
 checkpoint, and the block JSON records that the factors were applied. The paper does not use the
-mismatch to relabel an aborted session as complete.
+mismatch to relabel an aborted session as complete. The registry row records the resolved config
+hash \texttt{0def23bccf10} and the commit \texttt{0539280}; the session ledger records the file hash
+\texttt{f13cb75e1179}; the frozen preregistration is \texttt{727e434f151c}; the frame is
+\texttt{5bf17b33c5dc} with order hash \texttt{9658d75ae597}; and the raw CSV is
+\texttt{8f321182e6a9}. The artifact manifest binds the block JSON (\texttt{744cb4201cb6}), repeat
+JSON (\texttt{4c35c583232e}), session ledger (\texttt{8ffe7d81c12e}), config, preregistration, and
+registry row, and its own hash is \texttt{ca4b7d0e9e1f}; the checkpoint is \texttt{eafe1cd8cce5},
+and the analyzer recomputes every value before it reports a gate. A missing or edited file changes
+at least one hash and the gate fails closed. The local check parses the raw CSV for 13{,}140 rows,
+13{,}140 valid flags, 13{,}140 unique \texttt{(question\_id,k)} keys, equality with the exact
+$6{,}570\times\{4,32\}$ set, and the seeded question order; it requires 40 segments of 10 queries
+per block and segment sums that match the block counts and energy within 0.1\%. Only then does the
+analyzer compute the accuracy bootstrap and the paired segment saving interval; a failure at any
+step returns exit code 3 and no gate verdict. The published result passed all steps.
 
 \subsection{Conclusion}\label{sec:conclusion}
 
-The paper asked whether an interior retrieval depth can replace $k=32$ at an acceptable accuracy
-cost and, if so, at what energy saving. The answer is yes in the measured condition. On 6{,}570 SQuAD
-development questions, $k=4$ loses about 2.65~pp of exact match in the fresh energy session (one-sided
-lower $-3.45$~pp) and saves 72.56\% of the block GPU energy per correct answer (95\% CI 69.97 to
-74.83), with repeat CV 0.1456 and 0.0665, block factors 0.898 and 1.113, and idle drift 1.49\%. G11-R
-passes both branches.
-
-The result is bounded. It is one reader, one dataset, one quantized checkpoint, one RTX 3060 host and
-one session; the $k=4$ repeat CV clears the gate by only 0.0044; the saving is device energy, not wall
-power; and the host's second GPU was idle and excluded. The two earlier metrology failures and the
-3080~Ti arm remain aborted and are not pooled. The contribution is a verified accuracy curve, a valid
-single-host energy saving, a documented path from metrology failure to a pre-specified fix, and a data
-audit that keeps valid, aborted and exploratory arms distinct.
+This study compared depth $k=4$ with the reference depth $k=32$ on 6{,}570 SQuAD v1.1
+development questions. A fresh RTX 3060 energy session produced 13{,}140 valid rows. At $k=4$,
+exact match falls by 2.65~pp. The one-sided lower bound is $-3.45$~pp. Block GPU energy per correct
+answer falls by 72.56\% (95\% CI 69.97 to 74.83). Gate G11-R passes both branches. Repeat CV is
+0.1456 and 0.0665, block factors 0.898 and 1.113, and idle drift 1.49\%. The result is bounded to
+one reader, one dataset, one quantized checkpoint, one RTX 3060 host and one session. The $k=4$
+repeat CV clears the gate by only 0.0044. The saving is GPU device energy rather than wall power,
+and the host's second GPU was idle and excluded. The 3080~Ti arm and two metrology sessions remain
+aborted. Tail gates G12, G13 and G16 are descriptive. Gates G4, G8, K3 and K5 remain unevaluated.
+Clean-room reproducibility and the DOI (G15) stay open. Wall-power and second-tier measurements are
+next.
 
 \appendix
 
@@ -1099,10 +1118,11 @@ P8 & 6 & 0.550 & [0.461, 0.636] & 0.608 & 0.606 \\
 
 \section{Run inventory and provenance}\label{app:runs}
 
-Table~\ref{tab:provenance} records the executed arms, their configuration hashes, code commits,
-row counts, and validity. Every completed run's raw SHA-256 matches its checkpoint; the two aborted
-P11m sessions are listed with their metrology failure. The energy-v2 host was destroyed after these
-files were copied and hash-verified locally; the local copies and registry are the evidence.
+Table~\ref{tab:provenance} records the executed 3060 arms, their configuration hashes, code
+commits, row counts, and validity. Every completed run's raw SHA-256 matches its checkpoint; the
+two aborted P11m sessions are listed with their metrology failure. The energy-v2 host was destroyed
+after these files were copied and hash-verified locally; the local copies and registry are the
+evidence.
 
 \begin{table}[t]
 \centering
@@ -1164,163 +1184,27 @@ P16 $k{=}32$ depth & Qwen3-8B & 1{,}000 & 1{,}000 & 12{,}288 \\
 \end{tabular}
 \end{table}
 
-\section{Data card and frames}\label{app:frames}
-
-Table~\ref{tab:frames} records the frozen frames and their digests. The primary analysis uses P1
+The frozen frames and their digests (first 12 hex) are: dev all 10{,}570 (\texttt{3fdb9bf5e1a1}),
+dev nested 5{,}000 (\texttt{1c6d32585692}), dev remainder 5{,}570
+(\texttt{22060056eb2d}), P1 nested 1{,}000 (\texttt{18a08ae64eac}), P1b next 1{,}000
+(\texttt{b5d4cefe}), and P8 padding 120 (\texttt{c0920cf6}). The primary analysis uses P1
 and P11; P1b is exploratory and P8 is descriptive. The 5{,}000-question nested frame was not fully
-executed: Scenario A uses 1{,}000 nested questions, and the expansion adds the next 1{,}000.
-The remaining 3{,}000 nested questions are outside this execution and are not imputed.
+executed: Scenario A uses 1{,}000 nested questions, and the expansion adds the next 1{,}000. The
+remaining 3{,}000 nested questions are outside this execution and are not imputed.
+
+\section{Metrology and energy records}\label{app:metrology}
+
+Table~\ref{tab:blocks} gives the block factors for the two failed metrology sessions. The gated
+depths $[1,2,4,8,16,32]$ all lie inside $[0.8,1.4]$; the $k=0$ diagnostic lies outside the band and
+is not gated. The repeat gate fails at $k=4$, so no factor from those sessions is used to claim an
+energy result. Table~\ref{tab:repeat-records} gives the repeat variability for the
+\texttt{energy-v2} session.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Frozen frames used by the 3060 execution. Counts are questions; digests identify the
-tracked frame files.}
-\label{tab:frames}
-\begin{tabular}{lrl}
-\toprule
-Frame & Count & Digest (first 12) \\
-\midrule
-dev all & 10{,}570 & \texttt{3fdb9bf5e1a1} \\
-dev nested & 5{,}000 & \texttt{1c6d32585692} \\
-dev remainder & 5{,}570 & \texttt{22060056eb2d} \\
-P1 nested 1{,}000 & 1{,}000 & \texttt{18a08ae64eac} \\
-P1b next 1{,}000 & 1{,}000 & \texttt{b5d4cefe} \\
-P8 padding 120 & 120 & \texttt{c0920cf6} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Execution protocol}\label{app:protocol}
-
-The execution is reproducible from the tracked configs and scripts. Sweeps use
-\texttt{scripts/02\_run\_sweep.py} with the run config and processed split; the metrology session
-uses \texttt{scripts/45\_run\_session.py} with one reader shared across sweep, block, and repeat
-stages. The session flags are night 1, the frozen question limit, \texttt{--cooldown 120},
-\texttt{--manual-lock}, and \texttt{--settle-s 30}. The 3080~Ti session uses the analog with its own
-config and p14 frame. Every stage writes a temporary-registry smoke first, checks row count and
-all-rows-valid, and refuses an existing run directory or registry row. A failed session is terminal
-and is never edited.
-
-The exact commands for the primary arms are:
-\begin{verbatim}
-python scripts/02_run_sweep.py \
-  --config configs/runs/p1_scenario_a_qwen8b_v2.toml
-python scripts/02_run_sweep.py \
-  --config configs/runs/p11_scenario_a_qwen8b_v2.toml
-python scripts/45_run_session.py \
-  --config configs/runs/p11m_scenario_a_qwen8b_v3.toml \
-  --night 1 --limit 200 --cooldown 120 --manual-lock --settle-s 30
-\end{verbatim}
-The run IDs, config hashes, model revision, preregistration hash, and hardware condition are in
-\texttt{runs/registry.csv}; the raw files are not committed. The 3060 host was destroyed after the
-local copy and hash verification.
-
-\section{Prompt-length audit}\label{app:prompt}
-
-Table~\ref{tab:prompt-full} gives the prompt-length tail for every frame and depth. The valid P1,
-P11, and P1b rows stay below 4{,}096; the single overflow cell is the 4{,}194-token P1b row. The
-P8 padding arm stays below 800 tokens, as expected from its shorter reused questions.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Prompt-length audit. max and p99 are token counts; the overflow cell is the one invalid
-P1b row and is not included in the 999 valid P1b rows at $k=32$.}
-\label{tab:prompt-full}
-\begin{tabular}{lrrrr}
-\toprule
-Frame & $k$ & $n$ & max & p99 \\
-\midrule
-P1 & 0 & 1{,}000 & 105 & 96 \\
-P1 & 1 & 1{,}000 & 211 & 200 \\
-P1 & 2 & 1{,}000 & 362 & 300 \\
-P1 & 4 & 1{,}000 & 597 & 502 \\
-P1 & 8 & 1{,}000 & 922 & 893 \\
-P1 & 16 & 1{,}000 & 1{,}782 & 1{,}665 \\
-P1 & 32 & 1{,}000 & 3{,}399 & 3{,}158 \\
-P11 & 4 & 5{,}570 & 637 & 530 \\
-P11 & 32 & 5{,}570 & 3{,}936 & 3{,}266 \\
-P1b & 0 & 1{,}000 & 100 & 95 \\
-P1b & 1 & 1{,}000 & 252 & 216 \\
-P1b & 2 & 1{,}000 & 405 & 328 \\
-P1b & 4 & 1{,}000 & 657 & 533 \\
-P1b & 8 & 1{,}000 & 1{,}202 & 938 \\
-P1b & 16 & 1{,}000 & 2{,}504 & 1{,}766 \\
-P1b & 32 & 999 & 3{,}988 & 3{,}265 \\
-P1b overflow & 32 & 1 & 4{,}194 & --- \\
-P8 & 2 & 120 & 320 & 319 \\
-P8 & 3 & 120 & 453 & 445 \\
-P8 & 4 & 120 & 547 & 543 \\
-P8 & 5 & 120 & 666 & 651 \\
-P8 & 6 & 120 & 771 & 752 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Invalid first execution}\label{app:invalid}
-
-Table~\ref{tab:invalid} records the first execution. The rows are immutable and excluded from every
-analysis. The failure was a reader reporting its load time on every call, not a scoring or retrieval
-error; the corrected execution changed the reader lifecycle and used new run identifiers.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Invalid first execution. All rows are \texttt{valid=0} with
-\texttt{invalid\_reason=model\_reload}; none is pooled with the corrected rows (D-081).}
-\label{tab:invalid}
-\begin{tabular}{lrrl}
-\toprule
-Run & Rows & Valid & Reason \\
-\midrule
-P0 \texttt{\_v1} & 1{,}400 & 0 & \texttt{model\_reload} \\
-P1 \texttt{\_v1} & 7{,}000 & 0 & \texttt{model\_reload} \\
-P11 \texttt{\_v1} & 11{,}140 & 0 & \texttt{model\_reload} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{P14 secondary-arm evidence}\label{app:p14}
-
-Table~\ref{tab:p14-app} records the 3080~Ti arm in the same audit format as the 3060 runs. The
-sweep and block calibration are valid; the session is aborted on idle drift and the $k=4$ repeat
-gate. The accuracy contrast is descriptive and the energy ratio is not computed.
-
-\begin{table}[t]
-\centering
-\small
-\caption{P14 secondary-arm evidence. The 3080~Ti joules are never pooled with the 3060.}
-\label{tab:p14-app}
-\begin{tabular}{ll}
-\toprule
-Item & Value \\
-\midrule
-Run ID & \texttt{p14\_3080ti\_qwen8b\_v1\_n1} \\
-Config & \texttt{p14\_3080ti\_qwen8b\_v1.toml} \\
-Host & offer 59438739, instance 64067433, \$0.1646/h \\
-Sweep / valid & 1{,}000 / 1{,}000 rows \\
-Block factors & $k=4$ 1.019; $k=32$ 1.250 (pass) \\
-Idle pre / post & 15.632 W (0.0077) / 17.452 W (0.0213) \\
-Idle drift & 0.1164 (limit 0.10) \\
-Repeat CV & $k=4$ 0.2120; $k=32$ 0.0892 (gate 0.15) \\
-Accuracy & $k=4$ 0.502; $k=32$ 0.536; $\Delta A=-3.40$~pp \\
-Status & aborted; no energy/saving claim \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Metrology details}\label{app:metrology}
-
-Table~\ref{tab:blocks} gives the block factors for the two metrology sessions. The gated depths
-$[1,2,4,8,16,32]$ all lie inside $[0.8,1.4]$; the $k=0$ diagnostic lies outside the band and is
-not gated. The repeat gate still fails at $k=4$, so no factor is used to claim an energy result.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Block factors by depth. $k=0$ is diagnostic and not gated; the gate is all-or-nothing over
-the listed six depths.}
+\caption{Block factors by depth for the failed P11m sessions. $k=0$ is diagnostic and not gated;
+the gate is all-or-nothing over the listed six depths.}
 \label{tab:blocks}
 \begin{tabular}{lrrrrrrr}
 \toprule
@@ -1332,37 +1216,12 @@ v3 & 0.598 & 0.936 & 0.979 & 1.125 & 1.244 & 1.303 & 1.181 \\
 \end{tabular}
 \end{table}
 
-
-\section{Energy records and hash chain}\label{app:energy}
-
-Table~\ref{tab:block-records} gives the block-level records behind the saving, and
-Table~\ref{tab:repeat-records} gives the repeat variability. The two tables are the complete
-depth-level evidence for $S(4)$; the raw JSON files also contain the 40 segment records per depth.
-The accuracy counts are the same rows that enter the contrast, so the numerator and denominator of
-$E(k)$ refer to the same measured block.
-
 \begin{table}[t]
 \centering
 \small
-\caption{Block records in the \texttt{energy-v2} session. Segment statistics are over the 40
-10-query segments. The block factor is block energy divided by summed query energy; the gate is
-$[0.8,1.4]$.}
-\label{tab:block-records}
-\begin{tabular}{lrrrrrrrr}
-\toprule
-Depth & Duration (s) & Mean W & Block (J) & Correct & J/correct & Seg mean & Seg min & Seg max \\
-\midrule
-$k=4$ & 307.2 & 105.2 & 27{,}832.7 & 166 & 167.7 & 695.8 & 594.9 & 900.6 \\
-$k=32$ & 853.4 & 148.5 & 114{,}270.6 & 187 & 611.1 & 2{,}856.9 & 2{,}640.7 & 3{,}066.5 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\centering
-\small
-\caption{Repeat records. Four blocks of 30 questions per depth, six discarded warm-ups after each
-120~s cooldown. The gate applies to $k=4$ and $k=32$; $k=0$ is measured but not gated.}
+\caption{Repeat records for \texttt{energy-v2}. Four blocks of 30 questions per depth, six
+discarded warm-ups after each 120~s cooldown. The gate applies to $k=4$ and $k=32$; $k=0$ is
+measured but not gated.}
 \label{tab:repeat-records}
 \begin{tabular}{lrrrr}
 \toprule
@@ -1374,59 +1233,6 @@ $k=32$ & 4 & 30 & 0.0665 & 0.0070 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-The hash chain makes the record auditable without the host. The registry row records the resolved
-config hash \texttt{0def23bccf10} and the commit \texttt{0539280}; the session ledger records the
-file hash \texttt{f13cb75e1179}; the frozen preregistration is \texttt{727e434f151c}; the frame is
-\texttt{5bf17b33c5dc} with order hash \texttt{9658d75ae597}; and the raw CSV is
-\texttt{8f321182e6a9}. The artifact manifest binds the block JSON (\texttt{744cb4201cb6}), repeat JSON
-(\texttt{4c35c583232e}), session ledger (\texttt{8ffe7d81c12e}), config, preregistration and registry
-row, and its own hash is stored in the checkpoint. The checkpoint is \texttt{eafe1cd8cce5}, and the
-analyzer recomputes every one of these values before it reports a gate. A missing or edited file
-changes at least one hash and the gate fails closed.
-
-\begin{table}[t]
-\centering
-\small
-\caption{Hash chain for the \texttt{energy-v2} run (first 12 hex characters). The full values are in
-\texttt{runs/energy\_3060\_6570\_qwen8b\_v1\_n1/artifacts.json} and the checkpoint.}
-\label{tab:hashes}
-\begin{tabular}{lll}
-\toprule
-Item & Hash & Scope \\
-\midrule
-Resolved config & \texttt{0def23bccf10} & registry + checkpoint \\
-Config file & \texttt{f13cb75e1179} & session ledger + manifest \\
-Preregistration & \texttt{727e434f151c} & frozen v2b text + witness \\
-Frame / order & \texttt{5bf17b33c5dc} / \texttt{9658d75ae597} & 6{,}570 IDs, seeded order \\
-Raw CSV & \texttt{8f321182e6a9} & 13{,}140 rows, exact key set \\
-Blocks / repeats & \texttt{744cb4201cb6} / \texttt{4c35c583232e} & 800 / 360 windows \\
-Session / artifacts & \texttt{8ffe7d81c12e} / \texttt{ca4b7d0e9e1f} & ledger + manifest \\
-Checkpoint & \texttt{eafe1cd8cce5} & stores the manifest hash \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Verification sequence.} The local check is deterministic and read-only: (1) parse the raw
-CSV and require 13{,}140 rows, 13{,}140 valid flags, 13{,}140 unique \texttt{(question\_id,k)} keys,
-and equality with the exact $6{,}570\times\{4,32\}$ set; (2) map \texttt{question\_order} to
-\texttt{question\_id} at each depth and require the seeded frame order; (3) require 40 segments of 10
-queries per block, segment sums equal to the block correct count, and segment energy within 0.1\% of
-the block energy; (4) recompute the config, preregistration, raw, block, repeat, session, manifest and
-registry-row hashes and compare them with the checkpoint; (5) require the launch pin, setup commit,
-model revision, frame digest and host record to match; (6) only then compute the accuracy bootstrap
-and the paired segment saving interval. A failure at any step returns exit code 3 and no gate
-verdict. The published result passed all six steps.
-
-\section{Bootstrap and reproducibility}\label{app:bootstrap}
-
-The paired contrast is $\Delta A = n^{-1}\sum_i (y_{i4}-y_{i32})$, where $y_{ik}$ is one for a
-correct answer and zero otherwise. The interval is the 2.5th and 97.5th percentile of 10{,}000
-question-clustered resamples with replacement, seed \texttt{20261201}. The same seed and procedure
-produce the paper's tables and figures through \texttt{scripts/55\_paper\_figures.py}. Per-depth
-intervals are Wilson intervals, which are deterministic and do not consume the bootstrap seed.
-The paper's run IDs, configs, split digests, and registry rows are tracked; raw CSVs and checkpoints
-are retained locally and are not committed.
 
 \section{Claim-evidence map}\label{app:claims}
 
@@ -1451,6 +1257,12 @@ H200 rerun 59{,}540 rows, all arms terminal & registry + host/local hash match &
 Qwen3-14B $-$ Llama $=+2.92$~pp lenient & clustered bootstrap, 10{,}570 questions & descriptive \\
 Dense $-$ BM25 $=+4.05$~pp & clustered bootstrap, 1{,}000 questions & descriptive \\
 P16 $k{=}32$ 1{,}000/1{,}000 at 12{,}288 ctx & supplemental raw CSV + registry & descriptive \\
+G12 train sign, seed DiD CI covers zero & P12 raw CSVs + gate\_tail.json & descriptive pass \\
+G13 dense-vs-BM25 DiD includes zero & P13 raw CSVs + gate\_tail.json & descriptive null \\
+G16 smallest depth within 5 pp & nested/NQ raw CSVs + gate\_tail.json & descriptive pass \\
+G4, G8, K3, K5 & no registered run or frozen definition & not evaluated \\
+P14/G14 3080~Ti arm & P14 raw CSV + session ledger & aborted; no energy claim \\
+G15 clean-room and DOI & repository records & open \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1459,7 +1271,10 @@ P16 $k{=}32$ 1{,}000/1{,}000 at 12{,}288 ctx & supplemental raw CSV + registry &
 The repository contains the frozen preregistrations, run configurations, split digests, and the
 tracked registry. Raw CSVs and checkpoints are retained locally and are not committed. The
 verification table, including row counts, validity rates, hash checks, and the accuracy bootstrap,
-is in \texttt{docs/RUN\_VERIFICATION.md}. [Repository DOI and licence TO CONFIRM.]
+is in \texttt{docs/RUN\_VERIFICATION.md}. Registered analysis outputs are
+\texttt{paper/analysis/energy\_v2.json}, \texttt{paper/analysis/h200\_rerun.json}, and
+\texttt{paper/analysis/gate\_tail.json}. Gate G15 (clean-room reproducibility) and the repository
+DOI and licence remain open. [Repository DOI and licence TO CONFIRM.]
 
 \section*{Ethics and AI-use disclosure}
 This study uses public SQuAD data and no human participants. [Ethics approval and AI-use disclosure
