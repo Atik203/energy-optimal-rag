@@ -118,3 +118,58 @@ The P16 depth re-measure completed **1,000/1,000 valid** (raw SHA-256 `03af32bb�
 depth curve's top step: exact match rises from **0.066** at `k=16` to **0.079** at `k=32` (lenient
 span 0.110 → 0.140), so the NQ knee is a context artifact, not a depth collapse. It stays a separate
 descriptive artifact and is never merged into the frozen 7,000-row arm.
+
+## 7. Tail gates (descriptive, 2026-12-15)
+
+**Scope:** descriptive tail gates G12, G13 and G16 plus the P13 R×Q diagnostics, computed from the
+registered raw CSVs by `scripts/60_gate_tail.py` → `paper/analysis/gate_tail.json` (SHA-256
+`a57bc7f0…`, 6,627 bytes). Accuracy rule is normalized exact match (EM); paired by question; 95%
+percentile bootstrap, 10,000 question-clustered resamples, seed `20261201`. Descriptive only: no
+significance test, no energy claim and no confirmatory pooling.
+
+| Gate | Comparison | Estimate (EM) | 95% CI | n | Verdict |
+|---|---|---|---:|---:|---|
+| G12 | P12 train A(4) − A(32) | **−2.71 pp** | [−3.41, −2.00] | 10,499 | same sign as dev (−3.18 pp): YES |
+| G12 | seed DiD (seeds vs seeds2) | **−1.00 pp** | [−2.20, 0.00] | 500 | CI covers zero (upper bound touches 0.00): YES |
+| G13 | dense-vs-BM25 paired DiD | **−2.10 pp** | [−5.10, +0.90] | 1,000 | CI includes zero: NULL (descriptive, not a failure) |
+| G16 | SQuAD nested smallest k within 5 pp of A(32) | k=**4** (A(32)=0.451, threshold 0.401) | — | 1,000 | PASS (k ≤ 4) |
+| G16 | NQ-open smallest k within 5 pp of A(32) | k=**1** (A(32)=0.079, threshold 0.029) | — | 1,000 | PASS with A-044 supplemental `k=32` disclosed |
+
+**G12 (PASSED descriptively):** train `h200r_p12_train_qwen8b_v1`, 10,499 paired questions, EM
+−2.71 pp [−3.41, −2.00], same sign as dev −3.18 pp (the docs' dev CI [−4.09, −2.27] is unchanged;
+`gate_tail.json` gives [−4.09, −2.25] from Monte Carlo ordering and only the sign is used for G12).
+Seed DiD (seeds vs seeds2, 500 shared questions): seed1 delta −3.2 pp, seed2 delta −2.2 pp, DiD
+**−1.00 pp** [−2.20, 0.00], CI covers zero. Contamination kill-gate inputs: train `k=0` EM 0.010
+vs dev `k=0` EM 0.004 (gap +0.6 pp ≤ +3 pp); train `k=32` EM 0.4268 vs dev `k=32` EM 0.4327 (gap
+−0.59 pp, not > +10 pp) → kill-gate **NOT triggered**, so the G11b pooled sensitivity is
+admissible as an estimate only, never confirmatory; no pooled G11b number is computed or claimed.
+
+**G13 (descriptive NULL):** P13 dense and BM25 arms, 1,000 questions, EM. Dense A4 0.445,
+A32 0.485, dense arm depth delta (4−32) **−4.0 pp** [−6.3, −1.6]; BM25 A4 0.415, A32 0.434, BM25
+arm delta **−1.9 pp** [−4.1, 0.3]. Paired DiD = [dense(4)−dense(32)] − [bm25(4)−bm25(32)] =
+**−2.10 pp** [−5.10, +0.90]; CI includes zero → NULL finding (descriptive, not a failure).
+Lenient-span DiD = **−0.70 pp** [−3.90, +2.40].
+
+**P13 R×Q diagnostics (EM):** BM25 k=4 R=0.767, Q=0.540; k=32 R=0.895, Q=0.485; dense k=4
+R=0.815, Q=0.544; k=32 R=0.926, Q=0.524 (R = mean `gold_contained`, Q = accuracy among rows with
+`gold_contained=1`).
+
+**G16 (PASSED descriptively, supplemental disclosed):** SQuAD nested full grid (P1, 1,000
+questions) EM curve k=1..32 = 0.354, 0.400, 0.417, 0.419, 0.423, 0.451; A(32)=0.451, threshold
+0.401, smallest k=**4**. NQ-open: the frozen arm `h200r_p16_nq_qwen8b_v1` has only 2 scored
+`k=32` cells of 1,000 (998 `reader_error`), so A_NQ(32) requires the disclosed 12,288-context
+supplemental `h200s_p16_k32_qwen8b_v1` (A-044/D-103): EM curve k=1..32 = 0.042, 0.044, 0.054,
+0.061, 0.066, 0.079; A(32)=0.079, threshold 0.029, smallest k=**1**. Both ≤ 4 → G16 criterion met
+with the explicit disclosure that NQ `k=32` uses the supplemental arm. Heterogeneity check:
+SQuAD delta(4−32) −3.18 pp, NQ delta(4−32) −2.50 pp, same sign, no pre-frozen heterogeneity.
+
+**Not evaluated (no values invented):**
+
+- **G4** (conditional no-gain bound) — NOT EVALUATED: no P3/P6 feature-run or registered feature
+  analysis exists in this replacement study.
+- **G8** (router capture) — NOT EVALUATED: no replacement-study router run exists; the registry's
+  `squad_qwen4b_qc_router` is a Study 1 legacy run and must not be reused.
+- **K3/K5** — NOT EVALUATED: the frozen plan explicitly does not carry the old
+  thresholds/definitions, and the replacement prereg does not define `k*` or the resampling
+  procedure; definitions not carried and not frozen.
+- **G15** (clean-room repro/DOI) remains TBD. P14/G14 remains aborted, no change.

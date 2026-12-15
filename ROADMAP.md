@@ -1,7 +1,7 @@
 # Roadmap — zero-based Phase 1–16 replacement study
 
 **Status:** P0/P1/P11 `_v2` complete with **19,540 valid rows** (18,140 primary). **G11-R PASSED** on the fresh `energy-v2` 3060 session `energy_3060_6570_qwen8b_v1_n1`: 13,140/13,140 valid, accuracy **-2.65 pp** [-3.61, -1.71] (one-sided lower **-3.45** > -5), block saving **72.56 %** [69.97, 74.83] >= 20 %, repeat CV **0.1456 / 0.0665** <= 0.15, idle drift **1.49 %**. Instance `64090852` was verified locally and **destroyed**. P11m remains a negative metrology result (A-032/D-087); expansion 6,999/7,000 exploratory; P8 600/600; P14 aborted (D-093). H200 Qwen arms still await VRAM.
-**Last updated:** 2026-12-06 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
+**Last updated:** 2026-12-15 · **Plan of record:** [`UPDATE_PLAN.md`](UPDATE_PLAN.md) (authoritative).
 **Horizon:** 6–10 weeks after prerequisites clear · paid RTX 3060 12 GB + RTX 3080 Ti 12 GB,
 free-but-shared H200 `1g.18gb` for accuracy only. Hard paid cap **$8.00** (D-045).
 **Branch:** work on `update` only. No merge is authorised (D-047). `dev`/`main` untouched.
@@ -183,16 +183,24 @@ evaluated in the replacement study.
       measured separately at 4,608 context (`h200s_p2b_fill_qwen14b_v1`, A-042/D-101, not merged).
       The all-valid gate is **not** met; Llama/Gemma rows are retained (D-072).
 - [ ] **P12** train 21,000 + **P12b** seeds 2,000 + **P12d** train `k=0` 1,000 — rerun
-      `h200r_p12_train_qwen8b_v1` running with one flagged over-4096 cell (index 9934), scheduled
-      for a separate 4,608-context cell (`h200s_p12_fill_qwen8b_v1`, A-043/D-102); P12b/P12d queued.
-      Contamination kill-gate still pending before any pooling.
-- [ ] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400) — 4,400 rows collected; Qwen3-8B
-      predictions unusable (unclosed `<think>`), so G13 cannot be evaluated. Earlier tick was premature.
+      `h200r_p12_train_qwen8b_v1` finished **20,999 / 21,000 valid** (one over-4096 `k=32` cell,
+      index 9934, re-measured separately at 4,608 context in `h200s_p12_fill_qwen8b_v1`, A-043/D-102,
+      not merged); P12b and P12d each completed 1,000/1,000 valid. The train arm's all-valid gate is
+      **not** met, so the P-item stays unticked. G12 passed descriptively and the contamination
+      kill-gate was not triggered (`paper/analysis/gate_tail.json`): pooled G11b is an estimate only,
+      never confirmatory.
+- [x] **P13** dense-vs-BM25 2×2 (4,000) + 200-ID 16k probe (400) — corrected rerun completed:
+      `h200r_p13_bm25_qwen8b_v1` 2,000/2,000, `h200r_p13_dense_qwen8b_v1` 2,000/2,000, probes
+      `h200r_p13_probe_4k_qwen8b_v1` 200/200 and `h200r_p13_probe_16k_qwen8b_v1` 200/200 (all valid,
+      hash-verified). G13 evaluated descriptively: paired dense-vs-BM25 EM DiD **−2.10 pp**
+      [−5.10, +0.90] includes zero (null, not a failure); source `paper/analysis/gate_tail.json`.
 - [ ] **P16** NQ-open 7,000 rows — rerun `h200r_p16_nq_qwen8b_v1` finished **6,002 / 7,000 valid**;
       all 998 invalids are `k=32` `reader_error` (998 of 1,000 questions, ~4,600-token prompts).
       The `k=32` depth was re-measured separately at 12,288 context (`h200s_p16_k32_qwen8b_v1`,
       **1,000/1,000 valid**, EM 0.079 / lenient 0.140 vs EM 0.066 at `k=16`; A-044/D-103), not
-      merged. Descriptive only; the frozen all-valid gate is **not** met.
+      merged. Descriptive only; the frozen all-valid gate is **not** met, so the P-item stays
+      unticked. G16 passed descriptively on SQuAD k=4 and NQ k=1 using the disclosed
+      supplemental `k=32` (`paper/analysis/gate_tail.json`).
 - [ ] **P14** RTX 3080 Ti 12 GB, 500 paired IDs, **1,980 windows** (1,000 raw rows); separate
       condition, never pooled. Config `p14_3080ti_qwen8b_v1`, frame `p14_nested_500`; **aborted**
       on instance `64067433`: 1,000/1,000 valid sweep, blocks pass (1.019/1.250), but idle drift
@@ -203,26 +211,39 @@ evaluated in the replacement study.
 ### 4.5 Stage E — analysis and release
 
 - [x] **G11-R** primary: context-clustered one-sided bound > -5 pp **and** block saving >= 20 % -> **PASS** (result in 4.6).
-- [ ] Router null and G8; **G4** conditional no-gain bound; **G12**; **G13** paired DiD with CI;
-      **G14** 3080 Ti; **G15** clean-room repro, secret scan, DOI; **G16** smallest depth ≤ 4.
+- [x] **G12**, **G13** paired DiD with CI and **G16** smallest depth ≤ 4 evaluated **descriptively**
+      from `paper/analysis/gate_tail.json` (`scripts/60_gate_tail.py`): G12 PASSED, G13 NULL, G16
+      PASSED with the A-044 supplemental `k=32` disclosed.
+- [ ] Router null and **G8**; **G4** conditional no-gain bound; **G14** 3080 Ti; **G15** clean-room
+      repro, secret scan, DOI — **NOT EVALUATED / TBD**: G4 and G8 have no registered
+      replacement-study run, G14 remains aborted (D-093), G15 open.
 - [ ] Paper, artifact, claim map, DOI; every number traced to a new run or registered output.
 
-### 4.6 Gate register — G11-R evaluated
+### 4.6 Gate register — G11-R, G12, G13, G16 evaluated
 
 - [x] **G11-R** - bound > -5 pp and saving >= 20 % - primary Qwen3-8B / 3060 - **PASS** -
       `energy_3060_6570_qwen8b_v1_n1`, 6,570 questions: accuracy **-2.65 pp** [-3.61, -1.71],
       one-sided lower **-3.45 pp**; block saving **72.56 %** [69.97, 74.83]; repeat CV
       **0.1456 / 0.0665**; idle drift **1.49 %**
-- [ ] **K3** · `P(k*) ≥ 0.80` · stability diagnostic · **TBD**
-- [ ] **K5** · `k*` span ≤ 1 depth · stability diagnostic · **TBD**
-- [ ] **G4** · conditional no-gain within fitted feature class · **TBD**
-- [ ] **G8** · router capture CI vs 2 pp and ≥10 % headroom · null documented · **TBD**
-- [ ] **G12** · train same sign as dev and seed DiD covers zero · **TBD**
-- [ ] **G13** · paired dense-vs-BM25 DiD with 95 % CI · descriptive · **TBD**
+- [ ] **K3** · `P(k*) ≥ 0.80` · stability diagnostic · **NOT EVALUATED — definitions not carried and not frozen**
+- [ ] **K5** · `k*` span ≤ 1 depth · stability diagnostic · **NOT EVALUATED — definitions not carried and not frozen**
+- [ ] **G4** · conditional no-gain within fitted feature class · **NOT EVALUATED — no registered feature run/analysis**
+- [ ] **G8** · router capture CI vs 2 pp and ≥10 % headroom · null documented · **NOT EVALUATED — no registered replacement-study router run**
+- [x] **G12** · train same sign as dev and seed DiD covers zero · **PASSED descriptively** — train
+      10,499 paired EM A(4)−A(32) **−2.71 pp** [−3.41, −2.00] (same sign as dev −3.18 pp); seed
+      DiD **−1.00 pp** [−2.20, 0.00] covers zero; kill-gate not triggered (+0.6 pp / −0.59 pp);
+      pooled G11b estimate only, never confirmatory (`paper/analysis/gate_tail.json`)
+- [x] **G13** · paired dense-vs-BM25 DiD with 95 % CI · descriptive · **NULL** — paired EM DiD
+      **−2.10 pp** [−5.10, +0.90] includes zero, 1,000 questions; dense Δ −4.0 pp [−6.3, −1.6],
+      BM25 Δ −1.9 pp [−4.1, 0.3]; lenient DiD −0.70 pp [−3.90, +2.40] (`paper/analysis/gate_tail.json`)
 - [ ] **G14** · saving CI lower bound > 0 and no accuracy reversal · descriptive label adopted
       D-088, 3080 Ti, never pooled · **TBD**
 - [ ] **G15** · clean-room repro, secret scan, DOI recorded · **TBD**
-- [ ] **G16** · smallest depth within 5 pp ≤ 4 on SQuAD and NQ, or pre-frozen heterogeneity · **TBD**
+- [x] **G16** · smallest depth within 5 pp ≤ 4 on SQuAD and NQ, or pre-frozen heterogeneity ·
+      **PASSED descriptively** — SQuAD nested **k=4** (A(32)=0.451, threshold 0.401); NQ-open
+      **k=1** (A(32)=0.079, threshold 0.029) using the disclosed 12,288-context supplemental
+      `k=32` (A-044/D-103; frozen arm has 2 scored `k=32` cells of 1,000); heterogeneity same sign
+      (SQuAD −3.18 pp, NQ −2.50 pp); descriptive only, not a universal `k*`
 
 A G11-R non-rejection at ~0.64 power must be reported as:
 

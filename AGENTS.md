@@ -58,7 +58,10 @@ depth (998 of 1,000 questions) exceeds the frozen 4,096 context; that depth is r
 context in `h200s_p16_k32_qwen8b_v1` (A-044/D-103). H200 remains accuracy-only and descriptive; no
 arm is confirmatory and no joule claim is made from it. **The H200 host copy was deleted on
 2026-12-06** after a final `runs/` archive (`8b2e2c5d…`) and 27/27 checkpoint-hash checks; the local
-copy and `runs/registry.csv` are now the evidence (D-104, `docs/H200_SETUP.md`).
+copy and `runs/registry.csv` are now the evidence (D-104, `docs/H200_SETUP.md`). Tail gates
+G12/G13/G16 were evaluated descriptively from `paper/analysis/gate_tail.json` (G12 pass, G13 null,
+G16 pass with the A-044 supplemental `k=32` disclosed); G4/G8/K3/K5 were not evaluated. G15 and
+the paper author fields remain open.
 
 ## 1. Read first
 

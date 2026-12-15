@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-15T14:07:39Z",
+  "accuracy_rule": "normalized exact match (correct_em)",
+  "bootstrap": {
+    "seed": 20261201,
+    "resamples": 10000,
+    "cluster": "question_id"
+  },
+  "scope": "G12/G13/G16 are descriptive per prereg; no energy claim; no significance test",
+  "runs": {
+    "p1_scenario_a_qwen8b_v2": {
+      "raw_sha256": "5d4b3070bf312e53c17f66c5d23f1d5a724cf3f176b00aa9493b1b6dade83e65"
+    },
+    "p11_scenario_a_qwen8b_v2": {
+      "raw_sha256": "2115f40e5ca2c501e3b5368751129b8475d5343f63df69e3037e2313de6a4880"
+    },
+    "h200r_p12_train_qwen8b_v1": {
+      "raw_sha256": "897ee10a486db09f269baae51555d51a671168294d48e549b161fb7ceed93882"
+    },
+    "h200r_p12b_seeds_qwen8b_v1": {
+      "raw_sha256": "8fa33648e07a1c6e7d0a08ae4ea686157a8f97783ac9414733f6f2f80e69559e"
+    },
+    "h200r_p12b_seeds2_qwen8b_v1": {
+      "raw_sha256": "4b8460e8526269afc327e92815ff4f1a8ecb22d3e2ba0063babdedcd76752901"
+    },
+    "h200r_p12d_train_k0_qwen8b_v1": {
+      "raw_sha256": "d8db5c134bf0f71bff470d96976fb44922ee40759e9ea86e6e18fccef7ccdadd"
+    },
+    "h200r_p13_bm25_qwen8b_v1": {
+      "raw_sha256": "617b24f6054d69e582654a08fd43548130641d03c6d8adea68716f3f13ab90d8"
+    },
+    "h200r_p13_dense_qwen8b_v1": {
+      "raw_sha256": "d87b831c143408066a83b7a6e960488b6a6b628c2f3e7eb4458380078aced4a6"
+    },
+    "h200r_p16_nq_qwen8b_v1": {
+      "raw_sha256": "567cc94c753a59b2cd12fd83c28af52913cada99f71fe6c31b9998a740bcafa0"
+    },
+    "h200s_p16_k32_qwen8b_v1": {
+      "raw_sha256": "03af32bbacbae26a4ac63ae92db9f0c87799f5f9cf68b8f7934d11f2a3956507"
+    }
+  },
+  "dev": {
+    "n_questions": 6570,
+    "acc_k4": 0.4009132420091324,
+    "acc_k32": 0.43272450532724505,
+    "delta_4_minus_32": -0.03181126331811263,
+    "ci95": [
+      -0.04094368340943683,
+      -0.022526636225266364
+    ],
+    "nested_curve_em": {
+      "0": {
+        "n": 1000,
+        "em": 0.004
+      },
+      "1": {
+        "n": 1000,
+        "em": 0.354
+      },
+      "2": {
+        "n": 1000,
+        "em": 0.4
+      },
+      "4": {
+        "n": 1000,
+        "em": 0.417
+      },
+      "8": {
+        "n": 1000,
+        "em": 0.419
+      },
+      "16": {
+        "n": 1000,
+        "em": 0.423
+      },
+      "32": {
+        "n": 1000,
+        "em": 0.451
+      }
+    }
+  },
+  "g12": {
+    "criterion": "train point estimate same sign as dev AND seed DiD 95% CI covers zero",
+    "dev_delta_4_minus_32": -0.03181126331811263,
+    "train": {
+      "n_questions": 10499,
+      "acc_k_lo": 0.3997523573673683,
+      "acc_k_hi": 0.4268025526240594,
+      "delta_lo_minus_hi": -0.027050195256691112,
+      "ci95": [
+        -0.03410086674921421,
+        -0.020001904943327938
+      ]
+    },
+    "same_sign": true,
+    "seed_did": {
+      "n_questions": 500,
+      "seed1_delta": -0.032,
+      "seed2_delta": -0.022,
+      "did": -0.01,
+      "ci95": [
+        -0.022,
+        0.0
+      ],
+      "ci_covers_zero": true
+    },
+    "kill_gate": {
+      "train_k0_em": 0.01,
+      "dev_k0_em": 0.004,
+      "train_k32_em": 0.4268025526240594,
+      "dev_k32_em": 0.43272450532724505,
+      "k0_gap_pp": 0.6,
+      "k32_gap_pp": -0.5921952703185629
+    }
+  },
+  "g13": {
+    "criterion": "paired dense-vs-BM25 DiD with 95% CI, accuracy-only, descriptive",
+    "did_em": {
+      "n_questions": 1000,
+      "dense_delta_4_minus_32": -0.04,
+      "bm25_delta_4_minus_32": -0.019,
+      "did": -0.021,
+      "ci95": [
+        -0.051,
+        0.009
+      ],
+      "dense_acc_k4": 0.445,
+      "dense_acc_k32": 0.485,
+      "bm25_acc_k4": 0.415,
+      "bm25_acc_k32": 0.434
+    },
+    "did_lenient": {
+      "n_questions": 1000,
+      "dense_delta_4_minus_32": -0.013,
+      "bm25_delta_4_minus_32": -0.006,
+      "did": -0.007,
+      "ci95": [
+        -0.039,
+        0.024
+      ],
+      "dense_acc_k4": 0.617,
+      "dense_acc_k32": 0.63,
+      "bm25_acc_k4": 0.58,
+      "bm25_acc_k32": 0.586
+    },
+    "dense_arm_em": {
+      "n_questions": 1000,
+      "acc_k_lo": 0.445,
+      "acc_k_hi": 0.485,
+      "delta_lo_minus_hi": -0.04,
+      "ci95": [
+        -0.063,
+        -0.016
+      ]
+    },
+    "bm25_arm_em": {
+      "n_questions": 1000,
+      "acc_k_lo": 0.415,
+      "acc_k_hi": 0.434,
+      "delta_lo_minus_hi": -0.019,
+      "ci95": [
+        -0.041,
+        0.003
+      ]
+    }
+  },
+  "rxq_p13": {
+    "bm25": {
+      "4": {
+        "n": 1000,
+        "R": 0.767,
+        "Q_given_contained": 0.5397653194263363
+      },
+      "32": {
+        "n": 1000,
+        "R": 0.895,
+        "Q_given_contained": 0.4849162011173184
+      }
+    },
+    "dense": {
+      "4": {
+        "n": 1000,
+        "R": 0.815,
+        "Q_given_contained": 0.5435582822085889
+      },
+      "32": {
+        "n": 1000,
+        "R": 0.926,
+        "Q_given_contained": 0.5237580993520519
+      }
+    }
+  },
+  "g16": {
+    "criterion": "smallest depth with A(k) within 5 pp of A(32) is <=4 on SQuAD and NQ, or pre-frozen heterogeneity",
+    "squad_nested": {
+      "a_k32": 0.451,
+      "threshold": 0.401,
+      "smallest_k": 4,
+      "curve_em": {
+        "1": 0.354,
+        "2": 0.4,
+        "4": 0.417,
+        "8": 0.419,
+        "16": 0.423,
+        "32": 0.451
+      }
+    },
+    "nq_supplemental_k32": {
+      "a_k32": 0.079,
+      "threshold": 0.028999999999999998,
+      "smallest_k": 1,
+      "curve_em": {
+        "1": 0.042,
+        "2": 0.044,
+        "4": 0.054,
+        "8": 0.061,
+        "16": 0.066,
+        "32": 0.079
+      }
+    },
+    "nq_frozen_k32_valid_cells": 2,
+    "nq_frozen_note": "frozen k=32 has only 2 scored cells of 1,000; A_NQ(32) requires the 12,288-ctx supplemental (A-044)",
+    "nq_curve_with_supp": {
+      "0": {
+        "n": 1000,
+        "em": 0.011
+      },
+      "1": {
+        "n": 1000,
+        "em": 0.042
+      },
+      "2": {
+        "n": 1000,
+        "em": 0.044
+      },
+      "4": {
+        "n": 1000,
+        "em": 0.054
+      },
+      "8": {
+        "n": 1000,
+        "em": 0.061
+      },
+      "16": {
+        "n": 1000,
+        "em": 0.066
+      },
+      "32": {
+        "n": 1000,
+        "em": 0.079
+      }
+    },
+    "nq_contrast_4_minus_32": {
+      "value": -0.025,
+      "note": "uses supplemental k=32; no frozen contrast exists"
+    },
+    "heterogeneity": {
+      "squad_delta_4_minus_32": -0.03181126331811263,
+      "nq_delta_4_minus_32": -0.025,
+      "same_sign": true
+    }
+  }
+}
