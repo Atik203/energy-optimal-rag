@@ -118,13 +118,13 @@
 \begin{titleband}
 {\LARGE\bfseries\color{white} Presentation script and Q\&A}\\[5pt]
 {\large\color{white} Energy-Optimal Retrieval Depth in Retrieval-Augmented Generation\\[2pt]
-with a Pre-Specified Test of Accuracy Loss}
+Final results: setup, method, primary gate and additional checks}
 \end{titleband}
 
 \vspace{4pt}
 {\small\color{muted}EEE 4261 Green Computing \textperiodcentered\
 Section C \textperiodcentered\ group of five \textperiodcentered\
-13 slides \textperiodcentered\ 5 speakers \textperiodcentered\ 1.5 min each \textperiodcentered\
+18 slides \textperiodcentered\ 5 speakers \textperiodcentered\ 1.5 min each \textperiodcentered\
 8 min in total\par}
 
 \vspace{6pt}
@@ -146,11 +146,11 @@ Section C \textperiodcentered\ group of five \textperiodcentered\
 \toprule
 \rowcolor{forest!16} \textbf{Speaker} & \textbf{Slides} & \textbf{Topic} & \textbf{Time} \\
 \midrule
-Member 1 & 1--3 & Opening, the quantity we measure, depth design & 1.5 min \\
-Member 2 & 4--5 & Measuring in batches, calibration & 1.5 min \\
-Member 3 & 6--7 & Why a ratio, the decision rule & 1.5 min \\
-Member 4 & 8--9 & Fixed rules, the cause & 1.5 min \\
-Member 5 & 10--12 & Text length, full plan, close & 1.5 min \\
+Member 1 & 1--4 & Opening, experiment setup, energy session & 1.5 min \\
+Member 2 & 5--6 & Accuracy scoring, primary gate & 1.5 min \\
+Member 3 & 7--9 & Primary result, accuracy, robustness & 1.5 min \\
+Member 4 & 10--12 & Energy and metrology, H200, other corpora & 1.5 min \\
+Member 5 & 13--17 & Descriptive checks, limits, conclusion & 1.5 min \\
 \midrule
  & & \textbf{Total speaking} & \textbf{7.5 min} \\
  & & \textbf{Slide changes and pauses} & \textbf{0.5 min} \\
@@ -167,15 +167,19 @@ Member 5 & 10--12 & Text length, full plan, close & 1.5 min \\
 \toprule
 \rowcolor{forest!16} \textbf{Written} & \textbf{Say it as} \\
 \midrule
-Qwen3.5-4B & ``Kwen three point five, four B'' \\
 Qwen3-8B & ``Kwen three, eight B'' \\
-BGE & ``B G E'' \\
+Qwen3-14B & ``Kwen three, fourteen B'' \\
+Llama-3.1-8B & ``Llama three point one, eight B'' \\
+Gemma-4-12B & ``Gemma four, twelve B'' \\
+BGE-base & ``B G E base'' \\
 H200 & ``H two hundred'' \\
+RTX 3060 & ``R T X thirty sixty'' \\
 RTX 3080 Ti & ``R T X thirty eighty Ti'' \\
 BM25 & ``B M twenty-five'' \\
 NVML & ``N V M L'' (four letters) \\
 SQuAD & ``skwad'' \\
-MiniLM & ``mini L M'' \\
+NQ-open & ``N Q open'' \\
+HotpotQA & ``hot pot Q A'' \\
 \textit{k} = 4 & ``k equals four'' \\
 pp (percentage points) & ``percentage points'', never ``percent'' \\
 \bottomrule
@@ -185,74 +189,70 @@ pp (percentage points) & ``percentage points'', never ``percent'' \\
 \newpage
 
 % ===========================================================================
-\section{Member 1 \textnormal{\small --- slides 1 to 3, opening}}
+\section{Member 1 \textnormal{\small --- slides 1 to 4, setup and session}}
 
 \begin{scriptbox}
-\slideref{slide 1} Good morning. We are Group 1 from Section C. Our project is energy-optimal retrieval depth: how much GPU energy a retrieval system spends per correct answer.
+\slideref{slide 1} Good morning. We are Group 1 from Section C; this is the final result of our preregistered retrieval-depth study in retrieval-augmented generation.
 
-\slideref{slide 2} Most systems choose the number of retrieved passages by habit. We treat that number as a decision.
+\slideref{slide 2} First, the experiment setup. Our primary energy condition is one cloud RTX 3060, measuring GPU device zero only. The reader is Qwen3-8B AWQ on vLLM 0.34.0 with batch one, 4,096-token context, greedy decoding and thinking disabled; retrieval is BM25 over 70-word SQuAD passages, comparing depth four with depth thirty-two.
 
-The number we follow is energy per correct answer: all the joules used at one depth, divided by all the correct answers at that depth. We never average per-question ratios, because at low depth most questions are wrong, and the ratio becomes meaningless.
+\slideref{slide 3} The primary frame is 6,570 SQuAD development questions: 1,000 nested at seven depths and 5,570 remainder at depths four and thirty-two; the energy session records 13,140 valid rows. The nested expansion is exploratory and H200 is accuracy-only.
 
-\slideref{slide 3} The best depth is not the same for every reader. Our main model keeps improving up to thirty-two passages. Llama peaks at four and then falls. The 1.5B model stays almost flat. So there is no single best depth.
-
-That is why every question is tested at all seven depths. We also shuffle the depth order for each question, so GPU heating is not tied to one depth, and every prompt carries a random ten-character tag, so the reader cannot reuse earlier work.
+\slideref{slide 4} Each energy session uses one reader and one GPU. Power is sampled every 100 milliseconds, after a 120-second cooldown and six discarded warm-ups, in 400-question blocks and four 30-question repeat blocks. Block factors stay in 0.8 to 1.4, repeat coefficient of variation at most 0.15, and idle drift below 0.10; thresholds are frozen.
 \end{scriptbox}
 
-\handover{``Thank you. My teammate will explain how we measure the energy.''}
+\handover{``Thank you. My teammate will explain how accuracy is scored and what the primary gate requires.''}
 
 % ===========================================================================
-\section{Member 2 \textnormal{\small --- slides 4 and 5, measurement}}
+\section{Member 2 \textnormal{\small --- slides 5 and 6, scoring and gate}}
 
 \begin{scriptbox}
-\slideref{slide 4} Thank you. Now, how do we measure the energy? A single short query finishes too fast for the power sensor, which updates about once per second. So we measure in batches: two hundred questions at one depth, integrated as one window.
+\slideref{slide 5} Accuracy is scored three ways: normalized exact match, lenient span and token F1. The paired accuracy change is the mean question-level difference between depth four and depth thirty-two. Every interval is a 95% confidence interval from a fixed percentile bootstrap: 10,000 resamples, clustered by question, seed 20261201; the energy-session accuracy uses 2,016 SQuAD contexts. The gate uses the one-sided lower bound, the 5th percentile, not a p-value; pp means percentage points.
 
-Between batches we rest the GPU for one hundred and twenty seconds, and we read idle power from the end of that rest, when the machine is cool. We also discard two warm-up questions before each batch.
-
-\slideref{slide 5} The first problem is the per-question reading. At first we measured each question separately. Those readings recovered only eighty-one point seven percent of the replay energy. At k equals four the window reads thirty-six point two five joules per query against the block's twenty-eight point three three, so it overstates by about twenty-eight percent. The bias shrinks with depth, so no single correction can repair it.
+\slideref{slide 6} The primary preregistered retrieval-depth gate has two branches and metrology checks. The accuracy branch requires the one-sided 95% lower bound above minus five percentage points. The energy branch requires block energy saving at least 20%. Both must pass on the same valid session, with block factors 0.8 to 1.4, repeat coefficient of variation at most 0.15, idle drift below 0.10 and 13,140 valid rows. A failed gate aborts the session; thresholds never change.
 \end{scriptbox}
 
-\handover{``Thank you. My teammate will explain why we report a ratio.''}
+\handover{``Thank you. My teammate will present the primary result and the accuracy evidence.''}
 
 % ===========================================================================
-\section{Member 3 \textnormal{\small --- slides 6 and 7, ratio and decision}}
+\section{Member 3 \textnormal{\small --- slides 7 to 9, primary result and accuracy}}
 
 \begin{scriptbox}
-\slideref{slide 6} Thank you. The second problem is the absolute number.
+\slideref{slide 7} The primary gate passes. Accuracy change is minus 2.65 percentage points, 95% confidence interval minus 3.61 to minus 1.71, one-sided lower bound minus 3.45, above the minus five limit. Block energy saving is 72.56%, interval 69.97 to 74.83, above the 20% floor, and energy per correct answer falls from 611.1 to 167.7 joules.
 
-When we repeated the same questions ten times in a row, the energy fell by about fifteen percent as the GPU heated up. Separate sessions differ by three to six percent on identical questions. So the level moves.
+\slideref{slide 8} The nested accuracy curve rises from 0.004 at depth zero to 0.451 at depth thirty-two; depth four is 0.417. The paired change is minus 3.40 for the nested frame, minus 3.14 for the remainder, minus 3.18 combined, and minus 2.65 in the primary energy session. The nested interval reaches minus 5.90 and crosses the margin; larger frames exclude it, and we report every frame.
 
-But the ratio does not. The same saving came out within zero point nine two points across sessions. That is why we report the saving, and give the absolute joule count only as a range.
-
-\slideref{slide 7} Now the decision rule. A smaller depth counts as good only if it does both. It must save at least twenty percent of the energy, and the ninety-five percent lower bound on its accuracy loss must be no worse than five points.
-
-At k equals four, the accuracy loss was four point three points. The estimate is inside the limit. But the rule is about the lower bound, and the bound is minus six point one seven, which is outside it. So the saving condition was met, and the accuracy condition was not. We report that honestly.
+\slideref{slide 9} All three scoring rules agree in direction, and 573 questions are right only at depth thirty-two versus 364 only at depth four, with McNemar p 8.9 times 10 to the minus 12. The nested frame is imprecise: standard error 1.25, minimum detectable effect 3.49 points; the combined frame has 0.46 and 1.30.
 \end{scriptbox}
 
-\handover{``Thank you. My teammate will explain how the rules were fixed.''}
+\handover{``Thank you. My teammate will cover the energy evidence, the H200 panel and the additional corpora.''}
 
 % ===========================================================================
-\section{Member 4 \textnormal{\small --- slides 8 and 9, fixed rules and cause}}
+\section{Member 4 \textnormal{\small --- slides 10 to 12, energy, H200 and corpora}}
 
 \begin{scriptbox}
-\slideref{slide 8} Thank you. Before the runs, we wrote three plans, hashed them, and tagged them, so the rules could not move after we saw the numbers. The full study plan is still being written; it is not frozen yet. Five tests are listed. Not all passed; the saving did. No threshold was moved afterwards. That is the easiest mistake to make, so we guard it most.
+\slideref{slide 10} The block estimator gives 167.7 joules per correct answer at depth four and 611.1 at depth thirty-two, a 72.56% saving. Duration ratio is 0.360 and mean power ratio 0.708. Two earlier sessions aborted at coefficient of variation 0.5249 and 0.1754 and were not pooled; the primary session passed at 0.1456 and 0.0665 with drift 1.49%.
 
-\slideref{slide 9} Why does accuracy change?
+\slideref{slide 11} On the accuracy-only H200 panel, lenient depth gain is 4.0 points for Qwen3-14B, 4.5 for Llama-3.1-8B and 0.6 for Gemma-4-12B. Reader differences reach 2.92 points and dense retrieval beats BM25 by 4.05. Exact match reverses the reader order; H200 makes no energy claim.
 
-Recall always rises with depth. Precision swings from minus thirteen to plus eight points across the groups, and it decides whether net accuracy rises or falls. When we hold the correct passage first, adding distractors actually helps. So the loss comes from the correct passage being pushed down the list. Two checks agree: the retriever swap moves the result by two points, and padding uses eighty-seven percent of the energy.
+\slideref{slide 12} On other corpora the pattern repeats: HotpotQA lenient accuracy rises from 0.032 to 0.534; SQuAD train gains 1.86 points with agreeing seeds; the NQ-open top-depth collapse was a 4,096-token context limit, fixed in a separate 12,288-context measurement. The question-type contrasts are exploratory and uncorrected.
 \end{scriptbox}
 
-\handover{``Thank you. My teammate will finish with text length, the plan, and the close.''}
+\handover{``Thank you. My teammate will finish with the additional checks, limits and conclusion.''}
 
 % ===========================================================================
-\section{Member 5 \textnormal{\small --- slides 10 to 12, text length, plan, then close}}
+\section{Member 5 \textnormal{\small --- slides 13 to 17, checks, limits and close}}
 
 \begin{scriptbox}
-\slideref{slide 10} Thank you. Energy follows text length, not passage count. The equation explains ninety-five point seven five percent of the variation, against eighty-nine point six five for depth. Each extra prefill token uses about twenty-five millijoules.
+\slideref{slide 13} These descriptive checks go beyond the primary session: train-frame agreement is minus 2.71 points, the dense-versus-BM25 interaction is minus 2.10 points with an interval including zero, and the smallest depth within five points is four on SQuAD and one on NQ-open.
 
-\slideref{slide 11} Now the full study plan. Qwen3-8B in four-bit AWQ runs on a cloud RTX 3060 with twelve gigabytes. All ten thousand five hundred and seventy dev questions run at k equals four and thirty-two; five thousand also run at all seven depths, for forty-six thousand primary rows. Three more readers run accuracy-only on the shared H200. The second energy condition is an RTX 3080 Ti with twelve gigabytes, on five hundred paired questions, reported separately. SQuAD train, HotpotQA and NQ-open are secondary.
+\slideref{slide 14} Exploratory analyses use existing rows only: recall minus 6.91 and precision plus 4.91 give net minus 1.90; router upper bound 3.26 points, below the five-point margin; capture minus 0.75, a null; selected depth is unstable at 0.427 probability and span five steps.
 
-\slideref{slide 12} So: four passages instead of thirty-two saves about two thirds of the GPU energy per correct answer. We do not claim a five-point guarantee, a single best depth, or a router gain. That is the full study plan. Thank you. We are happy to take questions.
+\slideref{slide 15} Two earlier metrology sessions and the RTX 3080 Ti arm aborted, giving no energy claim. The claim is one reader, one retriever, one dataset, one RTX 3060 host and one session; GPU device energy only; no universal depth, wall power or router gain.
+
+\slideref{slide 16} The energy margin is wide: 0.274 versus 0.80 allowed; the accuracy margin is narrow: minus 3.45 against minus five. Depth four saves 72.56% for a 2.65-point exact-match loss.
+
+\slideref{slide 17} And the primary gate passes within this single-host condition. Thank you; questions welcome.
 \end{scriptbox}
 
 % ===========================================================================
@@ -263,63 +263,59 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 
 \needspace{8\baselineskip}\subsection*{Likely questions for Member 1}
 
-\qa{Why these numbers: ten thousand dev questions and seven depths?}{Ten thousand five hundred and seventy is the full SQuAD dev set, so the confirmatory test uses every dev question. Five thousand of them run at all seven depths, enough to fit the energy curve; the rest run at k equals four and thirty-two.}
+\qa{Why six thousand five hundred seventy questions and not all ten thousand five hundred seventy?}{The primary frame was fixed as one thousand nested questions for the depth curve plus all five thousand five hundred seventy remainder questions for the paired depth comparison. The nested expansion adds another one thousand nested questions and is exploratory; the pilot is excluded.}
 
-\qa{Why is only SQuAD dev confirmatory?}{Study 1 used one dataset on one machine for a clean depth comparison. The full study keeps SQuAD dev confirmatory, then adds SQuAD train, HotpotQA and NQ-open as secondary checks. The second energy condition is an RTX 3080 Ti, reported separately; the H200 is accuracy-only.}
+\qa{Why is the H200 accuracy-only?}{It is a shared eighteen-gigabyte MIG slice. We use it only for accuracy, one job at a time, and we do not sample energy there, so no energy claim is made from it.}
 
-\qa{Why this model, and why four-bit?}{Study 1 used a four-billion-parameter model at four-bit, because that fits in six gigabytes of laptop memory. The full study moves to Qwen3-8B AWQ on a twelve-gigabyte cloud card, so the model is larger but still small enough for one consumer GPU.}
+\qa{Why did the RTX 3080 Ti arm not produce an energy result?}{It aborted on its metrology checks. Idle drift was zero point one one six four against a zero point one zero limit, and repeat coefficient of variation at depth four was zero point two one two zero against zero point one five. It gives no energy claim and is never pooled with the RTX 3060.}
 
-\qa{Why test three different readers?}{Study 1 tested three readers because the curve shape is a property of the reader. The full study keeps Qwen3-8B as the only energy model and adds three accuracy-only readers on the H200. It is an unbalanced panel, not a factorial, and we do not claim reader independence.}
-
-\qa{Why an RTX 3080 Ti for the second condition?}{It is the same Ampere generation as the 3060 but a different tier, with twelve gigabytes. It is a separate hardware condition, not a replication of the 3060, and the two are never pooled.}
-
-\qa{Why add a dense retriever?}{P13 is a paired accuracy-only check: BM25 against BGE-base on the same thousand P1 questions at k equals four and thirty-two. It tests whether the knee travels with the retriever. We make no dense energy claim.}
-
-\qa{Why the H200?}{It is a shared eighteen-gigabyte slice. We use it only for accuracy, one job at a time, and never for an energy claim.}
-
-\qa{What does ``energy per correct answer'' actually mean?}{It answers the practical question: if I have to produce correct answers, how many joules does one correct answer need. It is total energy divided by total correct answers.}
+\qa{Why Qwen3-8B AWQ and vLLM?}{Qwen3-8B AWQ is a four-bit reader that fits the single twelve-gigabyte RTX 3060, and vLLM 0.34.0 is the engine fixed for the energy condition. Batch size one, greedy decoding and thinking disabled keep the energy comparison controlled.}
 
 \needspace{8\baselineskip}\subsection*{Likely questions for Member 2}
 
-\qa{Why shuffle the depth order instead of running each depth in one block?}{Because a long run heats the GPU, and the energy falls as it heats. Shuffling spreads that drift across all depths instead of hiding it in one.}
+\qa{Why a one-sided ninety-five percent lower bound?}{The question is whether depth four is non-inferior to depth thirty-two within a five-point margin. For that question the lower bound is the relevant side of the interval; the gate asks it to stay above minus five percentage points.}
 
-\qa{Why a random tag in every prompt?}{The serving software caches earlier prompt prefixes. Without a unique tag, a deeper request could reuse the first passages of a shallower one and report a cheaper prefill.}
+\qa{What is a percentage point?}{It is the absolute difference between two percentages, not a relative change. A drop from forty-three percent to forty percent is three percentage points, and that is what pp means in our tables.}
 
-\qa{Why two hundred questions per batch?}{The sensor updates about once per second, so a single short query gives too few usable readings. Two hundred queries make the window long enough for a stable integral.}
+\qa{Why block energy per correct answer?}{Because wrong answers still consume GPU energy. Dividing block energy by the number of correct answers in that block gives the energy needed per correct answer, which is the quantity a deployment cares about.}
 
-\qa{Why rest the GPU before every batch?}{To return the card to a known thermal state. Without the rest, a batch inherits heat from the previous one, and the measurement depends on the order of the schedule.}
+\qa{What do block factors and repeat CV check?}{A block factor is block energy divided by summed per-query energy; staying between zero point eight and one point four shows the two readings agree. Repeat CV is the standard deviation over mean of per-query energy; it must be at most zero point one five at depths four and thirty-two. Idle drift must stay below zero point one zero.}
+
+\qa{What does clustered bootstrap mean?}{Resampling whole question-level clusters rather than independent cells. The energy-session accuracy resamples the two thousand sixteen SQuAD contexts, while the other accuracy frames resample questions. The seed and resample count are fixed in advance.}
 
 \needspace{8\baselineskip}\subsection*{Likely questions for Member 3}
 
-\qa{You said the old method was wrong. How wrong?}{Per-question windows recovered only eighty-one point seven percent of the replay energy. At k equals four they read thirty-six point two five joules against the block's twenty-eight point three three, which is about twenty-eight percent high. The error is larger at short depths, so it cannot be fixed by one multiplier.}
+\qa{Why minus two point six five in the primary session but minus three point one eight combined?}{They are different frames and intervals: the primary energy session uses all six thousand five hundred seventy questions with context clustering, while the combined figure is a descriptive summary of the nested and remainder frames with question clustering. Both are negative, and we report every frame rather than choosing one.}
 
-\qa{Why not just correct the old numbers with a factor?}{Because the factor depends on depth. A single multiplier would fix one depth and make another worse. We tested that and rejected it.}
+\qa{Why does the nested interval cross minus five?}{The nested frame has only one thousand questions. Its standard error is one point two five points and its minimum detectable effect is three point four nine, so it is not precise enough to resolve a five-point margin comfortably. The combined frame has standard error zero point four six and minimum detectable effect one point three zero.}
 
-\qa{How do you know the new method is right if everything drifts?}{We do not claim it is exactly right. We claim it is stable: repeated batches agree to a few percent, and the ratio holds while the level moves. That is why the saving is the reported quantity.}
+\qa{What do five hundred seventy-three versus three hundred sixty-four mean?}{They are the paired discordant cells: questions correct only at depth thirty-two or only at depth four. McNemar p is eight point nine times ten to the minus twelve, so the accuracy loss is a broad shift, not a handful of questions.}
 
-\qa{What is a ``range'' of joules, in practice?}{The absolute level moves three to six percent between occasions on identical questions. So we give the estimated joule figure and say it carries that uncertainty, rather than printing one exact number.}
+\qa{Why three scoring rules?}{Exact match is strict and can punish formatting. Lenient span accepts the gold answer inside a longer reply, and token F1 gives partial token credit. All three agree in sign, which supports the direction while exact match remains the gate rule.}
 
 \needspace{8\baselineskip}\subsection*{Likely questions for Member 4}
 
-\qa{Why five percentage points, and not seven?}{Five points was frozen in the plan before we saw the result. Moving it to seven after seeing minus four point three would be changing the rule to fit the answer, and that is not a test any more.}
+\qa{Why trust seventy-two point five six percent after two failed sessions?}{The thresholds were never changed. Both failed sessions were aborted and not pooled; the primary energy session was fixed in advance with six warm-ups and four repeat blocks, and passed repeat CV zero point one four five six versus zero point one five and idle drift one point four nine percent. The margin is thin but positive.}
 
-\qa{So did the method fail?}{The accuracy claim was not established, because the lower bound missed the limit by one point one seven points. The energy claim held. We report both.}
+\qa{Block estimate or sweep diagnostic?}{The block estimator is the frozen one and gives seventy-two point five six percent with ninety-five percent confidence interval sixty-nine point nine seven to seventy-four point eight three. The calibrated sweep diagnostic gives sixty-eight point one percent, with one hundred seventy-two point six versus six hundred seventy-one point five joules per correct answer, so the conclusion does not depend on that choice.}
 
-\qa{What would make the five-point claim pass?}{More pairs. The full study uses ten thousand five hundred and seventy dev questions, which raises power to about zero point six four at the observed effect. That is still not a guarantee, so the five-point bound remains the hard part.}
+\qa{Why does the saving happen?}{Block duration ratio is zero point three six zero and mean power ratio is zero point seven zero eight; their product is zero point two five five, so both shorter time and lower mean power matter. Idle subtraction and boundary handling bring the recorded block saving to seventy-two point five six percent.}
 
-\qa{Why does adding distractors help?}{Because in that experiment the correct passage stayed at rank one. The extra passages add context without pushing the answer down the list. That tells us the loss comes from the correct passage being pushed away, not from the model being confused by length.}
+\qa{Why does exact match reverse the H200 reader order?}{The readers differ in answer formatting and surface form, which exact match punishes differently; lenient span gives a different ranking. Both are true on the same rows, and neither is a general model-quality claim. H200 is accuracy-only and has no energy claim.}
+
+\qa{Why was NQ-open depth thirty-two incomplete?}{At the frozen four-thousand-ninety-six-token context, nine hundred ninety-eight of one thousand questions returned reader errors at depth thirty-two. A separate twelve-thousand-two-hundred-eighty-eight-context supplement measured all one thousand and gave exact match zero point zero seven nine and lenient zero point one four zero; it is not merged into the frozen arm.}
 
 \needspace{8\baselineskip}\subsection*{Likely questions for Member 5}
 
-\qa{If you cannot give an exact joule figure, what is the practical advice?}{Measure the curve on your own corpus and your own model, then choose a depth against a margin you are willing to accept. Do not copy our depth, because the knee depends on the reader.}
+\qa{What are the descriptive checks?}{Train-frame agreement asks whether the SQuAD train frame shows the same direction as development; the dense-versus-BM25 interaction compares the depth change under dense retrieval with BM25; and the smallest depth asks which depth is within five points of depth-thirty-two accuracy. They are fixed in advance, descriptive, and have no significance test or energy claim.}
 
-\qa{Why did the router fail?}{The router sees only retrieval scores and question shape. Those predict whether the correct passage is found, but not whether the model will use it. The second part decides the sign, and the router cannot see it.}
+\qa{What does the router result mean?}{A logistic router using pre-answer features has a policy-gain upper bound of three point two six points, below the five-point margin, within that fitted feature class. Its capture over always choosing depth thirty-two is minus zero point seven five points, a null, and its oracle headroom is five point five four points, or twelve point eight percent. No router gain is claimed.}
 
-\qa{Is ``two thirds saving'' not too good to be true?}{It is energy per correct answer, not total electricity, and it is GPU only. Three independent methods gave fifty-eight, sixty-five and seventy-nine percent, so the direction is solid even though the point estimate is not, and our checks on it did not all agree.}
+\qa{Why is the selected depth unstable?}{On the one-thousand-question nested frame, the observed selected depth is four, but bootstrap resamples choose the same depth only zero point four two seven of the time against a zero point eight zero threshold, and the selected depth spans five steps against a one-step threshold. That is why we claim no universal best depth.}
 
-\qa{What is the single most important message?}{Measure the energy of the decision, not only the accuracy. Once you do, you find the saving is large and stable, while the accuracy guarantee is the hard part.}
+\qa{What is left open?}{Clean-room reproducibility, secret scan and the DOI remain open; wall-power and multi-GPU measurements are not part of this claim. The RTX 3080 Ti arm remains aborted and no pooled confirmatory development-plus-train claim is made.}
 
-\qa{What would you do next?}{Run the full study plan: ten thousand five hundred and seventy dev questions, the 3080 Ti condition, and the accuracy panel. The open risks are the dev-only power and the five-thousand-question stability subset, not the pipeline.}
+\qa{What would you do next?}{Measure wall power including CPU retrieval and host overhead, repeat on other readers and hardware, and finish the open reproducibility steps. The single-host GPU device result stands on its own without extending it beyond the measured condition.}
 
 \vspace{10pt}
 \begin{checkcard}
@@ -339,43 +335,43 @@ Recall always rises with depth. Precision swings from minus thirteen to plus eig
 
 {\small\color{muted}Read the three lines in order. They carry the argument.\par}
 
-\begin{card}{Member 1 \textnormal{\small (slides 1--3)}}
+\begin{card}{Member 1 \textnormal{\small (slides 1--4)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
-  \item We measure energy per correct answer, not energy alone.
-  \item The best depth changes with the reader: Qwen3.5-4B rises, Llama peaks, Qwen1.5B is flat.
-  \item So every question is tested at all seven depths.
+  \item Primary energy condition: one cloud RTX 3060, Qwen3-8B AWQ, BM25, depths four and thirty-two.
+  \item Primary frame: six thousand five hundred seventy questions; thirteen thousand one hundred forty valid rows.
+  \item H200 is accuracy-only; the RTX 3080 Ti arm aborted and is not pooled.
 \end{itemize}
 \end{card}
 
-\begin{card}{Member 2 \textnormal{\small (slides 4--5)}}
+\begin{card}{Member 2 \textnormal{\small (slides 5--6)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
-  \item Measure in batches of two hundred; one hundred and twenty seconds of rest.
-  \item Per-question readings recovered eighty-one point seven percent; block calibration fixes it.
-  \item The bias is larger at short depths, so each depth is calibrated separately.
+  \item Accuracy: one-sided ninety-five percent lower bound above minus five percentage points.
+  \item Energy: block saving at least twenty percent; metrology gates must pass.
+  \item All must pass on the same valid session; thresholds are frozen.
 \end{itemize}
 \end{card}
 
-\begin{card}{Member 3 \textnormal{\small (slides 6--7)}}
+\begin{card}{Member 3 \textnormal{\small (slides 7--9)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
-  \item The absolute level drifts fifteen percent with heat; the ratio holds to zero point nine two points.
-  \item Two conditions: save twenty percent, lose at most five points.
-  \item The saving passed; the accuracy bound missed by one point one seven.
+  \item Primary gate passes: minus two point six five points accuracy, seventy-two point five six percent saving.
+  \item Report every frame: nested interval reaches minus five point nine zero; combined and session exclude minus five.
+  \item Three scoring rules agree; five hundred seventy-three versus three hundred sixty-four discordant questions.
 \end{itemize}
 \end{card}
 
-\begin{card}{Member 4 \textnormal{\small (slides 8--9)}}
+\begin{card}{Member 4 \textnormal{\small (slides 10--12)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
-  \item Rules were frozen before the run; no threshold moved afterwards.
-  \item Recall rises with depth; precision falls, and precision sets the sign.
-  \item The cause is the correct passage being pushed down the list.
+  \item Energy per correct: one hundred sixty-seven point seven versus six hundred eleven point one joules.
+  \item Earlier sessions aborted; primary session CV zero point one four five six and zero point zero six six five, drift one point four nine percent.
+  \item H200 reader and retriever panel is accuracy-only; no energy claim.
 \end{itemize}
 \end{card}
 
-\begin{card}{Member 5 \textnormal{\small (slides 10--12)}}
+\begin{card}{Member 5 \textnormal{\small (slides 13--17)}}
 \begin{itemize}[leftmargin=1.2em,itemsep=3pt,topsep=1pt]
-  \item Energy follows text length: ninety-five point seven five percent explained.
-  \item Full study: ten thousand five hundred and seventy dev, five thousand at seven depths, 3080 Ti separate.
-  \item Claim two thirds saving; do not claim a five-point guarantee.
+  \item Descriptive checks and exploratory analyses are not confirmatory; router capture is null.
+  \item Claim applies to one reader, retriever, dataset, host and session; GPU device energy only.
+  \item Energy margin wide; accuracy margin narrow; no universal depth or wall-power claim.
 \end{itemize}
 \end{card}
 

@@ -10,7 +10,7 @@ Everything for the presentation lives here, in one place.
 | `Energy_Methodology_Presentation_v2.pdf` | Current deck as PDF |
 | `Energy_Results_Presentation.pptx` | **Current results deck** (18 main slides, no backup slides, same v2 style) |
 | `Energy_Results_Presentation.pdf` | Current results deck as PDF |
-| `Presentation_Script_and_QA.pdf` | Speaker script (5 speakers, 1.5 min each) plus likely questions and answers |
+| `Presentation_Script_and_QA.pdf` | Speaker script for the 18-slide results deck (5 speakers, 1.5 min each) plus likely questions and answers |
 | `Presentation_Script_and_QA.tex` | Source of the script, in case the wording needs editing |
 | `GPU_Server_Guide.pdf` | Three-page guide for students: SSH access, `scp` transfer, Task Spooler, rules |
 | `GPU_Server_Guide.tex` | Source of the guide |
@@ -120,21 +120,20 @@ cd Slides
 pdflatex -interaction=nonstopmode Presentation_Script_and_QA.tex
 ```
 
-Seven pages, in the same colour language as the deck and the server guide: teal chips mark each
+Eight pages, in the same colour language as the deck and the server guide: teal chips mark each
 slide cue, teal panels hold what is said, amber strips hold the handover line, and the last page is
-one card per speaker. Word counts and speaking time are checked with
-`scripts\57_speech_timing.py`.
+one card per speaker.
 
 ## Speaking plan
 
-| Speaker | Slides | Main slides | Words | Time at 100 wpm |
+| Speaker | Slides | Spoken slides | Words | Time at 100 wpm |
 |---|---|---:|---:|---:|
-| Member 1 | 1-3 | 2 | TBD | TBD |
-| Member 2 | 4-5 | 2 | TBD | TBD |
-| Member 3 | 6-7 | 2 | TBD | TBD |
-| Member 4 | 8-9 | 2 | TBD | TBD |
-| Member 5 | 10-12 | 2 | TBD | TBD |
-| **Total** | 13 slides | 10 | **TBD** | **TBD** |
+| Member 1 | 1-4 | 4 | 164 | 1.6 min |
+| Member 2 | 5-6 | 2 | 144 | 1.4 min |
+| Member 3 | 7-9 | 3 | 150 | 1.5 min |
+| Member 4 | 10-12 | 3 | 138 | 1.4 min |
+| Member 5 | 13-17 | 5 | 170 | 1.7 min |
+| **Total** | 18 slides | 17 | **766** | **7.7 min** |
 
-Re-time the script with `scripts\57_speech_timing.py` after the slide-3 wording is final; do not
-reuse the old 7.56-minute figure.
+Add about 0.3 min for slide changes and pauses: about 8 min in total. The word counts are for the
+five spoken script boxes; slide cues are not spoken.
