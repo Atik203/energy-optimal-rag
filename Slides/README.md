@@ -106,9 +106,10 @@ C:\ProgramData\anaconda3\python.exe scripts\72_fix_diagrams.py
 C:\ProgramData\anaconda3\python.exe scripts\75_rq_figure_correct.py
 C:\ProgramData\anaconda3\python.exe scripts\48b_render_deck_equations.py
 C:\Python314\python.exe scripts\76_results_figures.py
+C:\Python314\python.exe scripts\77_results_diagrams.py
 ```
 
-The results deck uses `results_accuracy_curve.png`, `results_accuracy_forest.png` and `results_energy.png` from registered analysis outputs (18 main slides, no backup slides, speaker notes on every slide; descriptive names are used instead of internal gate or frame codes).
+The results deck uses `results_accuracy_curve.png`, `results_accuracy_forest.png`, `results_energy.png`, `results_setup_diagram.png`, `results_energy_protocol.png`, `results_primary_gate.png` and `results_margins_diagram.png` from registered analysis outputs and the frozen protocol description (18 main slides, no backup slides, speaker notes on every slide; descriptive names are used instead of internal gate or frame codes). The diagram script writes SVG sources alongside the PNGs.
 
 All of them read only from `analysis/` and write to `Slides/figures/`. Every plotted value therefore
 traces to a registered analysis output, not to a hand-typed number.
