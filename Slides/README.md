@@ -8,6 +8,8 @@ Everything for the presentation lives here, in one place.
 | `Energy_Methodology_Presentation.pdf` | Study 1 deck as PDF |
 | `Energy_Methodology_Presentation_v2.pptx` | **Current deck** (13 slides: full study plan, no cost content) |
 | `Energy_Methodology_Presentation_v2.pdf` | Current deck as PDF |
+| `Energy_Results_Presentation.pptx` | **Current results deck** (18 main slides, no backup slides, same v2 style) |
+| `Energy_Results_Presentation.pdf` | Current results deck as PDF |
 | `Presentation_Script_and_QA.pdf` | Speaker script (5 speakers, 1.5 min each) plus likely questions and answers |
 | `Presentation_Script_and_QA.tex` | Source of the script, in case the wording needs editing |
 | `GPU_Server_Guide.pdf` | Three-page guide for students: SSH access, `scp` transfer, Task Spooler, rules |
@@ -103,7 +105,10 @@ C:\ProgramData\anaconda3\python.exe scripts\71_pipeline_final.py
 C:\ProgramData\anaconda3\python.exe scripts\72_fix_diagrams.py
 C:\ProgramData\anaconda3\python.exe scripts\75_rq_figure_correct.py
 C:\ProgramData\anaconda3\python.exe scripts\48b_render_deck_equations.py
+C:\Python314\python.exe scripts\76_results_figures.py
 ```
+
+The results deck uses `results_accuracy_curve.png`, `results_accuracy_forest.png` and `results_energy.png` from registered analysis outputs (18 main slides, no backup slides, speaker notes on every slide; descriptive names are used instead of internal gate or frame codes).
 
 All of them read only from `analysis/` and write to `Slides/figures/`. Every plotted value therefore
 traces to a registered analysis output, not to a hand-typed number.
